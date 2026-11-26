@@ -11,7 +11,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from gsd_langgraph import Gate, GateVerdict, HookRegistry, Step
 from gsd_langgraph.config import GSDConfig
-from gsd_langgraph.core.verify import VerifyOverrides, build_verify_graph
+from gsd_langgraph.core.verify import VerifyOverrides, build_verify_graph, frontmatter_yaml
 from gsd_langgraph.hooks import Contribution
 from gsd_langgraph.prompts import PromptRegistry
 from gsd_langgraph.testing import ScriptedChatModel, run_until_interrupt, says, write_file
@@ -540,3 +540,91 @@ async def test_the_projects_instruction_file_reaches_the_agent_as_project_contex
         "# Project Context\n\nProject-specific instructions and guidelines:\n\n## CLAUDE.md\n\nAlways run the linter."
         in system
     )
+
+
+# -- verify:verdict -----------------------------------------------------------------------------------
+def verdict_gate(seen: list[tuple[str, str]], verdict: GateVerdict, *, blocking: bool = True) -> HookRegistry:
+    async def check(hook_input: Any, runtime: Any) -> GateVerdict:
+        seen.append((hook_input.state["status"], hook_input.paths["verification"]))
+        return verdict
+
+    return HookRegistry.empty().register("verify:verdict", Gate("acceptance", check, blocking=blocking))
+
+
+ACCEPTANCE_GAP = {
+    "truth": "The login form rejects a wrong password",
+    "reason": "tests/test_login.py::test_wrong_password fails",
+    "artifacts": [{"path": "src/login.py", "issue": "no password check"}, "src/forms.py"],
+    "missing": ["Compare the password hash"],
+}
+
+
+@pytest.mark.parametrize("status", ["passed", "human_needed"])
+async def test_a_blocking_verdict_lowers_the_status_to_gaps_found_with_its_gaps(
+    make_ctx: Any, workspace: Any, status: str
+) -> None:
+    seen: list[tuple[str, str]] = []
+    hooks = verdict_gate(seen, GateVerdict("block", "acceptance failed", {"gaps": [ACCEPTANCE_GAP]}))
+    extra = "human_verification:\n  - Open the page\n" if status == "human_needed" else ""
+    out = (
+        await run(make_ctx, workspace, {"gsd-verifier": verifier_script(report(status, extra))}, hooks=hooks)
+    ).output
+    assert seen == [(status, REPORT)]
+    assert out["status"] == "gaps_found" and out.get("blocked") is None
+    expected = {
+        "truth": "The login form rejects a wrong password",
+        "status": "failed",
+        "reason": "tests/test_login.py::test_wrong_password fails",
+        "artifacts": [{"path": "src/login.py", "issue": "no password check"}, {"path": "src/forms.py"}],
+        "missing": ["Compare the password hash"],
+    }
+    assert out["gaps"] == [expected]
+    meta = frontmatter_yaml(Path(workspace.resolve(REPORT)).read_text(encoding="utf-8"))
+    assert meta["status"] == "gaps_found" and meta["gaps"] == [expected]
+    if status == "human_needed":
+        assert meta["human_verification"] == ["Open the page"]
+
+
+async def test_a_verdict_on_gaps_found_appends_its_gaps_and_without_gaps_states_its_message(
+    make_ctx: Any, workspace: Any
+) -> None:
+    prior = "gaps:\n  - truth: Foo works\n    status: partial\n    reason: half done\n"
+    hooks = verdict_gate([], GateVerdict("block", "the suite fails"))
+    out = (
+        await run(
+            make_ctx, workspace, {"gsd-verifier": verifier_script(report("gaps_found", prior))}, hooks=hooks
+        )
+    ).output
+    assert out["status"] == "gaps_found"
+    assert out["gaps"] == [
+        {"truth": "Foo works", "status": "partial", "reason": "half done"},
+        {"truth": "the suite fails", "status": "failed", "reason": "the suite fails"},
+    ]
+
+
+@pytest.mark.parametrize(
+    ("verdict", "blocking"),
+    [(GateVerdict("pass"), True), (GateVerdict("block", "advice only"), False), (GateVerdict("skip"), True)],
+)
+async def test_a_verdict_that_does_not_block_leaves_the_report(
+    make_ctx: Any, workspace: Any, verdict: GateVerdict, blocking: bool
+) -> None:
+    seen: list[tuple[str, str]] = []
+    hooks = verdict_gate(seen, verdict, blocking=blocking)
+    out = (
+        await run(make_ctx, workspace, {"gsd-verifier": verifier_script(report("passed"))}, hooks=hooks)
+    ).output
+    assert seen == [("passed", REPORT)]
+    assert out["status"] == "passed" and out["gaps"] == []
+    assert "status: passed" in Path(workspace.resolve(REPORT)).read_text(encoding="utf-8")
+
+
+async def test_the_verdict_point_is_not_reached_without_a_status_of_the_closed_set(
+    make_ctx: Any, workspace: Any
+) -> None:
+    seen: list[tuple[str, str]] = []
+    hooks = verdict_gate(seen, GateVerdict("block", "no"))
+    out = (
+        await run(make_ctx, workspace, {"gsd-verifier": verifier_script(report("bogus"))}, hooks=hooks)
+    ).output
+    assert seen == [] and out["status"] == "invalid"

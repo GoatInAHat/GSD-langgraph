@@ -249,7 +249,9 @@ and `Limits(compact_content=True)` selects upstream's compact agent texts.
   advisory) and `Contribution` (a fragment injected into a role) registered in a `HookRegistry` at any of upstream's
   points (`plan:post`, `execute:wave:pre`, `verify:post`, ...). A step with `replaces="code_review_gate"` (verify) or
   `replaces="review_fix"` (the phase driver) takes the place of a built-in node, so a review of your own replaces
-  upstream's code review. What a step returns is kept in the stage's `hook_outputs` channel under its name.
+  upstream's code review. What a step returns is kept in the stage's `hook_outputs` channel under its name. The
+  package's own point `verify:verdict` takes a caller's acceptance verdict after verification: a gate that blocks
+  there turns its gaps into the report's gaps, and the phase goes through upstream's gap closure.
 * **Replacing a stage.** Every factory takes `overrides`, compiled graphs with the stage's input and output schema.
 * **A plan's own executor.** The plan's `agent_hint` frontmatter and `GSDContext.executors`.
 * **Prompt text.** `PromptRegistry.default().with_override(key, text)`, entry by entry.

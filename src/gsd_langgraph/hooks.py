@@ -73,8 +73,10 @@ PortPoint = Literal[
     "milestone:complete:post",
     "quick:pre",
     "quick:post",
+    "verify:verdict",
 ]
-"""The port's own points, for stages upstream has no points on.  No upstream manifest uses them.
+"""The port's own points, for stages upstream has no points on, and ``verify:verdict``, where a caller's
+verdict on the verifier's report enters upstream's gap route.  No upstream manifest uses them.
 The gsd-pi edition adds one pair per unit type: ``unit:<unit-type>:pre`` and ``unit:<unit-type>:post``."""
 
 LOOP_POINTS: tuple[str, ...] = get_args(LoopPoint)

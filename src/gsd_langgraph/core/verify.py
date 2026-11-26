@@ -8,7 +8,7 @@ parent artifacts, the regression gate, the verifier and the owner's status read.
 
 ``verify_init`` -> ``verify:post`` -> ``code_review_gate`` -> ``execute_post_gates`` ->
 ``close_parent_artifacts`` -> ``regression_run`` (-> ``regression_ask``) -> ``verifier`` ->
-``read_status`` -> END
+``read_status`` -> ``verify:verdict`` -> END
 
 * ``verify:post`` runs every active hook of the point (the security capability's step, registered
   there by :mod:`gsd_langgraph.capabilities`, among them); a blocking gate or a halting step ends
@@ -30,6 +30,13 @@ parent artifacts, the regression gate, the verifier and the owner's status read.
   report through :func:`planning.verification.read_verification_status`: a status outside the closed
   set ``passed | gaps_found | human_needed``, a stale report, or a read error is reported with the
   report's ``next_action`` and is never read as "no results".
+* ``verify:verdict`` is the package's own point (not upstream's), run when the report has a status of
+  the closed set.  Its hooks see the status (``hook_input.state["status"]``) and the report's path
+  (``hook_input.paths["verification"]``).  A verdict that stops the point (a blocking gate that
+  blocks, an unavailable gate or a step that halts) does not end the stage: the gaps of the verdict
+  (``data["gaps"]``, in the verifier's gap schema, else one gap stating the message) are appended
+  to the report's frontmatter ``gaps`` and its status becomes ``gaps_found``, so the owner's gap
+  route runs.  A verdict lowers a status and never raises one.
 
 The graph's output carries the status, the report's path, its gaps and human-verification items, and
 the ``next_action`` and ``next_command`` of the verification owner.  ``Step(replaces=...)`` can replace
@@ -88,6 +95,9 @@ from gsd_langgraph.planning.verification import (
 from gsd_langgraph.workspace.protocol import GitWorkspace, Workspace, WorkspaceError
 
 VERIFIER_ROLE = "core/agents/gsd-verifier"
+VERDICT_POINT = "verify:verdict"
+GAP_STATUSES = ("failed", "partial")
+"""The ``status`` of a gap in the verifier's gap schema (``gsd-verifier.md``, step 10)."""
 VERIFIER_PROMPT = "core/workflows/execute-phase/steps/verify-phase-goal/verifier"
 _FM_RE = re.compile(r"\A﻿?---\r?\n(.*?)\r?\n---", re.S)
 
@@ -656,6 +666,104 @@ async def read_status(state: Mapping[str, Any], runtime: Runtime[GSDContext]) ->
     return update
 
 
+def _text_list(value: Any) -> list[str]:
+    items = value if isinstance(value, list | tuple) else [value] if value else []
+    return [str(i).strip() for i in items if str(i).strip()]
+
+
+def _artifacts(value: Any) -> list[dict[str, str]]:
+    items = value if isinstance(value, list | tuple) else [value] if value else []
+    out: list[dict[str, str]] = []
+    for item in items:
+        if isinstance(item, Mapping) and str(item.get("path") or "").strip():
+            entry = {"path": str(item["path"]).strip()}
+            if str(item.get("issue") or "").strip():
+                entry["issue"] = str(item["issue"]).strip()
+            out.append(entry)
+        elif isinstance(item, str) and item.strip():
+            out.append({"path": item.strip()})
+    return out
+
+
+def verdict_gaps(blocked: BlockedInfo) -> list[dict[str, Any]]:
+    """The gaps of a verdict, in the verifier's gap schema (``truth``, ``status``, ``reason``, ``artifacts``, ``missing``).
+
+    The entries of ``data["gaps"]`` that state a ``truth`` are kept, with ``status`` ``failed`` unless
+    they say ``partial`` and ``reason`` the verdict's message unless they give one; a verdict with
+    none is one failed gap whose truth is its message.
+    """
+    message = blocked.message.strip() or f"{blocked.hook or VERDICT_POINT} did not accept the phase"
+    raw = blocked.data.get("gaps")
+    gaps: list[dict[str, Any]] = []
+    for item in raw if isinstance(raw, list | tuple) else []:
+        if not isinstance(item, Mapping) or not str(item.get("truth") or "").strip():
+            continue
+        status = str(item.get("status") or "").strip().lower()
+        gap: dict[str, Any] = {
+            "truth": str(item["truth"]).strip(),
+            "status": status if status in GAP_STATUSES else "failed",
+            "reason": str(item.get("reason") or "").strip() or message,
+        }
+        artifacts = _artifacts(item.get("artifacts"))
+        if artifacts:
+            gap["artifacts"] = artifacts
+        missing = _text_list(item.get("missing"))
+        if missing:
+            gap["missing"] = missing
+        gaps.append(gap)
+    return gaps or [{"truth": message, "status": "failed", "reason": message}]
+
+
+_verdict_point_router = point_router(VERDICT_POINT, "hooks_verify_verdict", END)
+
+
+async def _verdict_route(state: Mapping[str, Any]) -> str:
+    if state.get("status") not in VERIFIER_STATUSES or not state.get("verification_path"):
+        return END
+    return await _verdict_point_router(state)
+
+
+async def verdict(state: Mapping[str, Any], runtime: Runtime[GSDContext]) -> dict[str, Any]:
+    """The ``verify:verdict`` point: a verdict that stops it becomes gaps of the report and the status ``gaps_found``."""
+    config = await runtime.context.gsd_config()
+    path = str(state.get("verification_path") or "")
+    hook_input = HookInput(
+        point=VERDICT_POINT,
+        stage="verify",
+        phase=phase_number(state),
+        paths={**_paths(state), "verification": path},
+        state=dict(state),
+        config=config,
+    )
+    result = await run_point(VERDICT_POINT, hook_input, runtime)
+    update: dict[str, Any] = {
+        "hook_reports": result.reports,
+        "hook_outputs": {k: dict(v) for k, v in result.outputs.items()},
+    }
+    blocked = result.blocked
+    if blocked is None:
+        return update
+    tree = tree_of(runtime)
+    text = await tree.read(path)
+    if text is None:
+        raise WorkspaceError(f"the verification report {path} could not be read for the verdict")
+    existing = [g for g in (frontmatter_yaml(text).get("gaps") or []) if isinstance(g, dict)]
+    text = splice_frontmatter_field(text, "gaps", [*existing, *verdict_gaps(blocked)])
+    text = splice_frontmatter_field(text, "status", "gaps_found")
+    await tree.write(path, text)
+    emit(
+        runtime,
+        "verification_verdict",
+        stage="verify",
+        phase=str(state.get("phase_number") or ""),
+        message=blocked.message,
+        hook=blocked.hook,
+        previous=state.get("status"),
+        status="gaps_found",
+    )
+    return {**update, **await read_status(state, runtime)}
+
+
 async def halt(state: Mapping[str, Any], runtime: Runtime[GSDContext]) -> dict[str, Any]:
     """The exit of a stopped sequence: the status is ``blocked`` unless an earlier node set a more exact one."""
     blocked = state.get("blocked")
@@ -747,7 +855,9 @@ def build_verify_graph(
         builder.add_node("verifier", node)
     builder.add_edge("verifier", "read_status")
     add_code_node(builder, "read_status", read_status)
-    builder.add_edge("read_status", END)
+    builder.add_conditional_edges("read_status", _verdict_route, ["hooks_verify_verdict", END])
+    add_code_node(builder, "hooks_verify_verdict", verdict)
+    builder.add_edge("hooks_verify_verdict", END)
     builder.add_node("halt", halt)
     builder.add_edge(START, "verify_init")
     builder.add_edge("halt", END)
@@ -765,6 +875,8 @@ __all__ = [
     "execute_post_gates",
     "read_status",
     "regression_gate",
+    "verdict",
+    "verdict_gaps",
     "verifier_task",
     "verify_init",
 ]

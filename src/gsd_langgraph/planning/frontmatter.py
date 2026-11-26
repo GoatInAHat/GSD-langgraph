@@ -433,11 +433,36 @@ def render_scalar(s: str) -> str:
     return quote_scalar(s) if _scalar_needs_quoting(s) else s
 
 
+class _BlockDumper(yaml.SafeDumper):
+    """A safe dumper that indents a list under its key, as the planning templates write lists of mappings."""
+
+    def increase_indent(self, flow: bool = False, indentless: bool = False) -> None:
+        super().increase_indent(flow, False)
+
+
+def _plain(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return {str(k): _plain(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [_plain(v) for v in value]
+    return value
+
+
 def render_field(key: str, value: Any) -> str:
-    """The lines of one top-level key: a scalar, a flow-free list or a nested mapping of scalars."""
+    """The lines of one top-level key: a scalar, a flow-free list, a list of mappings or a nested mapping of scalars."""
     if isinstance(value, list):
         if not value:
             return f"{key}: []"
+        if any(isinstance(item, Mapping) for item in value):
+            dumped = yaml.dump(
+                {key: _plain(value)},
+                Dumper=_BlockDumper,
+                sort_keys=False,
+                allow_unicode=True,
+                default_flow_style=False,
+                width=1 << 30,
+            )
+            return str(dumped).rstrip("\n")
         lines = [f"{key}:"]
         for item in value:
             lines.append(f"  - {render_scalar(str(item))}")

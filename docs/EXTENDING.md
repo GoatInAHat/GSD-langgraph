@@ -169,7 +169,34 @@ ctx = GSDContext(models=models, workspace=workspace, hooks=hooks)
 
 The loop points are upstream's: `discuss:pre`, `discuss:post`, `plan:pre`, `plan:post`, `execute:pre`,
 `execute:wave:pre`, `execute:wave:post`, `execute:post`, `verify:pre`, `verify:post`, `ship:pre` and `ship:post`
-(`gsd_langgraph.hooks.LOOP_POINTS`). A point with nothing active is a no-op that costs no superstep and no checkpoint
+(`gsd_langgraph.hooks.LOOP_POINTS`). The package adds points of its own where upstream has none
+(`gsd_langgraph.hooks.PORT_POINTS`); no upstream capability uses them.
+
+`verify:verdict` is one of them, not an upstream point: the verify stage runs it after it has read the verifier's
+report, for a caller that owns acceptance (its own test runs and checks). Its hooks see the status
+(`hook_input.state["status"]`: `passed`, `gaps_found` or `human_needed`) and the report's path
+(`hook_input.paths["verification"]`). A gate there that blocks does not stop the stage: its gaps are appended to the
+report's frontmatter `gaps` in the verifier's schema and the status becomes `gaps_found`, so the phase driver's own gap
+closure runs, and on the next verification the gate is asked again. A verdict lowers a status and never raises one.
+
+```python
+async def acceptance(hook_input, runtime):
+    failures = await run_my_suite(hook_input.phase)
+    if not failures:
+        return GateVerdict("pass")
+    gaps = [
+        {"truth": f.expectation, "reason": f.error, "artifacts": [f.file], "missing": [f.fix]}
+        for f in failures
+    ]
+    return GateVerdict("block", f"{len(failures)} acceptance checks fail", {"gaps": gaps})
+
+
+hooks = hooks.register("verify:verdict", Gate(name="acceptance", check=acceptance))
+```
+
+A gap is `truth` (required), `reason`, `status` (`failed` or `partial`; `failed` when absent), `artifacts` (paths, or
+`{"path", "issue"}`) and `missing`. A block without gaps, an unavailable gate that halts and a step that halts each
+become one gap that states the message. A point with nothing active is a no-op that costs no superstep and no checkpoint
 write. `HookRegistry.default()` holds the first-party capabilities; `HookRegistry.empty()` holds nothing; `without(name)`
 removes a hook or a whole capability.
 

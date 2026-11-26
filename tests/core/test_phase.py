@@ -460,3 +460,55 @@ async def test_the_phase_graph_is_stateless_between_runs(tmp_path: Path) -> None
 async def test_the_phase_may_be_given_as_text_or_number(tmp_path: Path, phase: Any) -> None:
     out, _, _ = await run(tmp_path, stubs(kit.Calls()), phase=phase)
     assert out["outcome"] == "passed"
+
+
+# -- verify:verdict: a caller's acceptance enters the gap route -----------------------------------
+async def test_a_blocking_verdict_gate_after_verification_leads_into_gap_closure(tmp_path: Path) -> None:
+    from gsd_langgraph.core.verify import build_verify_graph, frontmatter_yaml
+    from gsd_langgraph.hooks import Gate, GateVerdict
+    from gsd_langgraph.prompts import PromptRegistry
+    from gsd_langgraph.testing import says, write_file
+
+    report = ".planning/phases/01-foundation/01-VERIFICATION.md"
+    passed = "---\nphase: 01-foundation\nstatus: passed\nscore: 1/1\n---\n\n# Verification\n"
+    verify = build_verify_graph()
+    verdicts: list[tuple[str, str]] = []
+    after_verify: list[dict[str, Any]] = []
+
+    async def acceptance(hook_input: Any, runtime: Any) -> GateVerdict:
+        verdicts.append((hook_input.state["status"], hook_input.paths["verification"]))
+        if len(verdicts) > 1:
+            return GateVerdict("pass")
+        gap = {"truth": "Exports open in the spreadsheet", "reason": "tests/test_export.py fails"}
+        return GateVerdict("block", "acceptance failed", {"gaps": [gap]})
+
+    async def execute(state: Any, runtime: Any, n: int) -> dict[str, Any]:
+        await kit.write(runtime, ".planning/phases/01-foundation/01-01-SUMMARY.md", "# Summary\n")
+        out = await verify.ainvoke({"phase": state["phase"]}, context=runtime.context)
+        after_verify.append(frontmatter_yaml(await runtime.context.workspace.read_text(report)))
+        return {"status": out["status"]}
+
+    ws = kit.project(tmp_path / "p")
+    hooks = HookRegistry.empty().register("verify:verdict", Gate("acceptance", acceptance))
+    verifier = [write_file(report, passed), says("## Verification Complete")] * 2
+    ctx = make_context(ws, {"gsd-verifier": verifier}, hooks=hooks).evolve(prompts=PromptRegistry.default())
+    calls = kit.Calls()
+    script = Script({"core.flow.gaps": "Run gap closure"})
+    graph = build_phase_graph(checkpointer=InMemorySaver(), overrides=stubs(calls, execute=execute))
+    out = (await run_until_interrupt(graph, {"phase": "1"}, ctx, script)).output
+
+    assert verdicts == [("passed", report), ("passed", report)]
+    assert after_verify[0]["status"] == "gaps_found"
+    assert after_verify[0]["gaps"] == [
+        {
+            "truth": "Exports open in the spreadsheet",
+            "status": "failed",
+            "reason": "tests/test_export.py fails",
+        }
+    ]
+    assert script.ids == ["core.flow.gaps"]
+    assert script.asked[0]["data"]["verification_path"] == report
+    assert calls.names == ["discuss", "plan", "execute", "plan", "execute", "transition"]
+    assert calls.of("plan")[1]["mode"] == "gaps"
+    assert after_verify[1]["status"] == "passed"
+    assert out["outcome"] == "passed"
