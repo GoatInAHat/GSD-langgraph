@@ -32,7 +32,7 @@ from __future__ import annotations
 import asyncio
 import operator
 from collections.abc import Awaitable, Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Annotated, Any, Literal, TypedDict
 
 from langchain.agents import create_agent
@@ -344,9 +344,10 @@ async def _prepare(
     model = ctx.models.for_role(
         model_key, phase_type=spec.phase_type, max_output_tokens=ctx.limits.max_output_tokens
     )
+    window = (await ctx.gsd_pi_config()).context_window_override if is_pi else None
     middleware = agent_middleware(
         spec,
-        ctx,
+        ctx.evolve(limits=replace(ctx.limits, context_window=window)) if window else ctx,
         guard_context=GuardContext(workspace=ws, config=config, prompts=ctx.prompts, role=spec.role),
     )
     response_format = (
