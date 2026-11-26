@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from fnmatch import fnmatchcase
 
 from langchain_core.language_models import BaseChatModel
 
@@ -111,13 +112,43 @@ def role_name(role: str) -> str:
     return role.rstrip("/").rsplit("/", 1)[-1]
 
 
+CATCH_ALL = "*"
+"""The key of :attr:`ModelRegistry.fallbacks` that applies to every role with no list of its own."""
+
+_PATTERN_CHARS = frozenset("*?[")
+
+
+def is_role_pattern(key: str) -> bool:
+    """True when a registry key is an ``fnmatch`` pattern (it holds ``*``, ``?`` or ``[``)."""
+    return not _PATTERN_CHARS.isdisjoint(key)
+
+
+def _lookup[T](table: Mapping[str, T], role: str, *, skip: frozenset[str] = frozenset()) -> T | None:
+    """The entry of ``role``: its key, its bare name, then the first pattern (in insertion order) matching either."""
+    bare = role_name(role)
+    found = table.get(role) or table.get(bare)
+    if found:
+        return found
+    for key, value in table.items():
+        if (
+            value
+            and key not in skip
+            and is_role_pattern(key)
+            and (fnmatchcase(role, key) or fnmatchcase(bare, key))
+        ):
+            return value
+    return None
+
+
 @dataclass(frozen=True)
 class ModelRegistry:
     """Models by role.
 
     Resolution of :meth:`for_role`: the role key as given (``"core/agents/gsd-planner"``), then its
-    bare name (``"gsd-planner"``), then the role's phase type (given, or from :data:`PHASE_TYPES`),
-    then ``default``.  Fallbacks: the role key, then its bare name, then ``"*"``.
+    bare name (``"gsd-planner"``), then the first key that is an ``fnmatch`` pattern matching either
+    (``"gsd-*-researcher"``, ``"pi:*"``, ``"reviewer:*"``; in insertion order), then the role's phase
+    type (given, or from :data:`PHASE_TYPES`), then ``default``.  Fallbacks are resolved the same way
+    through their keys, and ``"*"`` applies last, to every role with no list of its own.
     """
 
     default: BaseChatModel
@@ -137,7 +168,7 @@ class ModelRegistry:
         ``max_output_tokens`` is applied to models that declare a ``max_tokens`` field, by copying
         the model; other models are returned unchanged.
         """
-        model = self.roles.get(role) or self.roles.get(role_name(role))
+        model = _lookup(self.roles, role)
         if model is None:
             pt = self.phase_type_of(role, phase_type)
             model = self.phase_types.get(pt) if pt else None
@@ -145,9 +176,9 @@ class ModelRegistry:
         return limit_output(model, max_output_tokens)
 
     def fallbacks_for(self, role: str, *, max_output_tokens: int | None = None) -> Sequence[BaseChatModel]:
-        """Fallback models for ``role``: its own list, else the ``"*"`` list, else ``()``."""
+        """Fallback models for ``role``: its own list (by key, bare name or pattern), else the ``"*"`` list, else ``()``."""
         found = (
-            self.fallbacks.get(role) or self.fallbacks.get(role_name(role)) or self.fallbacks.get("*") or ()
+            _lookup(self.fallbacks, role, skip=frozenset({CATCH_ALL})) or self.fallbacks.get(CATCH_ALL) or ()
         )
         return tuple(limit_output(m, max_output_tokens) for m in found)
 

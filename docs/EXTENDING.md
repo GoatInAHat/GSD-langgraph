@@ -277,8 +277,10 @@ The `Skill` tool serves them to the agents of the gsd-core edition, and the gsd-
 ## Models
 
 `ModelRegistry(default=..., roles={...}, phase_types={...}, fallbacks={...})`: a role resolves to its own model, else to
-the model of its upstream phase type (`planning`, `discuss`, `research`, `execution`, `verification`, `completion`), else
-to the default. `fallbacks` (per role, or `"*"`) are tried by LangChain's model-fallback middleware.
+the first key that is an `fnmatch` pattern matching its key or bare name (in insertion order: `"gsd-*-researcher"`,
+`"pi:*"`, `"reviewer:*"`), else to the model of its upstream phase type (`planning`, `discuss`, `research`, `execution`,
+`verification`, `completion`), else to the default. `fallbacks` (per role, per pattern, or `"*"` for every role without
+a list of its own) are tried by LangChain's model-fallback middleware.
 `registry.with_role(role, model)` returns a copy with one role changed. Reviewer lanes of plan review are roles named
 `reviewer:<name>`.
 

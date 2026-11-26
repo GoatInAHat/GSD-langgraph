@@ -223,13 +223,14 @@ executor's commits, for an orchestrator that commits itself.
 ## Models
 
 `ModelRegistry(default=model, roles={...}, phase_types={...}, fallbacks={...})` resolves a model for a role by, in
-order, the role name, the role's upstream phase type (`planning`, `discuss`, `research`, `execution`, `verification`,
-`completion`) and the default; fallbacks reach an agent as LangChain's model-fallback middleware.
+order, the role name, the first `fnmatch` pattern among the keys that matches it (`"gsd-*-researcher"`, `"pi:*"`), the
+role's upstream phase type (`planning`, `discuss`, `research`, `execution`, `verification`, `completion`) and the
+default; fallbacks resolve the same way, with `"*"` last, and reach an agent as LangChain's model-fallback middleware.
 
 ```python
 models = ModelRegistry(
     default=ChatOpenAI(model="small"),
-    roles={"gsd-planner": ChatOpenAI(model="large")},
+    roles={"gsd-planner": ChatOpenAI(model="large"), "gsd-*-researcher": ChatOpenAI(model="medium")},
     phase_types={"verification": ChatOpenAI(model="medium")},
     fallbacks={"*": [ChatOpenAI(model="backup")]},
 )
