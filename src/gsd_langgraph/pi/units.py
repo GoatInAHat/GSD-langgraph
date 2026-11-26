@@ -30,18 +30,18 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal, TypedDict, get_args
 
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
+from langchain_core.messages import BaseMessage, HumanMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.runtime import Runtime
 from langgraph.types import Send
 
-from gsd_langgraph.agents import AgentSpec, Recovery, conversation_graph
+from gsd_langgraph.agents import AgentSpec, Recovery, conversation_graph, invoke_agent, last_ai_text
 from gsd_langgraph.context import GSDContext
 from gsd_langgraph.core.nodes import add_hook_point
 from gsd_langgraph.core.state import AnsweredQuestion
 from gsd_langgraph.pi import paths
-from gsd_langgraph.pi.agent import FILE_TOOLS, run_unit_agent, unit_catalog, unit_system_prompt
+from gsd_langgraph.pi.agent import FILE_TOOLS, unit_catalog, unit_system_prompt
 from gsd_langgraph.pi.checks import verify_unit_artifacts
 from gsd_langgraph.pi.prompts import (
     PromptInputs,
@@ -365,20 +365,20 @@ async def _agent(
         )
     else:
         system = ctx.prompts.role(role).body.strip() + "\n"
-    run = await run_unit_agent(
+    name = model_role or f"pi:{unit_type}"
+    run = await invoke_agent(
+        AgentSpec(role=role, tools=tuple(file_tools), model_role=name),
+        prompt,
         runtime,
-        role=role,
-        model_role=model_role or f"pi:{unit_type}",
-        task=prompt,
         workspace=workspace,
-        system_prompt=system,
-        tools=file_tools,
         extra_tools=tools,
-        catalog=catalog,
         stage=f"pi:{unit_type}",
         phase=unit.unit_id if unit else None,
+        system_prompt=system,
+        catalog=catalog,
+        name=name,
     )
-    return ops_from_messages(run.messages), run.text, run.limit
+    return ops_from_messages(run.messages), last_ai_text(run.messages), run.limit
 
 
 def _outcome(unit: UnitRequest, text: str, limit: Any = None, **extra: Any) -> dict[str, Any]:
@@ -554,10 +554,8 @@ def _conversation_unit(unit_type: str) -> Any:
             instruction_file=(await ctx.gsd_config()).instruction_file,
             working_directory=working_directory(ctx.workspace),
         )
-        role_key = f"pi/units/{unit_type}"
-        unit_ctx = ctx.evolve(prompts=ctx.prompts.with_override(role_key, system), language=None)
         file_tools = (*FILE_TOOLS, "subagent", *(("ask_user_questions",) if structured else ()))
-        spec = AgentSpec(role=role_key, tools=file_tools, model_role=f"pi:{unit_type}")
+        spec = AgentSpec(role=f"pi/units/{unit_type}", tools=file_tools, model_role=f"pi:{unit_type}")
 
         async def done(conv: Mapping[str, Any], _ctx: GSDContext) -> bool:
             after = apply_ops(rows, ops_from_messages(list(conv.get("messages") or [])))
@@ -572,6 +570,8 @@ def _conversation_unit(unit_type: str) -> Any:
             recoveries=recoveries,
             extra_tools=lambda _s, _r: tools,
             name=f"pi:{unit_type}:conversation",
+            system_prompt=system,
+            catalog=catalog,
         )
         # Invoked inside this node, the conversation is a namespaced subgraph of the run: it inherits the
         # checkpointer, so a person's answer resumes it at the relay that asked.
@@ -581,13 +581,9 @@ def _conversation_unit(unit_type: str) -> Any:
             if vision
             else {"task": prompt, "system_started": True}
         )
-        out = await graph.ainvoke(start, context=unit_ctx)
+        out = await graph.ainvoke(start, context=ctx)
         messages: list[BaseMessage] = list(out.get("messages") or [])
-        text = ""
-        for m in reversed(messages):
-            if isinstance(m, AIMessage):
-                text = str(m.content) if isinstance(m.content, str) else ""
-                break
+        text = last_ai_text(messages)
         return {
             "rows": ops_from_messages(messages),
             "answers": list(out.get("answers") or []),
