@@ -36,7 +36,13 @@ from gsd_langgraph import (
     Question,
     Step,
 )
-from gsd_langgraph.agents import add_agent_node, agent_middleware, conversation_graph, last_ai_text
+from gsd_langgraph.agents import (
+    LeakedToolCallRetry,
+    add_agent_node,
+    agent_middleware,
+    conversation_graph,
+    last_ai_text,
+)
 from gsd_langgraph.core.nodes import add_hook_point, agent_node, ask_node
 from gsd_langgraph.core.state import StageState
 from gsd_langgraph.guards.middleware import GuardContext, GuardDecision, ToolGuard
@@ -106,12 +112,13 @@ def test_middleware_order(make_ctx: Any) -> None:
         Noop,
         ToolRetryMiddleware,
         ModelRetryMiddleware,
+        LeakedToolCallRetry,
         ModelFallbackMiddleware,
         ModelCallLimitMiddleware,
         ToolCallLimitMiddleware,
         SummarizationMiddleware,
     ]
-    limit = middleware[4]
+    limit = middleware[5]
     assert isinstance(limit, ModelCallLimitMiddleware) and limit.exit_behavior == "error"
     assert limit.run_limit == ctx.limits.agent_model_calls
 
@@ -478,3 +485,37 @@ async def test_only_the_runs_own_bound_is_a_timeout_limit() -> None:
         await _invoke(_Prepared(Slow(), {}), [], timeout=0.01)
     limit = _limit_from(bound.value)
     assert limit is not None and limit.limit == "timeout"
+
+
+async def test_a_tool_call_left_as_text_is_asked_again() -> None:
+    from langchain_core.messages import AIMessage
+
+    from gsd_langgraph.agents import LeakedToolCallRetry
+
+    leaked = AIMessage(
+        '<\uff5cDSML\uff5c calls>\n<\uff5cDSML\uff5c invoke name="Read">x</\uff5cDSML\uff5c invoke>'
+    )
+    good = AIMessage("", tool_calls=[{"name": "Read", "args": {"file_path": "x"}, "id": "1"}])
+    replies = [leaked, good]
+    calls = []
+
+    async def handler(request: object) -> AIMessage:
+        calls.append(request)
+        return replies.pop(0)
+
+    assert await LeakedToolCallRetry(max_retries=2).awrap_model_call("req", handler) is good
+    assert len(calls) == 2
+
+    always = [leaked, leaked, leaked]
+
+    async def stubborn(request: object) -> AIMessage:
+        return always.pop(0)
+
+    assert await LeakedToolCallRetry(max_retries=1).awrap_model_call("req", stubborn) is leaked
+    assert len(always) == 1
+    plain = AIMessage("All done; the summary is written.")
+
+    async def fine(request: object) -> AIMessage:
+        return plain
+
+    assert await LeakedToolCallRetry(max_retries=2).awrap_model_call("req", fine) is plain

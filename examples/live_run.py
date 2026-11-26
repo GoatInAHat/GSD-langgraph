@@ -186,9 +186,47 @@ class Decision(BaseModel):
     """The answer to one question about the project."""
 
     choice: str | None = Field(
-        None, description="The exact label of the chosen option, or null for a free answer"
+        None,
+        description="The exact label of the chosen option (several labels separated by ';' when more than one "
+        "may be chosen), or null for a free answer",
     )
     text: str | None = Field(None, description="Words: the free answer, or what the chosen option needs said")
+    blocking: bool | None = Field(
+        None,
+        description="Only for a question about blockers: false when the listed items are concerns the work can "
+        "go on with, true when the work truly cannot go on until a person acts",
+    )
+
+
+def match_label(said: str | None, labels: list[str]) -> str | None:
+    """The option a model meant: the exact label, or one written with quotes, emphasis or its description."""
+    if not said:
+        return None
+    text = said.strip().strip("\"'`*").strip()
+    lowered = {label.lower(): label for label in labels}
+    if text.lower() in lowered:
+        return lowered[text.lower()]
+    for label in sorted(labels, key=len, reverse=True):
+        if text.lower().startswith(label.lower()):
+            return label
+    return None
+
+
+STATE = ".planning/STATE.md"
+
+
+async def resolve_state_concerns(workspace: Any, items: list[str], log: Log) -> bool:
+    """Take the owner's part of "Fix and retry" for STATE.md entries that do not block: remove them."""
+    try:
+        text = await workspace.read_text(STATE)
+    except FileNotFoundError:
+        return False
+    kept = [line for line in text.splitlines() if not any(item and item in line for item in items)]
+    if len(kept) == len(text.splitlines()):
+        return False
+    await workspace.write_text(STATE, "\n".join(kept) + "\n")
+    log.event("policy_fix", file=STATE, removed=items)
+    return True
 
 
 def model_policy(model: Any, idea: str, log: Log) -> CallablePolicy:
@@ -211,17 +249,27 @@ def model_policy(model: Any, idea: str, log: Log) -> CallablePolicy:
         result: Decision = await decide.ainvoke(
             [HumanMessage(prompt)], config={"tags": ["policy"], "metadata": {"gsd_role": "policy"}}
         )
-        labels = {o.label for o in question.options}
-        choice = result.choice if result.choice in labels else None
+        labels = [o.label for o in question.options]
+        if question.multi_select:
+            picked = [m for m in (match_label(p, labels) for p in (result.choice or "").split(";")) if m]
+            found = Answer(choice=tuple(dict.fromkeys(picked)), text=result.text or None)
+            log.event("policy", id=question.id, text=question.text[:300], answer=found.to_dict())
+            return found
+        choice = match_label(result.choice, labels)
+        if (
+            question.id == "core.flow.blocker"
+            and question.data.get("step") == "state"
+            and result.blocking is False
+        ):
+            items = [i.strip() for i in str(question.data.get("description", "")).split("; ") if i.strip()]
+            if await resolve_state_concerns(workspace, items, log):
+                choice = match_label("Fix and retry", labels) or choice
         if question.options and choice is None and not question.free_text:
             choice = question.recommended or question.options[0].label
-        if question.multi_select:
-            found = Answer(choice=(choice,) if choice else (), text=result.text or None)
-        elif choice is None and not (result.text or "").strip():
+        if choice is None and not (result.text or "").strip():
             log.event("policy", id=question.id, text=question.text[:300], answer=None)
             return None
-        else:
-            found = Answer(choice=choice, text=result.text if (result.text or not choice) else None)
+        found = Answer(choice=choice, text=result.text if (result.text or not choice) else None)
         log.event("policy", id=question.id, text=question.text[:300], answer=found.to_dict())
         return found
 

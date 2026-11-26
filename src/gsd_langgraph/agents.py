@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import asyncio
 import operator
+import re
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Annotated, Any, Literal, TypedDict
@@ -176,7 +177,8 @@ def agent_middleware(
 
     1. the tool guards of ``ctx.guards`` (``wrap_tool_call``; omitted without a ``guard_context``);
     2. ``ToolRetryMiddleware(max_retries=limits.tool_retries)``, transient tool errors only;
-    3. ``ModelRetryMiddleware(max_retries=limits.model_retries)``, transient model errors only;
+    3. ``ModelRetryMiddleware(max_retries=limits.model_retries)``, transient model errors only, and
+       :class:`LeakedToolCallRetry` (a tool call that the server left as text) with the same bound;
     4. ``ModelFallbackMiddleware(*fallbacks)`` when the registry has fallbacks for the role;
     5. ``ModelCallLimitMiddleware(run_limit=limits.agent_model_calls, exit_behavior="error")``;
     6. ``ToolCallLimitMiddleware(run_limit=limits.agent_tool_calls, exit_behavior="error")``;
@@ -202,6 +204,7 @@ def agent_middleware(
             initial_delay=limits.retry_initial_delay,
         )
     )
+    out.append(LeakedToolCallRetry(max_retries=limits.model_retries))
     model_key = spec.model_role or spec.name
     fallbacks = ctx.models.fallbacks_for(model_key, max_output_tokens=limits.max_output_tokens)
     if fallbacks:
@@ -216,6 +219,55 @@ def agent_middleware(
         )
     )
     return out
+
+
+LEAKED_TOOL_CALL = re.compile(
+    r"<[|\uff5c]DSML[|\uff5c]|<[|\uff5c]tool[▁_]calls?[▁_](?:section[▁_])?begin[|\uff5c]>|<tool_call>|<function=\w"
+)
+"""Tool-call markup of open-weights chat templates that reached the text because the server did not parse it."""
+
+
+def leaked_tool_call(message: BaseMessage) -> bool:
+    """Whether ``message`` is an AI turn without tool calls whose text is an unparsed tool call."""
+    return (
+        isinstance(message, AIMessage)
+        and not message.tool_calls
+        and LEAKED_TOOL_CALL.search(message_text(message)) is not None
+    )
+
+
+class LeakedToolCallRetry(AgentMiddleware):  # type: ignore[type-arg]
+    """Asks the model again when its turn is a tool call that the server left as text.
+
+    The turn carries the model's own tool-call markup instead of a tool call; read as text it would end
+    the agent or go to the person as a question.  It is a transport failure of the turn, so it is
+    retried as a failed model call is, at most ``max_retries`` times; the last answer stands.
+    """
+
+    def __init__(self, max_retries: int) -> None:
+        super().__init__()
+        self.max_retries = max_retries
+
+    def wrap_model_call(self, request: Any, handler: Callable[[Any], Any]) -> Any:
+        response = handler(request)
+        for _ in range(self.max_retries):
+            if not _leaked(response):
+                break
+            response = handler(request)
+        return response
+
+    async def awrap_model_call(self, request: Any, handler: Callable[[Any], Awaitable[Any]]) -> Any:
+        response = await handler(request)
+        for _ in range(self.max_retries):
+            if not _leaked(response):
+                break
+            response = await handler(request)
+        return response
+
+
+def _leaked(response: Any) -> bool:
+    messages = response.result if hasattr(response, "result") else [response]
+    return any(leaked_tool_call(m) for m in messages)
 
 
 # -- running ------------------------------------------------------------------------------------

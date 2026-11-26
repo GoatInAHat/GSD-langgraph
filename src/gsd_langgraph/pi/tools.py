@@ -24,6 +24,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import json
+import keyword
 import re
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -32,7 +33,8 @@ from typing import Annotated, Any
 from langchain_core.messages import BaseMessage
 from langchain_core.tools import BaseTool, InjectedToolCallId, StructuredTool, ToolException
 from langgraph.prebuilt import InjectedState
-from pydantic import BaseModel, Field, ValidationError, create_model
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model
+from pydantic.fields import FieldInfo
 
 from gsd_langgraph.config import PiConfig
 from gsd_langgraph.pi import paths
@@ -1255,17 +1257,50 @@ def current_rows(scope: ToolScope, messages: Sequence[BaseMessage]) -> PiRows:
     return apply_ops(scope.base_rows, ops)
 
 
+_INJECTED_NAMES = frozenset({"runtime", "state", "tool_call_id"})
+"""Argument names that LangChain's tool node fills itself (``runtime`` is its ``ToolRuntime``)."""
+
+
+class _CallArgs(BaseModel):
+    model_config = ConfigDict(extra="ignore", populate_by_name=True)
+
+
+def _call_model(name: str, model: type[BaseModel]) -> tuple[type[BaseModel], dict[str, str]]:
+    """The tool's input model: ``model`` with every argument the tool node would take over renamed.
+
+    Upstream's ``runtime`` argument of ``gsd_exec`` would receive LangChain's ``ToolRuntime``, and a
+    keyword such as ``class`` is no parameter name; such a field gets a Python name with upstream's
+    name as its alias.  Returns the model and the map from Python names back to upstream's names.
+    """
+    renamed = {
+        f"{field}_": field
+        for field in model.model_fields
+        if keyword.iskeyword(field) or field in _INJECTED_NAMES
+    }
+    extra: dict[str, Any] = {
+        "state": (Annotated[Any, InjectedState], None),
+        "tool_call_id": (Annotated[str, InjectedToolCallId], ""),
+    }
+    if not renamed:
+        return create_model(f"{name}_args", __base__=model, **extra), {}
+    back = {upstream: python for python, upstream in renamed.items()}
+    fields: dict[str, Any] = {
+        back.get(field, field): (
+            info.annotation,
+            FieldInfo.merge_field_infos(info, Field(alias=field)) if field in back else info,
+        )
+        for field, info in model.model_fields.items()
+    }
+    return create_model(f"{name}_args", __base__=_CallArgs, **fields, **extra), renamed
+
+
 def _make(
     name: str, model: type[BaseModel], handler: Handler, description: str, scope: ToolScope
 ) -> BaseTool:
-    injected = create_model(
-        f"{name}_args",
-        __base__=model,
-        state=(Annotated[Any, InjectedState], None),
-        tool_call_id=(Annotated[str, InjectedToolCallId], ""),
-    )
+    injected, renamed = _call_model(name, model)
 
     async def run(state: Any = None, tool_call_id: str = "", **kwargs: Any) -> tuple[str, dict[str, Any]]:
+        kwargs = {renamed.get(key, key): value for key, value in kwargs.items()}
         messages = list((state or {}).get("messages", [])) if isinstance(state, Mapping) else []
         rows = current_rows(scope, messages)
         try:

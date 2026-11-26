@@ -386,3 +386,38 @@ def test_the_model_sees_every_field_of_upstreams_schema_under_its_name() -> None
         schema = SCHEMAS[tool.name]
         assert set(params.get("properties", {})) == set(schema.get("properties", {})), tool.name
         assert set(params.get("required", [])) == set(schema.get("required", [])), tool.name
+
+
+async def test_upstreams_runtime_argument_reaches_gsd_exec(tmp_path) -> None:
+    from langchain_core.messages import AIMessage
+    from langgraph.graph import START, MessagesState, StateGraph
+    from langgraph.prebuilt import ToolNode
+
+    from gsd_langgraph import LocalWorkspace, PromptRegistry
+    from gsd_langgraph.config import PiConfig
+    from gsd_langgraph.pi.state import PiRows
+    from gsd_langgraph.pi.tools import ToolScope, gsd_tools
+
+    scope = ToolScope(
+        workspace=LocalWorkspace(tmp_path),
+        prompts=PromptRegistry.default(),
+        config=PiConfig(),
+        base_rows=PiRows(),
+    )
+    tools = gsd_tools(["gsd_exec", "gsd_requirement_save"], scope)
+    builder = StateGraph(MessagesState)
+    builder.add_node("tools", ToolNode(tools))
+    builder.add_edge(START, "tools")
+    calls = [
+        {"name": "gsd_exec", "args": {"purpose": "probe", "script": "echo hi", "runtime": "bash"}, "id": "1"},
+        {
+            "name": "gsd_requirement_save",
+            "args": {"class": "core-capability", "description": "d", "why": "w", "source": "spec"},
+            "id": "2",
+        },
+    ]
+    out = await builder.compile().ainvoke({"messages": [AIMessage("", tool_calls=calls)]})
+    results = {m.tool_call_id: m for m in out["messages"][1:]}
+    assert results["1"].status != "error" and "hi" in str(results["1"].content), results["1"]
+    assert results["2"].status != "error", results["2"]
+    assert results["2"].artifact["gsd_row_ops"][0]["row"]["class"] == "core-capability"
