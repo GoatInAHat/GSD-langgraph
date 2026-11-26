@@ -62,6 +62,7 @@ from gsd_langgraph.guards.middleware import GuardContext
 from gsd_langgraph.interaction import AnsweredQuestion, Question, ask
 from gsd_langgraph.models import role_name
 from gsd_langgraph.prompts.registry import RoleSpec
+from gsd_langgraph.results import describe_strategy
 from gsd_langgraph.skills import CORE_SKILL_DIRS, PI_SKILL_DIRS, build_catalog
 from gsd_langgraph.tools.catalog import select_tools
 from gsd_langgraph.tools.env import ToolEnv
@@ -115,6 +116,10 @@ class AgentLimitReached(BaseModel):
 
     limit: Literal["model_calls", "tool_calls", "timeout"]
     partial: str = ""
+
+
+class _AgentTimeout(TimeoutError):
+    """The run's own bound (``limits.node_timeout``) expired; any other ``TimeoutError`` is not a limit."""
 
 
 # -- middleware ---------------------------------------------------------------------------------
@@ -244,6 +249,30 @@ class _Prepared:
     config: dict[str, Any]
 
 
+async def project_context_block(prompts: Any, workspace: Workspace, instruction_file: str | None) -> str:
+    """The project's instruction file under ``# Project Context`` (``gsd-agent-core/src/system-prompt.ts:74-81``).
+
+    The original harness loaded the project's instruction file into every agent session (Claude Code
+    its ``CLAUDE.md``, gsd-pi its context files); the carried prompts rely on it.  ``instruction_file``
+    is ``config.instruction_file``; ``""`` when it is unset or the file does not exist.
+    """
+    from gsd_langgraph.pi.literals import lit
+
+    if not instruction_file:
+        return ""
+    try:
+        if not await workspace.exists(instruction_file):
+            return ""
+        content = await workspace.read_text(instruction_file)
+    except (OSError, WorkspaceError):
+        return ""
+    return (
+        lit(prompts, "context.project_heading")
+        + lit(prompts, "context.project_lead")
+        + lit(prompts, "context.project_file", instruction_file, content)
+    )
+
+
 async def _prepare(
     spec: AgentSpec,
     runtime: Runtime[GSDContext],
@@ -255,11 +284,15 @@ async def _prepare(
     stage: str | None,
     phase: str | None,
     system_prompt: str | None,
+    catalog: Any = None,
+    compact: bool | None = None,
+    name: str | None = None,
 ) -> _Prepared:
     ctx = runtime.context
     ws = workspace or ctx.workspace
     config = await ctx.gsd_config()
-    compact = await ctx.compact()
+    if compact is None:
+        compact = await ctx.compact()
     language = await ctx.response_language()
     if system_prompt is not None and spec.role not in ctx.prompts:
         # A child with an explicit system prompt and no role file (the harness's built-in general-purpose
@@ -279,15 +312,22 @@ async def _prepare(
         )
     )
     is_pi = spec.role.startswith("pi/")
-    catalog = await build_catalog(
-        ws,
-        sources=ctx.skills,
-        prompts=ctx.prompts,
-        config=config,
-        dirs=PI_SKILL_DIRS if is_pi else CORE_SKILL_DIRS,
-        agent_type=role.name,
-        include_package=is_pi,
-    )
+    if not is_pi:
+        # The original harness loaded the project's instruction file into every session of the core edition.
+        prompt = (prompt or "").rstrip("\n") + await project_context_block(
+            ctx.prompts, ws, config.instruction_file
+        )
+        prompt = prompt if prompt.strip() else ""
+    if catalog is None:
+        catalog = await build_catalog(
+            ws,
+            sources=ctx.skills,
+            prompts=ctx.prompts,
+            config=config,
+            dirs=PI_SKILL_DIRS if is_pi else CORE_SKILL_DIRS,
+            agent_type=role.name,
+            include_package=is_pi,
+        )
     env = ToolEnv(
         runtime=runtime, workspace=ws, role=spec.role, compact=compact, skills=catalog, state=state or {}
     )
@@ -309,19 +349,22 @@ async def _prepare(
         ctx,
         guard_context=GuardContext(workspace=ws, config=config, prompts=ctx.prompts, role=spec.role),
     )
-    response_format = ToolStrategy(spec.result) if spec.result is not None else None
+    response_format = (
+        describe_strategy(ToolStrategy(spec.result), ctx.prompts) if spec.result is not None else None
+    )
+    label = name or spec.name
     agent = create_agent(
         model,
         tools,
         system_prompt=prompt or None,  # an explicit empty prompt sends no system message
         response_format=response_format,
         middleware=middleware,
-        name=spec.name,
+        name=label.replace(":", "_"),
     )
     run_config: dict[str, Any] = {
-        "run_name": f"gsd:{spec.name}",
-        "tags": ["gsd", spec.name],
-        "metadata": {"gsd_role": spec.name, "gsd_stage": stage or "", "gsd_phase": phase or ""},
+        "run_name": f"gsd:{label}",
+        "tags": ["gsd", label],
+        "metadata": {"gsd_role": label, "gsd_stage": stage or "", "gsd_phase": phase or ""},
     }
     return _Prepared(agent, run_config)
 
@@ -331,19 +374,88 @@ def _limit_from(error: BaseException) -> AgentLimitReached | None:
         return AgentLimitReached(limit="model_calls")
     if isinstance(error, ToolCallLimitExceededError):
         return AgentLimitReached(limit="tool_calls")
-    if isinstance(error, NodeTimeoutError | TimeoutError):
+    if isinstance(error, NodeTimeoutError | _AgentTimeout):
         return AgentLimitReached(limit="timeout")
     return None
 
 
+_LIMITS = (ModelCallLimitExceededError, ToolCallLimitExceededError, _AgentTimeout)
+
+
 async def _invoke(prepared: _Prepared, messages: list[AnyMessage], timeout: float | None) -> dict[str, Any]:
+    """Invoke the agent; when ``timeout`` is set and it expires, raise :class:`_AgentTimeout`.
+
+    A ``TimeoutError`` raised by a tool or by the model transport (after the retries of the middleware)
+    is not the run's bound and propagates unchanged, to the node's retry policy or the caller.
+    """
     call = prepared.agent.ainvoke({"messages": messages}, prepared.config)
     if timeout is None:
         result: dict[str, Any] = await call
         return result
-    async with asyncio.timeout(timeout):
-        result = await call
+    try:
+        async with asyncio.timeout(timeout) as bound:
+            result = await call
+    except TimeoutError as error:
+        if bound.expired():
+            raise _AgentTimeout(f"agent run exceeded limits.node_timeout ({timeout}s)") from error
+        raise
     return result
+
+
+@dataclass(frozen=True)
+class AgentRun:
+    """The outcome of :func:`invoke_agent`: the final messages, the structured response, or the limit that ended it."""
+
+    messages: list[BaseMessage]
+    structured: Any = None
+    limit: AgentLimitReached | None = None
+
+
+async def invoke_agent(
+    spec: AgentSpec,
+    task: str,
+    runtime: Runtime[GSDContext],
+    *,
+    workspace: Workspace | None = None,
+    contributions: Sequence[str] = (),
+    extra_tools: Sequence[BaseTool] = (),
+    state: Mapping[str, Any] | None = None,
+    stage: str | None = None,
+    phase: str | None = None,
+    system_prompt: str | None = None,
+    catalog: Any = None,
+    compact: bool | None = None,
+    name: str | None = None,
+) -> AgentRun:
+    """Run ``spec`` on ``task`` in a fresh context; the one preparation every agent of the package shares.
+
+    ``catalog`` replaces the skills catalogue the role would get, ``compact`` the configured compact
+    setting, and ``name`` the label of the run (its run name, tags and agent name).  A call limit or
+    ``limits.node_timeout`` ends the run with ``limit`` set; any other error propagates.
+    """
+    prepared = await _prepare(
+        spec,
+        runtime,
+        workspace=workspace,
+        contributions=contributions,
+        extra_tools=extra_tools,
+        state=state,
+        stage=stage,
+        phase=phase,
+        system_prompt=system_prompt,
+        catalog=catalog,
+        compact=compact,
+        name=name,
+    )
+    try:
+        out = await _invoke(prepared, [HumanMessage(content=task)], runtime.context.limits.node_timeout)
+    except GraphBubbleUp:
+        raise
+    except _LIMITS as error:
+        limit = _limit_from(error)
+        assert limit is not None
+        return AgentRun([], None, limit)
+    return AgentRun(list(out.get("messages", [])), out.get("structured_response"))
 
 
 async def run_agent(
@@ -365,8 +477,9 @@ async def run_agent(
     :class:`AgentReply` with the final text when it ended without one (or has no result model);
     an :class:`AgentLimitReached` when a call limit or ``limits.node_timeout`` ended it.
     """
-    prepared = await _prepare(
+    run = await invoke_agent(
         spec,
+        task,
         runtime,
         workspace=workspace,
         contributions=contributions,
@@ -376,18 +489,11 @@ async def run_agent(
         phase=phase,
         system_prompt=system_prompt,
     )
-    try:
-        out = await _invoke(prepared, [HumanMessage(content=task)], runtime.context.limits.node_timeout)
-    except GraphBubbleUp:
-        raise
-    except (ModelCallLimitExceededError, ToolCallLimitExceededError, TimeoutError) as error:
-        limit = _limit_from(error)
-        assert limit is not None
-        return limit
-    structured = out.get("structured_response")
-    if structured is not None and isinstance(structured, BaseModel):
-        return structured
-    return AgentReply(text=last_ai_text(out.get("messages", [])))
+    if run.limit is not None:
+        return run.limit
+    if isinstance(run.structured, BaseModel):
+        return run.structured
+    return AgentReply(text=last_ai_text(run.messages))
 
 
 # -- agent nodes --------------------------------------------------------------------------------
@@ -549,7 +655,7 @@ def conversation_graph(
             out = await _invoke(prepared, history, runtime.context.limits.node_timeout)
         except GraphBubbleUp:
             raise
-        except (ModelCallLimitExceededError, ToolCallLimitExceededError, TimeoutError) as error:
+        except _LIMITS as error:
             limit = _limit_from(error)
             return {
                 "messages": new_task,
@@ -644,6 +750,7 @@ def conversation_graph(
 
 __all__ = [
     "AgentLimitReached",
+    "AgentRun",
     "AgentReply",
     "AgentResult",
     "AgentSpec",
@@ -654,9 +761,11 @@ __all__ = [
     "add_agent_node",
     "agent_middleware",
     "conversation_graph",
+    "invoke_agent",
     "last_ai_text",
     "limit_error_handler",
     "message_text",
+    "project_context_block",
     "run_agent",
     "transient_model_error",
     "transient_tool_error",

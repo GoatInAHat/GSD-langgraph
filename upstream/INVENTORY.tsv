@@ -940,6 +940,7 @@ gsd-core	src/worktree-base-ref.cts	code	52141	1013	ff9a3cadbfcff3605ae9f506a14e3
 gsd-core	src/worktree-safety.cts	code	138648	3048	968b6ecba9c1cfa0178ba4cd23310a5b10ae7804c1f439d005d1c060e2bbbb03
 gsd-core	src/write-set.cts	code	2512	55	8c5565f62964e29574811711e939d06f353f9bcf124cc11867f1e34e8731b2fb
 gsd-pi	LICENSE	licence	1065	21	3a160aec61eeb28e75e8017346ee190db07986a09c4bd72555cc706f1d99e27e
+gsd-pi	packages/gsd-agent-core/src/system-prompt.ts	code	6395	200	03ba8b8f49c58edfb89f509d04189a854025be33985b79c81c716d081b77820b
 gsd-pi	packages/pi-coding-agent/src/core/skills.ts	code	16639	571	8f17ae245ae9857494be7c9729d9f48c1fdc5f4b048d2b9684d977c32f52448a
 gsd-pi	packages/pi-coding-agent/src/core/tools/bash.ts	code	20006	540	faedc411d1f1934af3e10898ac1650f5b8446cc20fa0a29a25d861266614c1cb
 gsd-pi	packages/pi-coding-agent/src/core/tools/edit.ts	code	16545	467	9e214738b1fc7b74a2b769fc1b3fcac2f30f038d7ccb979b49d4e96b24798965
@@ -963,10 +964,21 @@ gsd-pi	src/resources/agents/tester.md	pi-agents	1763	50	90cab4f309d36f7c9198893a
 gsd-pi	src/resources/agents/typescript-pro.md	pi-agents	3305	61	200ca79b08dd2f4c4e7363bfccbf3f09ec4371c5d6d8c08adc9c16dde31889f6
 gsd-pi	src/resources/agents/worker.md	pi-agents	1196	31	5f397378b86a9c4a63b119da8e374d506a7974883b788dd6303b07bf8d9567dd
 gsd-pi	src/resources/extensions/ask-user-questions.ts	code	20672	496	610028791a48e4c3bbf9c1730825bfff9e3b93aecde45dee427fc3c8175a2a31
+gsd-pi	src/resources/extensions/gsd/auto-post-unit.ts	code	139009	3207	2de9fd0f01d7cc7a8b6261545f5cbfe8c4e44c7986182d1de62aef95f8a63532
+gsd-pi	src/resources/extensions/gsd/auto-prompts.ts	code	200481	4601	bccfcda4ba27ec5650e16accdc650fe31845d187d16e7f9ee80ed50e9fe5f995
+gsd-pi	src/resources/extensions/gsd/auto/unit-phase.ts	code	51984	1174	cc903a670718b25235e3ee7ac288e68ed85db59603a6ab087dc08c4fd872eb96
 gsd-pi	src/resources/extensions/gsd/bootstrap/db-tools.ts	code	148728	3996	f9751fb52734f5184c8c3ae4aac5e07c3be0942bc31006a5df85d310e0c1d9f0
+gsd-pi	src/resources/extensions/gsd/bootstrap/system-context.ts	code	46504	963	830334d56fc835979391c1ae38eaed3d8deebcd425d5838c55bddd52aa4e4f1f
 gsd-pi	src/resources/extensions/gsd/commands-extract-learnings.ts	code	20225	493	76f58964c0393df08f8e80581730be63d560c71effdfe20010a87c0d546644a4
+gsd-pi	src/resources/extensions/gsd/context-budget.ts	code	11937	309	7d0a60ef251a24e05d9ef2d1990db3c43904b3b3db9843c85182d9ba58330e3b
+gsd-pi	src/resources/extensions/gsd/context-store.ts	code	32703	983	c11728e338bd04aec4ff528d5a9db8a33a1b16c51ea882a0e8105f12ff823615
+gsd-pi	src/resources/extensions/gsd/files.ts	code	25933	659	06a016f5dfd605bda257ce41b52848272b4bc43a58b5fca87979400c62592548
 gsd-pi	src/resources/extensions/gsd/gate-registry.ts	code	9737	251	a15794d58c15604df8a76b1d3542e71d689141934a4d24c5a0d71d73fd6121a3
+gsd-pi	src/resources/extensions/gsd/git-service.ts	code	64459	1678	6ef7feabe75055b4ff0c0a3a9d0491f66a7e60ffec0919dbb74e8d1d6fdb2b26
+gsd-pi	src/resources/extensions/gsd/guided-flow.ts	code	131110	3166	322bfb9bdda79fd7a7ff47b6ff22fc8ebbc8897a85f57ad4a724824ac10ea880
 gsd-pi	src/resources/extensions/gsd/guided-unit-completion.ts	code	11683	275	128003c85fc2c622f7d41f2f4fa22668cd3110457d5a7a4841e6a21e3a95f9ba
+gsd-pi	src/resources/extensions/gsd/phase-anchor.ts	code	2433	77	666f84eb7b319464faab058ede14bccd76e2e2610214737e70a84bc39e20c50e
+gsd-pi	src/resources/extensions/gsd/preferences.ts	code	51014	1285	721d75c6d1ba7804c61eae53778b07ff1e56319067a57893aeaa68f0bf5fe133
 gsd-pi	src/resources/extensions/gsd/prompt-loader.ts	code	10047	263	bfcdf39dc157e4ab51bcf0029b7a6aa400db6f64289ce9622dc72866b5b57a9a
 gsd-pi	src/resources/extensions/gsd/prompts/add-tests.md	pi-prompts	1375	36	19ffe1bd98fc90043aa00d18bc6dc32f34323a18e516bbe562dfc77de707fabf
 gsd-pi	src/resources/extensions/gsd/prompts/ai-integration-phase.md	pi-prompts	1652	28	9a17712c9f1b026179d604d1cb3c6fee3c5a74f8ca6ca43005e4ee6df1e35ce3
@@ -1054,6 +1066,8 @@ gsd-pi	src/resources/extensions/gsd/prompts/workflow-start.md	pi-prompts	2091	29
 gsd-pi	src/resources/extensions/gsd/prompts/workspace.md	pi-prompts	884	22	852125023ef6bf9aea059198df318dc1fd4b3d8fecafe8ab7236442cdac7f1a4
 gsd-pi	src/resources/extensions/gsd/prompts/workstreams.md	pi-prompts	1490	24	12f04a4bb4184089d34f2bc07caf9d68e45b48ccb223c40a1e472b7f9a5d5d27
 gsd-pi	src/resources/extensions/gsd/prompts/worktree-merge.md	pi-prompts	4762	118	25686603b1d5b95eaa912d1033a4dcd9b858922a3e3ca150c137ebce050393ba
+gsd-pi	src/resources/extensions/gsd/question-transport.ts	code	5893	162	3c4f50f0a57e549c6f731869a39c71bfbc382865d579a7f02474c575347bd189
+gsd-pi	src/resources/extensions/gsd/reopen-reason.ts	code	2095	39	95e20ce5a6649b987b155eba45d5580471cf69886573ddb0ca80ff69e59184b1
 gsd-pi	src/resources/extensions/gsd/skill-activation.ts	code	14827	356	6250ae0c573ffffacb56597b0f641673f2f6d00e7c319935eb96d5db30022f0f
 gsd-pi	src/resources/extensions/gsd/skill-discovery.ts	code	7994	240	3f44bdfa47bb39120f427a4ee061de2c7e17156658396e68fac5a641f4a1aff3
 gsd-pi	src/resources/extensions/gsd/skill-manifest.ts	code	5686	188	09265373bb5e4db9322847a6888cad5e26f0bb3a3aa3eef796bc7758793e02a1
@@ -1061,6 +1075,7 @@ gsd-pi	src/resources/extensions/gsd/skills/gsd-headless/SKILL.md	pi-other	9307	2
 gsd-pi	src/resources/extensions/gsd/skills/gsd-headless/references/answer-injection.md	pi-other	2888	87	b8b275392fc8526776ce3223914c148ad93ff9f3486956c87d67680b3d11e796
 gsd-pi	src/resources/extensions/gsd/skills/gsd-headless/references/commands.md	pi-other	6365	119	8b5a1b2f8e8c09b08f69c1bd1d64543ab6f9923d877a9f0c065005c6adfe325a
 gsd-pi	src/resources/extensions/gsd/skills/gsd-headless/references/multi-session.md	pi-other	4983	165	6cbbf96d21f92350bbf26fc96cd912297421727b7ccf55620feff486ba85009a
+gsd-pi	src/resources/extensions/gsd/structured-data-formatter.ts	code	4742	146	a59cae8fcca667161dee253870fa6138c75f84bfe8230988413cb9c7c564e6dd
 gsd-pi	src/resources/extensions/gsd/templates/PREFERENCES.md	pi-templates	2182	115	71356bf3bc61a352f16654348fd072ff0654dcb7566f5bb19535180bae27ca6e
 gsd-pi	src/resources/extensions/gsd/templates/context.md	pi-templates	2615	109	e7d855787cd46c00bc6cc70eef6e259868536537782611d164de7aee0677221b
 gsd-pi	src/resources/extensions/gsd/templates/decisions.md	pi-templates	347	8	3e66834a1780fcc61707ccda2ae798769590424dcec614a33b332c69303ede5f
@@ -1107,6 +1122,10 @@ gsd-pi	src/resources/extensions/gsd/tools/save-gate-result-args.ts	code	3907	102
 gsd-pi	src/resources/extensions/gsd/tools/skip-slice.ts	code	4700	131	495b5de333812b5ea38b33bd9451862c3a4dc707ff56025fc764ef42d55f9f23
 gsd-pi	src/resources/extensions/gsd/tools/validate-milestone.ts	code	21855	552	39bce619805d87b5ff4854a8deff6642fbe711396b2912ab026549ae28580bcd
 gsd-pi	src/resources/extensions/gsd/tools/workflow-tool-executors.ts	code	125977	3067	c24329941e2e5dbc4636817bd733c09a94f29c288c2e4f29551ed0e5167960d4
+gsd-pi	src/resources/extensions/gsd/unit-context-composer.ts	code	30896	616	8a298933a9eff15e7535a0aee71b177fd323c19b051c23acf42bba37365a84ca
+gsd-pi	src/resources/extensions/gsd/vision-ask.ts	code	960	28	d1d75734f32fea66b5c0f8b756a28434659474384920bce3035fb994baaed8af
+gsd-pi	src/resources/extensions/gsd/work-checkpoint.ts	code	12590	319	3aa48a0300f5e4a09519569d6337bc4d1e407fa34f951e4729609f04bf2fe79a
+gsd-pi	src/resources/extensions/gsd/workflow-protocol.ts	code	6191	160	0cd307eb7750ea6d2fe3926166c5939bf8b4569986fce6362367b8cab2a65e05
 gsd-pi	src/resources/extensions/gsd/workflow-templates/accessibility-audit.md	pi-workflow-templates	2523	89	adebcd9f46ce3fed3f188181d4ba005119f6f8b6af9f824c87e155865cd710e9
 gsd-pi	src/resources/extensions/gsd/workflow-templates/api-breaking-change.md	pi-workflow-templates	4005	117	3b8afd12d49e0f6a78a87e8f0c1854b307a720b709358588ef6c92fa768195d2
 gsd-pi	src/resources/extensions/gsd/workflow-templates/bugfix.md	pi-workflow-templates	2680	88	b69bff29bba5ea0130852291fc4053227752fc7b5e07fdf8d85284bb74a6f81c

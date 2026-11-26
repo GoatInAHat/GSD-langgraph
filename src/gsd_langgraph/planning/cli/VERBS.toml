@@ -492,7 +492,7 @@ reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with
 
 [verb."project-instruction-file"]
 status = "implemented"
-reason = "answers config.instruction_file (default AGENTS.md): the port has one instruction file, not one per runtime"
+reason = "answers config.instruction_file (default CLAUDE.md): the port has one instruction file, not one per runtime"
 
 [verb."quick-batch cleanup-entry"]
 status = "orchestration-only"

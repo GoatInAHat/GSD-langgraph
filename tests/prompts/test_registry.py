@@ -86,6 +86,21 @@ def test_compact_variant_when_one_exists(registry: PromptRegistry) -> None:
     assert registry.role("core/agents/gsd-example", compact=True).body.strip() == "Compact instructions."
 
 
+def test_override_of_a_base_key_wins_over_its_compact_variant(registry: PromptRegistry) -> None:
+    mine = "---\nname: gsd-example\n---\nMine.\n"
+    changed = registry.with_override("core/agents/gsd-example", mine)
+    assert changed.text("core/agents/gsd-example") == mine
+    assert changed.text("core/agents/gsd-example", compact=True) == mine
+    assert changed.role("core/agents/gsd-example", compact=True).body.strip() == "Mine."
+    assert changed.system_prompt("core/agents/gsd-example", compact=True).strip() == "Mine."
+    both = changed.with_override("core/agents/gsd-example.compact", "---\nname: gsd-example\n---\nShort.\n")
+    assert both.role("core/agents/gsd-example", compact=True).body.strip() == "Short."
+    assert both.role("core/agents/gsd-example").body.strip() == "Mine."
+    only_compact = registry.with_override("core/references/foo.compact", "C\n")
+    assert only_compact.text("core/references/foo", compact=True) == "C\n"
+    assert only_compact.text("core/references/foo") == "FOO REFERENCE\n"
+
+
 def test_role_frontmatter(registry: PromptRegistry) -> None:
     role = registry.role("core/agents/gsd-example")
     assert role.name == "gsd-example"

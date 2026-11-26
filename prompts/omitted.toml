@@ -24,12 +24,6 @@ reason = "the twelve loop points and their steps; ported as LoopPoint and LOOP_H
 module = "gsd_langgraph.hooks"
 
 [[omit]]
-path = "gsd-pi/src/resources/extensions/gsd/prompt-loader.ts"
-code = "C"
-reason = "the strict placeholder check and literal substitution; ported as the renderer"
-module = "gsd_langgraph.prompts.render"
-
-[[omit]]
 path = "gsd-pi/src/resources/extensions/gsd/skill-discovery.ts"
 code = "C"
 reason = "project skill directories and SKILL.md frontmatter; ported as skill discovery"

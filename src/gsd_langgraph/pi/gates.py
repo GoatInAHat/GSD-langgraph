@@ -141,82 +141,102 @@ def seed_task_gates(rows: PiRows, mid: str, sid: str, tid: str) -> list[RowOp]:
     return ops
 
 
-def section_mode_guidance(guidance: str) -> str:
+def section_mode_guidance(guidance: str, prompts: PromptRegistry | None = None) -> str:
     """``sectionModeGuidance`` (``auto-prompts.ts:4336``): verdict wording rephrased as section outcomes."""
+    from gsd_langgraph.pi.literals import lit
+
+    registry = prompts or PromptRegistry.default()
 
     def repl(match: re.Match[str]) -> str:
         verdict = match.group(1)
-        return "Leave the section empty" if verdict == "omitted" else f"Record a `{verdict}`"
+        if verdict == "omitted":
+            return lit(registry, "gates.section_empty")
+        return lit(registry, "gates.section_record", verdict)
 
     return re.sub(r"Return verdict '([^']+)'", repl, guidance)
 
 
-# auto-prompts.ts:4353-4386 (renderGatesToCloseBlock), upstream code strings.
-_GATES_TO_CLOSE_INTRO = (
-    "These quality gates are still pending for this unit. You MUST address every one before calling the "
-    "closing tool — the handler closes the DB row based on whether the corresponding artifact section is present."
-)
-_GATES_TO_CLOSE_NO_TOOL = (
-    "**Do NOT call `gsd_save_gate_result` (or any gate-result tool) for these gates** — that tool belongs to "
-    "a different phase and the call will be blocked. You close each gate purely by writing its named section: "
-    "a populated section records `pass`, an empty section records `omitted`, and the completion handler persists "
-    'the verdict for you. Treat any "return verdict" wording in the guidance below as describing that section '
-    "outcome, not as an instruction to call a tool."
-)
-
-
 def render_gates_to_close(
-    definitions: Sequence[GateDefinition], pending: set[str], *, allow_omit: bool
+    definitions: Sequence[GateDefinition],
+    pending: set[str],
+    *,
+    allow_omit: bool,
+    prompts: PromptRegistry | None = None,
 ) -> str:
-    """The ``## Gates to Close`` block of an owner unit, or ``""`` when nothing is pending."""
+    """The ``## Gates to Close`` block of an owner unit (``renderGatesToCloseBlock``), or ``""`` when nothing is pending."""
+    from gsd_langgraph.pi.literals import lit
+
+    registry = prompts or PromptRegistry.default()
     applicable = [g for g in definitions if g.id in pending]
     if not applicable:
         return ""
-    lines = ["## Gates to Close", "", _GATES_TO_CLOSE_INTRO, "", _GATES_TO_CLOSE_NO_TOOL, ""]
+    lines = [
+        lit(registry, "gates.heading"),
+        "",
+        lit(registry, "gates.intro"),
+        "",
+        lit(registry, "gates.no_tool"),
+        "",
+    ]
     for gate in applicable:
-        lines += [f"### {gate.id} — {gate.prompt_section}", "", f"**Question:** {gate.question}", ""]
-        lines.append(section_mode_guidance(gate.guidance))
+        lines += [
+            lit(registry, "gates.gate", gate.id, gate.prompt_section),
+            "",
+            lit(registry, "gates.question", gate.question),
+            "",
+        ]
+        lines.append(section_mode_guidance(gate.guidance, registry))
         if allow_omit:
-            lines += [
-                "",
-                f"If this gate genuinely does not apply to this unit, leave the **{gate.prompt_section}** section "
-                "empty and the handler will record it as `omitted`. Otherwise, fill the section with concrete evidence.",
-            ]
+            lines += ["", lit(registry, "gates.omit", gate.prompt_section)]
         lines.append("")
     return "\n".join(lines).rstrip()
 
 
 def gate_child_prompt(
-    gate: GateDefinition, mid: str, sid: str, slice_title: str, base: str, plan: str
+    gate: GateDefinition,
+    mid: str,
+    sid: str,
+    slice_title: str,
+    base: str,
+    plan: str,
+    prompts: PromptRegistry | None = None,
 ) -> str:
-    """The prompt of one gate's ``tester`` child (``buildGateEvaluatePrompt``, ``auto-prompts.ts:4461-4489``)."""
+    """The prompt of one gate's ``tester`` child (``buildGateEvaluatePrompt``, ``auto-prompts.ts:4461-4486``).
+
+    Upstream's first line, the nested Context Mode line, is empty unless Context Mode is enabled, which
+    the port does not carry (docs/ADAPTATIONS.md); the blank line that follows it is kept.
+    """
+    from gsd_langgraph.pi.literals import lit
+
+    registry = prompts or PromptRegistry.default()
     return "\n".join(
         [
-            f"You are evaluating quality gate **{gate.id}** for slice {sid} ({slice_title}).",
             "",
-            f"**Working directory:** `{base}`. All file reads, writes, and shell commands MUST operate relative "
-            "to this directory. Do NOT `cd` to any other directory.",
             "",
-            f"## Question: {gate.question}",
+            lit(registry, "gate_child.evaluating", gate.id, sid, slice_title),
+            "",
+            lit(registry, "gate_child.working_directory", base.replace("\\", "/")),
+            "",
+            lit(registry, "gate_child.question", gate.question),
             "",
             gate.guidance,
             "",
-            "## Slice Plan",
+            lit(registry, "gate_child.plan_heading"),
             "",
             plan,
             "",
-            "## Instructions",
+            lit(registry, "gate_child.instructions_heading"),
             "",
-            "Analyze the slice plan above and answer the gate question.",
-            "Call the `gsd_save_gate_result` tool with:",
-            f'- `milestoneId`: "{mid}"',
-            f'- `sliceId`: "{sid}"',
-            f'- `gateId`: "{gate.id}"',
-            '- `verdict`: "pass" (no concerns), "flag" (concerns found), or "omitted" (not applicable)',
-            "- `rationale`: one-sentence justification",
-            "- `findings`: detailed markdown findings (or empty if omitted)",
+            lit(registry, "gate_child.analyze"),
+            lit(registry, "gate_child.call"),
+            lit(registry, "gate_child.milestone", mid),
+            lit(registry, "gate_child.slice", sid),
+            lit(registry, "gate_child.gate", gate.id),
+            lit(registry, "gate_child.verdict"),
+            lit(registry, "gate_child.rationale"),
+            lit(registry, "gate_child.findings"),
         ]
-    )
+    ).lstrip("\n")
 
 
 # quality-gate-closure.ts GATE_SECTION_HEADINGS: the sections whose presence closes an owner's gate.

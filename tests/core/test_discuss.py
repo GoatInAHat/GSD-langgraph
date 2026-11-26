@@ -339,11 +339,22 @@ async def test_a_plain_turn_after_the_context_was_written_ends_the_conversation(
     assert run.output["status"] == "written" and run.interrupts == []
 
 
-# -- a missing CONTEXT.md asks, and never loops on its own --------------------------------------------------------
-async def test_missing_context_asks_retry_or_stop_and_stop_blocks(tmp_path: Path) -> None:
+# -- a missing CONTEXT.md ends the stage blocked; a retry is offered only when the caller opts in -------------
+async def test_missing_context_blocks_without_asking(tmp_path: Path) -> None:
     ws = project(tmp_path)
     ctx = make(ws, {"discuss-phase": [done()]})  # says it is done, writes nothing
-    run = await run_until_interrupt(graph(), {"phase": "1"}, ctx, {"core.discuss.no_context": "Stop"})
+    run = await run_until_interrupt(graph(), {"phase": "1"}, ctx)
+    assert run.question_ids == []
+    assert run.output["status"] == "blocked" and run.output["context_path"] is None
+    assert len(role_model(ctx, "discuss-phase").calls) == 1
+
+
+async def test_opt_in_retry_asks_retry_or_stop_and_stop_blocks(tmp_path: Path) -> None:
+    ws = project(tmp_path)
+    ctx = make(ws, {"discuss-phase": [done()]})
+    run = await run_until_interrupt(
+        graph(), {"phase": "1", "retry_on_missing_context": True}, ctx, {"core.discuss.no_context": "Stop"}
+    )
     assert run.question_ids == ["core.discuss.no_context"]
     assert run.interrupts[0]["text"] == (
         "Phase 1 (Auth) encountered an issue: Discuss for phase 1 did not produce CONTEXT.md."
@@ -352,29 +363,45 @@ async def test_missing_context_asks_retry_or_stop_and_stop_blocks(tmp_path: Path
     assert run.output["status"] == "blocked" and run.output["context_path"] is None
 
 
-async def test_retry_re_enters_the_role_once_and_a_second_failure_ends_without_asking_again(
+async def test_opt_in_retry_re_enters_the_role_once_and_a_second_failure_ends_without_asking_again(
     tmp_path: Path,
 ) -> None:
     ws = project(tmp_path)
     ctx = make(ws, {"discuss-phase": [done(), done()]})
     run = await run_until_interrupt(
-        graph(), {"phase": "1"}, ctx, {"core.discuss.no_context": "Fix and retry"}
+        graph(),
+        {"phase": "1", "retry_on_missing_context": True},
+        ctx,
+        {"core.discuss.no_context": "Fix and retry"},
     )
     assert run.question_ids == ["core.discuss.no_context"]  # asked once; the second failure does not ask
     assert run.output["status"] == "blocked"
     assert len(role_model(ctx, "discuss-phase").calls) == 2  # one pass, one retry, nothing more
 
 
-async def test_retry_that_writes_the_context_succeeds(tmp_path: Path) -> None:
+async def test_opt_in_retry_that_writes_the_context_succeeds(tmp_path: Path) -> None:
     ws = project(tmp_path)
     script = {"discuss-phase": [done(), write_file(CONTEXT, CONTEXT_TEXT), done()]}
     ctx = make(ws, script)
     run = await run_until_interrupt(
-        graph(), {"phase": "1"}, ctx, {"core.discuss.no_context": "Fix and retry"}
+        graph(),
+        {"phase": "1", "retry_on_missing_context": True},
+        ctx,
+        {"core.discuss.no_context": "Fix and retry"},
     )
     assert run.output["status"] == "written"
     assert await ws.read_text(CONTEXT) == CONTEXT_TEXT
     assert len(role_model(ctx, "discuss-phase").calls) == 3
+
+
+async def test_opt_in_retry_is_off_under_auto(tmp_path: Path) -> None:
+    ws = project(tmp_path)
+    ctx = make(ws, {"discuss-phase": [done()]})
+    run = await run_until_interrupt(
+        graph(), {"phase": "1", "flags": ["auto"], "retry_on_missing_context": True}, ctx
+    )
+    assert run.question_ids == []
+    assert run.output["status"] == "blocked"
 
 
 async def test_the_person_exiting_with_skip_is_not_a_failure(tmp_path: Path) -> None:
@@ -558,11 +585,14 @@ def test_the_questions_of_the_stage_are_carried_with_their_sources() -> None:
 
 
 def test_the_result_tools_carry_the_glue_description() -> None:
+    from gsd_langgraph.results import tool_schema
+
     models = result_models()
-    schema = models.discuss.model_json_schema()
+    registry = PromptRegistry.default()
+    schema = tool_schema(models.discuss, registry)
     assert schema["title"] == "DiscussionDone" and "CONTEXT.md" in schema["description"]
-    assert "SPEC.md" in models.spec.model_json_schema()["description"]
-    assert "ROADMAP.md" in models.mvp.model_json_schema()["description"]
+    assert "SPEC.md" in tool_schema(models.spec, registry)["description"]
+    assert "ROADMAP.md" in tool_schema(models.mvp, registry)["description"]
 
 
 # -- the spec stage ----------------------------------------------------------------------------------------------

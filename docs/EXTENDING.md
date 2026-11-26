@@ -98,10 +98,20 @@ ctx = GSDContext(models=models, workspace=LocalWorkspace("./app"), workspaces=My
 A container or a remote sandbox is another implementation of `Workspace` (and of the factory that creates one per key);
 `BackendWorkspace` adapts a Deep Agents sandbox backend.
 
+The carried prompts tell agents to run `gsd-tools` (as `gsd_run query …`, often inside `$(…)` with `2>/dev/null || echo …`).
+The shell tools serve those calls in process against the workspace, so they work in a sandbox that has no Python: a plain
+call, and every call inside a longer command whose arguments the shell would not expand, run in the package and their
+output takes their place in the command. A call whose arguments hold a shell expansion (`"${PHASE}"`) or whose input is
+piped must run in the workspace's own shell, where it needs a `gsd-tools` command on `PATH`: install the package in the
+sandbox, or the call fails with "gsd-tools is not available in this workspace". `LocalWorkspace` puts this interpreter's
+console scripts on `PATH`. The graph code itself calls `gsd-tools` only in process.
+
 ## Who owns history
 
 Agents commit as upstream tells them to: the executor commits per task and commits its summary, inside the workspace it
-was given. Planning files are committed when `commit_docs` holds (and with `planning.sub_repos`, in the sub-repository
+was given. In the gsd-pi edition the loop commits after each unit that changed files outside `.gsd/`, as upstream's
+`autoCommitUnit` does; register a `Step(replaces="pi_commit")` (at `unit:execute-task:post`, for example) to commit
+yourself instead. Planning files are committed when `commit_docs` holds (and with `planning.sub_repos`, in the sub-repository
 that owns them), through `GitWorkspace.commit`, which a workspace may implement as it likes. What reaches the base branch is
 decided by the factory's `integrate`: merge, squash, rebase, or re-commit each plan's branch with your own messages.
 
@@ -171,14 +181,16 @@ step writes and reads, and a `Contribution` adds a fragment of text to a role's 
 
 A `Step` with `replaces="<node>"` makes the stage skip that node. The step itself runs where you register it, at the
 loop point you give it, so register it at a point that the stage hosts. The nodes a caller may replace are named in the
-docstring of the stage that has them: `code_review_gate` (the verify stage, which hosts `verify:pre` just before it),
+docstring of the stage that has them: `code_review_gate` (the verify stage, which hosts `verify:post` just before it, as upstream's `verify-phase-goal.md` runs the `verify:post` dispatch and the security gate first; `verify:pre` belongs to the UAT stage),
 `review_fix` (the phase graph), `cross_ai`, `post_merge_gate` and `spot_check` (the execute stage), and the lifecycle
 nodes of the milestone stages.
 
 ```python
 from gsd_langgraph import Step
 
-hooks = hooks.register("verify:pre", Step(name="review-panel", run=run_my_panel, replaces="code_review_gate"))
+hooks = hooks.register(
+    "verify:post", Step(name="review-panel", run=run_my_panel, replaces="code_review_gate")
+)
 ```
 
 To replace a whole stage, pass a compiled graph with the stage's input and output schema in the factory's `overrides`:

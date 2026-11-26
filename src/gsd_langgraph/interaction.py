@@ -11,9 +11,19 @@ order:
    of the call, with the answers the rules and the policy gave included as ``proposed``.
 
 The resume value must answer every question (a harness copies the proposed ones) and is
-validated into :class:`Answer` objects.  On replay after a resume the node or tool re-executes,
-the rules and the policy are consulted again, and ``interrupt`` returns the resume value, which
-is authoritative: an answer the policy might give differently the second time is never used.
+validated into :class:`Answer` objects.  On replay after a resume the node or tool re-executes
+and ``interrupt`` returns the resume value, which is authoritative.  The policy is not consulted
+twice for one interrupt: before interrupting, the answers it gave are kept in the run's store
+(``runtime.store``, namespace ``("gsd_langgraph", "policy_answers", <thread id>)``, keyed by the
+task's checkpoint namespace and the question ids), read back on the replay in place of a second
+call, and deleted once the resume value is read.  Without a store the policy is consulted again on
+the replay (its answers are then discarded for the resume value), so a policy used without a store
+must be cheap and give the same answers.
+
+The ids of the questions a stage asks are upstream's (``prompts/data/*/questions/*.toml`` lists
+them with their sources; :meth:`gsd_langgraph.prompts.PromptRegistry.questions` returns them); a
+question an agent asks through its ask tool has the id ``"<role>.tool.<hash>"`` and a conversational
+turn ``"<role>.conversation"``.
 
 Interrupt payload: a single question is sent as its own payload (``Question.payload()`` plus
 ``proposed``); several are sent as ``{"questions": [payload, ...]}``.  Resume with an answer
@@ -295,7 +305,11 @@ async def ask_many(
                 answers[i] = replace(found, by="rule")
                 break
     policy: AnswerPolicy | None = getattr(context, "policy", None)
-    if policy is not None:
+    store, slot = _policy_slot(runtime, questions)
+    cached = await _read_slot(store, slot) if policy is not None else None
+    if cached is not None:
+        answers = [a if a is not None else c for a, c in zip(answers, cached, strict=True)]
+    elif policy is not None:
         for i, q in enumerate(questions):
             if answers[i] is None:
                 found = await policy.answer(q, state=state, workspace=context.workspace)
@@ -305,8 +319,59 @@ async def ask_many(
                     )
     if all(a is not None for a in answers):
         return [a for a in answers if a is not None]
+    if policy is not None and cached is None:
+        await _write_slot(store, slot, answers)
     value = interrupt(interrupt_payload(questions, answers))
+    if policy is not None:
+        await _delete_slot(store, slot)
     return read_resume(questions, value)
+
+
+_POLICY_NAMESPACE = ("gsd_langgraph", "policy_answers")
+
+
+def _policy_slot(
+    runtime: Any, questions: Sequence[Question]
+) -> tuple[Any, tuple[tuple[str, ...], str] | None]:
+    """The run's store and the key under which the policy's answers for this interrupt are kept."""
+    import hashlib
+
+    store = getattr(runtime, "store", None)
+    if store is None:
+        return None, None
+    try:
+        from langgraph.config import get_config
+
+        configurable = get_config().get("configurable", {})
+    except RuntimeError:
+        return None, None
+    thread = configurable.get("thread_id")
+    if thread is None:
+        return None, None
+    task = str(configurable.get("checkpoint_ns", ""))
+    key = hashlib.sha256("\0".join([task, *(q.id for q in questions)]).encode()).hexdigest()
+    return store, ((*_POLICY_NAMESPACE, str(thread)), key)
+
+
+async def _read_slot(store: Any, slot: tuple[tuple[str, ...], str] | None) -> list[Answer | None] | None:
+    if store is None or slot is None:
+        return None
+    item = await store.aget(*slot)
+    if item is None:
+        return None
+    return [None if a is None else _coerce(a) for a in item.value.get("answers", [])]
+
+
+async def _write_slot(
+    store: Any, slot: tuple[tuple[str, ...], str] | None, answers: Sequence[Answer | None]
+) -> None:
+    if store is not None and slot is not None:
+        await store.aput(*slot, {"answers": [None if a is None else a.to_dict() for a in answers]})
+
+
+async def _delete_slot(store: Any, slot: tuple[tuple[str, ...], str] | None) -> None:
+    if store is not None and slot is not None:
+        await store.adelete(*slot)
 
 
 async def ask(

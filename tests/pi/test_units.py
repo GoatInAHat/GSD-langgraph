@@ -70,7 +70,7 @@ async def test_special_prompts_render(ws: Any, rows_with: Any, prompts: PromptRe
     assert "### MV01 — Success Criteria Checklist" in synthesis
     headless = await build_discuss_headless(inp, "Build a greeter.")
     assert "Build a greeter." in headless and "Milestone M001 ready." in headless
-    wrapped = workflow_dispatch(prompts, await build_discuss(inp, vision="a greeter"))
+    wrapped = workflow_dispatch(prompts, await build_discuss(inp))
     assert wrapped.startswith("Read the following GSD workflow protocol excerpt and execute exactly.")
     assert "## GSD Workflow Protocol Excerpt" in wrapped and "## Your Task" in wrapped
 
@@ -89,7 +89,7 @@ async def test_skill_blocks(ws: Any, rows_with: Any, prompts: PromptRegistry) ->
     prompt = await build_prompt(inp)
     assert "<skill_activation>Skill files listed below are read-only activation inputs." in prompt
     assert "Read the skill file at `~/.gsd/agent/skills/tdd/SKILL.md`" in prompt
-    system = unit_system_prompt(prompts, catalog, "plan-slice", ["gsd_plan_slice"])
+    system = await unit_system_prompt(prompts, catalog, "plan-slice", ["gsd_plan_slice"])
     assert system.startswith("## GSD - Git Ship Done")
     assert (
         "<available_skills>" in system and "<name>tdd</name>" in system and "<name>lint</name>" not in system

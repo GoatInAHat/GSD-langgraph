@@ -51,7 +51,7 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.pregel import Pregel
 from langgraph.runtime import Runtime
 from langgraph.types import RetryPolicy
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 from gsd_langgraph.agents import (
     AgentResult,
@@ -66,12 +66,14 @@ from gsd_langgraph.core.nodes import (
     agent_node,
     ask_node,
     emit,
+    lazy_graph,
     phase_number,
 )
 from gsd_langgraph.core.state import Issue, PhaseRef, StageState, merge_dicts
 from gsd_langgraph.core.verify import (
     _paths,
     add_point,
+    build_verify_graph,
     commit_paths,
     frontmatter_yaml,
     tree_of,
@@ -96,6 +98,7 @@ from gsd_langgraph.planning.verification import (
     read_verification_status,
     resolve_uat_file,
 )
+from gsd_langgraph.results import glued, tool_schema
 
 STAGE = "uat"
 WORKFLOW = "core/workflows/verify-work"
@@ -124,25 +127,12 @@ COLD_START_EXPECTED = (
 )
 
 
-@cache
-def _glue_data() -> Mapping[str, Any]:
-    from gsd_langgraph.prompts import PromptRegistry
-
-    data: Mapping[str, Any] = PromptRegistry.default().data("glue/verify")
-    return data
-
-
-def _glue_text(key: str) -> str:
-    return str(_glue_data()[key]["text"])
-
-
 def _glue(runtime: Runtime[GSDContext], key: str) -> str:
-    """Glue text from the run's own registry (a caller's override applies); the models' field descriptions use the packaged text."""
+    """Glue text from the run's own registry (a caller's override applies)."""
     return str(runtime.context.prompts.data("glue/verify")[key]["text"])
 
 
-def _described(key: str) -> ConfigDict:
-    return ConfigDict(json_schema_extra={"description": _glue_text(key)})
+_GLUE = "glue/verify"
 
 
 # -- result models ----------------------------------------------------------------------------------------
@@ -153,46 +143,50 @@ class Checkpoint(BaseModel):
     expected: str
 
 
+@glued(_GLUE, "test_list_tests")
 class TestList(BaseModel):
     """The result of the extraction step."""
 
     __test__ = False  # not a pytest class
-    model_config = _described("test_list_tests")
 
     tests: list[Checkpoint] = Field(default_factory=list)
 
 
+@glued(
+    _GLUE,
+    None,
+    kind="response_kind",
+    blocked_by="response_blocked_by",
+    severity="response_severity",
+    reason="response_reason",
+)
 class ResponseClass(BaseModel):
     """How the person's response to a test is classified (the rules of ``process-response.md``)."""
 
-    kind: Literal["pass", "skipped", "blocked", "deferred", "issue"] = Field(
-        description=_glue_text("response_kind")
-    )
-    blocked_by: str | None = Field(default=None, description=_glue_text("response_blocked_by"))
-    severity: Literal["blocker", "major", "minor", "cosmetic"] | None = Field(
-        default=None, description=_glue_text("response_severity")
-    )
-    reason: str = Field(default="", description=_glue_text("response_reason"))
+    kind: Literal["pass", "skipped", "blocked", "deferred", "issue"]
+    blocked_by: str | None = None
+    severity: Literal["blocker", "major", "minor", "cosmetic"] | None = None
+    reason: str = ""
 
 
+@glued(_GLUE, "planner_complete")
 class PlanningComplete(AgentResult):
     """The planner's return."""
 
-    model_config = _described("planner_complete")
     marker: Literal["## PLANNING COMPLETE"] = "## PLANNING COMPLETE"
 
 
+@glued(_GLUE, "planner_inconclusive")
 class PlanningInconclusive(AgentResult):
     """The planner's return."""
 
-    model_config = _described("planner_inconclusive")
     marker: Literal["## PLANNING INCONCLUSIVE"] = "## PLANNING INCONCLUSIVE"
 
 
+@glued(_GLUE, "planner_conflict")
 class RevisionConflict(AgentResult):
     """The planner's return."""
 
-    model_config = _described("planner_conflict")
     marker: Literal["## REVISION_CONFLICT"] = "## REVISION_CONFLICT"
     required_property: str = ""
     alternatives: list[str] = Field(default_factory=list)
@@ -201,18 +195,18 @@ class RevisionConflict(AgentResult):
 GapPlannerResult = PlanningComplete | PlanningInconclusive | RevisionConflict
 
 
+@glued(_GLUE, "checker_passed")
 class VerificationPassed(AgentResult):
     """The plan checker's return."""
 
-    model_config = _described("checker_passed")
     marker: Literal["## VERIFICATION PASSED"] = "## VERIFICATION PASSED"
     issues: list[Issue] = Field(default_factory=list)
 
 
+@glued(_GLUE, "checker_issues")
 class IssuesFound(AgentResult):
     """The plan checker's return."""
 
-    model_config = _described("checker_issues")
     marker: Literal["## ISSUES FOUND"] = "## ISSUES FOUND"
     issues: list[Issue] = Field(default_factory=list)
 
@@ -1189,10 +1183,11 @@ async def classify_response(state: Mapping[str, Any], runtime: Runtime[GSDContex
     )
     role = "verify-work:classify"
     model = ctx.models.for_role(role, max_output_tokens=ctx.limits.max_output_tokens)
-    chain: Any = model.with_structured_output(ResponseClass)
+    schema = tool_schema(ResponseClass, ctx.prompts)
+    chain: Any = model.with_structured_output(schema)
     fallbacks = ctx.models.fallbacks_for(role, max_output_tokens=ctx.limits.max_output_tokens)
     if fallbacks:
-        chain = chain.with_fallbacks([fb.with_structured_output(ResponseClass) for fb in fallbacks])
+        chain = chain.with_fallbacks([fb.with_structured_output(schema) for fb in fallbacks])
     result = await chain.ainvoke(
         [SystemMessage(content=system), HumanMessage(content=task)],
         {
@@ -1454,12 +1449,16 @@ def uat_precheck(
 
 
 def build_canonicalise_node(
-    verify_override: Any = None,
+    verify_override: Any = None, store: Any = None
 ) -> Callable[[Mapping[str, Any], Runtime[GSDContext]], Awaitable[dict[str, Any]]]:
-    """The completion node; ``verify_override`` replaces the verify graph that regenerates a stale report."""
+    """The completion node; ``verify_override`` replaces the verify graph that regenerates a stale report.
+
+    The default verify graph is built once, on first use, with ``store``.
+    """
+    verify_graph = lazy_graph(verify_override, lambda: build_verify_graph(store=store))
 
     async def canonicalise_report(state: Mapping[str, Any], runtime: Runtime[GSDContext]) -> dict[str, Any]:
-        return await _canonicalise(state, runtime, verify_override)
+        return await _canonicalise(state, runtime, verify_graph())
 
     return canonicalise_report
 
@@ -1550,11 +1549,8 @@ def _stop(message: str, *, keep_status: bool = False) -> dict[str, Any]:
 
 
 async def _regenerate(
-    state: Mapping[str, Any], runtime: Runtime[GSDContext], override: Any
+    state: Mapping[str, Any], runtime: Runtime[GSDContext], graph: Any
 ) -> Mapping[str, Any]:
-    from gsd_langgraph.core.verify import build_verify_graph
-
-    graph: Any = override or build_verify_graph()
     out = await graph.ainvoke({"phase": state.get("phase")}, context=runtime.context)
     return out if isinstance(out, Mapping) else {}
 
@@ -1618,14 +1614,22 @@ async def scan_artifacts(state: Mapping[str, Any], runtime: Runtime[GSDContext])
 
 # -- the gap-closure sub-flow -------------------------------------------------------------------------------
 def build_diagnose_node(
-    override: Any = None,
+    override: Any = None, store: Any = None
 ) -> Callable[[Mapping[str, Any], Runtime[GSDContext]], Awaitable[dict[str, Any]]]:
-    """The node that diagnoses root causes with no question to the person: the diagnose graph (or ``override``) run as a subgraph."""
+    """The node that diagnoses root causes with no question to the person: the diagnose graph (or ``override``) run as a subgraph.
 
-    async def diagnose_issues(state: Mapping[str, Any], runtime: Runtime[GSDContext]) -> dict[str, Any]:
+    The default diagnose graph is built once, on first use, with ``store``.
+    """
+
+    def build() -> Any:
         from gsd_langgraph.core.debug import build_diagnose_graph
 
-        graph: Any = override or build_diagnose_graph()
+        return build_diagnose_graph(store=store)
+
+    diagnose_graph = lazy_graph(override, build)
+
+    async def diagnose_issues(state: Mapping[str, Any], runtime: Runtime[GSDContext]) -> dict[str, Any]:
+        graph: Any = diagnose_graph()
         emit(
             runtime,
             "diagnosing",
@@ -2052,12 +2056,12 @@ def build_uat_graph(
     _wire_post(builder)
     add_code_node(builder, "security_enforcement", security_enforcement)
     builder.add_conditional_edges("security_enforcement", _after_post, ["canonicalise_report", "halt"])
-    add_code_node(builder, "canonicalise_report", build_canonicalise_node(ov.verify))
+    add_code_node(builder, "canonicalise_report", build_canonicalise_node(ov.verify, store))
     builder.add_conditional_edges("canonicalise_report", _after_canonical, ["scan_artifacts", "halt"])
     nodes.add_node("scan_artifacts", scan_artifacts)
     builder.add_conditional_edges("scan_artifacts", _after_scan, [END, "halt"])
     # the gap-closure sub-flow
-    add_code_node(builder, "diagnose_issues", build_diagnose_node(ov.diagnose))
+    add_code_node(builder, "diagnose_issues", build_diagnose_node(ov.diagnose, store))
     if ov.plan_gaps is not None:
         builder.add_edge("diagnose_issues", "plan_gaps_override")
         plan_gaps_node: Any = build_plan_gaps_node(ov.plan_gaps)

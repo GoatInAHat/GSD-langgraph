@@ -1,7 +1,7 @@
 """The auto loop of the gsd-pi edition (``build_auto_graph``).
 
-``init → derive → dispatch ⇒ {unit: unit_<type> → post_unit → derive, heal: heal → dispatch,
-skip: derive, stop: ask → derive | END, complete: END}``
+``init → derive → dispatch ⇒ {unit: unit_<type> → post_unit → commit_unit → derive, heal: heal →
+dispatch, skip: derive, stop: ask → derive | END, complete: END}``
 
 * ``init`` applies the input: rows of an existing project, captures and overrides a caller adds,
   and, when the project has no milestone yet, the entry discussion (``discuss-headless`` from a
@@ -17,7 +17,17 @@ skip: derive, stop: ask → derive | END, complete: END}``
   included) with re-dispatch at most 3 times; pre-execution checks after planning with at most 2
   retries through the stored-retry rule; after a task, the verification gate and the
   post-execution checks with ``verification_max_retries`` (default 2) retries; overrides resolved
-  after ``rewrite-docs``; a same-unit repeat stop.
+  after ``rewrite-docs``; a same-unit repeat stop; the phase anchor of a verified research or planning
+  unit (``unit-phase.ts:1003-1019``).
+* ``commit_unit`` ports ``autoCommitUnit`` (``auto-post-unit.ts:1300``): after a unit that changed
+  files outside ``.gsd/`` (every unit type but the lifecycle-only ones), the changes are committed
+  through :meth:`GitWorkspace.commit`, with the message ``buildTaskCommitMessage`` builds from the task
+  summary for ``execute-task`` and ``chore: auto-commit after <unit>`` for the others.  A commit a
+  hook refuses re-dispatches the task with the hook's output as its failure context, at most
+  ``MAX_GIT_COMMIT_REMEDIATION_RETRIES`` (2) times, then pauses with upstream's message; a refused
+  commit of another unit is reported on the stream and the loop goes on, as upstream's soft failure
+  does.  A caller that commits itself registers a ``Step(replaces="pi_commit")`` (at
+  ``unit:<type>:post``, for example), and the step is skipped.
 * ``ask`` turns upstream's pauses (an escalation, a required slice discussion, a blocked state, a
   unit that failed its retries) into one interrupt each, which a policy may answer.
 """
@@ -34,6 +44,7 @@ from langgraph.runtime import Runtime
 from langgraph.types import Command
 
 from gsd_langgraph.context import GSDContext
+from gsd_langgraph.core.nodes import replaceable
 from gsd_langgraph.core.state import AnsweredQuestion
 from gsd_langgraph.interaction import Option, Question, ask
 from gsd_langgraph.pi import paths
@@ -49,6 +60,7 @@ from gsd_langgraph.pi.checks import (
 )
 from gsd_langgraph.pi.derive import derive_position
 from gsd_langgraph.pi.dispatch import Dispatch, DispatchContext, Heal, Skip, Stop, dispatch
+from gsd_langgraph.pi.prompts import ANCHOR_PHASES, anchor_row
 from gsd_langgraph.pi.render import render_plan_projection, render_state, write_projection
 from gsd_langgraph.pi.state import (
     AutoInput,
@@ -328,9 +340,218 @@ async def post_unit(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any
                     "stopped_reason": f"Stopped by a capture: {stop}",
                 },
             )
+    if unit.unit_type in ANCHOR_PHASES and mid:
+        ops.append(set_meta(f"anchor/{mid}/{unit.unit_type}", anchor_row(ctx.prompts, unit)))
     if ops:
         await write_projection(ws, rows, apply_ops(rows, ops))
-    return Command(goto="derive", update={"rows": ops})
+    return Command(goto="commit_unit", update={"rows": ops})
+
+
+# auto-post-unit.ts:849 and :180
+LIFECYCLE_ONLY_UNITS = frozenset(
+    {
+        "research-milestone",
+        "discuss-milestone",
+        "discuss-slice",
+        "plan-milestone",
+        "validate-milestone",
+        "research-slice",
+        "plan-slice",
+        "refine-slice",
+        "replan-slice",
+        "complete-slice",
+        "run-uat",
+        "reassess-roadmap",
+        "rewrite-docs",
+    }
+)
+MAX_GIT_COMMIT_REMEDIATION_RETRIES = 2
+
+
+def _strip_id(title: str | None, ident: str) -> str | None:
+    """``stripKnownIdPrefix`` (``auto-post-unit.ts:391``): ``T01: Title`` → ``Title``."""
+    raw = (title or "").strip()
+    if not raw:
+        return None
+    if raw.lower().startswith(f"{ident.lower()}:"):
+        return raw[len(ident) + 1 :].strip() or None
+    return raw
+
+
+def task_commit_message(prompts: Any, rows: PiRows, mid: str, sid: str, tid: str) -> str | None:
+    """``buildTaskCommitContextForUnit`` + ``buildTaskCommitMessage`` (``git-service.ts:181``) over the rows."""
+    import re
+
+    from gsd_langgraph.pi.literals import lit
+    from gsd_langgraph.pi.prompts import parse_summary
+
+    task = rows.tasks.get(f"{mid}/{sid}/{tid}")
+    summary = parse_summary(task.full_summary_md) if task is not None and task.full_summary_md else None
+    if summary is None and task is None:
+        return None
+    milestone = rows.milestones.get(mid)
+    slice_row = rows.slices.get(f"{mid}/{sid}")
+    title = (
+        _strip_id(summary.title if summary else None, tid)
+        or _strip_id(task.title if task else None, tid)
+        or tid
+    )
+    one_liner = (summary.one_liner if summary else "") or ""
+    key_files = [
+        f
+        for f in (summary.list("key_files") if summary else [])
+        if f.strip()
+        and "{{" not in f
+        and not re.fullmatch(r"(?:\(none\)|none\.?|n/a)", f.strip(), re.IGNORECASE)
+    ] or (list(task.files) if task is not None else [])
+    description = re.sub(r"\s+", " ", re.sub(r"[\x00-\x1F\x7F]+", " ", one_liner or title)).strip()
+    description = description or lit(prompts, "commit.default_description")
+    kind = infer_commit_type(title, one_liner)
+    prefix = f"{kind}: "
+    limit = 72 - len(prefix.encode())
+    if len(description.encode()) > limit:
+        cut, size = "", 0
+        for ch in description:
+            n = len(ch.encode())
+            if size + n > limit - 3:
+                break
+            cut, size = cut + ch, size + n
+        description = cut.rstrip() + "..."
+    body: list[str] = []
+    if key_files:
+        body.append("\n".join(lit(prompts, "commit.files_item", f) for f in key_files[:8]))
+
+    def named(ident: str | None, name: str | None) -> str | None:
+        ident, name = (ident or "").strip(), (name or "").strip()
+        if not ident and not name:
+            return None
+        if not ident:
+            return name
+        if not name or name == ident:
+            return ident
+        return lit(prompts, "commit.named", ident, name)
+
+    context = [
+        lit(prompts, key, value)
+        for key, value in (
+            ("commit.milestone", named(mid, _strip_id(milestone.title if milestone else None, mid))),
+            ("commit.slice", named(sid, _strip_id(slice_row.title if slice_row else None, sid))),
+            ("commit.task", named(tid, title)),
+        )
+        if value
+    ]
+    if context:
+        body.append(lit(prompts, "commit.context", "\n".join(context)))
+    body.append(lit(prompts, "commit.task_trailer", f"{sid}/{tid}"))
+    return f"{prefix}{description}\n\n" + "\n\n".join(body)
+
+
+# git-service.ts:837-844 COMMIT_TYPE_RULES (inferCommitType, :1661): the first rule with a matching keyword wins.
+_COMMIT_TYPE_RULES: tuple[tuple[tuple[str, ...], str], ...] = (
+    (("fix", "fixed", "fixes", "bug", "patch", "hotfix", "repair", "correct"), "fix"),
+    (("refactor", "restructure", "reorganize"), "refactor"),
+    (("doc", "docs", "documentation", "readme", "changelog"), "docs"),
+    (("test", "tests", "testing", "spec", "coverage"), "test"),
+    (("perf", "performance", "optimize", "speed", "cache"), "perf"),
+    (
+        (
+            "chore",
+            "cleanup",
+            "clean up",
+            "dependencies",
+            "deps",
+            "bump",
+            "config",
+            "ci",
+            "archive",
+            "remove",
+            "delete",
+        ),
+        "chore",
+    ),
+)
+
+
+def infer_commit_type(title: str, one_liner: str = "") -> str:
+    """``inferCommitType``: a conventional-commit type from the task's title and one-liner (``feat`` by default)."""
+    import re
+
+    lower = f"{title} {one_liner}".lower()
+    for keywords, kind in _COMMIT_TYPE_RULES:
+        for keyword in keywords:
+            if (" " in keyword and keyword in lower) or re.search(rf"\b{re.escape(keyword)}\b", lower):
+                return kind
+    return "feat"
+
+
+async def _changed_paths(ws: Any) -> list[str]:
+    """Paths with changes outside ``.gsd/`` (upstream stages none of the planning projection)."""
+    result = await ws.run("git status --porcelain --untracked-files=all")
+    if result.exit_code != 0:
+        return []
+    out = []
+    for line in result.stdout.splitlines():
+        path = line[3:].strip()
+        if " -> " in path:
+            path = path.split(" -> ", 1)[1]
+        path = path.strip('"')
+        if path and not path.startswith(f"{paths.GSD}/") and path != paths.GSD:
+            out.append(path)
+    return out
+
+
+async def commit_unit(state: PiState, runtime: Runtime[GSDContext]) -> dict[str, Any]:
+    """``autoCommitUnit`` with the bounded commit-hook remediation (module docstring)."""
+    from gsd_langgraph.core.nodes import emit
+    from gsd_langgraph.pi.literals import lit
+    from gsd_langgraph.workspace.protocol import GitWorkspace, WorkspaceError
+
+    ctx = runtime.context
+    unit: UnitRequest = state["unit"]
+    rows: PiRows = state.get("rows") or PiRows()
+    ws = ctx.workspace
+    if unit.unit_type in LIFECYCLE_ONLY_UNITS or not isinstance(ws, GitWorkspace):
+        return {}
+    changed = await _changed_paths(ws)
+    if not changed:
+        return {}
+    mid, sid, tid = unit.milestone or "", unit.slice or "", unit.task or ""
+    message = None
+    if unit.unit_type == "execute-task" and tid:
+        message = task_commit_message(ctx.prompts, rows, mid, sid, tid)
+    if message is None:
+        message = lit(ctx.prompts, "commit.unit", unit.unit_type, unit.unit_id)
+    key = f"git_commit_retries:{unit.unit_id}"
+    try:
+        sha = await ws.commit(message, changed)
+    except WorkspaceError as error:
+        detail = str(error).strip().splitlines()[0] if str(error).strip() else type(error).__name__
+        emit(runtime, "commit_failed", stage="pi", message=detail, unit=unit.unit_id)
+        if unit.unit_type != "execute-task" or not tid:
+            return {}
+        attempts = rows.counters.get(key, 0) + 1
+        if attempts > MAX_GIT_COMMIT_REMEDIATION_RETRIES:
+            reason = lit(
+                ctx.prompts, "commit.exhausted", "commit", MAX_GIT_COMMIT_REMEDIATION_RETRIES, detail
+            )
+            return {
+                "rows": [add(key, -rows.counters.get(key, 0))],
+                "unit_outcome": {"stop": {"reason": reason, "question": "pi.blocked", "data": {}}},
+            }
+        ops: list[RowOp] = [
+            add(key),
+            patch("tasks", f"{mid}/{sid}/{tid}", status="pending", summary=None, full_summary_md=""),
+            set_meta(f"retry/execute-task/{mid}/{sid}", tid),
+            set_meta(f"retry/verification/{mid}/{sid}/{tid}", str(error)),
+        ]
+        await write_projection(ws, rows, apply_ops(rows, ops))
+        return {"rows": ops}
+    emit(runtime, "commit", stage="pi", message=message.split("\n", 1)[0], sha=sha, unit=unit.unit_id)
+    return {"rows": [add(key, -rows.counters[key])] if rows.counters.get(key) else []}
+
+
+def _after_commit(state: PiState) -> str:
+    return "ask" if (state.get("unit_outcome") or {}).get("stop") else "derive"
 
 
 def _escalation_question(rows: PiRows, position: Position | None, reason: str) -> tuple[Question, str | None]:
@@ -432,7 +653,10 @@ def build_auto_graph(
     builder.add_node("derive", derive, destinations=("dispatch", END, _node("triage-captures")))
     builder.add_node("dispatch", dispatch_node, destinations=("heal", "derive", "ask", END, *unit_nodes))
     builder.add_node("heal", heal, destinations=("dispatch",))
-    builder.add_node("post_unit", post_unit, destinations=("derive", "ask", END, *unit_nodes))
+    builder.add_node("post_unit", post_unit, destinations=("derive", "commit_unit", "ask", END, *unit_nodes))
+    commit_node: Any = replaceable("pi_commit", commit_unit)
+    builder.add_node("commit_unit", commit_node, retry_policy=None)
+    builder.add_conditional_edges("commit_unit", _after_commit, ["derive", "ask"])
     builder.add_node("ask", ask_node, destinations=("derive", END, _node("discuss-slice")))
     for unit_type in UNIT_TYPES:
         builder.add_node(_node(unit_type), build_unit_graph(unit_type), retry_policy=None)

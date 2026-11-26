@@ -146,13 +146,14 @@ async def test_the_sequence_runs_in_upstream_order(make_ctx: Any, workspace: Any
             overrides=VerifyOverrides(disposition=disposition),
         )
     ).output
+    # verify-phase-goal.md: verify:post (with the security gate) first, before the verifier; verify:pre
+    # belongs to verify-work.md alone and is not dispatched here.
     assert order == [
-        "verify-pre",
+        "verify-post",
         "code-review",
         "disposition",
         "execute-post-gate",
         "verifier",
-        "verify-post",
     ]
     assert dispositions == [PHASE_DIR]
     assert out["status"] == "passed"
@@ -191,7 +192,7 @@ async def test_contributions_reach_the_verifier(make_ctx: Any, workspace: Any) -
 
     model.script.append(spy)
     hooks = HookRegistry.empty().register(
-        "verify:pre", Contribution("c", "verifier", "EXTRA RULE FOR THE VERIFIER")
+        "verify:post", Contribution("c", "verifier", "EXTRA RULE FOR THE VERIFIER")
     )
     seed_project(workspace)
     ctx = real(make_ctx, {}, hooks=hooks)
@@ -224,7 +225,7 @@ async def test_review_gate_is_replaceable(make_ctx: Any, workspace: Any) -> None
     hooks = (
         HookRegistry.empty()
         .register("execute:post", Step("review", recorder(order, "code-review"), capability="code-review"))
-        .register("verify:pre", Step("panel", recorder(order, "panel"), replaces="code_review_gate"))
+        .register("verify:post", Step("panel", recorder(order, "panel"), replaces="code_review_gate"))
     )
     out = (
         await run(make_ctx, workspace, {"gsd-verifier": verifier_script(report("passed"))}, hooks=hooks)
@@ -354,7 +355,7 @@ async def test_verify_post_halting_step_blocks(make_ctx: Any, workspace: Any) ->
     assert out["blocked"].hook == "secure" and out["next_action"] == out["blocked"].message
 
 
-async def test_verify_pre_gate_blocks_before_anything_runs(make_ctx: Any, workspace: Any) -> None:
+async def test_verify_post_gate_blocks_before_anything_runs(make_ctx: Any, workspace: Any) -> None:
     order: list[str] = []
 
     async def block(hook_input: Any, runtime: Any) -> GateVerdict:
@@ -362,7 +363,7 @@ async def test_verify_pre_gate_blocks_before_anything_runs(make_ctx: Any, worksp
 
     hooks = (
         HookRegistry.empty()
-        .register("verify:pre", Gate("api", block))
+        .register("verify:post", Gate("api", block))
         .register("execute:post", Step("review", recorder(order, "code-review"), capability="code-review"))
     )
     out = (await run(make_ctx, workspace, {}, hooks=hooks)).output
@@ -498,3 +499,25 @@ def test_the_factories_are_reachable_from_core() -> None:
     assert core.build_uat_graph is build_uat_graph
     assert core.build_diagnose_graph is build_diagnose_graph
     assert core.build_debug_graph is build_debug_graph
+
+
+async def test_the_projects_instruction_file_reaches_the_agent_as_project_context(
+    make_ctx: Any, workspace: Any
+) -> None:
+    seen: list[Any] = []
+    model = ScriptedChatModel(script=[], role="gsd-verifier")
+
+    def spy(messages: list[Any]) -> Any:
+        seen.extend(messages)
+        return says("## Verification Complete")
+
+    model.script.append(spy)
+    seed_project(workspace, **{"CLAUDE.md": "Always run the linter.\n"})
+    ctx = real(make_ctx, {})
+    ctx = ctx.evolve(models=ctx.models.with_role("gsd-verifier", model))
+    await run_until_interrupt(build_verify_graph(checkpointer=InMemorySaver()), {"phase": "1"}, ctx)
+    system = next(m.content for m in seen if m.type == "system")
+    assert (
+        "# Project Context\n\nProject-specific instructions and guidelines:\n\n## CLAUDE.md\n\nAlways run the linter."
+        in system
+    )

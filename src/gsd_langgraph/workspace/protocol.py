@@ -69,7 +69,12 @@ class Workspace(Protocol):
     async def run(
         self, command: str, *, timeout: float | None = None, env: Mapping[str, str] | None = None
     ) -> CommandResult:
-        """Run a shell command with the root as working directory."""
+        """Run a shell command with the root as working directory.
+
+        The shell tools serve ``gsd-tools`` in process wherever they can (:mod:`gsd_langgraph.tools.shell`);
+        a ``gsd-tools`` call whose arguments need the shell's expansion reaches this method and needs a
+        ``gsd-tools`` command on the workspace's ``PATH`` (the package's console script).
+        """
         ...
 
 

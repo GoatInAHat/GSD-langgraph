@@ -122,6 +122,34 @@ async def test_resume_value_wins_over_a_policy_that_changes_its_mind(make_ctx: A
     assert run.output["seen"] == ["t.q1=Research first/policy", "t.q2=Vertical MVP/person"]
 
 
+async def test_with_a_store_the_policy_is_consulted_once_per_interrupt(make_ctx: Any) -> None:
+    from langgraph.store.memory import InMemoryStore
+
+    calls = {"n": 0}
+
+    def counted(question: Question, **_: Any) -> Answer | None:
+        if question.id != "t.q1":
+            return None
+        calls["n"] += 1
+        return Answer(choice="Research first")
+
+    def then(state: Mapping[str, Any], qs: list[Question], answers: list[Answer]) -> dict[str, Any]:
+        return {"seen": [f"{q.id}={a.value}/{a.by}" for q, a in zip(qs, answers, strict=True)]}
+
+    builder = StateGraph(S, context_schema=GSDContext)
+    builder.add_node("ask", ask_node(lambda s, r: [Q1, Q2], then=then))
+    builder.add_edge(START, "ask")
+    builder.add_edge("ask", END)
+    store = InMemoryStore()
+    graph = builder.compile(checkpointer=InMemorySaver(), store=store)
+    run = await run_until_interrupt(
+        graph, {}, make_ctx(policy=CallablePolicy(counted)), answers={"t.q2": "Vertical MVP"}
+    )
+    assert calls["n"] == 1  # the replay read the policy's answer from the store
+    assert run.output["seen"] == ["t.q1=Research first/policy", "t.q2=Vertical MVP/person"]
+    assert await store.asearch(("gsd_langgraph", "policy_answers")) == []  # removed once resumed
+
+
 async def test_two_parallel_interrupts_resumed_by_id(make_ctx: Any) -> None:
     class P(TypedDict, total=False):
         answers: Annotated[list[AnsweredQuestion], operator.add]

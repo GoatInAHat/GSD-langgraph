@@ -210,6 +210,23 @@ class CLIWorkspace(LocalWorkspace):
         return await super().run(command, **kw)
 
 
+@pytest.fixture(autouse=True)
+def _cli_through_the_fake(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The package runs ``gsd-tools`` in process; a :class:`CLIWorkspace` answers those calls from its canned report."""
+    import shlex
+
+    from gsd_langgraph.tools import shell
+
+    original = shell._in_process
+
+    async def in_process(argv: list[str], workspace: Any, env: Any) -> CommandResult:
+        if isinstance(workspace, CLIWorkspace):
+            return await workspace.run(shlex.join(["gsd-tools", *argv]))
+        return await original(argv, workspace, env)
+
+    monkeypatch.setattr(shell, "_in_process", in_process)
+
+
 AUDIT_OPEN = {
     "counts": {"total": 2},
     "acknowledged": {"total": 1},

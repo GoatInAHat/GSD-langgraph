@@ -23,6 +23,7 @@ from typing import Annotated, Any, Literal, TypedDict
 
 from langchain_core.messages import BaseMessage, ToolMessage
 from pydantic import BaseModel, ConfigDict, Field
+from pydantic.alias_generators import to_camel
 
 from gsd_langgraph.core.state import AnsweredQuestion, BlockedInfo, HookReport, merge_dicts, merge_lists
 
@@ -136,6 +137,55 @@ class Slice(BaseModel):
         return self.status in ("complete", "done", "skipped")
 
 
+_CAMEL = ConfigDict(extra="allow", frozen=True, populate_by_name=True, alias_generator=to_camel)
+
+
+class RecoveryCheckpoint(BaseModel):
+    """The work checkpoint a pending task recovery resumes from (``PendingTaskRecoveryContext.checkpoint``)."""
+
+    model_config = _CAMEL
+    checkpoint_id: str = ""
+    confirmed_context: str = ""
+    unresolved_summary: str = ""
+    suggested_next_action: str = ""
+    evidence_summary: str = ""
+
+
+class TaskRecovery(BaseModel):
+    """A pending recovery action of a task (``PendingTaskRecoveryContext`` of ``task-recovery-domain-operation.ts``).
+
+    Upstream's database writes it when a task attempt fails; here it is a row a caller (or a recovery
+    policy of its own) sets on the task.  ``execute-task`` and ``replan-task`` render it as the
+    ``## Durable Task Recovery`` block of ``renderTaskRecoveryDispatchContext``.  Field names are
+    accepted in upstream's camelCase too.
+    """
+
+    model_config = _CAMEL
+    action: Literal["retry", "repair", "remediate", "replan", "continue"] = "retry"
+    recovery_action_id: str = ""
+    attempt_id: str = ""
+    result_id: str = ""
+    failure_kind: str = ""
+    summary: str = ""
+    rationale: str = ""
+    checkpoint: RecoveryCheckpoint = Field(default_factory=RecoveryCheckpoint)
+    evidence: Any = Field(default_factory=dict)
+    resume_authorized: bool = False
+    replan_completed: bool = False
+
+
+class ReworkFinding(BaseModel):
+    """A blocking rework finding of a task (``getBlockingReworkFindingsForTask``); pending ones are rendered."""
+
+    model_config = _CFG
+    finding_id: str
+    severity: str = "blocking"
+    status: str = "pending"
+    description: str = ""
+    required_fix: str = ""
+    verification_commands: list[str] = Field(default_factory=list)
+
+
 class Task(BaseModel):
     """A task row of a slice."""
 
@@ -159,7 +209,8 @@ class Task(BaseModel):
     blocker_source: str = ""
     escalation: dict[str, Any] | None = None
     reopen_reason: str = ""
-    recovery: dict[str, Any] | None = None
+    recovery: TaskRecovery | None = None
+    rework_findings: list[ReworkFinding] = Field(default_factory=list)
 
     @property
     def done(self) -> bool:
@@ -192,16 +243,23 @@ class Capture(BaseModel):
     classification: str = ""
     resolution: str = ""
     rationale: str = ""
+    captured_at: str = ""
 
 
 class Override(BaseModel):
-    """An override of an earlier decision (``/gsd steer`` upstream; a caller's input here)."""
+    """An override of an earlier decision (``/gsd steer`` upstream; a caller's input here).
+
+    ``issued_at`` and ``applied_at`` are upstream's ``timestamp`` and ``appliedAt`` (the unit that
+    was running when the override was issued), rendered by ``formatOverridesSection``.
+    """
 
     model_config = _CFG
     id: str
     content: str
     milestone_id: str = ""
     resolved: bool = False
+    issued_at: str = ""
+    applied_at: str = ""
 
 
 class Checkpoint(BaseModel):
@@ -216,6 +274,7 @@ class Checkpoint(BaseModel):
     unresolved: str = ""
     evidence: str = ""
     next_action: str = ""
+    created_at: str = ""
 
 
 class ExecEvidence(BaseModel):

@@ -1,60 +1,167 @@
-"""Running one gsd-pi unit agent: ``system.md`` with the skills catalogue and tool guidelines, a fresh context.
+"""Running one gsd-pi unit agent: the unit system prompt and a fresh context.
 
-Every unit of the edition runs in a fresh session whose system prompt is ``system.md``
-(``pi/prompts/system``), followed by the ``<available_skills>`` catalogue scoped to the unit type
-and the prompt guidelines of the unit's ``gsd_*`` tools (the harness appends the guidelines of its
-active tools to a custom system prompt, ``gsd-agent-core/src/system-prompt.ts:85-93``).  The
-unit's prompt is the one human message.
+Every unit of the edition runs in a fresh session whose system prompt follows upstream's assembly
+(``bootstrap/system-context.ts:303-457`` and ``gsd-agent-core/src/system-prompt.ts:60-100``, which
+appends to a custom system prompt), in this order:
 
-:func:`run_unit_agent` builds the agent from the core's public pieces (``select_tools``,
-``agent_middleware``, ``build_catalog``) and returns the agent's final messages, because the unit
-node collects the row operations of the ``gsd_*`` tool messages from them.
+1. ``system.md`` (``pi/prompts/system``), the GSD system context;
+2. the ``GSD Skill Preferences`` block of the preferences (``renderPreferencesForSystemPrompt``),
+   when any skill preference, custom instruction or language is set;
+3. the knowledge block (``loadKnowledgeBlock``): the project's ``KNOWLEDGE.md``, capped at 12 000
+   characters;
+4. the ``<available_skills>`` catalogue scoped to the unit type, and the fragments contributed by
+   hooks into ``pi:<unit-type>``;
+5. the project context (the project's instruction file under ``# Project Context``), the current date
+   and the working directory;
+6. the prompt guidelines of the unit's ``gsd_*`` tools.
+
+Not carried, each with its reason in ``docs/ADAPTATIONS.md``: the runtime contract, the codebase map,
+the worktree block, the subagent-model block, the global ``~/.gsd`` knowledge file and the memory
+block.  A caller supplies any of them as a :class:`~gsd_langgraph.hooks.Contribution` into
+``pi:<unit-type>``.  The unit's prompt is the one human message.
+
+:func:`run_unit_agent` runs the agent through the core's :func:`~gsd_langgraph.agents.invoke_agent`
+and returns its final messages, because the unit node collects the row operations of the ``gsd_*``
+tool messages from them.
 """
 
 from __future__ import annotations
 
-import asyncio
+import datetime
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any
 
-from langchain.agents import create_agent
-from langchain.agents.middleware.model_call_limit import ModelCallLimitExceededError
-from langchain.agents.middleware.tool_call_limit import ToolCallLimitExceededError
-from langchain_core.messages import AnyMessage, BaseMessage, HumanMessage
+from langchain_core.messages import BaseMessage
 from langchain_core.tools import BaseTool
-from langgraph.errors import GraphBubbleUp
 from langgraph.runtime import Runtime
 
-from gsd_langgraph.agents import AgentLimitReached, AgentSpec, agent_middleware, last_ai_text
+from gsd_langgraph.agents import (
+    AgentLimitReached,
+    AgentSpec,
+    invoke_agent,
+    last_ai_text,
+    project_context_block,
+)
+from gsd_langgraph.config import PiConfig
 from gsd_langgraph.context import GSDContext
-from gsd_langgraph.guards.middleware import GuardContext
+from gsd_langgraph.pi import paths
 from gsd_langgraph.pi.args import tool_guidelines
+from gsd_langgraph.pi.literals import lit
 from gsd_langgraph.pi.skills import available_skills_block
 from gsd_langgraph.prompts.registry import PromptRegistry
 from gsd_langgraph.skills import PI_SKILL_DIRS, SkillCatalog, build_catalog
-from gsd_langgraph.tools.catalog import select_tools
-from gsd_langgraph.tools.env import ToolEnv
 from gsd_langgraph.workspace.protocol import Workspace
 
 SYSTEM_KEY = "pi/prompts/system"
 FILE_TOOLS: tuple[str, ...] = ("read", "write", "edit", "find", "grep", "ls", "bash")
+KNOWLEDGE_MAX_CHARS = 12_000  # system-context.ts:41 (DEFAULT_KNOWLEDGE_MAX_CHARS)
 
 
-def unit_system_prompt(
+def preferences_block(prompts: PromptRegistry, config: PiConfig, catalog: SkillCatalog | None = None) -> str:
+    """``renderPreferencesForSystemPrompt`` (``preferences.ts:1093``), without resolved paths.
+
+    Returns ``""`` when no skill preference, rule, custom instruction or language is set: upstream
+    loads the block only when a preferences file exists, and an empty one says nothing.
+    """
+    if not (
+        config.always_use_skills
+        or config.prefer_skills
+        or config.avoid_skills
+        or config.skill_rules
+        or config.custom_instructions
+        or config.language
+    ):
+        return ""
+    known = {s.name.strip().lower() for s in catalog.skills} if catalog is not None else None
+
+    def fmt(ref: str) -> str:
+        name = ref.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1].removesuffix(".md").lower()
+        if known is not None and name not in known:
+            return lit(prompts, "prefs.not_found", ref)
+        return ref
+
+    lines = [
+        lit(prompts, "prefs.heading"),
+        lit(prompts, "prefs.policy"),
+        lit(prompts, "prefs.load"),
+        lit(prompts, "prefs.override"),
+    ]
+    for key, skills in (
+        ("prefs.always", config.always_use_skills),
+        ("prefs.prefer", config.prefer_skills),
+        ("prefs.avoid", config.avoid_skills),
+    ):
+        if skills:
+            lines.append(lit(prompts, key))
+            lines += [lit(prompts, "prefs.item", fmt(s)) for s in skills]
+    if config.skill_rules:
+        lines.append(lit(prompts, "prefs.rules"))
+        for rule in config.skill_rules:
+            data = rule if isinstance(rule, dict) else {}
+            lines.append(lit(prompts, "prefs.when", data.get("when", "")))
+            for key, field in (
+                ("prefs.use", "use"),
+                ("prefs.rule_prefer", "prefer"),
+                ("prefs.rule_avoid", "avoid"),
+            ):
+                values = data.get(field) or []
+                if values:
+                    lines.append(lit(prompts, key, ", ".join(fmt(str(v)) for v in values)))
+    if config.custom_instructions:
+        lines.append(lit(prompts, "prefs.instructions"))
+        lines += [lit(prompts, "prefs.instruction", i) for i in config.custom_instructions]
+    if config.language:
+        safe = config.language.replace("\r", " ").replace("\n", " ")[:50]
+        lines.append(lit(prompts, "prefs.language", safe))
+    return "\n".join(lines)
+
+
+async def knowledge_block(prompts: PromptRegistry, workspace: Workspace) -> str:
+    """``loadKnowledgeBlock`` (``system-context.ts:628``) over the project's ``KNOWLEDGE.md``."""
+    rel = paths.root_file("KNOWLEDGE")
+    try:
+        content = (await workspace.read_text(rel)).strip() if await workspace.exists(rel) else ""
+    except OSError:
+        content = ""
+    if not content:
+        return ""
+    body = lit(prompts, "system.knowledge_project", rel, content)
+    if len(body) > KNOWLEDGE_MAX_CHARS:
+        suffix = lit(prompts, "system.knowledge_truncated")
+        body = body[: max(0, KNOWLEDGE_MAX_CHARS - len(suffix))].rstrip() + suffix
+    return lit(prompts, "system.knowledge_block", body)
+
+
+async def unit_system_prompt(
     prompts: PromptRegistry,
     catalog: SkillCatalog,
     unit_type: str | None,
     gsd_tool_names: Sequence[str],
     *,
     contributions: Sequence[str] = (),
+    workspace: Workspace | None = None,
+    config: PiConfig | None = None,
+    instruction_file: str | None = None,
+    working_directory: str = ".",
+    today: datetime.date | None = None,
 ) -> str:
-    """``system.md``, the scoped skills catalogue, contributions of hooks, then the tool guidelines."""
+    """The unit system prompt, in the order of the module docstring."""
     text = prompts.text(SYSTEM_KEY).strip()
+    if config is not None:
+        prefs = preferences_block(prompts, config, catalog)
+        if prefs:
+            text += "\n\n" + prefs
+    if workspace is not None:
+        text += await knowledge_block(prompts, workspace)
     text += available_skills_block(prompts, catalog, unit_type)
     for fragment in contributions:
         if fragment and fragment.strip():
             text += "\n\n" + fragment.strip()
+    if workspace is not None:
+        text += await project_context_block(prompts, workspace, instruction_file)
+    date = (today or datetime.date.today()).isoformat()
+    text += lit(prompts, "context.date", date)
+    text += lit(prompts, "context.cwd", working_directory)
     guidelines = [
         g for name in gsd_tool_names if name.startswith("gsd_") for g in _safe_guidelines(name, prompts)
     ]
@@ -111,53 +218,35 @@ async def run_unit_agent(
     ``role`` is the prompt key of the role (``pi/prompts/system`` for units, ``pi/agents/<name>``
     for subagents); ``tools`` are the upstream tool names it gets besides ``extra_tools`` (the
     ``gsd_*`` tools of the unit); ``model_role`` is the key looked up in the model registry
-    (``pi:<unit-type>``, ``pi:scout``...).
+    (``pi:<unit-type>``, ``pi:scout``...).  The run is :func:`gsd_langgraph.agents.invoke_agent`,
+    the one preparation every agent of the package shares.
     """
-    ctx = runtime.context
-    config = await ctx.gsd_config()
     spec = AgentSpec(role=role, tools=tuple(tools), model_role=model_role)
-    env = ToolEnv(
-        runtime=runtime,
-        workspace=workspace,
-        role=role,
-        compact=False,
-        skills=catalog or await unit_catalog(ctx, workspace),
-        state={},
-    )
-    selected = select_tools(tuple(tools), env, extra=extra_tools)
-    model = ctx.models.for_role(model_role, max_output_tokens=ctx.limits.max_output_tokens)
-    middleware = agent_middleware(
+    run = await invoke_agent(
         spec,
-        ctx,
-        guard_context=GuardContext(workspace=workspace, config=config, prompts=ctx.prompts, role=role),
+        task,
+        runtime,
+        workspace=workspace,
+        extra_tools=extra_tools,
+        stage=stage,
+        phase=phase,
+        system_prompt=system_prompt,
+        catalog=catalog or await unit_catalog(runtime.context, workspace),
+        compact=False,
+        name=model_role,
     )
-    agent = create_agent(
-        model, selected, system_prompt=system_prompt, middleware=middleware, name=model_role.replace(":", "_")
-    )
-    run_config: dict[str, Any] = {
-        "run_name": f"gsd:{model_role}",
-        "tags": ["gsd", model_role],
-        "metadata": {"gsd_role": model_role, "gsd_stage": stage, "gsd_phase": phase or ""},
-    }
-    messages: list[AnyMessage] = [HumanMessage(content=task)]
-    try:
-        runnable: Any = agent
-        call = runnable.ainvoke({"messages": messages}, run_config)
-        if ctx.limits.node_timeout is None:
-            out = await call
-        else:
-            async with asyncio.timeout(ctx.limits.node_timeout):
-                out = await call
-    except GraphBubbleUp:
-        raise
-    except ModelCallLimitExceededError:
-        return UnitRun([], "", AgentLimitReached(limit="model_calls"))
-    except ToolCallLimitExceededError:
-        return UnitRun([], "", AgentLimitReached(limit="tool_calls"))
-    except TimeoutError:
-        return UnitRun([], "", AgentLimitReached(limit="timeout"))
-    final: list[BaseMessage] = list(out.get("messages", []))
-    return UnitRun(final, last_ai_text(final))
+    if run.limit is not None:
+        return UnitRun([], "", run.limit)
+    return UnitRun(list(run.messages), last_ai_text(run.messages))
 
 
-__all__ = ["FILE_TOOLS", "SYSTEM_KEY", "UnitRun", "run_unit_agent", "unit_catalog", "unit_system_prompt"]
+__all__ = [
+    "FILE_TOOLS",
+    "SYSTEM_KEY",
+    "UnitRun",
+    "knowledge_block",
+    "preferences_block",
+    "run_unit_agent",
+    "unit_catalog",
+    "unit_system_prompt",
+]

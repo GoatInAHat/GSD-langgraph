@@ -709,8 +709,8 @@ target = "core/workflows/plan-phase/strings.toml"
 key = "threat_ids_rule"
 source = "gsd-core/gsd-core/workflows/plan-phase.md"
 line = 489
-parts = ["threat IDs are unique within a phase, and new registers continue after the highest in-use `T-{phase}-NN`"]
-reason = "the numbering rule section 5.55 tells the orchestrator to include in the planner spawn prompt whenever the phase already has PLAN files; code fills {phase}"
+parts = ["threat IDs are unique within a phase, and new registers continue after the highest in-use `T-{phase}-NN` — the count only reports an EXISTING collision, it cannot prevent the first one. The reserved `T-{phase}-SC` row is never listed."]
+reason = "the numbering rule section 5.55 tells the orchestrator to include in the planner spawn prompt whenever the phase already has PLAN files, carried through the reserved-row sentence, which governs the planner's numbering; code fills {phase}. The last sentence of the paragraph ('execute-phase hard-stops on a non-empty list regardless of what happened here') is not carried: it tells the orchestrator what a later stage does with init's duplicate list, which the planner neither sees nor writes"
 
 # ---------------------------------------------------------------------------------------------
 # plan-phase/detail/elaboration.md: the option and banner texts of 9a-9c, 11a, the thinking

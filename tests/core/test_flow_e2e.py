@@ -435,7 +435,7 @@ def assert_completed(out: Mapping[str, Any], root: Path) -> None:
     assert out["completed"] == ["1", "2"] and out["milestone"] == "v1.0"
     assert (root / ".planning/milestones/v1.0-ROADMAP.md").exists()
     assert (root / ".planning/MILESTONES.md").exists()
-    assert (root / "AGENTS.md").exists()  # the project instruction file of new-project
+    assert (root / "CLAUDE.md").exists()  # the project instruction file of new-project
     for number in PHASES:
         assert (root / f"src/p{number}.py").exists()
     log = git(root, "log", "--format=%s").splitlines()

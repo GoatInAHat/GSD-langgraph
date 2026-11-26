@@ -552,7 +552,7 @@ async def test_the_whole_flow_over_the_real_phase_stages_runs_a_callers_hooks_wh
         HookRegistry.empty()
         .register("plan:post", Step(name="acceptance-tests", run=after_planning))
         .register("execute:wave:post", Gate(name="reuse-check", check=after_wave))
-        .register("verify:pre", Step(name="panel", run=review_panel, replaces="code_review_gate"))
+        .register("verify:post", Step(name="panel", run=review_panel, replaces="code_review_gate"))
     )
     ctx = real_context(tmp_path, "1", "2", hooks=hooks)
     phase_overrides = PhaseOverrides(transition=kit.stage("transition", calls))
@@ -569,7 +569,7 @@ async def test_the_whole_flow_over_the_real_phase_stages_runs_a_callers_hooks_wh
     for phase in ("1", "2"):
         assert f"step plan:post {phase}" in seen
         assert f"gate execute:wave:post {phase}" in seen
-        assert f"panel verify:pre {phase}" in seen  # the caller's panel took the review gate's place
+        assert f"panel verify:post {phase}" in seen  # the caller's panel took the review gate's place
     for role, model in ctx.models.roles.items():
         assert model.remaining == 0, role
 

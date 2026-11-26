@@ -71,7 +71,6 @@ from gsd_langgraph.planning.plans import partition_by_file_overlap
 from gsd_langgraph.planning.probes import probe_phase_verify_commands
 from gsd_langgraph.planning.state import state_replace_field_with_fallback
 from gsd_langgraph.planning.verification import VerificationStatusError, read_verification_status
-from gsd_langgraph.prompts.registry import PromptRegistry
 from gsd_langgraph.workspace.protocol import GitWorkspace, Workspace
 
 if TYPE_CHECKING:
@@ -764,9 +763,9 @@ def discussion_graph() -> Any:
         watch = (state.get("contributions") or {}).get("_watch") or []
         return bool(watch) and await ctx.workspace.exists(watch[0])
 
-    result = glued_model(
-        PromptRegistry.default(), "QuickDiscussionDone", "result_quick_discussion", ("written", "skipped")
-    )
+    from gsd_langgraph.results import QuickDiscussionDone
+
+    result = QuickDiscussionDone
     spec = AgentSpec(
         role=f"{_STEPS}/discussion-phase",
         result=result,

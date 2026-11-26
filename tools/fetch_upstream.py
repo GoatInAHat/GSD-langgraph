@@ -111,6 +111,32 @@ BLOCKS: tuple[Block, ...] = (
             "src/resources/extensions/subagent/index.ts",
         ),
     ),
+    # The prompt assembly of the gsd-pi units: every builder and the helpers whose text reaches a model.
+    Block(
+        "gsd-pi",
+        "code",
+        (
+            f"{PIX}/auto-prompts.ts",
+            f"{PIX}/files.ts",
+            f"{PIX}/reopen-reason.ts",
+            f"{PIX}/work-checkpoint.ts",
+            f"{PIX}/phase-anchor.ts",
+            f"{PIX}/context-budget.ts",
+            f"{PIX}/context-store.ts",
+            f"{PIX}/structured-data-formatter.ts",
+            f"{PIX}/guided-flow.ts",
+            f"{PIX}/question-transport.ts",
+            f"{PIX}/unit-context-composer.ts",
+            f"{PIX}/workflow-protocol.ts",
+            f"{PIX}/vision-ask.ts",
+            f"{PIX}/preferences.ts",
+            f"{PIX}/bootstrap/system-context.ts",
+            f"{PIX}/auto-post-unit.ts",
+            f"{PIX}/git-service.ts",
+            f"{PIX}/auto/unit-phase.ts",
+            "packages/gsd-agent-core/src/system-prompt.ts",
+        ),
+    ),
 )
 
 

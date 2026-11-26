@@ -3,7 +3,8 @@
 # [X], {N}, [Area] and the like are upstream's own placeholders, which the asking role fills; {{name}} marks a
 # value that the graph supplies.
 #
-# One question is asked by a node of the graph: core.discuss.no_context.  The others are asked by the
+# One question is asked by a node of the graph, and only when the caller opts in with the input
+# retry_on_missing_context (never under auto or smart): core.discuss.no_context.  The others are asked by the
 # discussion, spec and MVP roles themselves through the AskUserQuestion tool, as the carried workflow tells them
 # to, and reach a policy as questions with the ids "<role>.tool.<hash>"; they are listed here with their
 # upstream wording so that a caller can recognise them and write a policy for them.

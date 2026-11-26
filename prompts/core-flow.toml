@@ -1561,7 +1561,7 @@ text = "Research before the security, UI and pattern gates; the pattern mapper o
 
 [[adaptation]]
 title = "Project instruction file"
-text = "Upstream writes the GSD workflow guidance into the file of the runtime in use (AGENTS.md for codex, opencode, kilo and kimi, .claude/CLAUDE.md for claude, GEMINI.md, .github/copilot-instructions.md). The package has no runtime and writes config.instruction_file, default AGENTS.md, or nothing when it is None."
+text = "Upstream writes the GSD workflow guidance into the file of the runtime in use (AGENTS.md for codex, opencode, kilo and kimi, .claude/CLAUDE.md for claude, GEMINI.md, .github/copilot-instructions.md). The package has no runtime and writes config.instruction_file, default CLAUDE.md (the name every carried agent definition and workflow gives the project's instruction file, which the original harness loaded into every agent session), or nothing when it is None. Every agent of the core edition gets that file in its system prompt under upstream's '# Project Context' heading (gsd-agent-core's system-prompt.ts), as the harness gave it to every session; with instruction_file set to another name (AGENTS.md, say) the agents get that file there, while the carried texts still call it CLAUDE.md."
 
 [[adaptation]]
 title = "Tool guards"

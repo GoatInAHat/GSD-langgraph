@@ -24,8 +24,12 @@ Flags (:func:`resolve_mode`).  The input is a set of flags, resolved by upstream
   given only by the phase graph and wins over ``assumptions``, as it does in the autonomous driver.
 
 A discussion is a single pass: the graph never re-enters the role of its own accord.  When CONTEXT.md is
-missing afterwards, the person is asked whether to retry or stop; one retry is allowed, and a second failure
-ends the stage as ``blocked``.  ``workflow.max_discuss_passes`` stays in the config as the unused key it is
+missing afterwards, the stage ends as ``blocked`` and asks nothing: upstream has no such question in the
+discussion, and in the autonomous driver a missing CONTEXT.md goes to the one blocker of the phase graph,
+whose retries are counted against its ceiling.  A caller that runs the stage alone and wants a retry offered
+sets ``retry_on_missing_context`` in the input: the person is then asked ``core.discuss.no_context`` (Fix
+and retry / Stop) once, and a second failure ends the stage as ``blocked``.  The switch has no effect under
+``auto`` or ``smart``, where a discussion must be single-pass.  ``workflow.max_discuss_passes`` stays in the config as the unused key it is
 upstream.
 
 The edge-completeness probe of ``spec-phase`` is the ``edge_probe`` tool (:func:`edge_probe_tool`), which
@@ -41,7 +45,7 @@ import functools
 import hashlib
 import json
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, Literal, TypedDict
@@ -51,7 +55,7 @@ from langgraph.config import get_config
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 from langgraph.types import Command
-from pydantic import BaseModel, ConfigDict, Field, create_model
+from pydantic import BaseModel, ConfigDict
 
 from gsd_langgraph.agents import AgentSpec, conversation_graph
 from gsd_langgraph.config import parse_frontmatter
@@ -325,39 +329,28 @@ async def write_minimal_context(ctx: GSDContext, facts: Mapping[str, Any]) -> st
 
 
 # -- result models: the description of the result tool is glue ----------------------------------------------
-@functools.cache
 def result_models() -> SimpleNamespace:
-    """The result models of the three roles, with the glue text as the description of each result tool.
+    """The result models of the three roles (:mod:`gsd_langgraph.results`), whose tool descriptions are glue.
 
     ``discuss``/``spec`` end with ``outcome`` ``written`` or ``exited``; ``mvp`` with ``applied`` or ``exited``.
+    The descriptions are read from the run's registry when the agent is built.
     """
-    glue = PromptRegistry.default().data("glue/discuss")
-    field_text = glue["outcome_description"]["text"]
+    from gsd_langgraph.results import DiscussionDone, MvpDone, SpecDone
 
-    def model(name: str, doc: str, outcomes: tuple[str, ...]) -> type[BaseModel]:
-        return create_model(
-            name,
-            __doc__=doc,
-            outcome=(Literal[outcomes], Field(description=field_text)),  # type: ignore[arg-type]
-        )
-
-    return SimpleNamespace(
-        discuss=model("DiscussionDone", glue["result_discuss"]["text"], ("written", "exited")),
-        spec=model("SpecDone", glue["result_spec"]["text"], ("written", "exited")),
-        mvp=model("MvpDone", glue["result_mvp"]["text"], ("applied", "exited")),
-    )
+    return SimpleNamespace(discuss=DiscussionDone, spec=SpecDone, mvp=MvpDone)
 
 
 # -- the edge_probe tool --------------------------------------------------------------------------------------
-def edge_probe_tool() -> BaseTool:
+def edge_probe_tool(prompts: PromptRegistry | None = None) -> BaseTool:
     """The ``edge_probe`` tool of the spec role: the coverage report of the requirements of a SPEC.
 
     It replaces the compiled ``edge-probe.cjs`` engine that ``spec-phase.md`` ran in shell (the port is
     :mod:`gsd_langgraph.planning.edge_probe`).  It refuses, as the workflow's guards did, an empty array, a
     requirement that still holds the ``<replace: …>`` placeholder, and (failing closed) an invalid shape or
-    bad input, with the reason as the tool's error; it returns the report as JSON.
+    bad input, with the reason as the tool's error; it returns the report as JSON.  ``prompts`` is the
+    run's registry (``GSDContext.prompts``), whose glue gives the tool's descriptions.
     """
-    glue = PromptRegistry.default().data("glue/discuss")
+    glue = (prompts or PromptRegistry.default()).data("glue/discuss")
 
     async def run(requirements: list[dict[str, Any]]) -> str:
         from langchain_core.tools import ToolException
@@ -457,9 +450,12 @@ def _conversation(
     text_overlay: bool,
     result: type[BaseModel],
     tools: Sequence[str],
-    extra: Sequence[BaseTool] = (),
+    extra: Callable[[PromptRegistry], Sequence[BaseTool]] | None = None,
 ) -> CompiledStateGraph[Any, Any, Any, Any]:
-    """The conversation loop of one session-model role; with the text overlay the role has no AskUserQuestion."""
+    """The conversation loop of one session-model role; with the text overlay the role has no AskUserQuestion.
+
+    ``extra`` builds the role's extra tools from the run's registry.
+    """
     spec = AgentSpec(
         role=workflow,
         result=result,
@@ -470,7 +466,7 @@ def _conversation(
     return conversation_graph(
         spec,
         done=_watched_done,
-        extra_tools=(lambda _state, _runtime: list(extra)) if extra else None,
+        extra_tools=(lambda _state, runtime: list(extra(runtime.context.prompts))) if extra else None,
         contributions_key="discuss",
         name=f"conversation:{workflow.rsplit('/', 1)[-1]}{':text' if text_overlay else ''}",
     )
@@ -484,6 +480,8 @@ class DiscussInput(TypedDict, total=False):
     flags: Sequence[str]
     batch_size: int | None
     skip_configured: bool
+    retry_on_missing_context: bool
+    """Opt-in: ask ``core.discuss.no_context`` once when CONTEXT.md is missing (never under auto or smart)."""
 
 
 class DiscussOutput(TypedDict, total=False):
@@ -500,6 +498,7 @@ class DiscussState(StageState, total=False):
     flags: Sequence[str]
     batch_size: int | None
     skip_configured: bool
+    retry_on_missing_context: bool
     facts: dict[str, Any]
     mode_info: DiscussMode
     conv_status: str
@@ -527,10 +526,10 @@ def build_discuss_graph(
 ) -> CompiledStateGraph[Any, Any, Any, Any]:
     """The discuss stage (``/gsd:discuss-phase``): flags in, CONTEXT.md out, in a single pass.
 
-    Input ``{phase, flags, batch_size?, skip_configured?}``; output ``{context_path, status, advance}`` with
-    ``status`` ``written``, ``skipped`` (the person chose Skip or Cancel, or ``workflow.skip_discuss`` wrote
-    the minimal context) or ``blocked`` (the phase is missing, a blocking gate blocked, or CONTEXT.md is
-    missing and the person chose to stop).  ``advance`` tells the caller to go on to plan-phase.
+    Input ``{phase, flags, batch_size?, skip_configured?, retry_on_missing_context?}``; output
+    ``{context_path, status, advance}`` with ``status`` ``written``, ``skipped`` (the person chose Skip or
+    Cancel, or ``workflow.skip_discuss`` wrote the minimal context) or ``blocked`` (the phase is missing, a
+    blocking gate blocked, or CONTEXT.md is missing; the caller's blocker decides what follows).  ``advance`` tells the caller to go on to plan-phase.
     ``skip_configured`` (or the ``smart`` flag) makes the stage honour ``workflow.skip_discuss``, as the
     autonomous driver does.  Flow: ``load`` → ``resolve_mode`` → ``discuss:pre`` → ``discuss`` (a
     conversation loop) → ``check`` → ``discuss:post`` → ``finish`` (commit and session record).
@@ -661,16 +660,21 @@ def build_discuss_graph(
             )
         if exists and "<decisions>" in await ctx.workspace.read_text(path):
             return Command(goto="checked", update={"context_path": path})
-        if state.get("retries", 0) >= 1:
-            return Command(
-                goto="blocked",
-                update={
-                    "blocked": BlockedInfo(
-                        point="discuss:post", message="Discuss did not produce CONTEXT.md after a retry."
-                    )
-                },
-            )
-        return Command(goto="no_context")
+        mode: DiscussMode = state["mode_info"]
+        may_retry = (
+            bool(state.get("retry_on_missing_context"))
+            and not mode.auto
+            and mode.kind != "smart"
+            and state.get("retries", 0) < 1
+        )
+        if may_retry:
+            return Command(goto="no_context")
+        message = (
+            "Discuss did not produce CONTEXT.md after a retry."
+            if state.get("retries", 0)
+            else f"Discuss for phase {facts['phase_number']} did not produce CONTEXT.md."
+        )
+        return Command(goto="blocked", update={"blocked": BlockedInfo(point="discuss:post", message=message)})
 
     def no_context_question(state: Mapping[str, Any], runtime: Runtime[GSDContext]) -> Question:
         facts = state["facts"]
@@ -838,7 +842,9 @@ def build_spec_graph(
     models = result_models()
     tools = _allowed_tools(_SPEC_COMMAND)
     conversations = {
-        text: _conversation(_SPEC_WORKFLOW, text, models.spec, tools, extra=[edge_probe_tool()])
+        text: _conversation(
+            _SPEC_WORKFLOW, text, models.spec, tools, extra=lambda prompts: [edge_probe_tool(prompts)]
+        )
         for text in (False, True)
     }
 

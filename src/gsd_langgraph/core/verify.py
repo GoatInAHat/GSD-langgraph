@@ -1,16 +1,22 @@
 """The verify graph: the verification sequence of a phase, in the order of ``verify-phase-goal.md``.
 
 Upstream writes the sequence once, whole and in this order (#5118), and two workflows run it: the
-``verify:pre`` hooks, the code-review gate, the ``execute:post`` gates, the gap-closure parent
-artifacts, the regression gate, the verifier and the owner's status read.  Here each is a node:
+``verify:post`` hook dispatch with the security threats-open gate (step ``verify_post_security_gate``,
+which runs before the verifier writes and fingerprints the report, so it takes no
+``--after-fingerprint`` filter), the code-review gate, the ``execute:post`` gates, the gap-closure
+parent artifacts, the regression gate, the verifier and the owner's status read.  Here each is a node:
 
-``verify_init`` -> ``verify:pre`` -> ``code_review_gate`` -> ``execute_post_gates`` ->
+``verify_init`` -> ``verify:post`` -> ``code_review_gate`` -> ``execute_post_gates`` ->
 ``close_parent_artifacts`` -> ``regression_run`` (-> ``regression_ask``) -> ``verifier`` ->
-``read_status`` -> ``verify:post`` -> END
+``read_status`` -> END
 
-* ``verify:pre`` and ``verify:post`` are the loop points of the method; a blocking gate or a
-  halting step at either ends the graph with ``blocked`` set (the security capability's step is
-  registered at ``verify:post`` by :mod:`gsd_langgraph.capabilities`).
+* ``verify:post`` runs every active hook of the point (the security capability's step, registered
+  there by :mod:`gsd_langgraph.capabilities`, among them); a blocking gate or a halting step ends
+  the graph with ``blocked`` set, before the verifier runs.  Contributions made at the point reach
+  the verifier.  ``verify:pre`` is not part of this sequence: upstream dispatches it only in
+  ``verify-work.md`` (the UAT graph of :mod:`gsd_langgraph.core.uat`).  The second dispatch of
+  ``verify:post`` with the after-fingerprint filter (``execute-phase.md`` 3d.5) belongs to the phase
+  driver (:func:`gsd_langgraph.core.flow.build_phase_graph`).
 * ``code_review_gate`` runs the step hooks of ``execute:post`` (the code-review capability's step
   among them), then records the review disposition.  It is advisory: an error is reported on the
   custom stream and never blocks.  A caller replaces it with ``Step(replaces="code_review_gate")``.
@@ -643,10 +649,9 @@ async def halt(state: Mapping[str, Any], runtime: Runtime[GSDContext]) -> dict[s
     """The exit of a stopped sequence: the status is ``blocked`` unless an earlier node set a more exact one."""
     blocked = state.get("blocked")
     update: dict[str, Any] = {}
-    passed_over = state.get("status") == "passed"  # a verify:post halt after a passing report still stops
-    if not state.get("status") or passed_over:
+    if not state.get("status"):
         update["status"] = "blocked"
-    if (passed_over or not state.get("next_action")) and isinstance(blocked, BlockedInfo):
+    if not state.get("next_action") and isinstance(blocked, BlockedInfo):
         update["next_action"] = blocked.message
     emit(
         runtime,
@@ -700,7 +705,7 @@ def build_verify_graph(
     add_code_node(builder, "verify_init", verify_init)
     add_point(
         builder,
-        "verify:pre",
+        "verify:post",
         stage="verify",
         source="verify_init",
         next_node="code_review_gate",
@@ -731,7 +736,7 @@ def build_verify_graph(
         builder.add_node("verifier", node)
     builder.add_edge("verifier", "read_status")
     add_code_node(builder, "read_status", read_status)
-    add_point(builder, "verify:post", stage="verify", source="read_status", next_node=END, paths=_paths)
+    builder.add_edge("read_status", END)
     builder.add_node("halt", halt)
     builder.add_edge(START, "verify_init")
     builder.add_edge("halt", END)

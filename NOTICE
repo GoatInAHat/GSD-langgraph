@@ -5,12 +5,28 @@ gsd-langgraph is a port of GSD to LangGraph. GSD is a method and toolset by Open
   https://github.com/open-gsd/gsd-core  (commit d668c307be153e86f63e1eb23366094a648d8854)
   https://github.com/open-gsd/gsd-pi    (commit b5fec6ed4d8cdd91defabed3d02a03959d15c484)
 
-The prompts, agent definitions, references, templates and capability manifests under
-src/gsd_langgraph/prompts/data/ are adapted from those repositories. Every change to the
-upstream text is declared, with its reason, in prompts/*.toml; the upstream files are kept
-unchanged under upstream/. The orchestration code is a rewrite and contains no upstream code.
+Two kinds of material in this package are derived from those repositories and carry Open
+GSD's copyright and the licence below:
 
-GSD is distributed under the following licence, which applies to the adapted material:
+* the prompts, agent definitions, references, templates, capability manifests, questions and
+  extracted strings under src/gsd_langgraph/prompts/data/, adapted from the upstream text.
+  Every change to the upstream text is declared, with its reason, in prompts/*.toml; the
+  upstream files are kept unchanged under upstream/;
+* the Python modules that translate upstream's JavaScript and TypeScript code, which name the
+  upstream files they port in their docstrings:
+    src/gsd_langgraph/planning/ (the planning library) and src/gsd_langgraph/planning/cli/
+      (the gsd-tools command line), from gsd-core's gsd-core/bin/ and src/;
+    src/gsd_langgraph/guards/ (the tool guards), from gsd-core's hooks/;
+    src/gsd_langgraph/pi/ (the gsd-pi edition: state derivation, dispatch rules, gates,
+      checks, tools, schemas, projection rendering and prompt assembly), from gsd-pi's
+      src/resources/extensions/gsd/;
+    src/gsd_langgraph/skills.py and src/gsd_langgraph/tools/, from gsd-pi's
+      packages/pi-coding-agent/ (skills and the file and shell tools).
+
+The graph structure (the LangGraph factories, state, context, hooks, interaction, agent
+runner and workspace protocol) is this package's own.
+
+GSD is distributed under the following licence, which applies to the derived material:
 
 MIT License
 

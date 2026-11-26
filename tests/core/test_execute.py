@@ -36,6 +36,7 @@ from gsd_langgraph.core.execute import (
     CompletedTask,
     DecisionOption,
     ExecuteOverrides,
+    ExecutePlanOverrides,
     ExecutorResult,
     PlanComplete,
     agent_skills_block,
@@ -1592,7 +1593,7 @@ async def test_the_isolated_prompt_carries_the_parallel_block_and_a_bound_branch
     assert "{EXPECTED_BASE}" not in text and "{{" not in text
     assert "PROJECT_ROOT=$(git rev-parse --show-toplevel 2>/dev/null)" in text
     assert f"- ${{PROJECT_ROOT}}/{PHASE_DIR}/01-01-PLAN.md (Plan)" in text
-    assert "- ${PROJECT_ROOT}/AGENTS.md (Project instructions" in text
+    assert "- ${PROJECT_ROOT}/CLAUDE.md (Project instructions" in text
 
 
 async def test_the_execution_context_inlines_the_listed_files_in_order(tmp_path: Path) -> None:
@@ -1705,3 +1706,62 @@ async def test_tdd_applicability_adds_the_tdd_reference_to_the_prompt(tmp_path: 
         make_ctx(plain, {}, workspaces=SharedWorkspaceFactory()), isolated=False, workspace=plain
     )
     assert PromptRegistry.default().text("core/references/tdd").strip("\n")[:60] not in text
+
+
+async def test_execute_plan_overrides_replace_the_executor_and_the_self_check(tmp_path: Path) -> None:
+    ws = make_repo(tmp_path, {"01": plan_text("01")})
+    checked: list[str] = []
+
+    async def own_check(state: Any, runtime: Any) -> dict[str, Any]:
+        checked.append(state["plan"].id)
+        return {
+            "check_passed": True,
+            "check_reasons": [],
+            "summary_path": None,
+            "self_check": "passed",
+            "deviations": [],
+            "commits": [],
+        }
+
+    graph = build_execute_plan_graph(
+        checkpointer=InMemorySaver(),
+        overrides=ExecutePlanOverrides(executor=spec("exec-a"), self_check=own_check),
+    )
+    ctx = make_ctx(ws, {"exec-a": executor_script("01")}, workspaces=worktrees(tmp_path))
+    plan = PlanRef(id="01-01", path=f"{PHASE_DIR}/01-01-PLAN.md")
+    out = await graph.ainvoke(
+        {"phase": "1", "plan": plan, "workspace_key": "01-01", "isolated": True},
+        {"configurable": {"thread_id": "o"}},
+        context=ctx,
+    )
+    assert out["status"] == "complete" and checked == ["01-01"]
+    assert ctx.models.roles["exec-a"].calls  # the override ran in place of gsd-executor
+
+
+async def test_the_commit_probe_can_be_dropped(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+
+    from gsd_langgraph.core import execute as mod
+
+    seen: list[bool] = []
+
+    async def probe(ws: Any, plan_id: str) -> Any:
+        seen.append(True)
+        return []
+
+    original = mod.plan_commits
+    mod.plan_commits = probe
+    try:
+        ws = make_repo(tmp_path, {"01": plan_text("01")})
+        state = {
+            "phase": PhaseRef(number="01", dir=PHASE_DIR, name="Foundation"),
+            "plan": PlanRef(id="01-01", path=f"{PHASE_DIR}/01-01-PLAN.md"),
+            "workspace_key": None,
+        }
+        runtime = SimpleNamespace(context=make_ctx(ws, {}))
+        without = await mod.check_plan(state, runtime, check_commits=False)
+        assert seen == [] and "no commit of the plan on this branch" not in without["check_reasons"]
+        with_probe = await mod.check_plan(state, runtime)
+        assert seen == [True] and "no commit of the plan on this branch" in with_probe["check_reasons"]
+    finally:
+        mod.plan_commits = original

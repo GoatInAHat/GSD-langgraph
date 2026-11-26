@@ -52,7 +52,14 @@ def transient_io_errors(error: Exception) -> bool:
     return isinstance(error, OSError | asyncio.TimeoutError)
 
 
-def _default_code_retry() -> RetryPolicy:
+def default_code_retry() -> RetryPolicy:
+    """The retry policy of deterministic nodes: three attempts on transient workspace I/O errors.
+
+    A retry policy is fixed when a graph is built (``add_node(retry_policy=...)``), not read from the
+    run's context, so it is not a field of :class:`Limits`; the capability factories take a
+    ``retry_policy`` argument, and a caller that wants another policy for a stage builds its own graph
+    around the stage's nodes.
+    """
     return RetryPolicy(max_attempts=3, initial_interval=0.5, retry_on=transient_io_errors)
 
 
@@ -78,8 +85,6 @@ class Limits:
     """First back-off delay of the two retry middlewares, in seconds."""
     node_timeout: float | None = None
     """Seconds, applied to agent nodes; a timeout routes to the node's fallback branch."""
-    code_node_retry: RetryPolicy = field(default_factory=_default_code_retry)
-    """Retry policy of deterministic nodes only (never of agent nodes)."""
     command_timeout: float = 600.0
     """``Workspace.run`` default for commands the package runs (upstream's test gate: 600 s)."""
     roadmap_revisions: int = 3

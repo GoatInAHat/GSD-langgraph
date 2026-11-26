@@ -24,14 +24,33 @@ from langgraph.types import Command, RetryPolicy
 from pydantic import BaseModel
 
 from gsd_langgraph.agents import AgentSpec, add_agent_node, run_agent
-from gsd_langgraph.context import GSDContext, Limits
+from gsd_langgraph.context import GSDContext, default_code_retry
 from gsd_langgraph.core.state import PhaseRef
 from gsd_langgraph.hooks import HookInput, HookReport, point_router, run_point
 from gsd_langgraph.interaction import Answer, Question, Rule, ask_many, record
 from gsd_langgraph.workspace.protocol import GitWorkspace, WorkspaceError
 
-DEFAULT_CODE_RETRY: RetryPolicy = Limits().code_node_retry
-"""The retry policy of deterministic nodes (``Limits.code_node_retry`` with its defaults)."""
+DEFAULT_CODE_RETRY: RetryPolicy = default_code_retry()
+"""The retry policy of deterministic nodes, fixed when a graph is built (:func:`gsd_langgraph.context.default_code_retry`)."""
+
+
+def lazy_graph(override: Any, build: Callable[[], Any]) -> Callable[[], Any]:
+    """The sub-stage graph a node runs: ``override`` when given, else ``build()``, built once and kept.
+
+    A factory calls this at build time and the node calls the result, so the default subgraph is
+    compiled once per factory call (not per execution) and still only when it is first needed, which
+    keeps the import cycles between stages lazy.  ``build`` should pass the factory's ``store`` on.
+    """
+    cache: list[Any] = []
+
+    def get() -> Any:
+        if override is not None:
+            return override
+        if not cache:
+            cache.append(build())
+        return cache[0]
+
+    return get
 
 
 async def _maybe(value: Any) -> Any:

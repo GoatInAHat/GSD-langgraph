@@ -60,14 +60,14 @@ def render_glue(prompts: PromptRegistry, key: str, values: Mapping[str, object])
 
 
 def described(key: str) -> Callable[[type[M]], type[M]]:
-    """Class decorator: the model's docstring, which is the description of its result tool, is the glue entry ``key``."""
+    """Class decorator: the description of the model's result tool is the glue entry ``result_tool.<key>``.
 
-    def apply(model: type[M]) -> type[M]:
-        model.__doc__ = glue(PromptRegistry.default(), f"result_tool.{key}")
-        model.model_rebuild(force=True)
-        return model
+    The text is read from the run's registry when the agent is built
+    (:func:`gsd_langgraph.results.describe_strategy`), so the class stays static and restorable.
+    """
+    from gsd_langgraph.results import glued
 
-    return apply
+    return glued(GLUE_KEY, f"result_tool.{key}")
 
 
 def inputs_message(prompts: PromptRegistry, blocks: Mapping[str, str], *, lead: str = "") -> str:

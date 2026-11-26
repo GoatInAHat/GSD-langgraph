@@ -270,7 +270,7 @@ async def project_instruction_file(ctx: Ctx, args: list[str]) -> None:
     """``project-instruction-file [--runtime r]``: the project's instruction file name (``instruction_file``)."""
     parse(ctx, args, "project-instruction-file")
     config = await ctx.config()
-    ctx.write_stdout(str(config.get("instruction_file") or "AGENTS.md") + "\n")
+    ctx.write_stdout(str(config.get("instruction_file") or "CLAUDE.md") + "\n")
 
 
 @verb("runtime-identity")

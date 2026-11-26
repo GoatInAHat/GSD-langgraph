@@ -428,8 +428,8 @@ async def test_new_project_interactive_flow(tmp_path: Path, tools: Any) -> None:
     # step 7.5: the structure mode reaches the roadmapper
     assert "PROJECT_MODE=mvp" in prompts[0] and "<planning_context>" in prompts[0] and "{{" not in prompts[0]
     # the instruction file comes from config.instruction_file, through gsd-tools
-    assert ["generate-claude-md", "--output", "AGENTS.md"] in fake.calls
-    assert (tmp_path / "p" / "AGENTS.md").is_file()
+    assert ["generate-claude-md", "--output", "CLAUDE.md"] in fake.calls
+    assert (tmp_path / "p" / "CLAUDE.md").is_file()
     subjects = (await ws.git("log", "--format=%s")).stdout
     for subject in (
         "docs: initialize project",
@@ -446,7 +446,7 @@ async def test_new_project_interactive_flow(tmp_path: Path, tools: Any) -> None:
     )
     assert [s["enabled"] for s in config["ship"]["pr_body_sections"]] == [False, True, False, False]
     committed = (await ws.git("show", "--stat", "--format=", "HEAD")).stdout
-    assert "AGENTS.md" in committed and "ROADMAP.md" in committed
+    assert "CLAUDE.md" in committed and "ROADMAP.md" in committed
 
 
 async def test_instruction_file_none_writes_nothing(tmp_path: Path, tools: Any) -> None:

@@ -151,7 +151,7 @@ async def _managed_sections(ctx: Ctx) -> dict[str, tuple[str, str, str | None, b
 async def generate_claude_md(ctx: Ctx, args: list[str]) -> None:
     """``generate-claude-md [--output <file>] [--force] [--auto]``: write the project's instruction file.
 
-    The file is ``config.instruction_file`` (default ``AGENTS.md``) unless ``--output`` names another.
+    The file is ``config.instruction_file`` (default ``CLAUDE.md``) unless ``--output`` names another.
     Each managed section sits between ``<!-- GSD:<name>-start -->`` and ``<!-- GSD:<name>-end -->``
     markers; a section a person edited is left alone under ``--auto``.
     """
@@ -174,7 +174,7 @@ async def generate_claude_md(ctx: Ctx, args: list[str]) -> None:
     assembly = mapping(config.get("claude_md_assembly"))
     mode = str(assembly.get("mode") or "embed")
     blocks = mapping(assembly.get("blocks"))
-    output_path = flags["output"] or str(config.get("instruction_file") or "AGENTS.md")
+    output_path = flags["output"] or str(config.get("instruction_file") or "CLAUDE.md")
     fallback = [n for n in managed if generated[n][3]]
     made = [n for n in managed if not generated[n][3]]
     skipped: list[str] = []

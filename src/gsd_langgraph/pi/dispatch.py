@@ -512,7 +512,12 @@ async def replan_task(ctx: DispatchContext) -> Decision | None:
     if ctx.position.phase != "executing" or not ctx.position.slice or not ctx.position.task:
         return None
     task = ctx.rows.tasks.get(f"{ctx.mid}/{ctx.position.slice}/{ctx.position.task}")
-    if task is None or not task.recovery or task.recovery.get("action") != "replan":
+    if (
+        task is None
+        or task.recovery is None
+        or task.recovery.action != "replan"
+        or task.recovery.replan_completed
+    ):
         return None
     return _unit(
         "replan-task",

@@ -207,10 +207,22 @@ class PromptRegistry:
         return key in self
 
     def text(self, key: str, *, compact: bool = False) -> str:
-        """The text of ``key``; with ``compact``, its ``.compact`` variant when one exists."""
+        """The text of ``key``; with ``compact``, its ``.compact`` variant when one exists.
+
+        A caller's override wins over the variant choice: an override of ``<key>.compact`` serves
+        compact requests, and an override of ``<key>`` alone serves every request for ``key``,
+        compact or not, since the caller replaced the role and the upstream compact text no longer
+        describes it.
+        """
         key = _key_of(key)
-        if compact and f"{key}.compact" in self:
-            key = f"{key}.compact"
+        if compact:
+            compact_key = f"{key}.compact"
+            if compact_key in self._overrides:
+                return self._overrides[compact_key]
+            if key in self._overrides:
+                return self._overrides[key]
+            if compact_key in self._base:
+                key = compact_key
         if key in self._overrides:
             return self._overrides[key]
         try:

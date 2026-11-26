@@ -1,0 +1,1811 @@
+["anchor.blockers"]
+text = "**Blockers:**"
+source = "gsd-pi/src/resources/extensions/gsd/phase-anchor.ts:66"
+
+["anchor.completed"]
+text = "Completed ${unitType} for ${unitId}"
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:1012"
+
+["anchor.decisions"]
+text = "**Decisions:**"
+source = "gsd-pi/src/resources/extensions/gsd/phase-anchor.ts:61"
+
+["anchor.heading"]
+text = "## Handoff from ${anchor.phase}"
+source = "gsd-pi/src/resources/extensions/gsd/phase-anchor.ts:55"
+
+["anchor.intent"]
+text = "**Intent:** ${anchor.intent}"
+source = "gsd-pi/src/resources/extensions/gsd/phase-anchor.ts:57"
+
+["anchor.next_steps"]
+text = "**Next steps:**"
+source = "gsd-pi/src/resources/extensions/gsd/phase-anchor.ts:71"
+
+["anchor.rule"]
+text = "---"
+source = "gsd-pi/src/resources/extensions/gsd/phase-anchor.ts:75"
+
+["assessment_excerpt.checks"]
+text = "**Checks:** ${checksMatch[1]} passed"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1153"
+
+["assessment_excerpt.edge_cases"]
+text = "#### Edge cases"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1158"
+
+["assessment_excerpt.heading"]
+text = "### ${sid} Assessment (excerpt)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1148"
+
+["assessment_excerpt.on_demand"]
+text = "> **On-demand:** read \\`${relPath}\\` only if validation needs full UAT assessment detail."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1162"
+
+["assessment_excerpt.source"]
+text = "Source: \\`${relPath}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1149"
+
+["assessment_excerpt.truncated"]
+text = "${trimmed.slice(0, 600)}\\n… (truncated — see full \\`${relPath}\\`)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1159"
+
+["assessment_excerpt.verdict"]
+text = "**Verdict:** \\`${verdict.toUpperCase()}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1152"
+
+["carry.decisions"]
+text = "decisions: ${decisions}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1607"
+
+["carry.diagnostics"]
+text = "diagnostics: ${oneLine(diagnostics)}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1610"
+
+["carry.heading"]
+text = "## Carry-Forward Context"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1593"
+
+["carry.item"]
+text = "- \\`${relPath}\\` — ${parts.join(\" | \")}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1612"
+
+["carry.key_files"]
+text = "key_files: ${keyFiles}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1609"
+
+["carry.none"]
+text = "- No prior task summaries in this slice."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1593"
+
+["carry.patterns"]
+text = "patterns: ${patterns}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1608"
+
+["carry.provides"]
+text = "provides: ${provided}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1606"
+
+["chat.note"]
+text = "## Chat-mode discussions\n\nThis project runs discussions in plain chat (`discussion.question_mode: chat`).\nAsk your questions as numbered plain-text messages and end the turn; the user answers in the normal chat.\nDo NOT call `ask_user_questions` for these interviews — the tool stays available for other flows, but the user has asked for plain-chat discussions.\nThe depth-verification gate still applies on the plain-text path: before writing the final artifact, ask for explicit confirmation in plain text and wait for it. No response, ambiguity, or a non-confirmation means re-ask — never write without it."
+source = "gsd-pi/src/resources/extensions/gsd/question-transport.ts:120"
+
+["closeout.attention"]
+text = "A validation artifact is present at \\`${validationRel}\\` with verdict \\`${verdict}\\`, but it is missing freshness metadata or does not cover current milestone artifacts. Do not treat the milestone as complete unless the issues are resolved and evidence supports completion."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:421"
+
+["closeout.attention_heading"]
+text = "### Validation Requires Attention"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:419"
+
+["closeout.none"]
+text = "No passing validation artifact was found at \\`${validationRel}\\`. Use the full closeout review path before completion."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:428"
+
+["closeout.none_heading"]
+text = "### No Passing Validation Artifact"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:426"
+
+["closeout.passing"]
+text = "A passing validation projection is present at \\`${validationRel}\\`. Use it as readable evidence context for success criteria, requirement coverage, verification classes, and cross-slice integration; the current database receipt remains authoritative."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:411"
+
+["closeout.passing_heading"]
+text = "### Passing Validation Artifact"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:409"
+
+["closeout.passing_rule"]
+text = "Do not delegate fresh reviewer/security/tester audits and do not redo the validation evidence review unless the artifact is internally inconsistent with the inlined summaries. Focus this unit on final milestone narrative, learnings, PROJECT/requirements updates, and `gsd_complete_milestone`."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:413"
+
+["closeout.receipt_validated"]
+text = "validation receipt \\`${closeoutAuthorization.eventId}\\` (revision ${closeoutAuthorization.revision}, tested source revision \\`${closeoutAuthorization.testedSourceRevision}\\`)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:393"
+
+["closeout.receipt_waived"]
+text = "validation waiver \\`${closeoutAuthorization.waiverId}\\` (revision ${closeoutAuthorization.revision}, tested source revision \\`${closeoutAuthorization.testedSourceRevision}\\`)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:394"
+
+["closeout.satisfied"]
+text = "The canonical database authorizes milestone closeout with the current ${receipt}. Validation is satisfied: do not treat missing Markdown freshness metadata as a gap and do not delegate fresh reviewer/security/tester audits."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:398"
+
+["closeout.satisfied_artifact"]
+text = "The validation artifact at \\`${validationRel}\\` remains readable evidence support for success criteria, requirement coverage, verification classes, and cross-slice integration."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:401"
+
+["closeout.satisfied_heading"]
+text = "### Validation Satisfied by Current Database Receipt"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:396"
+
+["closeout.satisfied_no_artifact"]
+text = "No Markdown validation artifact is present at \\`${validationRel}\\`; readable Markdown evidence is optional support and its absence does not block completion."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:402"
+
+["commit.context"]
+text = "GSD context:\\n${contextLines.join(\"\\n\")}"
+source = "gsd-pi/src/resources/extensions/gsd/git-service.ts:218"
+
+["commit.default_description"]
+text = "update task"
+source = "gsd-pi/src/resources/extensions/gsd/git-service.ts:258"
+
+["commit.exhausted"]
+text = "Git ${turnAction} failed after ${MAX_GIT_COMMIT_REMEDIATION_RETRIES} remediation attempts: ${detail}. Pausing auto-mode."
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:1351"
+
+["commit.files_item"]
+text = "- ${f}"
+source = "gsd-pi/src/resources/extensions/gsd/git-service.ts:211"
+
+["commit.milestone"]
+text = "- Milestone: ${milestone}"
+source = "gsd-pi/src/resources/extensions/gsd/git-service.ts:238"
+
+["commit.named"]
+text = "${cleanId} - ${cleanTitle}"
+source = "gsd-pi/src/resources/extensions/gsd/git-service.ts:250"
+
+["commit.not_tracked"]
+text = "Do not commit — .gsd/ planning docs are managed externally and not tracked in git."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2677"
+
+["commit.planning_artifacts"]
+text = "Do not commit planning artifacts — .gsd/ is managed externally."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1836"
+
+["commit.slice"]
+text = "- Slice: ${slice}"
+source = "gsd-pi/src/resources/extensions/gsd/git-service.ts:239"
+
+["commit.task"]
+text = "- Task: ${task}"
+source = "gsd-pi/src/resources/extensions/gsd/git-service.ts:240"
+
+["commit.task_trailer"]
+text = "GSD-Task: ${ctx.taskId}"
+source = "gsd-pi/src/resources/extensions/gsd/git-service.ts:222"
+
+["commit.unit"]
+text = "chore: auto-commit after ${unitType}\\n\\nGSD-Unit: ${unitId}"
+source = "gsd-pi/src/resources/extensions/gsd/git-service.ts:1078"
+
+["compact.footer"]
+text = "${compact[name]}\\n\\n### Output Template: ${label}\\nSource: \\`templates/${name}.md\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1055"
+
+["compact.plan"]
+text = "# {{sliceId}}: {{sliceTitle}}\n\n**Goal:** {{goal}}\n**Demo:** {{demo}}\n\n## Must-Haves\n- {{mustHave}}\n\n## Threat Surface\n- Abuse: {{abuseScenarios}}\n- Data exposure: {{sensitiveDataAccessible}}\n- Input trust: {{untrustedInput}}\n\n## Requirement Impact\n- Requirements touched: {{requirementIds}}\n- Re-verify: {{whatMustBeRetested}}\n- Decisions revisited: {{decisionIds}}\n\n## Proof Level\n- This slice proves: {{contract | integration | operational | final-assembly}}\n- Real runtime required: {{yes/no}}\n- Human/UAT required: {{yes/no}}\n\n## Verification\n- {{testFileOrCommand}}\n\n## Observability / Diagnostics\n- Runtime signals: {{signalOrNone}}\n- Inspection surfaces: {{surfaceOrNone}}\n- Failure visibility: {{failureSignalOrNone}}\n- Redaction constraints: {{secretOrPiiBoundaryOrNone}}\n\n## Integration Closure\n- Upstream surfaces consumed: {{filesModulesContracts}}\n- New wiring introduced: {{entrypointOrNone}}\n- Remaining end-to-end work: {{listOrNothing}}\n\n## Tasks\n- [ ] **T01: {{taskTitle}}** `est:{{estimate}}`\n  - Why: {{whyThisTaskExists}}\n  - Files: `{{filePath}}`\n  - Do: {{specificImplementationStepsAndConstraints}}\n  - Verify: {{testCommandOrRuntimeCheck}}\n  - Done when: {{measurableAcceptanceCondition}}\n\n## Files Likely Touched\n- `{{filePath}}`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:896"
+
+["compact.slice_summary"]
+text = "---\nid: {{sliceId}}\nparent: {{milestoneId}}\nmilestone: {{milestoneId}}\nprovides: [{{whatThisSliceProvides}}]\nrequires: []\naffects: []\nkey_files: [{{filePath}}]\nkey_decisions: [{{decision}}]\npatterns_established: [{{pattern}}]\nobservability_surfaces: [{{diagnosticOrNone}}]\ndrill_down_paths: [{{pathToTaskSummary}}]\nduration: {{duration}}\nverification_result: passed\ncompleted_at: {{date}}\n---\n\n# {{sliceId}}: {{sliceTitle}}\n**{{oneLiner}}**\n\n## What Happened\n{{narrative}}\n\n## Verification\n{{whatWasVerifiedAcrossAllTasks}}\n\n## Requirements Advanced\n- {{requirementId}} - {{howThisSliceAdvancedIt}}\n\n## Requirements Validated\n- {{requirementId}} - {{whatProofNowMakesItValidated}}\n\n## New Requirements Surfaced\n- {{newRequirementOr_none}}\n\n## Requirements Invalidated or Re-scoped\n- {{requirementIdOr_none}} - {{whatChanged}}\n\n## Operational Readiness\n- Health signal: {{healthSignalOrNA}}\n- Failure signal: {{failureSignalOrNA}}\n- Recovery: {{recoveryOrNA}}\n- Monitoring gaps: {{gapsOrNone}}\n\n## Deviations\n{{deviationsFromPlan_OR_none}}\n\n## Known Limitations\n{{whatDoesntWorkYet_OR_whatWasDeferredToLaterSlices}}\n\n## Follow-ups\n{{workDeferredOrDiscoveredDuringExecution_OR_none}}\n\n## Files Created/Modified\n- `{{filePath}}` - {{description}}\n\n## Forward Intelligence\n### What the next slice should know\n- {{insightThatWouldHelpDownstreamWork}}\n### What's fragile\n- {{fragileAreaOrThinImplementation}} - {{whyItMatters}}\n### Authoritative diagnostics\n- {{whereAFutureAgentShouldLookFirst}} - {{whyThisSignalIsTrustworthy}}\n### What assumptions changed\n- {{originalAssumption}} - {{whatActuallyHappened}}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:987"
+
+["compact.task_summary"]
+text = "---\nid: {{taskId}}\nparent: {{sliceId}}\nmilestone: {{milestoneId}}\nprovides: [{{whatThisTaskProvides}}]\nkey_files: [{{filePath}}]\nkey_decisions: [{{decision}}]\npatterns_established: [{{pattern}}]\nobservability_surfaces: [{{diagnosticOrNone}}]\nduration: {{duration}}\nverification_result: passed\ncompleted_at: {{date}}\nblocker_discovered: false\n---\n\n# {{taskId}}: {{taskTitle}}\n**{{oneLiner}}**\n\n## What Happened\n{{narrative}}\n\n## Verification\n{{whatWasVerifiedAndHow}}\n\n## Verification Evidence\n| # | Command | Exit Code | Verdict | Duration |\n| --- | --- | --- | --- | --- |\n| {{row}} | {{command}} | {{exitCode}} | {{verdict}} | {{duration}} |\n\n## Diagnostics\n{{diagnosticsOrNone}}\n\n## Deviations\n{{deviationsFromPlan_OR_none}}\n\n## Known Issues\n{{issuesDiscoveredButNotFixed_OR_none}}\n\n## Files Created/Modified\n- `{{filePath}}` - {{description}}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:945"
+
+["complete_milestone.context_reason"]
+text = "the roadmap, validation artifact, and slice summaries do not explain the milestone's intent clearly enough"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3471"
+
+["complete_milestone.decisions_minimal"]
+text = "the closeout cannot be completed from the roadmap and slice summaries alone"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3449"
+
+["complete_milestone.decisions_standard"]
+text = "the slice summaries or validation artifact reference a decision that must be re-evaluated before closeout"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3441"
+
+["complete_milestone.on_demand_summaries"]
+text = "### On-demand Slice Summaries\\n\\nExcerpted above. Read the full file for any slice when the excerpt's section heads don't carry enough narrative for the milestone summary you're drafting:\\n\\n${pathList}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3395"
+
+["complete_milestone.project_minimal"]
+text = "the closeout cannot be completed from the roadmap and slice summaries alone"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3452"
+
+["complete_milestone.project_standard"]
+text = "the milestone summary needs product/domain wording that is not present in the roadmap, validation artifact, or slice summaries"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3444"
+
+["complete_milestone.validation"]
+text = "### Milestone Validation\\nSource: \\`${validationRel}\\`\\n\\n${validationContent.trim()}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3409"
+
+["context.cwd"]
+text = "\\nCurrent working directory: ${resolvedCwd}"
+source = "gsd-pi/packages/gsd-agent-core/src/system-prompt.ts:85"
+
+["context.date"]
+text = "\\nCurrent date: ${date}"
+source = "gsd-pi/packages/gsd-agent-core/src/system-prompt.ts:84"
+
+["context.project_file"]
+text = "## ${filePath}\\n\\n${content}\\n\\n"
+source = "gsd-pi/packages/gsd-agent-core/src/system-prompt.ts:79"
+
+["context.project_heading"]
+text = "\\n\\n# Project Context\\n\\n"
+source = "gsd-pi/packages/gsd-agent-core/src/system-prompt.ts:76"
+
+["context.project_lead"]
+text = "Project-specific instructions and guidelines:\\n\\n"
+source = "gsd-pi/packages/gsd-agent-core/src/system-prompt.ts:77"
+
+["context_mode.guidance.docs"]
+text = "Use `gsd_resume` for prior context, `gsd_exec_search` for saved evidence, and `gsd_exec` for noisy doc validation commands."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:137"
+
+["context_mode.guidance.execution"]
+text = "Use `gsd_exec` for builds, tests, and diagnostics, `gsd_exec_search` before reruns, and `gsd_resume` after compaction or resume."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:131"
+
+["context_mode.guidance.interview"]
+text = "Use `gsd_resume` to restore prior discussion, `gsd_exec` for noisy discovery, and `gsd_exec_search` before repeating scans."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:123"
+
+["context_mode.guidance.orchestration"]
+text = "Use `gsd_resume` before resuming orchestration, `gsd_exec_search` to reuse prior runs, and `gsd_exec` for noisy coordination checks."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:135"
+
+["context_mode.guidance.planning"]
+text = "Use `gsd_resume` for planning continuity, `gsd_exec` for noisy checks, and `gsd_exec_search` before rerunning diagnostics."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:129"
+
+["context_mode.guidance.research"]
+text = "Use `gsd_exec` for noisy research scans, `gsd_exec_search` before reruns, and `gsd_resume` to restore prior findings."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:125"
+
+["context_mode.guidance.triage"]
+text = "Use `gsd_resume` to restore prior triage context, `gsd_exec_search` to reuse evidence, and `gsd_exec` for noisy validation checks."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:127"
+
+["context_mode.guidance.verification"]
+text = "Use `gsd_exec` for verification commands, `gsd_exec_search` to reuse prior evidence, and `gsd_resume` after compaction or resume."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:133"
+
+["context_mode.heading"]
+text = "## Context Mode"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:201"
+
+["context_mode.lane"]
+text = "Lane: **${lane} lane**."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:203"
+
+["context_mode.lane.docs"]
+text = "documentation"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:118"
+
+["context_mode.lane.execution"]
+text = "execution"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:115"
+
+["context_mode.lane.interview"]
+text = "interview"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:111"
+
+["context_mode.lane.orchestration"]
+text = "orchestration"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:117"
+
+["context_mode.lane.planning"]
+text = "planning"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:114"
+
+["context_mode.lane.research"]
+text = "research"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:112"
+
+["context_mode.lane.triage"]
+text = "triage"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:113"
+
+["context_mode.lane.verification"]
+text = "verification"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:116"
+
+["context_mode.nested"]
+text = "Context Mode (${lane} lane): ${guidance}"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:197"
+
+["context_mode.nested.gate-evaluate"]
+text = "Run verification checks to answer the gate question, then persist the verdict with `gsd_save_gate_result`."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:175"
+
+["context_mode.unit.discuss-milestone"]
+text = "Use `ask_user_questions` to continue the milestone interview, then persist outcomes with `gsd_summary_save`, `gsd_decision_save`, `gsd_requirement_save`, `gsd_requirement_update`, `gsd_plan_milestone`, or `gsd_milestone_generate_id` as appropriate."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:147"
+
+["context_mode.unit.discuss-project"]
+text = "Use `ask_user_questions` to continue the project interview, then persist outcomes with `gsd_summary_save`, `gsd_decision_save`, or `gsd_requirement_save` as appropriate."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:151"
+
+["context_mode.unit.discuss-requirements"]
+text = "Use `ask_user_questions` to continue the requirements interview, then persist outcomes with `gsd_requirement_save` or `gsd_summary_save` as appropriate."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:153"
+
+["context_mode.unit.discuss-slice"]
+text = "Use `ask_user_questions` to continue the slice interview, then persist outcomes with `gsd_summary_save` or `gsd_decision_save` as appropriate."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:149"
+
+["context_mode.unit.gate-evaluate"]
+text = "Use `subagent` to dispatch tester agents, then persist each gate with `gsd_save_gate_result`; rely on testers for verification evidence."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:163"
+
+["context_mode.unit.plan-milestone"]
+text = "Use preloaded context and `gsd_milestone_status` for milestone state. Persist planning with `gsd_plan_milestone`, `gsd_plan_slice`, or `gsd_plan_task`; use `gsd_decision_save` and `gsd_requirement_update` when needed. These are the only GSD lifecycle tools available in this unit."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:145"
+
+["context_mode.unit.reassess-roadmap"]
+text = "Use `gsd_milestone_status` to inspect current milestone state, then `gsd_reassess_roadmap` to persist the roadmap reassessment."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:157"
+
+["context_mode.unit.replan-slice"]
+text = "Use `gsd_replan_slice` to persist the revised slice plan, and `gsd_decision_save` for planning decisions that need durable rationale."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:155"
+
+["context_mode.unit.research-project"]
+text = "Dispatch parallel reconnaissance subagents for stack, features, architecture, and pitfalls research; each writes one file under `.gsd/research/` (`STACK.md`, `FEATURES.md`, `ARCHITECTURE.md`, `PITFALLS.md`)."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:161"
+
+["context_mode.unit.rewrite-docs"]
+text = "Use the preloaded context and the documents under review as input, then apply the override through `gsd_plan_task`, `gsd_plan_slice`, `gsd_requirement_update`, `gsd_decision_save` or `gsd_summary_save` as appropriate. Do not edit files under `.gsd/`; they are rendered from the database."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:165"
+
+["context_mode.unit.run-uat"]
+text = "Use `gsd_uat_exec` for acceptance checks so evidence is typed as UAT-owned, and `gsd_resume` after compaction or resume."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:159"
+
+["db.decisions"]
+text = "### Decisions\\nSource: \\`.gsd/DECISIONS.md\\`\\n\\n${formatted}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1348"
+
+["db.project"]
+text = "### Project\\nSource: \\`.gsd/PROJECT.md\\`\\n\\n${content}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1415"
+
+["db.requirements"]
+text = "### Requirements\\nSource: \\`.gsd/REQUIREMENTS.md\\`\\n\\n${formatted}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1391"
+
+["deps.none"]
+text = "- (no dependencies)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1250"
+
+["deps.not_found"]
+text = "- \\`${relPath}\\` _(not found)_"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1271"
+
+["deps.summary"]
+text = "#### ${dep} Summary\\nSource: \\`${relPath}\\`\\n\\n${summaryContent.trim()}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1269"
+
+["discuss.draft_seed"]
+text = "${promptWithContextMode}\\n\\n## Prior Discussion (Draft Seed)\\n\\nThe following draft was captured from a prior multi-milestone discussion. Use it as seed material — the user has already provided this context. Start with a brief reflection on what the draft covers, then probe for any gaps or open questions before writing the full CONTEXT.md.\\n\\n${cappedDraftSeed}${truncationNote}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1885"
+
+["discuss.draft_seed_heading"]
+text = "### Prior Discussion Draft\\nSource: \\`${draftRelPath}\\`\\n\\n${draftContent.trim()}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1880"
+
+["discuss.draft_truncated"]
+text = "\\n\\n_(Draft seed truncated; read the full draft at \\`${draftRelPath}\\` if needed.)_"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1883"
+
+["execute.decisions_template_heading"]
+text = "### On-demand Decisions Template"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2960"
+
+["execute.decisions_template_text"]
+text = "If this task records a durable architecture or product decision, read `templates/decisions.md` before calling `capture_thought` or `gsd_decision_save`."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2962"
+
+["execute.no_prior"]
+text = "- (no prior tasks)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2907"
+
+["execute.on_demand_heading"]
+text = "## On-demand Context"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:612"
+
+["execute.on_demand_text"]
+text = "Slice research is available at \\`${research.relPath}\\`. Read it only if the inlined task plan, slice plan excerpt, and carry-forward context do not explain a required implementation detail."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:614"
+
+["execute.prior_line"]
+text = "- \\`${p.relPath}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2906"
+
+["execute.runtime_context"]
+text = "### Runtime Context\\nSource: \\`.gsd/RUNTIME.md\\`\\n\\n${runtimeContent.trim()}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3003"
+
+["execute.task_plan_heading"]
+text = "## Inlined Task Plan (authoritative local execution contract)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2922"
+
+["execute.task_plan_missing"]
+text = "Task plan not found at dispatch time. Read ${taskPlan.source} before executing."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2929"
+
+["execute.task_plan_source"]
+text = "Source: ${taskPlan.source}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2923"
+
+["executor.heading"]
+text = "## Executor Context Constraints"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:647"
+
+["executor.inline"]
+text = "- Each task gets ~${perTaskBudgetK}K chars of inline context (plans, code, decisions)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:651"
+
+["executor.split"]
+text = "- Keep individual tasks completable within a single context window — if a task needs more context than fits, split it"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:652"
+
+["executor.task_count"]
+text = "- Recommended task count for this slice: **${min}–${max} tasks**"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:650"
+
+["executor.window"]
+text = "The agent that executes each task has a **${execWindowK}K token** context window."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:649"
+
+["fmt.decision_row"]
+text = "| ${d.id} | ${d.when_context} | ${d.scope} | ${d.decision} | ${d.choice} | ${d.rationale} | ${d.revisable} | ${d.made_by ?? \"agent\"} |"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts:347"
+
+["fmt.decisions_compact"]
+text = "${header}\\n\\n${lines.join(\"\\n\")}"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:77"
+
+["fmt.decisions_compact_header"]
+text = "# Decisions (compact)\\nFields: id | when | scope | decision | choice | rationale | revisable | made_by"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:75"
+
+["fmt.decisions_compact_none"]
+text = "# Decisions (compact)\\n(none)"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:72"
+
+["fmt.decisions_header"]
+text = "| # | When | Scope | Decision | Choice | Rationale | Revisable? | Made By |"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts:342"
+
+["fmt.decisions_separator"]
+text = "| --- | --- | --- | --- | --- | --- | --- | --- |"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts:344"
+
+["fmt.requirement_class"]
+text = "- **Class:** ${r.class}"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts:367"
+
+["fmt.requirement_compact_description"]
+text = "  ${req.description}"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:88"
+
+["fmt.requirement_compact_head"]
+text = "${req.id} [${req.class}] (${req.status}) owner:${req.primary_owner}"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:87"
+
+["fmt.requirement_compact_validate"]
+text = "  validate: ${req.validation}"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:90"
+
+["fmt.requirement_compact_why"]
+text = "  why: ${req.why}"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:89"
+
+["fmt.requirement_heading"]
+text = "### ${r.id}: ${r.description}"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts:365"
+
+["fmt.requirement_notes"]
+text = "- **Notes:** ${r.notes}"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts:381"
+
+["fmt.requirement_owner"]
+text = "- **Primary Owner:** ${r.primary_owner}"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts:371"
+
+["fmt.requirement_source"]
+text = "- **Source:** ${r.source}"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts:370"
+
+["fmt.requirement_status"]
+text = "- **Status:** ${r.status}"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts:368"
+
+["fmt.requirement_supporting"]
+text = "- **Supporting Slices:** ${r.supporting_slices}"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts:375"
+
+["fmt.requirement_validation"]
+text = "- **Validation:** ${r.validation}"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts:378"
+
+["fmt.requirement_why"]
+text = "- **Why:** ${r.why}"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts:369"
+
+["fmt.requirements_compact"]
+text = "${header}\\n\\n${blocks.join(\"\\n\\n\")}"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:102"
+
+["fmt.requirements_compact_header"]
+text = "# Requirements (compact)"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:100"
+
+["fmt.requirements_compact_none"]
+text = "# Requirements (compact)\\n(none)"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:97"
+
+["gate_child.analyze"]
+text = "Analyze the slice plan above and answer the gate question."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4478"
+
+["gate_child.call"]
+text = "Call the \\`gsd_save_gate_result\\` tool with:"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4479"
+
+["gate_child.evaluating"]
+text = "You are evaluating quality gate **${def.id}** for slice ${sid} (${sTitle})."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4464"
+
+["gate_child.findings"]
+text = "- `findings`: detailed markdown findings (or empty if omitted)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4485"
+
+["gate_child.gate"]
+text = "- \\`gateId\\`: \"${def.id}\""
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4482"
+
+["gate_child.instructions_heading"]
+text = "## Instructions"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4476"
+
+["gate_child.milestone"]
+text = "- \\`milestoneId\\`: \"${mid}\""
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4480"
+
+["gate_child.plan_heading"]
+text = "## Slice Plan"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4472"
+
+["gate_child.plan_missing"]
+text = "(plan file not found)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4446"
+
+["gate_child.question"]
+text = "## Question: ${def.question}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4468"
+
+["gate_child.rationale"]
+text = "- `rationale`: one-sentence justification"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4484"
+
+["gate_child.slice"]
+text = "- \\`sliceId\\`: \"${sid}\""
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4481"
+
+["gate_child.verdict"]
+text = "- `verdict`: \\\"pass\\\" (no concerns), \\\"flag\\\" (concerns found), or \\\"omitted\\\" (not applicable)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4483"
+
+["gate_child.working_directory"]
+text = "**Working directory:** \\`${normalizedBase}\\`. All file reads, writes, and shell commands MUST operate relative to this directory. Do NOT \\`cd\\` to any other directory."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4466"
+
+["gates.gate"]
+text = "### ${def.id} — ${def.promptSection}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4372"
+
+["gates.heading"]
+text = "## Gates to Close"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4361"
+
+["gates.intro"]
+text = "These quality gates are still pending for this unit. You MUST address every one before calling the closing tool — the handler closes the DB row based on whether the corresponding artifact section is present."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4364"
+
+["gates.no_tool"]
+text = "**Do NOT call `gsd_save_gate_result` (or any gate-result tool) for these gates** — that tool belongs to a different phase and the call will be blocked. You close each gate purely by writing its named section: a populated section records `pass`, an empty section records `omitted`, and the completion handler persists the verdict for you. Treat any \\\"return verdict\\\" wording in the guidance below as describing that section outcome, not as an instruction to call a tool."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4368"
+
+["gates.omit"]
+text = "If this gate genuinely does not apply to this unit, leave the **${def.promptSection}** section empty and the handler will record it as \\`omitted\\`. Otherwise, fill the section with concrete evidence."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4380"
+
+["gates.question"]
+text = "**Question:** ${def.question}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4374"
+
+["gates.section_empty"]
+text = "Leave the section empty"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4340"
+
+["gates.section_record"]
+text = "Record a \\`${verdict}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4340"
+
+["guided.completed_summary"]
+text = "${s.id} Summary (completed)"
+source = "gsd-pi/src/resources/extensions/gsd/guided-flow.ts:1404"
+
+["guided.inline_empty"]
+text = "## Inlined Context\\n\\n_(no context files found yet — go in blind and ask broad questions)_"
+source = "gsd-pi/src/resources/extensions/gsd/guided-flow.ts:1415"
+
+["guided.preamble_greenfield"]
+text = "New project, milestone ${nextId}. Do NOT read or explore .gsd/ — it's empty scaffolding."
+source = "gsd-pi/src/resources/extensions/gsd/guided-flow.ts:1222"
+
+["guided.preamble_milestone"]
+text = "New milestone ${nextId}."
+source = "gsd-pi/src/resources/extensions/gsd/guided-flow.ts:326"
+
+["guided.rediscuss"]
+text = "\\n\\n## Re-discuss Mode\\n\\nThis slice already has an existing context file (\\`${sliceContextPath}\\`) from a prior discussion. The user has chosen to re-discuss it. Read the existing context file, interview for any updates, changes, or new decisions, and rewrite the file with merged findings. Do NOT skip the interview — the user explicitly asked to revisit this slice.\\n"
+source = "gsd-pi/src/resources/extensions/gsd/guided-flow.ts:1422"
+
+["inline.block"]
+text = "### ${label}\\nSource: \\`${narrative.relPath}\\`\\n\\n${narrative.content.trim()}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:841"
+
+["inline.heading"]
+text = "## Inlined Context (preloaded — do not re-read these files)\\n\\n${parts.join(\"\\n\\n---\\n\\n\")}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2127"
+
+["inline.heading_empty"]
+text = "## Inlined Context\\n\\n_(no milestone context files found yet — go in blind and ask broad questions)_"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1826"
+
+["inline.not_found"]
+text = "### ${label}\\nSource: \\`${narrative.relPath}\\`\\n\\n_(not found — file does not exist yet)_"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:835"
+
+["inline.smart_truncated"]
+text = "### ${label}\\nSource: \\`${relPath}\\`\\n\\n${truncated}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:890"
+
+["inline.template"]
+text = "${content}\\n\\n### Output Template: ${label}\\nSource: \\`templates/${name}.md\\`"
+source = "gsd-pi/src/resources/extensions/gsd/prompt-loader.ts:262"
+
+["knowledge.budgeted"]
+text = "### Project Knowledge (scoped)\\nSource: \\`${relGsdRootFile(\"KNOWLEDGE\")}\\`\\n\\n${truncated}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1537"
+
+["knowledge.scoped"]
+text = "### Project Knowledge (scoped)\\nSource: \\`${relGsdRootFile(\"KNOWLEDGE\")}\\`\\n\\n${scoped.trim()}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1497"
+
+["knowledge.truncated"]
+text = "${trimmed.slice(0, maxChars)}\\n\\n[...truncated ${trimmed.length - maxChars} chars; rerun with narrower scope if needed]"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1534"
+
+["label.context"]
+text = "Context"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1842"
+
+["label.current_roadmap"]
+text = "Current Roadmap"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4019"
+
+["label.current_slice_plan"]
+text = "Current Slice Plan"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3821"
+
+["label.decisions"]
+text = "Decisions"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2313"
+
+["label.decisions_register"]
+text = "### Decisions Register\\nSource: \\`${relGsdRootFile(\"DECISIONS\")}\\`\\n\\n${decisionsContent.trim()}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1808"
+
+["label.milestone_context"]
+text = "Milestone Context"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1798"
+
+["label.milestone_research"]
+text = "Milestone Research"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1801"
+
+["label.milestone_roadmap"]
+text = "Milestone Roadmap"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1795"
+
+["label.milestone_summary"]
+text = "Milestone Summary"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3477"
+
+["label.prior_milestone_summary"]
+text = "Prior Milestone Summary"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2225"
+
+["label.prior_milestone_summary_of"]
+text = "${priorMid} Prior Milestone Summary"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1819"
+
+["label.project"]
+text = "Project"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1938"
+
+["label.project_knowledge"]
+text = "Project Knowledge"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2952"
+
+["label.project_queue"]
+text = "Project Queue"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2291"
+
+["label.requirements"]
+text = "Requirements"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1958"
+
+["label.research"]
+text = "Research"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2049"
+
+["label.roadmap"]
+text = "Roadmap"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2311"
+
+["label.secrets_manifest"]
+text = "Secrets Manifest"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2316"
+
+["label.slice_context"]
+text = "Slice Context"
+source = "gsd-pi/src/resources/extensions/gsd/guided-flow.ts:1425"
+
+["label.slice_context_discussion"]
+text = "Slice Context (from discussion)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2393"
+
+["label.slice_plan"]
+text = "Slice Plan"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3202"
+
+["label.slice_research"]
+text = "Slice Research"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2578"
+
+["label.slice_summary"]
+text = "Slice Summary"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3227"
+
+["label.task_plan"]
+text = "Task Plan"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2315"
+
+["label.task_summary"]
+text = "Task Summary"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2966"
+
+["label.uat"]
+text = "UAT"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3230"
+
+["language.directive"]
+text = "## Response Language\\n\\nAlways respond in ${safeLang} — questions, explanations, and summaries."
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts:1198"
+
+["malformed.truncated"]
+text = "${trimmed.slice(0, limit).trimEnd()}\\n\\n[Truncated malformed summary — read \\`${relPath}\\` for full details.]"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1235"
+
+[none]
+text = "(none)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3849"
+
+["ondemand.decisions.heading"]
+text = "### On-demand Decisions"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1435"
+
+["ondemand.decisions.text"]
+text = "Decision records are available at \\`${relGsdRootFile(\"DECISIONS\")}\\`. Read them only if ${reason}."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1437"
+
+["ondemand.milestone_context.heading"]
+text = "### On-demand Milestone Context"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1443"
+
+["ondemand.milestone_context.text"]
+text = "Milestone context is available at \\`${contextRel}\\`. Read it only if ${reason}."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1445"
+
+["ondemand.project.heading"]
+text = "### On-demand Project Context"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1427"
+
+["ondemand.project.text"]
+text = "Project context is available at \\`${relGsdRootFile(\"PROJECT\")}\\`. Read it only if ${reason}."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1429"
+
+["overrides.entry"]
+text = "${i + 1}. **${o.change}**"
+source = "gsd-pi/src/resources/extensions/gsd/files.ts:647"
+
+["overrides.heading"]
+text = "## Active Overrides (supersede plan content)"
+source = "gsd-pi/src/resources/extensions/gsd/files.ts:652"
+
+["overrides.issued"]
+text = "   _Issued: ${o.timestamp} during ${o.appliedAt}_"
+source = "gsd-pi/src/resources/extensions/gsd/files.ts:648"
+
+["overrides.rule"]
+text = "The following overrides were issued by the user and supersede any conflicting content in plan documents below. Follow these overrides even if they contradict the inlined task plan."
+source = "gsd-pi/src/resources/extensions/gsd/files.ts:654"
+
+["plan_milestone.on_demand_decisions"]
+text = "- \\`${displayProjectPath(resolveGsdRootFile(projectBase, \"DECISIONS\"))}\\` - active architecture/product decisions"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2281"
+
+["plan_milestone.on_demand_heading"]
+text = "### On-demand Planning Context"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2276"
+
+["plan_milestone.on_demand_project"]
+text = "- \\`${displayProjectPath(resolveGsdRootFile(projectBase, \"PROJECT\"))}\\` - product/project narrative"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2280"
+
+["plan_milestone.on_demand_text"]
+text = "Broader project context is available if roadmap planning needs it. Read only the source that answers the planning question:"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2278"
+
+["prefs.always"]
+text = "- Always use these skills when relevant:"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts:1130"
+
+["prefs.avoid"]
+text = "- Avoid these skills unless clearly needed:"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts:1144"
+
+["prefs.heading"]
+text = "## GSD Skill Preferences"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts:1099"
+
+["prefs.instruction"]
+text = "  - ${instruction}"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts:1169"
+
+["prefs.instructions"]
+text = "- Additional instructions:"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts:1167"
+
+["prefs.item"]
+text = "  - ${fmt(skill)}"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts:1132"
+
+["prefs.language"]
+text = "- Language: Always respond in ${safeLang}."
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts:1175"
+
+["prefs.load"]
+text = "- If a listed skill exists and is relevant, load and follow it instead of treating it as a vague suggestion."
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts:1113"
+
+["prefs.not_found"]
+text = "${ref} (⚠ not found — check skill name or path)"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts:1122"
+
+["prefs.override"]
+text = "- Current user instructions still override these defaults."
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts:1114"
+
+["prefs.policy"]
+text = "- Treat these as explicit skill-selection policy for GSD work."
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts:1112"
+
+["prefs.prefer"]
+text = "- Prefer these skills when relevant:"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts:1137"
+
+["prefs.rule_avoid"]
+text = "    - avoid: ${rule.avoid.map(fmt).join(\", \")}"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts:1161"
+
+["prefs.rule_prefer"]
+text = "    - prefer: ${rule.prefer.map(fmt).join(\", \")}"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts:1158"
+
+["prefs.rules"]
+text = "- Situational rules:"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts:1151"
+
+["prefs.use"]
+text = "    - use: ${rule.use.map(fmt).join(\", \")}"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts:1155"
+
+["prefs.when"]
+text = "  - When ${rule.when}:"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts:1153"
+
+["reassess.capture"]
+text = "- **${c.id}**: \"${c.text}\" — ${c.rationale ?? \"deferred during triage\"}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4108"
+
+["reassess.capture_default"]
+text = "deferred during triage"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4108"
+
+["reassess.on_demand_decisions"]
+text = "- \\`${relGsdRootFile(\"DECISIONS\")}\\` — active architecture/product decisions"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4069"
+
+["reassess.on_demand_heading"]
+text = "### On-demand Planning Context"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4063"
+
+["reassess.on_demand_project"]
+text = "- \\`${relGsdRootFile(\"PROJECT\")}\\` — product/project narrative"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4067"
+
+["reassess.on_demand_requirements"]
+text = "- \\`${relGsdRootFile(\"REQUIREMENTS\")}\\` — requirement status and acceptance criteria"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4068"
+
+["reassess.on_demand_text"]
+text = "Broader project context is available if the roadmap update needs it. Read only the specific source that answers the reassessment question:"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4065"
+
+["recovery.action_id"]
+text = "**Recovery action:** ${recovery.recoveryActionId}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:219"
+
+["recovery.attempt"]
+text = "**Failed Attempt / Result:** ${recovery.attemptId} / ${recovery.resultId}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:220"
+
+["recovery.authorized_heading"]
+text = "### Authorized Resume Evidence"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:239"
+
+["recovery.checkpoint"]
+text = "**Work checkpoint:** ${recovery.checkpoint.checkpointId}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:224"
+
+["recovery.confirmed_context"]
+text = "**Confirmed context:** ${recovery.checkpoint.confirmedContext}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:227"
+
+["recovery.contract.continue"]
+text = "Resume authorization is already durable and this dispatch owns its successor Attempt. Do not call `gsd_task_recovery_resume`; continue from the checkpoint."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:212"
+
+["recovery.contract.remediate"]
+text = "Fix the failed verification evidence and rerun verification before completing the Task."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:204"
+
+["recovery.contract.repair"]
+text = "First repair the deterministic execution fault before continuing the Task."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:201"
+
+["recovery.contract.replan_done"]
+text = "The replacement Task plan is durable. Execute that replacement plan; do not repeat the invalid plan."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:208"
+
+["recovery.contract.replan_pending"]
+text = "The current Task plan is superseded. This planning unit must call `gsd_replan_task`, then stop before implementation."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:209"
+
+["recovery.contract.retry"]
+text = "Retry the Task from the preserved checkpoint; do not discard the prior failure evidence."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:198"
+
+["recovery.evidence_heading"]
+text = "### Durable Evidence"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:231"
+
+["recovery.failure"]
+text = "**Failure:** ${recovery.summary}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:222"
+
+["recovery.failure_kind"]
+text = "**Failure kind:** ${recovery.failureKind}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:221"
+
+["recovery.fence"]
+text = "```"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:235"
+
+["recovery.fence_json"]
+text = "```json"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:233"
+
+["recovery.heading"]
+text = "## Durable Task Recovery"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:216"
+
+["recovery.next_action"]
+text = "**Suggested next action:** ${recovery.checkpoint.suggestedNextAction}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:229"
+
+["recovery.rationale"]
+text = "**Rationale:** ${recovery.rationale}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:223"
+
+["recovery.repair_summary"]
+text = "**Repair summary:** ${recovery.checkpoint.confirmedContext}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:226"
+
+["recovery.required_action"]
+text = "**Required action:** ${recovery.action}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:218"
+
+["recovery.unresolved"]
+text = "**Unresolved:** ${recovery.checkpoint.unresolvedSummary}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:228"
+
+["reopen.diagnosis"]
+text = "**Diagnosis / fix instructions from the gate:**"
+source = "gsd-pi/src/resources/extensions/gsd/reopen-reason.ts:35"
+
+["reopen.heading"]
+text = "## Reopened — Reason (from ${taskId})"
+source = "gsd-pi/src/resources/extensions/gsd/reopen-reason.ts:31"
+
+["reopen.rule"]
+text = "This task was previously marked complete but a downstream gate (e.g. complete-slice's full-suite run) reopened it. The verify command in your task plan passed in isolation — it did **not** catch the regression below. Do **not** call `gsd_task_complete` until you have reproduced and fixed exactly what this diagnosis describes, then re-run the specific failing command it names (not just the original scoped verify)."
+source = "gsd-pi/src/resources/extensions/gsd/reopen-reason.ts:33"
+
+["replan_slice.capture"]
+text = "- **${c.id}**: \"${c.text}\" — ${c.rationale ?? \"no rationale\"}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3855"
+
+["replan_slice.capture_default"]
+text = "no rationale"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3855"
+
+["replan_task.missing_plan"]
+text = "_(current Task plan projection is missing; rebuild it from durable planning state and recovery evidence)_"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2876"
+
+["research.on_demand_decisions"]
+text = "- \\`${relGsdRootFile(\"DECISIONS\")}\\` — active architecture/product decisions"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2122"
+
+["research.on_demand_heading"]
+text = "### On-demand Planning Context"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2116"
+
+["research.on_demand_project"]
+text = "- \\`${relGsdRootFile(\"PROJECT\")}\\` — product/project narrative"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2120"
+
+["research.on_demand_requirements"]
+text = "- \\`${relGsdRootFile(\"REQUIREMENTS\")}\\` — requirement status and acceptance criteria"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2121"
+
+["research.on_demand_text"]
+text = "Broader project context is available if the research needs it. Read only the specific source that answers the question:"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2118"
+
+["research.resume_heading"]
+text = "### Resume — Prior Partial Research (continue, do not redo)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2020"
+
+["research.resume_label"]
+text = "Prior Partial Research"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2016"
+
+["research.resume_text"]
+text = "A previous research attempt for this milestone left the durable output below. **Build on it — do not restart from scratch.** Re-run a command only when its prior result is missing or stale, and persist progress incrementally with `gsd_summary_save` so any interruption keeps your findings."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2022"
+
+["resume.completed"]
+text = "- Completed: ${oneLine(checkpoint.confirmedContext)}"
+source = "gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:271"
+
+["resume.evidence"]
+text = "- Evidence: ${oneLine(checkpoint.evidenceSummary)}"
+source = "gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:274"
+
+["resume.heading"]
+text = "## Resume State"
+source = "gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:267"
+
+["resume.next_action"]
+text = "- Next action: ${oneLine(checkpoint.suggestedNextAction)}"
+source = "gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:275"
+
+["resume.none_line"]
+text = "- ${none}"
+source = "gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:267"
+
+["resume.none_task"]
+text = "No Work Checkpoint saved for this task. Start from the top of the task plan."
+source = "gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:283"
+
+["resume.remaining"]
+text = "- Remaining: ${oneLine(checkpoint.unresolvedSummary)}"
+source = "gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:273"
+
+["resume.source"]
+text = "Source: Work Checkpoint of ${scopeEntity(checkpoint)} saved ${checkpoint.createdAt} (${checkpoint.kind})"
+source = "gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:270"
+
+["rework.command"]
+text = "  - \\`${command}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:183"
+
+["rework.description"]
+text = "- Finding: ${finding.description}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:178"
+
+["rework.finding"]
+text = "### ${finding.finding_id} (${finding.severity})"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:176"
+
+["rework.heading"]
+text = "## Blocking Rework Findings (non-optional)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:170"
+
+["rework.required_fix"]
+text = "- Required fix: ${finding.required_fix}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:179"
+
+["rework.required_verification"]
+text = "- Required verification:"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:181"
+
+["rework.rule"]
+text = "This task has structured blocking rework findings. Address every finding before calling `gsd_task_complete`. Include `reworkResolution` entries with each `findingId`, `status: \\\"resolved\\\"`, and concrete evidence. If deferring a finding, use `status: \\\"deferred-with-override\\\"` with concrete evidence and `decisionRef`."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:172"
+
+["rework.status"]
+text = "- Status: ${finding.status}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:177"
+
+["rewrite.context"]
+text = "- Milestone context (reference only): \\`${contextRel}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4578"
+
+["rewrite.decisions"]
+text = "- Decisions: \\`${relGsdRootFile(\"DECISIONS\")}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4571"
+
+["rewrite.no_documents"]
+text = "- No active plan documents found."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4590"
+
+["rewrite.no_slice"]
+text = "none"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4596"
+
+["rewrite.override_change"]
+text = "**Change:** ${o.change}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4585"
+
+["rewrite.override_during"]
+text = "**During:** ${o.appliedAt}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4587"
+
+["rewrite.override_heading"]
+text = "### Override ${i + 1}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4584"
+
+["rewrite.override_issued"]
+text = "**Issued:** ${o.timestamp}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4586"
+
+["rewrite.project"]
+text = "- Project: \\`${relGsdRootFile(\"PROJECT\")}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4575"
+
+["rewrite.requirements"]
+text = "- Requirements: \\`${relGsdRootFile(\"REQUIREMENTS\")}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4573"
+
+["rewrite.roadmap"]
+text = "- Roadmap: \\`${roadmapRel}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4581"
+
+["rewrite.slice_plan"]
+text = "- Slice plan: \\`${slicePlanRel}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4534"
+
+["rewrite.task_plan"]
+text = "- Task plan: \\`${taskRelPath}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4562"
+
+["roadmap.excerpt"]
+text = "### Milestone Roadmap (excerpt)\\nSource: \\`${roadmapRel}\\`\\n\\n${excerpt}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1560"
+
+["roadmap.see_full"]
+text = "> See full roadmap: ${roadmapPath}"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts:591"
+
+["skill_activation.default"]
+text = "If a `GSD Skill Preferences` block is present in system context, use it and the `<available_skills>` catalog in your system prompt to decide which skills to load and follow for this unit, without relaxing required verification or artifact rules."
+source = "gsd-pi/src/resources/extensions/gsd/prompt-loader.ts:202"
+
+["slice.hard_scope_heading"]
+text = "## Sketch Scope (hard constraint)\\n\\n${sketchScope.trim()}\\n\\n"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2760"
+
+["slice.hard_scope_text"]
+text = "Treat this as the authoritative boundary for the slice. Do not plan work outside this scope; if the scope is too narrow, surface it as a deviation rather than expanding silently."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2761"
+
+["slice.on_demand_decisions_heading"]
+text = "### On-demand Decisions"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2420"
+
+["slice.on_demand_decisions_planning"]
+text = "No specific decision scope was derived from \"${sTitle}\". Read \\`${relGsdRootFile(\"DECISIONS\")}\\` only if planning needs prior architecture/product decisions."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2600"
+
+["slice.on_demand_decisions_research"]
+text = "No specific decision scope was derived from \"${sTitle}\". Read \\`${relGsdRootFile(\"DECISIONS\")}\\` only if research needs prior architecture/product decisions."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2422"
+
+["slice.soft_scope_heading"]
+text = "## Prior Sketch Scope (soft hint — non-binding)\\n\\n${options.softScopeHint.trim()}\\n\\n"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2720"
+
+["slice.soft_scope_text"]
+text = "This scope was captured during an earlier progressive-planning pass that was later disabled. Treat it as context only — you may plan beyond it if the work genuinely requires more scope. Do NOT treat this as a hard boundary."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2721"
+
+["slice_excerpt.heading"]
+text = "## Slice Plan Excerpt"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1621"
+
+["slice_excerpt.not_found"]
+text = "Slice plan not found at dispatch time. Read \\`${relPath}\\` before running slice-level verification."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1622"
+
+["slice_excerpt.observability"]
+text = "### Slice Observability / Diagnostics"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1640"
+
+["slice_excerpt.source"]
+text = "Source: \\`${relPath}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1633"
+
+["slice_excerpt.verification"]
+text = "### Slice Verification"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1637"
+
+["source_paths.decisions"]
+text = "- **Decisions**: \\`${displayPath(decisionsPath, relGsdRootFile(\"DECISIONS\"))}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:722"
+
+["source_paths.fallback"]
+text = "- Use the Grep/Glob/Read tools to identify the relevant source files before planning."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:744"
+
+["source_paths.project"]
+text = "- **Project**: \\`${displayPath(projectPath, relGsdRootFile(\"PROJECT\"))}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:712"
+
+["source_paths.queue"]
+text = "- **Queue**: \\`${displayPath(queuePath, relGsdRootFile(\"QUEUE\"))}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:727"
+
+["source_paths.requirements"]
+text = "- **Requirements**: \\`${displayPath(requirementsPath, relGsdRootFile(\"REQUIREMENTS\"))}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:717"
+
+["source_paths.saved"]
+text = "- **${label}**: \\`${displayPath(join(projectionRoot, row.path), `.gsd/${row.path}`)}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:735"
+
+["summary_excerpt.affects"]
+text = "**Affects:** ${s.frontmatter.affects.join(\"; \")}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1096"
+
+["summary_excerpt.blocker_none"]
+text = "none"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1093"
+
+["summary_excerpt.blocker_recorded"]
+text = "⚠️ blocker recorded — Read full summary"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1093"
+
+["summary_excerpt.blockers"]
+text = "**Blockers:** ${s.frontmatter.blocker_discovered ? \"⚠️ blocker recorded — Read full summary\" : \"none\"}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1093"
+
+["summary_excerpt.deviations"]
+text = "#### Deviations"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1118"
+
+["summary_excerpt.duration"]
+text = "**Duration:** ${s.frontmatter.duration}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1094"
+
+["summary_excerpt.follow_ups"]
+text = "#### Follow-ups"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1124"
+
+["summary_excerpt.full"]
+text = "### ${sid} Summary\\nSource: \\`${relPath}\\`\\n\\n${content.trim()}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1085"
+
+["summary_excerpt.header"]
+text = "### ${sid} Summary (excerpt)\\nSource: \\`${relPath}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1077"
+
+["summary_excerpt.key_decisions"]
+text = "**Key decisions:** ${s.frontmatter.key_decisions.join(\"; \")}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1097"
+
+["summary_excerpt.key_files"]
+text = "**Key files:** ${files.join(\", \")}${more}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1102"
+
+["summary_excerpt.known_limitations"]
+text = "#### Known limitations"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1121"
+
+["summary_excerpt.malformed"]
+text = "### ${sid} Summary\\nSource: \\`${relPath}\\`\\n\\n${capMalformedSummary(content, relPath)}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1134"
+
+["summary_excerpt.more"]
+text = " (+${s.frontmatter.key_files.length - files.length} more)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1101"
+
+["summary_excerpt.not_found"]
+text = "${header}\\n\\n_(not found — file does not exist yet)_"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1079"
+
+["summary_excerpt.on_demand"]
+text = "> **On-demand:** read \\`${relPath}\\` for the full \"What Happened\" narrative, integration notes, and detailed file-change list when drafting LEARNINGS, the Decision Re-evaluation table, or cross-slice synthesis."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1129"
+
+["summary_excerpt.one_liner"]
+text = "**One-liner:** ${s.oneLiner}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1089"
+
+["summary_excerpt.patterns"]
+text = "**Patterns established:** ${s.frontmatter.patterns_established.join(\"; \")}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1098"
+
+["summary_excerpt.provides"]
+text = "**Provides:** ${s.frontmatter.provides.join(\"; \")}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1095"
+
+["summary_excerpt.section_truncated"]
+text = "${trimmed.slice(0, SECTION_CAP_CHARS)}\\n… (truncated — see full \\`${relPath}\\`)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1114"
+
+["summary_excerpt.title"]
+text = "**Title:** ${s.title}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1088"
+
+["summary_excerpt.verification"]
+text = "**Verification:** \\`${s.frontmatter.verification_result}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1091"
+
+["surface.agent"]
+text = "**${agent}**"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:256"
+
+["surface.allowed_agents"]
+text = "Subagent types available here"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:355"
+
+["surface.allowed_agents_line"]
+text = "${agentLabel}: ${resolvedSubagents.map((agent) => `\\`${agent}\\``).join(\", \")}."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:362"
+
+["surface.allowed_tools"]
+text = "GSD lifecycle tools available here"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:354"
+
+["surface.allowed_tools_line"]
+text = "${toolLabel}: ${allowedGsdTools.map((t) => `\\`${t}\\``).join(\", \")}."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:358"
+
+["surface.heading"]
+text = "## Tool Surface\\n\\n${sections}"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:425"
+
+["surface.plan_milestone"]
+text = "Persist milestone planning through \\`gsd_plan_milestone\\` / \\`gsd_plan_slice\\`.${dispatch} Do not edit user source files outside \\`.gsd/**\\`."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:290"
+
+["surface.plan_milestone_dispatch"]
+text = " Dispatch subagents only to ${formatAllowedAgents(policy.allowedSubagents, sessionProvider)}. ${SYNCHRONOUS_SUBAGENT_DISPATCH}"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:288"
+
+["surface.plan_slice"]
+text = "Persist planning through \\`gsd_plan_slice\\` and \\`gsd_plan_task\\`.${dispatch} Do not edit user source files outside \\`.gsd/**\\`. Keep self-verification inside the active worktree: inspect with read-only tools and run any required command through \\`gsd_exec\\` or \\`gsd_exec_search\\`, not a direct shell or an out-of-worktree path."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:276"
+
+["surface.plan_slice_dispatch"]
+text = " Dispatch subagents only to ${formatAllowedAgents(policy.allowedSubagents, sessionProvider)} for reconnaissance — not implementation agents. Dispatch synchronously — \\`run_in_background: false\\` on every call, including the native \\`Agent\\` tool when it is the only dispatch path."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:274"
+
+["surface.plan_slice_no_dispatch"]
+text = " Do not dispatch subagents."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:275"
+
+["surface.policy.docs"]
+text = "Writes are restricted to `.gsd/**` and project documentation paths (`docs/`, `README*`, `CHANGELOG.md`, root `*.md`). Do not edit application source."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:305"
+
+["surface.policy.planning"]
+text = "Writes are restricted to `.gsd/**` under the working directory — do not edit user source files. `bash` is limited to read-only investigation commands. Do not dispatch subagents. For human elicitation, use workflow MCP `ask_user_questions` when available — not native `AskUserQuestion`."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:299"
+
+["surface.policy.planning_dispatch"]
+text = "Writes are restricted to \\`.gsd/**\\`. Dispatch subagents only to: ${agents}. Do not edit user source files."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:302"
+
+["surface.policy.verification"]
+text = "\\`bash\\` is limited to build/test verification commands. Writes restricted to \\`.gsd/**\\`.${subagentLine}"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:310"
+
+["surface.policy.verification_agents"]
+text = " Dispatch subagents only to: ${formatAllowedAgents(policy.allowedSubagents, sessionProvider)}."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:308"
+
+["surface.policy.verification_none"]
+text = " Do not dispatch subagents."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:309"
+
+["surface.refine_slice"]
+text = "Persist refinements through \\`gsd_plan_slice\\` only.${dispatch} Do not edit user source files outside \\`.gsd/**\\`."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:283"
+
+["surface.refine_slice_dispatch"]
+text = " Dispatch subagents only to ${formatAllowedAgents(policy.allowedSubagents, sessionProvider)}. ${SYNCHRONOUS_SUBAGENT_DISPATCH}"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:281"
+
+["surface.refine_slice_no_dispatch"]
+text = " Do not dispatch subagents."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:282"
+
+["surface.research_slice_dispatch"]
+text = "Dispatch subagents only to ${formatAllowedAgents(policy.allowedSubagents, sessionProvider)} for reconnaissance. ${SYNCHRONOUS_SUBAGENT_DISPATCH} Do not edit user source files outside \\`.gsd/**\\`."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:266"
+
+["surface.sync_dispatch"]
+text = "Dispatch synchronously: every subagent call MUST set `run_in_background: false` — backgrounded subagents finish after the turn ends, so their results never reach what this unit must persist. If only the native `Agent` tool is presented on this host, use it with `run_in_background: false`."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:227"
+
+["surface.unit.complete-milestone"]
+text = "Persist completion only through `gsd_complete_milestone` after verification passes. Do not query `.gsd/gsd.db` directly. Do not write `.gsd/PROJECT.md` or `.gsd/REQUIREMENTS.md` by hand — use `gsd_summary_save` and `gsd_requirement_update`."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:243"
+
+["surface.unit.complete-slice"]
+text = "Run slice-level verification through `gsd_exec` (or MCP-scoped `mcp__…__gsd_exec`), not direct `bash`. Capture learnings through `gsd_capture_thought` (or MCP-scoped `mcp__…__gsd_capture_thought`), not bare `capture_thought`, when workflow MCP tools are presented. Do not call `gsd_uat_result_save` — run-uat owns persisted UAT assessment. On verification failure, do not edit user source files in this unit."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:233"
+
+["surface.unit.execute-task"]
+text = "Complete only this task via `gsd_task_complete`. Do not call `gsd_slice_complete`, `gsd_validate_milestone`, or `gsd_complete_milestone` — the orchestrator owns phase transitions."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:239"
+
+["surface.unit.gate-evaluate"]
+text = "Dispatch only **tester** subagents via the GSD `subagent` tool — never the native `Agent` tool and never with `run_in_background: true`. Wait for every subagent to finish, then persist each gate with `gsd_save_gate_result`. Do not use `ToolSearch` — it is not available."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:235"
+
+["surface.unit.reactive-execute"]
+text = "Dispatch only **worker** subagents via \\`subagent\\`. ${SYNCHRONOUS_SUBAGENT_DISPATCH} Do not call \\`gsd_task_complete\\` from this parent batch — each worker owns its task completion. If a failed task left no summary, call \\`gsd_summary_save\\` with \\`blocker_discovered: true\\`."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:237"
+
+["surface.unit.replan-slice"]
+text = "Persist replans through `gsd_replan_slice` only. Do not edit `PLAN.md` or task plans directly."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:245"
+
+["surface.unit.run-uat"]
+text = "Do not call `gsd_exec`, `Bash`, `Write`, or `Edit` — they are unavailable in this unit. Run every automated check through `gsd_uat_exec` with the appropriate `intent`. For browser UAT modes, use `browser_*` tools when presented; if browser automation fails, record the failure honestly and use `gsd_uat_exec` for the best objective substitute."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:231"
+
+["surface.unit.validate-milestone"]
+text = "Run shell verification commands through \\`gsd_exec\\` — \\`bash\\` is not available in this unit, and \\`gsd_uat_exec\\` belongs to run-uat. Dispatch \\`reviewer\\` subagents in parallel. ${SYNCHRONOUS_SUBAGENT_DISPATCH} Persist the verdict via \\`gsd_validate_milestone\\`. Do not query \\`.gsd/gsd.db\\` directly — use \\`gsd_milestone_status\\` and inlined context. Validation reports on the milestone as planned; it does not extend it. Call \\`gsd_reassess_roadmap\\` only when validation FAILS and the roadmap must change to fix it — never to add slices or scope to a milestone whose planned work is complete."
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:241"
+
+["system.context_marker"]
+text = "${event.systemPrompt}\\n\\n[SYSTEM CONTEXT — GSD]\\n\\n${systemContent}${preferenceBlock}${runtimeContractBlock}${knowledgeBlock}${codebaseBlock}${worktreeBlock}${subagentModelBlock}"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/system-context.ts:442"
+
+["system.knowledge_block"]
+text = "\\n\\n[KNOWLEDGE — Rules from KNOWLEDGE.md (Patterns and Lessons reach the LLM via the memory block)]\\n\\n${body}"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/system-context.ts:681"
+
+["system.knowledge_global"]
+text = "## Global Knowledge\\nSource: \\`${globalKnowledgePath}\\`\\n\\n${globalKnowledge}"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/system-context.ts:674"
+
+["system.knowledge_project"]
+text = "## Project Knowledge\\nSource: \\`${knowledgePath}\\`\\n\\n${projectKnowledge}"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/system-context.ts:677"
+
+["system.knowledge_truncated"]
+text = "\\n\\n[Knowledge Truncated]\\nFull KNOWLEDGE.md content remains available at the source path(s) above; read on demand only if this excerpt lacks a required rule."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/system-context.ts:699"
+
+["task_excerpt.blocker"]
+text = "**Blocker discovered:** ${s.frontmatter.blocker_discovered ? \"yes — read full summary if blocker details are insufficient\" : \"no\"}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1187"
+
+["task_excerpt.blocker_label"]
+text = "Blocker Task Summary"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1169"
+
+["task_excerpt.blocker_no"]
+text = "no"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1187"
+
+["task_excerpt.blocker_yes"]
+text = "yes — read full summary if blocker details are insufficient"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1187"
+
+["task_excerpt.deviations_heading"]
+text = "#### Deviations"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1215"
+
+["task_excerpt.diagnostics_heading"]
+text = "#### Diagnostics"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1212"
+
+["task_excerpt.header"]
+text = "### ${label}: ${tid} (excerpt)\\nSource: \\`${relPath}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1170"
+
+["task_excerpt.key_decisions"]
+text = "**Key decisions:** ${s.frontmatter.key_decisions.slice(0, 4).join(\"; \")}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1189"
+
+["task_excerpt.key_files"]
+text = "**Key files:** ${files.join(\", \")}${more}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1194"
+
+["task_excerpt.known_issues_heading"]
+text = "#### Known issues"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1218"
+
+["task_excerpt.label"]
+text = "Task Summary"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1169"
+
+["task_excerpt.malformed"]
+text = "### ${label}: ${tid}\\nSource: \\`${relPath}\\`\\n\\n${capMalformedSummary(content, relPath)}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1178"
+
+["task_excerpt.more"]
+text = " (+${s.frontmatter.key_files.length - files.length} more)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1193"
+
+["task_excerpt.not_found"]
+text = "${header}\\n\\n_(not found — file does not exist yet)_"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1172"
+
+["task_excerpt.on_demand"]
+text = "> **On-demand:** read \\`${relPath}\\` only when this excerpt is absent/truncated or you need fuller blocker, implementation, or file-change evidence."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1223"
+
+["task_excerpt.one_liner"]
+text = "**One-liner:** ${s.oneLiner}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1183"
+
+["task_excerpt.patterns"]
+text = "**Patterns established:** ${s.frontmatter.patterns_established.slice(0, 4).join(\"; \")}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1190"
+
+["task_excerpt.provides"]
+text = "**Provides:** ${s.frontmatter.provides.slice(0, 4).join(\"; \")}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1188"
+
+["task_excerpt.section_truncated"]
+text = "${trimmed.slice(0, SECTION_CAP_CHARS)}\\n… (truncated — see full \\`${relPath}\\`)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1201"
+
+["task_excerpt.title"]
+text = "**Title:** ${s.title}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1182"
+
+["task_excerpt.verification"]
+text = "**Verification:** \\`${s.frontmatter.verification_result}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1185"
+
+["task_excerpt.verification_heading"]
+text = "#### Verification"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1209"
+
+["task_plan.source_durable"]
+text = "durable task planning state for ${input.milestoneId}/${input.sliceId}/${input.taskId}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2835"
+
+["task_plan.source_saved"]
+text = "\\`${relativePath}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2834"
+
+["triage.capture"]
+text = "- **${c.id}**: \"${c.text}\" (captured: ${c.timestamp})"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:3130"
+
+["triage.no_plan"]
+text = "(no active slice plan)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:3135"
+
+["triage.no_roadmap"]
+text = "(no active roadmap)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:3136"
+
+["truncate.one_section"]
+text = "\\n\\n[...truncated 1 sections]"
+source = "gsd-pi/src/resources/extensions/gsd/context-budget.ts:180"
+
+["truncate.sections"]
+text = "\\n\\n[...truncated ${droppedCount} sections]"
+source = "gsd-pi/src/resources/extensions/gsd/context-budget.ts:205"
+
+["uat.block"]
+text = "### ${sliceId} UAT\\nSource: \\`${uatPath}\\`\\n\\n${trimmed}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3904"
+
+["uat.not_found"]
+text = "### ${sliceId} UAT\\nSource: \\`${uatPath}\\`\\n\\n_(not found — file does not exist yet)_"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3900"
+
+["uat.project_heading"]
+text = "### On-demand Project Context"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3946"
+
+["uat.project_text"]
+text = "Project context is available at \\`${relGsdRootFile(\"PROJECT\")}\\`. Read it only if the UAT spec or slice summary lacks enough product/domain context to assess the scenario."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3948"
+
+["validate.class_contract"]
+text = "| Contract | ${escapeCell(milestone.verification_contract)} |"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3554"
+
+["validate.class_integration"]
+text = "| Integration | ${escapeCell(milestone.verification_integration)} |"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3555"
+
+["validate.class_operational"]
+text = "| Operational | ${escapeCell(milestone.verification_operational)} |"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3556"
+
+["validate.class_uat"]
+text = "| UAT | ${escapeCell(milestone.verification_uat)} |"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3557"
+
+["validate.classes_header"]
+text = "| Class | Planned Check |"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3564"
+
+["validate.classes_heading"]
+text = "### Verification Classes (from planning)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3560"
+
+["validate.classes_rule"]
+text = "These verification tiers were defined during milestone planning. Every row in this table must appear in `verificationClasses` with the same canonical class name."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3562"
+
+["validate.classes_separator"]
+text = "| --- | --- |"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3565"
+
+["validate.context_reason"]
+text = "the roadmap and slice artifacts do not explain the intended outcome clearly enough"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3749"
+
+["validate.decisions_minimal"]
+text = "validation cannot determine the correct verdict from milestone artifacts alone"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3727"
+
+["validate.decisions_standard"]
+text = "a validation finding conflicts with an existing architectural decision"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3719"
+
+["validate.follow_ups"]
+text = "- **${sid} Follow-ups:** ${summary.followUps.trim()}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3633"
+
+["validate.gate_flag"]
+text = "- **${sid} / ${gate.gate_id} (${gateLabels[gate.gate_id]}) / ${displayVerdict}:** ${detail}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3659"
+
+["validate.gate_flags_heading"]
+text = "### Persisted Slice-Level Gate Flags (from quality_gates)"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3668"
+
+["validate.gate_flags_text"]
+text = "These slice gates recorded findings or non-pass verdicts during execution. Reconcile each against the milestone-level evidence before returning MV03/MV04 verdicts."
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3670"
+
+["validate.gate_label_q3"]
+text = "Threat Surface"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3645"
+
+["validate.gate_label_q4"]
+text = "Requirement Impact"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3646"
+
+["validate.gate_no_findings"]
+text = "_No findings text recorded; reconcile the persisted non-pass verdict._"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3658"
+
+["validate.gate_rationale"]
+text = "  - Rationale: ${rationale}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3660"
+
+["validate.known_limitations"]
+text = "- **${sid} Known Limitations:** ${summary.knownLimitations.trim()}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3634"
+
+["validate.on_demand_heading"]
+text = "### On-demand Validation Artifacts"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3617"
+
+["validate.on_demand_text"]
+text = "Slice summaries and assessments are excerpted above. Read full files only when an excerpt is missing, truncated, or internally inconsistent with validation evidence:"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3619"
+
+["validate.outstanding"]
+text = "### Outstanding Items (aggregated from slice summaries)\\n\\nThese follow-ups and known limitations were documented during slice completion but have not been resolved.\\n\\n${outstandingItems.join('\\n')}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3637"
+
+["validate.previous"]
+text = "### Previous Validation (re-validation round ${remediationRound})\\nSource: \\`${validationRel}\\`\\n\\n${validationContent.trim()}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3688"
+
+["validate.project_minimal"]
+text = "validation cannot determine the correct verdict from milestone artifacts alone"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3730"
+
+["validate.project_standard"]
+text = "validation evidence needs product/domain context that is not present in the roadmap or slice artifacts"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3722"
+
+["vision.ask"]
+text = "What are we building?"
+source = "gsd-pi/src/resources/extensions/gsd/vision-ask.ts:11"
+
+["workflow.dispatch"]
+text = "Read the following GSD workflow protocol excerpt and execute exactly. Use the source path for a full protocol read only if the excerpt lacks a required rule."
+source = "gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts:43"
+
+["workflow.heading"]
+text = "## GSD Workflow Protocol Excerpt"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts:21"
+
+["workflow.source"]
+text = "Source: \\`${workflowPath}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts:22"
+
+["workflow.task"]
+text = "## Your Task"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts:47"
+
+["workflow.truncated"]
+text = "[Workflow Protocol Truncated]"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts:29"
+
+["workflow.truncated_text"]
+text = "The full workflow protocol remains available at the source path above. Read it only if this excerpt lacks a rule required for the dispatched task."
+source = "gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts:30"

@@ -1,0 +1,4123 @@
+# The prompt assembly of the gsd-pi units: the text that auto-prompts.ts and the helpers it calls
+# write around the carried unit prompts (block headings, on-demand notes, excerpts, the recovery,
+# reopen, rework and override blocks, the closeout and validation blocks, the tool surface), the
+# blocks of the unit system prompt (system-context.ts, preferences.ts, gsd-agent-core's
+# system-prompt.ts), and the post-unit commit message (git-service.ts, auto-post-unit.ts).
+#
+# Each [[x1]] carries one string literal verbatim as it stands in the source (TypeScript escapes and
+# `${...}` placeholders included); gsd_langgraph.pi.literals renders it, filling each placeholder in
+# order and resolving the escapes.  `join = "\n"` carries an array of lines that the source joins
+# with a newline.  The renderer of every builder (gsd_langgraph.pi.prompts) emits no heading or
+# sentence of its own: tests/pi/test_prompt_literals.py checks that.
+
+# ---------------------------------------------------------------------------------------------
+# Adaptations of the gsd-pi prompt assembly and of the unit system prompt.  Each names what the
+# port does in place of upstream, the reason, and what is lost.
+# ---------------------------------------------------------------------------------------------
+[[adaptation]]
+title = "gsd-pi prompt assembly: blocks not carried"
+text = "The builders of auto-prompts.ts are ported block by block with upstream's literals (prompts/pi-builders.toml). Not carried, each because the port has no source for it: the Project Classification and the Codebase Snapshot of research-milestone and plan-milestone (classifyProject and analyzeCodebase scan the working tree with heuristics of detection.ts and preparation.ts that the port does not carry; a caller adds them as a Contribution into pi:<unit-type>); the knowledge-graph subgraph of research-slice, plan-slice and execute-task (it needs graph.json, which nothing in the port builds); the Web App UAT block of plan-milestone, plan-slice and complete-slice (web-app-uat.ts detection is not carried); the Context Snapshot after compaction (the port compacts no session: each unit is a fresh agent run); the runtime-harness override of run-uat (classifyUatContentForRun is not carried: the UAT type is the unit's uat_type parameter); the Declared Repositories block (the port runs one repository; upstream renders an empty string for one); the explicit 'unavailable' blocks of a database read that failed (the rows are always readable); and the escalation override block of claimOverrideForInjection (escalation.ts is not vendored, the block is off unless phases.mid_execution_escalation is set, and the port's escalation pause hands the person's answer to the escalating task itself). Lost: the sizing hint for tiny projects and the code-reality snapshot of research, which a caller can supply."
+
+[[adaptation]]
+title = "gsd-pi prompt assembly: rows in place of the database"
+text = "Upstream's builders read its database; the port reads the rows. The roadmap, slice plan, task plan and validation are rendered from the rows (pi/render.py) where upstream read their artifact rows; decisions and requirements are formatted by upstream's formatters (formatDecisionsForPrompt and formatDecisionsCompact, formatRequirementsForPrompt and formatRequirementsCompact) over the rows, scoped as queryDecisionsFromMemories and queryRequirements scope them; KNOWLEDGE.md, RUNTIME.md and QUEUE.md are read from the workspace. A task recovery (TaskRecovery), blocking rework findings (ReworkFinding), an override's issue time and unit, a checkpoint's save time and a capture's time are row fields a caller (or its own recovery or review step) sets; nothing in the port writes recoveries or rework findings, since upstream's lifecycle attempts and review receipts are not carried. The closeout instructions of complete-milestone treat a passing validation row that carries an eventId (or waiverId) as upstream's database receipt. Lost: nothing a caller cannot set."
+
+[[adaptation]]
+title = "gsd-pi tool surface and Context Mode"
+text = "The '## Tool Surface' block (composeToolSurfaceInstructions) is rendered with upstream's guidance per unit and per tools policy; its allowed-tools line lists the gsd_* tools the port gives the unit (units.UNIT_TOOLS) in place of upstream's unit-registry contract, and its forbidden-tools line is not rendered, since the port binds no forbidden tool and a refused call cannot happen. The '## Context Mode' block (on by default, as upstream) is rendered only when every gsd_* tool its guidance names is a tool of the unit: the lanes name gsd_exec, gsd_exec_search and gsd_resume, which most units of the port do not have (execute-task has them). Lost: the reminder of tools a unit does not have."
+
+[[adaptation]]
+title = "gsd-pi unit system prompt"
+text = "Upstream's unit session prompt is the pi harness prompt (tools, guidelines, the project's context files, date and working directory) followed by '[SYSTEM CONTEXT — GSD]', system.md and the blocks of buildBeforeAgentStartResult. The port uses system.md as the custom prompt, as gsd-agent-core's customPrompt branch does, and appends in upstream's order: the GSD Skill Preferences block (renderPreferencesForSystemPrompt, without resolved paths), the project knowledge block (loadKnowledgeBlock over the workspace's KNOWLEDGE.md, capped at 12 000 characters), the skills catalogue and the Contributions of hooks, the '# Project Context' block with the project's instruction file, the current date and working directory, and the tool guidelines. Not carried, each with its reason: the runtime contract (runtime-contract.ts is not vendored: the port has no runtime contract file); the codebase map (codebase-generator.ts is not carried); the worktree block (it tells the model to use /worktree commands the port has no use for: the working-directory line names the workspace the unit runs in); the subagent-model block (it tells the model to pass a model to every subagent call, and the port's subagent tool accepts the parameter but ignores it: a subagent's model is the model registry's choice for its role); the global ~/.gsd/agent/KNOWLEDGE.md (no home directory belongs to a workspace); the memory block and the per-turn context message (the memory store is not carried). A caller supplies any of them as a Contribution into pi:<unit-type>."
+
+[[adaptation]]
+title = "gsd-pi post-unit commit"
+text = "autoCommitUnit is ported as the commit_unit node of the auto loop: after a unit (not one of the lifecycle-only units) that changed files outside .gsd/, the changes are committed through GitWorkspace.commit, with buildTaskCommitMessage's message for execute-task and 'chore: auto-commit after <unit>' for the others (reactive-execute included: buildReactiveTaskCommitContext's batch context is not carried, since the port runs each reactive task as its own execute-task child). A commit a hook refuses re-dispatches the task with the hook's output as its failure context, at most MAX_GIT_COMMIT_REMEDIATION_RETRIES (2) times, then pauses with upstream's message; a refused commit of another unit is reported on the stream and the loop goes on. Upstream's snapshot and status-only git actions and the absorption of snapshot commits are not carried. A caller that commits itself registers Step(replaces='pi_commit')."
+
+[[adaptation]]
+title = "The new-project discussion of gsd-pi"
+text = "buildDiscussPrompt gets upstream's preamble ('New project, milestone M001. ...' for a project without milestones, 'New milestone M00N.' otherwise). A vision the caller passes in the input is sent as the person's first message of the conversation, the answer to the prompt's opening question, in place of being typed by a person. Lost: nothing."
+
+
+# --- generated x1 entries below ---
+
+[[x1]]
+target = "pi/builders.toml"
+key = "inline.heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2127
+end_line = 2127
+parts = ["## Inlined Context (preloaded — do not re-read these files)\\n\\n${parts.join(\"\\n\\n---\\n\\n\")}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "inline.heading_empty"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1826
+end_line = 1826
+parts = ["## Inlined Context\\n\\n_(no milestone context files found yet — go in blind and ask broad questions)_"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "inline.not_found"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 835
+end_line = 835
+parts = ["### ${label}\\nSource: \\`${narrative.relPath}\\`\\n\\n_(not found — file does not exist yet)_"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "inline.block"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 841
+end_line = 841
+parts = ["### ${label}\\nSource: \\`${narrative.relPath}\\`\\n\\n${narrative.content.trim()}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "inline.smart_truncated"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 890
+end_line = 890
+parts = ["### ${label}\\nSource: \\`${relPath}\\`\\n\\n${truncated}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "inline.template"
+source = "gsd-pi/src/resources/extensions/gsd/prompt-loader.ts"
+line = 262
+end_line = 262
+parts = ["${content}\\n\\n### Output Template: ${label}\\nSource: \\`templates/${name}.md\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "skill_activation.default"
+source = "gsd-pi/src/resources/extensions/gsd/prompt-loader.ts"
+line = 202
+end_line = 202
+parts = ["If a `GSD Skill Preferences` block is present in system context, use it and the `<available_skills>` catalog in your system prompt to decide which skills to load and follow for this unit, without relaxing required verification or artifact rules."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "commit.planning_artifacts"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1836
+end_line = 1836
+parts = ["Do not commit planning artifacts — .gsd/ is managed externally."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "commit.not_tracked"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2677
+end_line = 2677
+parts = ["Do not commit — .gsd/ planning docs are managed externally and not tracked in git."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "truncate.one_section"
+source = "gsd-pi/src/resources/extensions/gsd/context-budget.ts"
+line = 180
+end_line = 180
+parts = ["\\n\\n[...truncated 1 sections]"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "truncate.sections"
+source = "gsd-pi/src/resources/extensions/gsd/context-budget.ts"
+line = 205
+end_line = 205
+parts = ["\\n\\n[...truncated ${droppedCount} sections]"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "db.decisions"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1348
+end_line = 1348
+parts = ["### Decisions\\nSource: \\`.gsd/DECISIONS.md\\`\\n\\n${formatted}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "db.requirements"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1391
+end_line = 1391
+parts = ["### Requirements\\nSource: \\`.gsd/REQUIREMENTS.md\\`\\n\\n${formatted}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "db.project"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1415
+end_line = 1415
+parts = ["### Project\\nSource: \\`.gsd/PROJECT.md\\`\\n\\n${content}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "ondemand.project.heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1427
+end_line = 1427
+parts = ["### On-demand Project Context"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "ondemand.project.text"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1429
+end_line = 1429
+parts = ["Project context is available at \\`${relGsdRootFile(\"PROJECT\")}\\`. Read it only if ${reason}."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "ondemand.decisions.heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1435
+end_line = 1435
+parts = ["### On-demand Decisions"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "ondemand.decisions.text"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1437
+end_line = 1437
+parts = ["Decision records are available at \\`${relGsdRootFile(\"DECISIONS\")}\\`. Read them only if ${reason}."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "ondemand.milestone_context.heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1443
+end_line = 1443
+parts = ["### On-demand Milestone Context"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "ondemand.milestone_context.text"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1445
+end_line = 1445
+parts = ["Milestone context is available at \\`${contextRel}\\`. Read it only if ${reason}."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "knowledge.scoped"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1497
+end_line = 1497
+parts = ["### Project Knowledge (scoped)\\nSource: \\`${relGsdRootFile(\"KNOWLEDGE\")}\\`\\n\\n${scoped.trim()}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "knowledge.truncated"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1534
+end_line = 1534
+parts = ["${trimmed.slice(0, maxChars)}\\n\\n[...truncated ${trimmed.length - maxChars} chars; rerun with narrower scope if needed]"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "knowledge.budgeted"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1537
+end_line = 1537
+parts = ["### Project Knowledge (scoped)\\nSource: \\`${relGsdRootFile(\"KNOWLEDGE\")}\\`\\n\\n${truncated}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "roadmap.excerpt"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1560
+end_line = 1560
+parts = ["### Milestone Roadmap (excerpt)\\nSource: \\`${roadmapRel}\\`\\n\\n${excerpt}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "roadmap.see_full"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts"
+line = 591
+end_line = 591
+parts = ["> See full roadmap: ${roadmapPath}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "deps.none"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1250
+end_line = 1250
+parts = ["- (no dependencies)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "deps.summary"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1269
+end_line = 1269
+parts = ["#### ${dep} Summary\\nSource: \\`${relPath}\\`\\n\\n${summaryContent.trim()}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "deps.not_found"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1271
+end_line = 1271
+parts = ["- \\`${relPath}\\` _(not found)_"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "carry.heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1593
+end_line = 1593
+parts = ["## Carry-Forward Context"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "carry.none"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1593
+end_line = 1593
+parts = ["- No prior task summaries in this slice."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "carry.provides"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1606
+end_line = 1606
+parts = ["provides: ${provided}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "carry.decisions"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1607
+end_line = 1607
+parts = ["decisions: ${decisions}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "carry.patterns"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1608
+end_line = 1608
+parts = ["patterns: ${patterns}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "carry.key_files"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1609
+end_line = 1609
+parts = ["key_files: ${keyFiles}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "carry.diagnostics"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1610
+end_line = 1610
+parts = ["diagnostics: ${oneLine(diagnostics)}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "carry.item"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1612
+end_line = 1612
+parts = ["- \\`${relPath}\\` — ${parts.join(\" | \")}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "slice_excerpt.heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1621
+end_line = 1621
+parts = ["## Slice Plan Excerpt"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "slice_excerpt.not_found"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1622
+end_line = 1622
+parts = ["Slice plan not found at dispatch time. Read \\`${relPath}\\` before running slice-level verification."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "slice_excerpt.source"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1633
+end_line = 1633
+parts = ["Source: \\`${relPath}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "slice_excerpt.verification"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1637
+end_line = 1637
+parts = ["### Slice Verification"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "slice_excerpt.observability"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1640
+end_line = 1640
+parts = ["### Slice Observability / Diagnostics"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "executor.heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 647
+end_line = 647
+parts = ["## Executor Context Constraints"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "executor.window"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 649
+end_line = 649
+parts = ["The agent that executes each task has a **${execWindowK}K token** context window."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "executor.task_count"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 650
+end_line = 650
+parts = ["- Recommended task count for this slice: **${min}–${max} tasks**"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "executor.inline"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 651
+end_line = 651
+parts = ["- Each task gets ~${perTaskBudgetK}K chars of inline context (plans, code, decisions)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "executor.split"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 652
+end_line = 652
+parts = ["- Keep individual tasks completable within a single context window — if a task needs more context than fits, split it"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "source_paths.project"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 712
+end_line = 712
+parts = ["- **Project**: \\`${displayPath(projectPath, relGsdRootFile(\"PROJECT\"))}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "source_paths.requirements"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 717
+end_line = 717
+parts = ["- **Requirements**: \\`${displayPath(requirementsPath, relGsdRootFile(\"REQUIREMENTS\"))}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "source_paths.decisions"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 722
+end_line = 722
+parts = ["- **Decisions**: \\`${displayPath(decisionsPath, relGsdRootFile(\"DECISIONS\"))}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "source_paths.queue"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 727
+end_line = 727
+parts = ["- **Queue**: \\`${displayPath(queuePath, relGsdRootFile(\"QUEUE\"))}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "source_paths.saved"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 735
+end_line = 735
+parts = ["- **${label}**: \\`${displayPath(join(projectionRoot, row.path), `.gsd/${row.path}`)}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "source_paths.fallback"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 744
+end_line = 744
+parts = ["- Use the Grep/Glob/Read tools to identify the relevant source files before planning."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.header"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1077
+end_line = 1077
+parts = ["### ${sid} Summary (excerpt)\\nSource: \\`${relPath}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.not_found"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1079
+end_line = 1079
+parts = ["${header}\\n\\n_(not found — file does not exist yet)_"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.full"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1085
+end_line = 1085
+parts = ["### ${sid} Summary\\nSource: \\`${relPath}\\`\\n\\n${content.trim()}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.title"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1088
+end_line = 1088
+parts = ["**Title:** ${s.title}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.one_liner"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1089
+end_line = 1089
+parts = ["**One-liner:** ${s.oneLiner}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.verification"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1091
+end_line = 1091
+parts = ["**Verification:** \\`${s.frontmatter.verification_result}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.blockers"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1093
+end_line = 1093
+parts = ["**Blockers:** ${s.frontmatter.blocker_discovered ? \"⚠️ blocker recorded — Read full summary\" : \"none\"}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.blocker_recorded"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1093
+end_line = 1093
+parts = ["⚠️ blocker recorded — Read full summary"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.blocker_none"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1093
+end_line = 1093
+parts = ["none"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.duration"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1094
+end_line = 1094
+parts = ["**Duration:** ${s.frontmatter.duration}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.provides"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1095
+end_line = 1095
+parts = ["**Provides:** ${s.frontmatter.provides.join(\"; \")}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.affects"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1096
+end_line = 1096
+parts = ["**Affects:** ${s.frontmatter.affects.join(\"; \")}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.key_decisions"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1097
+end_line = 1097
+parts = ["**Key decisions:** ${s.frontmatter.key_decisions.join(\"; \")}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.patterns"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1098
+end_line = 1098
+parts = ["**Patterns established:** ${s.frontmatter.patterns_established.join(\"; \")}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.more"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1101
+end_line = 1101
+parts = [" (+${s.frontmatter.key_files.length - files.length} more)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.key_files"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1102
+end_line = 1102
+parts = ["**Key files:** ${files.join(\", \")}${more}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.section_truncated"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1114
+end_line = 1114
+parts = ["${trimmed.slice(0, SECTION_CAP_CHARS)}\\n… (truncated — see full \\`${relPath}\\`)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.deviations"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1118
+end_line = 1118
+parts = ["#### Deviations"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.known_limitations"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1121
+end_line = 1121
+parts = ["#### Known limitations"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.follow_ups"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1124
+end_line = 1124
+parts = ["#### Follow-ups"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.on_demand"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1129
+end_line = 1129
+parts = ["> **On-demand:** read \\`${relPath}\\` for the full \"What Happened\" narrative, integration notes, and detailed file-change list when drafting LEARNINGS, the Decision Re-evaluation table, or cross-slice synthesis."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "summary_excerpt.malformed"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1134
+end_line = 1134
+parts = ["### ${sid} Summary\\nSource: \\`${relPath}\\`\\n\\n${capMalformedSummary(content, relPath)}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "assessment_excerpt.heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1148
+end_line = 1148
+parts = ["### ${sid} Assessment (excerpt)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "assessment_excerpt.source"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1149
+end_line = 1149
+parts = ["Source: \\`${relPath}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "assessment_excerpt.verdict"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1152
+end_line = 1152
+parts = ["**Verdict:** \\`${verdict.toUpperCase()}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "assessment_excerpt.checks"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1153
+end_line = 1153
+parts = ["**Checks:** ${checksMatch[1]} passed"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "assessment_excerpt.edge_cases"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1158
+end_line = 1158
+parts = ["#### Edge cases"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "assessment_excerpt.truncated"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1159
+end_line = 1159
+parts = ["${trimmed.slice(0, 600)}\\n… (truncated — see full \\`${relPath}\\`)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "assessment_excerpt.on_demand"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1162
+end_line = 1162
+parts = ["> **On-demand:** read \\`${relPath}\\` only if validation needs full UAT assessment detail."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.blocker_label"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1169
+end_line = 1169
+parts = ["Blocker Task Summary"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.label"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1169
+end_line = 1169
+parts = ["Task Summary"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.header"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1170
+end_line = 1170
+parts = ["### ${label}: ${tid} (excerpt)\\nSource: \\`${relPath}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.not_found"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1172
+end_line = 1172
+parts = ["${header}\\n\\n_(not found — file does not exist yet)_"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.malformed"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1178
+end_line = 1178
+parts = ["### ${label}: ${tid}\\nSource: \\`${relPath}\\`\\n\\n${capMalformedSummary(content, relPath)}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.title"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1182
+end_line = 1182
+parts = ["**Title:** ${s.title}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.one_liner"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1183
+end_line = 1183
+parts = ["**One-liner:** ${s.oneLiner}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.verification"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1185
+end_line = 1185
+parts = ["**Verification:** \\`${s.frontmatter.verification_result}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.blocker"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1187
+end_line = 1187
+parts = ["**Blocker discovered:** ${s.frontmatter.blocker_discovered ? \"yes — read full summary if blocker details are insufficient\" : \"no\"}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.blocker_yes"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1187
+end_line = 1187
+parts = ["yes — read full summary if blocker details are insufficient"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.blocker_no"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1187
+end_line = 1187
+parts = ["no"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.provides"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1188
+end_line = 1188
+parts = ["**Provides:** ${s.frontmatter.provides.slice(0, 4).join(\"; \")}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.key_decisions"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1189
+end_line = 1189
+parts = ["**Key decisions:** ${s.frontmatter.key_decisions.slice(0, 4).join(\"; \")}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.patterns"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1190
+end_line = 1190
+parts = ["**Patterns established:** ${s.frontmatter.patterns_established.slice(0, 4).join(\"; \")}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.more"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1193
+end_line = 1193
+parts = [" (+${s.frontmatter.key_files.length - files.length} more)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.key_files"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1194
+end_line = 1194
+parts = ["**Key files:** ${files.join(\", \")}${more}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.section_truncated"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1201
+end_line = 1201
+parts = ["${trimmed.slice(0, SECTION_CAP_CHARS)}\\n… (truncated — see full \\`${relPath}\\`)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.verification_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1209
+end_line = 1209
+parts = ["#### Verification"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.diagnostics_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1212
+end_line = 1212
+parts = ["#### Diagnostics"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.deviations_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1215
+end_line = 1215
+parts = ["#### Deviations"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.known_issues_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1218
+end_line = 1218
+parts = ["#### Known issues"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_excerpt.on_demand"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1223
+end_line = 1223
+parts = ["> **On-demand:** read \\`${relPath}\\` only when this excerpt is absent/truncated or you need fuller blocker, implementation, or file-change evidence."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "malformed.truncated"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1235
+end_line = 1235
+parts = ["${trimmed.slice(0, limit).trimEnd()}\\n\\n[Truncated malformed summary — read \\`${relPath}\\` for full details.]"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "compact.plan"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 896
+end_line = 942
+parts = ["# {{sliceId}}: {{sliceTitle}}", "", "**Goal:** {{goal}}", "**Demo:** {{demo}}", "", "## Must-Haves", "- {{mustHave}}", "", "## Threat Surface", "- Abuse: {{abuseScenarios}}", "- Data exposure: {{sensitiveDataAccessible}}", "- Input trust: {{untrustedInput}}", "", "## Requirement Impact", "- Requirements touched: {{requirementIds}}", "- Re-verify: {{whatMustBeRetested}}", "- Decisions revisited: {{decisionIds}}", "", "## Proof Level", "- This slice proves: {{contract | integration | operational | final-assembly}}", "- Real runtime required: {{yes/no}}", "- Human/UAT required: {{yes/no}}", "", "## Verification", "- {{testFileOrCommand}}", "", "## Observability / Diagnostics", "- Runtime signals: {{signalOrNone}}", "- Inspection surfaces: {{surfaceOrNone}}", "- Failure visibility: {{failureSignalOrNone}}", "- Redaction constraints: {{secretOrPiiBoundaryOrNone}}", "", "## Integration Closure", "- Upstream surfaces consumed: {{filesModulesContracts}}", "- New wiring introduced: {{entrypointOrNone}}", "- Remaining end-to-end work: {{listOrNothing}}", "", "## Tasks", "- [ ] **T01: {{taskTitle}}** `est:{{estimate}}`", "  - Why: {{whyThisTaskExists}}", "  - Files: `{{filePath}}`", "  - Do: {{specificImplementationStepsAndConstraints}}", "  - Verify: {{testCommandOrRuntimeCheck}}", "  - Done when: {{measurableAcceptanceCondition}}", "", "## Files Likely Touched", "- `{{filePath}}`"]
+join = "\n"
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "compact.task_summary"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 945
+end_line = 984
+parts = ["---", "id: {{taskId}}", "parent: {{sliceId}}", "milestone: {{milestoneId}}", "provides: [{{whatThisTaskProvides}}]", "key_files: [{{filePath}}]", "key_decisions: [{{decision}}]", "patterns_established: [{{pattern}}]", "observability_surfaces: [{{diagnosticOrNone}}]", "duration: {{duration}}", "verification_result: passed", "completed_at: {{date}}", "blocker_discovered: false", "---", "", "# {{taskId}}: {{taskTitle}}", "**{{oneLiner}}**", "", "## What Happened", "{{narrative}}", "", "## Verification", "{{whatWasVerifiedAndHow}}", "", "## Verification Evidence", "| # | Command | Exit Code | Verdict | Duration |", "| --- | --- | --- | --- | --- |", "| {{row}} | {{command}} | {{exitCode}} | {{verdict}} | {{duration}} |", "", "## Diagnostics", "{{diagnosticsOrNone}}", "", "## Deviations", "{{deviationsFromPlan_OR_none}}", "", "## Known Issues", "{{issuesDiscoveredButNotFixed_OR_none}}", "", "## Files Created/Modified", "- `{{filePath}}` - {{description}}"]
+join = "\n"
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "compact.slice_summary"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 987
+end_line = 1051
+parts = ["---", "id: {{sliceId}}", "parent: {{milestoneId}}", "milestone: {{milestoneId}}", "provides: [{{whatThisSliceProvides}}]", "requires: []", "affects: []", "key_files: [{{filePath}}]", "key_decisions: [{{decision}}]", "patterns_established: [{{pattern}}]", "observability_surfaces: [{{diagnosticOrNone}}]", "drill_down_paths: [{{pathToTaskSummary}}]", "duration: {{duration}}", "verification_result: passed", "completed_at: {{date}}", "---", "", "# {{sliceId}}: {{sliceTitle}}", "**{{oneLiner}}**", "", "## What Happened", "{{narrative}}", "", "## Verification", "{{whatWasVerifiedAcrossAllTasks}}", "", "## Requirements Advanced", "- {{requirementId}} - {{howThisSliceAdvancedIt}}", "", "## Requirements Validated", "- {{requirementId}} - {{whatProofNowMakesItValidated}}", "", "## New Requirements Surfaced", "- {{newRequirementOr_none}}", "", "## Requirements Invalidated or Re-scoped", "- {{requirementIdOr_none}} - {{whatChanged}}", "", "## Operational Readiness", "- Health signal: {{healthSignalOrNA}}", "- Failure signal: {{failureSignalOrNA}}", "- Recovery: {{recoveryOrNA}}", "- Monitoring gaps: {{gapsOrNone}}", "", "## Deviations", "{{deviationsFromPlan_OR_none}}", "", "## Known Limitations", "{{whatDoesntWorkYet_OR_whatWasDeferredToLaterSlices}}", "", "## Follow-ups", "{{workDeferredOrDiscoveredDuringExecution_OR_none}}", "", "## Files Created/Modified", "- `{{filePath}}` - {{description}}", "", "## Forward Intelligence", "### What the next slice should know", "- {{insightThatWouldHelpDownstreamWork}}", "### What's fragile", "- {{fragileAreaOrThinImplementation}} - {{whyItMatters}}", "### Authoritative diagnostics", "- {{whereAFutureAgentShouldLookFirst}} - {{whyThisSignalIsTrustworthy}}", "### What assumptions changed", "- {{originalAssumption}} - {{whatActuallyHappened}}"]
+join = "\n"
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "compact.footer"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1055
+end_line = 1055
+parts = ["${compact[name]}\\n\\n### Output Template: ${label}\\nSource: \\`templates/${name}.md\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.milestone_roadmap"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1795
+end_line = 1795
+parts = ["Milestone Roadmap"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.milestone_context"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1798
+end_line = 1798
+parts = ["Milestone Context"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.milestone_research"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1801
+end_line = 1801
+parts = ["Milestone Research"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.decisions_register"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1808
+end_line = 1808
+parts = ["### Decisions Register\\nSource: \\`${relGsdRootFile(\"DECISIONS\")}\\`\\n\\n${decisionsContent.trim()}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.prior_milestone_summary_of"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1819
+end_line = 1819
+parts = ["${priorMid} Prior Milestone Summary"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.prior_milestone_summary"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2225
+end_line = 2225
+parts = ["Prior Milestone Summary"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.slice_context_discussion"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2393
+end_line = 2393
+parts = ["Slice Context (from discussion)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.slice_research"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2578
+end_line = 2578
+parts = ["Slice Research"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.slice_plan"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3202
+end_line = 3202
+parts = ["Slice Plan"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.current_slice_plan"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3821
+end_line = 3821
+parts = ["Current Slice Plan"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.current_roadmap"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4019
+end_line = 4019
+parts = ["Current Roadmap"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.project_queue"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2291
+end_line = 2291
+parts = ["Project Queue"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.research"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2049
+end_line = 2049
+parts = ["Research"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.roadmap"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2311
+end_line = 2311
+parts = ["Roadmap"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.decisions"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2313
+end_line = 2313
+parts = ["Decisions"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.task_plan"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2315
+end_line = 2315
+parts = ["Task Plan"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.secrets_manifest"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2316
+end_line = 2316
+parts = ["Secrets Manifest"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.slice_summary"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3227
+end_line = 3227
+parts = ["Slice Summary"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.uat"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3230
+end_line = 3230
+parts = ["UAT"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.milestone_summary"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3477
+end_line = 3477
+parts = ["Milestone Summary"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.task_summary"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2966
+end_line = 2966
+parts = ["Task Summary"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.project"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1938
+end_line = 1938
+parts = ["Project"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.requirements"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1958
+end_line = 1958
+parts = ["Requirements"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.context"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1842
+end_line = 1842
+parts = ["Context"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "discuss.draft_seed_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1880
+end_line = 1880
+parts = ["### Prior Discussion Draft\\nSource: \\`${draftRelPath}\\`\\n\\n${draftContent.trim()}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "discuss.draft_truncated"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1883
+end_line = 1883
+parts = ["\\n\\n_(Draft seed truncated; read the full draft at \\`${draftRelPath}\\` if needed.)_"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "discuss.draft_seed"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 1885
+end_line = 1885
+parts = ["${promptWithContextMode}\\n\\n## Prior Discussion (Draft Seed)\\n\\nThe following draft was captured from a prior multi-milestone discussion. Use it as seed material — the user has already provided this context. Start with a brief reflection on what the draft covers, then probe for any gaps or open questions before writing the full CONTEXT.md.\\n\\n${cappedDraftSeed}${truncationNote}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "research.resume_label"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2016
+end_line = 2016
+parts = ["Prior Partial Research"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "research.resume_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2020
+end_line = 2020
+parts = ["### Resume — Prior Partial Research (continue, do not redo)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "research.resume_text"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2022
+end_line = 2022
+parts = ["A previous research attempt for this milestone left the durable output below. **Build on it — do not restart from scratch.** Re-run a command only when its prior result is missing or stale, and persist progress incrementally with `gsd_summary_save` so any interruption keeps your findings."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "research.on_demand_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2116
+end_line = 2116
+parts = ["### On-demand Planning Context"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "research.on_demand_text"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2118
+end_line = 2118
+parts = ["Broader project context is available if the research needs it. Read only the specific source that answers the question:"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "research.on_demand_project"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2120
+end_line = 2120
+parts = ["- \\`${relGsdRootFile(\"PROJECT\")}\\` — product/project narrative"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "research.on_demand_requirements"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2121
+end_line = 2121
+parts = ["- \\`${relGsdRootFile(\"REQUIREMENTS\")}\\` — requirement status and acceptance criteria"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "research.on_demand_decisions"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2122
+end_line = 2122
+parts = ["- \\`${relGsdRootFile(\"DECISIONS\")}\\` — active architecture/product decisions"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "plan_milestone.on_demand_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2276
+end_line = 2276
+parts = ["### On-demand Planning Context"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "plan_milestone.on_demand_text"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2278
+end_line = 2278
+parts = ["Broader project context is available if roadmap planning needs it. Read only the source that answers the planning question:"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "plan_milestone.on_demand_project"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2280
+end_line = 2280
+parts = ["- \\`${displayProjectPath(resolveGsdRootFile(projectBase, \"PROJECT\"))}\\` - product/project narrative"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "plan_milestone.on_demand_decisions"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2281
+end_line = 2281
+parts = ["- \\`${displayProjectPath(resolveGsdRootFile(projectBase, \"DECISIONS\"))}\\` - active architecture/product decisions"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "slice.on_demand_decisions_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2420
+end_line = 2420
+parts = ["### On-demand Decisions"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "slice.on_demand_decisions_research"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2422
+end_line = 2422
+parts = ["No specific decision scope was derived from \"${sTitle}\". Read \\`${relGsdRootFile(\"DECISIONS\")}\\` only if research needs prior architecture/product decisions."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "slice.on_demand_decisions_planning"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2600
+end_line = 2600
+parts = ["No specific decision scope was derived from \"${sTitle}\". Read \\`${relGsdRootFile(\"DECISIONS\")}\\` only if planning needs prior architecture/product decisions."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "slice.soft_scope_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2720
+end_line = 2720
+parts = ["## Prior Sketch Scope (soft hint — non-binding)\\n\\n${options.softScopeHint.trim()}\\n\\n"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "slice.soft_scope_text"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2721
+end_line = 2721
+parts = ["This scope was captured during an earlier progressive-planning pass that was later disabled. Treat it as context only — you may plan beyond it if the work genuinely requires more scope. Do NOT treat this as a hard boundary."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "slice.hard_scope_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2760
+end_line = 2760
+parts = ["## Sketch Scope (hard constraint)\\n\\n${sketchScope.trim()}\\n\\n"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "slice.hard_scope_text"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2761
+end_line = 2761
+parts = ["Treat this as the authoritative boundary for the slice. Do not plan work outside this scope; if the scope is too narrow, surface it as a deviation rather than expanding silently."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_plan.source_saved"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2834
+end_line = 2834
+parts = ["\\`${relativePath}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "task_plan.source_durable"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2835
+end_line = 2835
+parts = ["durable task planning state for ${input.milestoneId}/${input.sliceId}/${input.taskId}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "replan_task.missing_plan"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2876
+end_line = 2876
+parts = ["_(current Task plan projection is missing; rebuild it from durable planning state and recovery evidence)_"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "execute.prior_line"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2906
+end_line = 2906
+parts = ["- \\`${p.relPath}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "execute.no_prior"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2907
+end_line = 2907
+parts = ["- (no prior tasks)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "execute.task_plan_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2922
+end_line = 2922
+parts = ["## Inlined Task Plan (authoritative local execution contract)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "execute.task_plan_source"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2923
+end_line = 2923
+parts = ["Source: ${taskPlan.source}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "execute.task_plan_missing"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2929
+end_line = 2929
+parts = ["Task plan not found at dispatch time. Read ${taskPlan.source} before executing."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "execute.decisions_template_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2960
+end_line = 2960
+parts = ["### On-demand Decisions Template"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "execute.decisions_template_text"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2962
+end_line = 2962
+parts = ["If this task records a durable architecture or product decision, read `templates/decisions.md` before calling `capture_thought` or `gsd_decision_save`."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "execute.runtime_context"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3003
+end_line = 3003
+parts = ["### Runtime Context\\nSource: \\`.gsd/RUNTIME.md\\`\\n\\n${runtimeContent.trim()}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "execute.on_demand_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 612
+end_line = 612
+parts = ["## On-demand Context"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "execute.on_demand_text"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 614
+end_line = 614
+parts = ["Slice research is available at \\`${research.relPath}\\`. Read it only if the inlined task plan, slice plan excerpt, and carry-forward context do not explain a required implementation detail."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rework.heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 170
+end_line = 170
+parts = ["## Blocking Rework Findings (non-optional)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rework.rule"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 172
+end_line = 172
+parts = ["This task has structured blocking rework findings. Address every finding before calling `gsd_task_complete`. Include `reworkResolution` entries with each `findingId`, `status: \\\"resolved\\\"`, and concrete evidence. If deferring a finding, use `status: \\\"deferred-with-override\\\"` with concrete evidence and `decisionRef`."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rework.finding"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 176
+end_line = 176
+parts = ["### ${finding.finding_id} (${finding.severity})"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rework.status"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 177
+end_line = 177
+parts = ["- Status: ${finding.status}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rework.description"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 178
+end_line = 178
+parts = ["- Finding: ${finding.description}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rework.required_fix"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 179
+end_line = 179
+parts = ["- Required fix: ${finding.required_fix}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rework.required_verification"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 181
+end_line = 181
+parts = ["- Required verification:"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rework.command"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 183
+end_line = 183
+parts = ["  - \\`${command}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.contract.retry"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 198
+end_line = 198
+parts = ["Retry the Task from the preserved checkpoint; do not discard the prior failure evidence."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.contract.repair"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 201
+end_line = 201
+parts = ["First repair the deterministic execution fault before continuing the Task."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.contract.remediate"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 204
+end_line = 204
+parts = ["Fix the failed verification evidence and rerun verification before completing the Task."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.contract.replan_done"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 208
+end_line = 208
+parts = ["The replacement Task plan is durable. Execute that replacement plan; do not repeat the invalid plan."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.contract.replan_pending"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 209
+end_line = 209
+parts = ["The current Task plan is superseded. This planning unit must call `gsd_replan_task`, then stop before implementation."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.contract.continue"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 212
+end_line = 212
+parts = ["Resume authorization is already durable and this dispatch owns its successor Attempt. Do not call `gsd_task_recovery_resume`; continue from the checkpoint."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 216
+end_line = 216
+parts = ["## Durable Task Recovery"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.required_action"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 218
+end_line = 218
+parts = ["**Required action:** ${recovery.action}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.action_id"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 219
+end_line = 219
+parts = ["**Recovery action:** ${recovery.recoveryActionId}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.attempt"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 220
+end_line = 220
+parts = ["**Failed Attempt / Result:** ${recovery.attemptId} / ${recovery.resultId}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.failure_kind"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 221
+end_line = 221
+parts = ["**Failure kind:** ${recovery.failureKind}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.failure"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 222
+end_line = 222
+parts = ["**Failure:** ${recovery.summary}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.rationale"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 223
+end_line = 223
+parts = ["**Rationale:** ${recovery.rationale}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.checkpoint"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 224
+end_line = 224
+parts = ["**Work checkpoint:** ${recovery.checkpoint.checkpointId}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.repair_summary"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 226
+end_line = 226
+parts = ["**Repair summary:** ${recovery.checkpoint.confirmedContext}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.confirmed_context"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 227
+end_line = 227
+parts = ["**Confirmed context:** ${recovery.checkpoint.confirmedContext}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.unresolved"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 228
+end_line = 228
+parts = ["**Unresolved:** ${recovery.checkpoint.unresolvedSummary}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.next_action"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 229
+end_line = 229
+parts = ["**Suggested next action:** ${recovery.checkpoint.suggestedNextAction}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.evidence_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 231
+end_line = 231
+parts = ["### Durable Evidence"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.fence_json"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 233
+end_line = 233
+parts = ["```json"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.fence"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 235
+end_line = 235
+parts = ["```"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "recovery.authorized_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 239
+end_line = 239
+parts = ["### Authorized Resume Evidence"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "closeout.receipt_validated"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 393
+end_line = 393
+parts = ["validation receipt \\`${closeoutAuthorization.eventId}\\` (revision ${closeoutAuthorization.revision}, tested source revision \\`${closeoutAuthorization.testedSourceRevision}\\`)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "closeout.receipt_waived"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 394
+end_line = 394
+parts = ["validation waiver \\`${closeoutAuthorization.waiverId}\\` (revision ${closeoutAuthorization.revision}, tested source revision \\`${closeoutAuthorization.testedSourceRevision}\\`)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "closeout.satisfied_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 396
+end_line = 396
+parts = ["### Validation Satisfied by Current Database Receipt"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "closeout.satisfied"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 398
+end_line = 398
+parts = ["The canonical database authorizes milestone closeout with the current ${receipt}. Validation is satisfied: do not treat missing Markdown freshness metadata as a gap and do not delegate fresh reviewer/security/tester audits."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "closeout.satisfied_artifact"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 401
+end_line = 401
+parts = ["The validation artifact at \\`${validationRel}\\` remains readable evidence support for success criteria, requirement coverage, verification classes, and cross-slice integration."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "closeout.satisfied_no_artifact"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 402
+end_line = 402
+parts = ["No Markdown validation artifact is present at \\`${validationRel}\\`; readable Markdown evidence is optional support and its absence does not block completion."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "closeout.passing_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 409
+end_line = 409
+parts = ["### Passing Validation Artifact"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "closeout.passing"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 411
+end_line = 411
+parts = ["A passing validation projection is present at \\`${validationRel}\\`. Use it as readable evidence context for success criteria, requirement coverage, verification classes, and cross-slice integration; the current database receipt remains authoritative."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "closeout.passing_rule"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 413
+end_line = 413
+parts = ["Do not delegate fresh reviewer/security/tester audits and do not redo the validation evidence review unless the artifact is internally inconsistent with the inlined summaries. Focus this unit on final milestone narrative, learnings, PROJECT/requirements updates, and `gsd_complete_milestone`."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "closeout.attention_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 419
+end_line = 419
+parts = ["### Validation Requires Attention"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "closeout.attention"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 421
+end_line = 421
+parts = ["A validation artifact is present at \\`${validationRel}\\` with verdict \\`${verdict}\\`, but it is missing freshness metadata or does not cover current milestone artifacts. Do not treat the milestone as complete unless the issues are resolved and evidence supports completion."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "closeout.none_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 426
+end_line = 426
+parts = ["### No Passing Validation Artifact"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "closeout.none"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 428
+end_line = 428
+parts = ["No passing validation artifact was found at \\`${validationRel}\\`. Use the full closeout review path before completion."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "complete_milestone.on_demand_summaries"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3395
+end_line = 3395
+parts = ["### On-demand Slice Summaries\\n\\nExcerpted above. Read the full file for any slice when the excerpt's section heads don't carry enough narrative for the milestone summary you're drafting:\\n\\n${pathList}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "complete_milestone.validation"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3409
+end_line = 3409
+parts = ["### Milestone Validation\\nSource: \\`${validationRel}\\`\\n\\n${validationContent.trim()}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "complete_milestone.decisions_standard"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3441
+end_line = 3441
+parts = ["the slice summaries or validation artifact reference a decision that must be re-evaluated before closeout"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "complete_milestone.project_standard"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3444
+end_line = 3444
+parts = ["the milestone summary needs product/domain wording that is not present in the roadmap, validation artifact, or slice summaries"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "complete_milestone.decisions_minimal"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3449
+end_line = 3449
+parts = ["the closeout cannot be completed from the roadmap and slice summaries alone"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "complete_milestone.project_minimal"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3452
+end_line = 3452
+parts = ["the closeout cannot be completed from the roadmap and slice summaries alone"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "complete_milestone.context_reason"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3471
+end_line = 3471
+parts = ["the roadmap, validation artifact, and slice summaries do not explain the milestone's intent clearly enough"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.class_contract"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3554
+end_line = 3554
+parts = ["| Contract | ${escapeCell(milestone.verification_contract)} |"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.class_integration"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3555
+end_line = 3555
+parts = ["| Integration | ${escapeCell(milestone.verification_integration)} |"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.class_operational"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3556
+end_line = 3556
+parts = ["| Operational | ${escapeCell(milestone.verification_operational)} |"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.class_uat"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3557
+end_line = 3557
+parts = ["| UAT | ${escapeCell(milestone.verification_uat)} |"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.classes_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3560
+end_line = 3560
+parts = ["### Verification Classes (from planning)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.classes_rule"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3562
+end_line = 3562
+parts = ["These verification tiers were defined during milestone planning. Every row in this table must appear in `verificationClasses` with the same canonical class name."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.classes_header"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3564
+end_line = 3564
+parts = ["| Class | Planned Check |"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.classes_separator"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3565
+end_line = 3565
+parts = ["| --- | --- |"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.on_demand_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3617
+end_line = 3617
+parts = ["### On-demand Validation Artifacts"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.on_demand_text"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3619
+end_line = 3619
+parts = ["Slice summaries and assessments are excerpted above. Read full files only when an excerpt is missing, truncated, or internally inconsistent with validation evidence:"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.follow_ups"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3633
+end_line = 3633
+parts = ["- **${sid} Follow-ups:** ${summary.followUps.trim()}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.known_limitations"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3634
+end_line = 3634
+parts = ["- **${sid} Known Limitations:** ${summary.knownLimitations.trim()}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.outstanding"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3637
+end_line = 3637
+parts = ["### Outstanding Items (aggregated from slice summaries)\\n\\nThese follow-ups and known limitations were documented during slice completion but have not been resolved.\\n\\n${outstandingItems.join('\\n')}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.gate_label_q3"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3645
+end_line = 3645
+parts = ["Threat Surface"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.gate_label_q4"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3646
+end_line = 3646
+parts = ["Requirement Impact"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.gate_no_findings"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3658
+end_line = 3658
+parts = ["_No findings text recorded; reconcile the persisted non-pass verdict._"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.gate_flag"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3659
+end_line = 3659
+parts = ["- **${sid} / ${gate.gate_id} (${gateLabels[gate.gate_id]}) / ${displayVerdict}:** ${detail}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.gate_rationale"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3660
+end_line = 3660
+parts = ["  - Rationale: ${rationale}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.gate_flags_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3668
+end_line = 3668
+parts = ["### Persisted Slice-Level Gate Flags (from quality_gates)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.gate_flags_text"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3670
+end_line = 3670
+parts = ["These slice gates recorded findings or non-pass verdicts during execution. Reconcile each against the milestone-level evidence before returning MV03/MV04 verdicts."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.previous"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3688
+end_line = 3688
+parts = ["### Previous Validation (re-validation round ${remediationRound})\\nSource: \\`${validationRel}\\`\\n\\n${validationContent.trim()}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.decisions_standard"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3719
+end_line = 3719
+parts = ["a validation finding conflicts with an existing architectural decision"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.project_standard"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3722
+end_line = 3722
+parts = ["validation evidence needs product/domain context that is not present in the roadmap or slice artifacts"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.decisions_minimal"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3727
+end_line = 3727
+parts = ["validation cannot determine the correct verdict from milestone artifacts alone"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.project_minimal"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3730
+end_line = 3730
+parts = ["validation cannot determine the correct verdict from milestone artifacts alone"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validate.context_reason"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3749
+end_line = 3749
+parts = ["the roadmap and slice artifacts do not explain the intended outcome clearly enough"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "none"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3849
+end_line = 3849
+parts = ["(none)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "replan_slice.capture"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3855
+end_line = 3855
+parts = ["- **${c.id}**: \"${c.text}\" — ${c.rationale ?? \"no rationale\"}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "replan_slice.capture_default"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3855
+end_line = 3855
+parts = ["no rationale"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "uat.not_found"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3900
+end_line = 3900
+parts = ["### ${sliceId} UAT\\nSource: \\`${uatPath}\\`\\n\\n_(not found — file does not exist yet)_"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "uat.block"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3904
+end_line = 3904
+parts = ["### ${sliceId} UAT\\nSource: \\`${uatPath}\\`\\n\\n${trimmed}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "uat.project_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3946
+end_line = 3946
+parts = ["### On-demand Project Context"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "uat.project_text"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 3948
+end_line = 3948
+parts = ["Project context is available at \\`${relGsdRootFile(\"PROJECT\")}\\`. Read it only if the UAT spec or slice summary lacks enough product/domain context to assess the scenario."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "reassess.on_demand_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4063
+end_line = 4063
+parts = ["### On-demand Planning Context"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "reassess.on_demand_text"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4065
+end_line = 4065
+parts = ["Broader project context is available if the roadmap update needs it. Read only the specific source that answers the reassessment question:"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "reassess.on_demand_project"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4067
+end_line = 4067
+parts = ["- \\`${relGsdRootFile(\"PROJECT\")}\\` — product/project narrative"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "reassess.on_demand_requirements"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4068
+end_line = 4068
+parts = ["- \\`${relGsdRootFile(\"REQUIREMENTS\")}\\` — requirement status and acceptance criteria"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "reassess.on_demand_decisions"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4069
+end_line = 4069
+parts = ["- \\`${relGsdRootFile(\"DECISIONS\")}\\` — active architecture/product decisions"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "reassess.capture"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4108
+end_line = 4108
+parts = ["- **${c.id}**: \"${c.text}\" — ${c.rationale ?? \"deferred during triage\"}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "reassess.capture_default"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4108
+end_line = 4108
+parts = ["deferred during triage"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rewrite.slice_plan"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4534
+end_line = 4534
+parts = ["- Slice plan: \\`${slicePlanRel}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rewrite.task_plan"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4562
+end_line = 4562
+parts = ["- Task plan: \\`${taskRelPath}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rewrite.decisions"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4571
+end_line = 4571
+parts = ["- Decisions: \\`${relGsdRootFile(\"DECISIONS\")}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rewrite.requirements"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4573
+end_line = 4573
+parts = ["- Requirements: \\`${relGsdRootFile(\"REQUIREMENTS\")}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rewrite.project"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4575
+end_line = 4575
+parts = ["- Project: \\`${relGsdRootFile(\"PROJECT\")}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rewrite.context"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4578
+end_line = 4578
+parts = ["- Milestone context (reference only): \\`${contextRel}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rewrite.roadmap"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4581
+end_line = 4581
+parts = ["- Roadmap: \\`${roadmapRel}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rewrite.override_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4584
+end_line = 4584
+parts = ["### Override ${i + 1}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rewrite.override_change"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4585
+end_line = 4585
+parts = ["**Change:** ${o.change}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rewrite.override_issued"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4586
+end_line = 4586
+parts = ["**Issued:** ${o.timestamp}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rewrite.override_during"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4587
+end_line = 4587
+parts = ["**During:** ${o.appliedAt}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rewrite.no_documents"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4590
+end_line = 4590
+parts = ["- No active plan documents found."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "rewrite.no_slice"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4596
+end_line = 4596
+parts = ["none"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "overrides.entry"
+source = "gsd-pi/src/resources/extensions/gsd/files.ts"
+line = 647
+end_line = 647
+parts = ["${i + 1}. **${o.change}**"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "overrides.issued"
+source = "gsd-pi/src/resources/extensions/gsd/files.ts"
+line = 648
+end_line = 648
+parts = ["   _Issued: ${o.timestamp} during ${o.appliedAt}_"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "overrides.heading"
+source = "gsd-pi/src/resources/extensions/gsd/files.ts"
+line = 652
+end_line = 652
+parts = ["## Active Overrides (supersede plan content)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "overrides.rule"
+source = "gsd-pi/src/resources/extensions/gsd/files.ts"
+line = 654
+end_line = 654
+parts = ["The following overrides were issued by the user and supersede any conflicting content in plan documents below. Follow these overrides even if they contradict the inlined task plan."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "reopen.heading"
+source = "gsd-pi/src/resources/extensions/gsd/reopen-reason.ts"
+line = 31
+end_line = 31
+parts = ["## Reopened — Reason (from ${taskId})"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "reopen.rule"
+source = "gsd-pi/src/resources/extensions/gsd/reopen-reason.ts"
+line = 33
+end_line = 33
+parts = ["This task was previously marked complete but a downstream gate (e.g. complete-slice's full-suite run) reopened it. The verify command in your task plan passed in isolation — it did **not** catch the regression below. Do **not** call `gsd_task_complete` until you have reproduced and fixed exactly what this diagnosis describes, then re-run the specific failing command it names (not just the original scoped verify)."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "reopen.diagnosis"
+source = "gsd-pi/src/resources/extensions/gsd/reopen-reason.ts"
+line = 35
+end_line = 35
+parts = ["**Diagnosis / fix instructions from the gate:**"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "resume.heading"
+source = "gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts"
+line = 267
+end_line = 267
+parts = ["## Resume State"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "resume.none_line"
+source = "gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts"
+line = 267
+end_line = 267
+parts = ["- ${none}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "resume.source"
+source = "gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts"
+line = 270
+end_line = 270
+parts = ["Source: Work Checkpoint of ${scopeEntity(checkpoint)} saved ${checkpoint.createdAt} (${checkpoint.kind})"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "resume.completed"
+source = "gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts"
+line = 271
+end_line = 271
+parts = ["- Completed: ${oneLine(checkpoint.confirmedContext)}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "resume.remaining"
+source = "gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts"
+line = 273
+end_line = 273
+parts = ["- Remaining: ${oneLine(checkpoint.unresolvedSummary)}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "resume.evidence"
+source = "gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts"
+line = 274
+end_line = 274
+parts = ["- Evidence: ${oneLine(checkpoint.evidenceSummary)}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "resume.next_action"
+source = "gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts"
+line = 275
+end_line = 275
+parts = ["- Next action: ${oneLine(checkpoint.suggestedNextAction)}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "resume.none_task"
+source = "gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts"
+line = 283
+end_line = 283
+parts = ["No Work Checkpoint saved for this task. Start from the top of the task plan."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "anchor.heading"
+source = "gsd-pi/src/resources/extensions/gsd/phase-anchor.ts"
+line = 55
+end_line = 55
+parts = ["## Handoff from ${anchor.phase}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "anchor.intent"
+source = "gsd-pi/src/resources/extensions/gsd/phase-anchor.ts"
+line = 57
+end_line = 57
+parts = ["**Intent:** ${anchor.intent}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "anchor.decisions"
+source = "gsd-pi/src/resources/extensions/gsd/phase-anchor.ts"
+line = 61
+end_line = 61
+parts = ["**Decisions:**"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "anchor.blockers"
+source = "gsd-pi/src/resources/extensions/gsd/phase-anchor.ts"
+line = 66
+end_line = 66
+parts = ["**Blockers:**"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "anchor.next_steps"
+source = "gsd-pi/src/resources/extensions/gsd/phase-anchor.ts"
+line = 71
+end_line = 71
+parts = ["**Next steps:**"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "anchor.rule"
+source = "gsd-pi/src/resources/extensions/gsd/phase-anchor.ts"
+line = 75
+end_line = 75
+parts = ["---"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "anchor.completed"
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts"
+line = 1012
+end_line = 1012
+parts = ["Completed ${unitType} for ${unitId}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "workflow.heading"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts"
+line = 21
+end_line = 21
+parts = ["## GSD Workflow Protocol Excerpt"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "workflow.source"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts"
+line = 22
+end_line = 22
+parts = ["Source: \\`${workflowPath}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "workflow.truncated"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts"
+line = 29
+end_line = 29
+parts = ["[Workflow Protocol Truncated]"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "workflow.truncated_text"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts"
+line = 30
+end_line = 30
+parts = ["The full workflow protocol remains available at the source path above. Read it only if this excerpt lacks a rule required for the dispatched task."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "workflow.dispatch"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts"
+line = 43
+end_line = 43
+parts = ["Read the following GSD workflow protocol excerpt and execute exactly. Use the source path for a full protocol read only if the excerpt lacks a required rule."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "workflow.task"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts"
+line = 47
+end_line = 47
+parts = ["## Your Task"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "vision.ask"
+source = "gsd-pi/src/resources/extensions/gsd/vision-ask.ts"
+line = 11
+end_line = 11
+parts = ["What are we building?"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "language.directive"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts"
+line = 1198
+end_line = 1198
+parts = ["## Response Language\\n\\nAlways respond in ${safeLang} — questions, explanations, and summaries."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.sync_dispatch"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 227
+end_line = 227
+parts = ["Dispatch synchronously: every subagent call MUST set `run_in_background: false` — backgrounded subagents finish after the turn ends, so their results never reach what this unit must persist. If only the native `Agent` tool is presented on this host, use it with `run_in_background: false`."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.unit.run-uat"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 231
+end_line = 231
+parts = ["Do not call `gsd_exec`, `Bash`, `Write`, or `Edit` — they are unavailable in this unit. Run every automated check through `gsd_uat_exec` with the appropriate `intent`. For browser UAT modes, use `browser_*` tools when presented; if browser automation fails, record the failure honestly and use `gsd_uat_exec` for the best objective substitute."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.unit.complete-slice"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 233
+end_line = 233
+parts = ["Run slice-level verification through `gsd_exec` (or MCP-scoped `mcp__…__gsd_exec`), not direct `bash`. Capture learnings through `gsd_capture_thought` (or MCP-scoped `mcp__…__gsd_capture_thought`), not bare `capture_thought`, when workflow MCP tools are presented. Do not call `gsd_uat_result_save` — run-uat owns persisted UAT assessment. On verification failure, do not edit user source files in this unit."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.unit.gate-evaluate"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 235
+end_line = 235
+parts = ["Dispatch only **tester** subagents via the GSD `subagent` tool — never the native `Agent` tool and never with `run_in_background: true`. Wait for every subagent to finish, then persist each gate with `gsd_save_gate_result`. Do not use `ToolSearch` — it is not available."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.unit.reactive-execute"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 237
+end_line = 237
+parts = ["Dispatch only **worker** subagents via \\`subagent\\`. ${SYNCHRONOUS_SUBAGENT_DISPATCH} Do not call \\`gsd_task_complete\\` from this parent batch — each worker owns its task completion. If a failed task left no summary, call \\`gsd_summary_save\\` with \\`blocker_discovered: true\\`."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.unit.execute-task"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 239
+end_line = 239
+parts = ["Complete only this task via `gsd_task_complete`. Do not call `gsd_slice_complete`, `gsd_validate_milestone`, or `gsd_complete_milestone` — the orchestrator owns phase transitions."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.unit.validate-milestone"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 241
+end_line = 241
+parts = ["Run shell verification commands through \\`gsd_exec\\` — \\`bash\\` is not available in this unit, and \\`gsd_uat_exec\\` belongs to run-uat. Dispatch \\`reviewer\\` subagents in parallel. ${SYNCHRONOUS_SUBAGENT_DISPATCH} Persist the verdict via \\`gsd_validate_milestone\\`. Do not query \\`.gsd/gsd.db\\` directly — use \\`gsd_milestone_status\\` and inlined context. Validation reports on the milestone as planned; it does not extend it. Call \\`gsd_reassess_roadmap\\` only when validation FAILS and the roadmap must change to fix it — never to add slices or scope to a milestone whose planned work is complete."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.unit.complete-milestone"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 243
+end_line = 243
+parts = ["Persist completion only through `gsd_complete_milestone` after verification passes. Do not query `.gsd/gsd.db` directly. Do not write `.gsd/PROJECT.md` or `.gsd/REQUIREMENTS.md` by hand — use `gsd_summary_save` and `gsd_requirement_update`."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.unit.replan-slice"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 245
+end_line = 245
+parts = ["Persist replans through `gsd_replan_slice` only. Do not edit `PLAN.md` or task plans directly."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.research_slice_dispatch"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 266
+end_line = 266
+parts = ["Dispatch subagents only to ${formatAllowedAgents(policy.allowedSubagents, sessionProvider)} for reconnaissance. ${SYNCHRONOUS_SUBAGENT_DISPATCH} Do not edit user source files outside \\`.gsd/**\\`."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.plan_slice_dispatch"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 274
+end_line = 274
+parts = [" Dispatch subagents only to ${formatAllowedAgents(policy.allowedSubagents, sessionProvider)} for reconnaissance — not implementation agents. Dispatch synchronously — \\`run_in_background: false\\` on every call, including the native \\`Agent\\` tool when it is the only dispatch path."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.plan_slice_no_dispatch"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 275
+end_line = 275
+parts = [" Do not dispatch subagents."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.plan_slice"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 276
+end_line = 276
+parts = ["Persist planning through \\`gsd_plan_slice\\` and \\`gsd_plan_task\\`.${dispatch} Do not edit user source files outside \\`.gsd/**\\`. Keep self-verification inside the active worktree: inspect with read-only tools and run any required command through \\`gsd_exec\\` or \\`gsd_exec_search\\`, not a direct shell or an out-of-worktree path."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.refine_slice_dispatch"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 281
+end_line = 281
+parts = [" Dispatch subagents only to ${formatAllowedAgents(policy.allowedSubagents, sessionProvider)}. ${SYNCHRONOUS_SUBAGENT_DISPATCH}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.refine_slice_no_dispatch"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 282
+end_line = 282
+parts = [" Do not dispatch subagents."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.refine_slice"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 283
+end_line = 283
+parts = ["Persist refinements through \\`gsd_plan_slice\\` only.${dispatch} Do not edit user source files outside \\`.gsd/**\\`."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.plan_milestone_dispatch"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 288
+end_line = 288
+parts = [" Dispatch subagents only to ${formatAllowedAgents(policy.allowedSubagents, sessionProvider)}. ${SYNCHRONOUS_SUBAGENT_DISPATCH}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.plan_milestone"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 290
+end_line = 290
+parts = ["Persist milestone planning through \\`gsd_plan_milestone\\` / \\`gsd_plan_slice\\`.${dispatch} Do not edit user source files outside \\`.gsd/**\\`."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.policy.planning"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 299
+end_line = 299
+parts = ["Writes are restricted to `.gsd/**` under the working directory — do not edit user source files. `bash` is limited to read-only investigation commands. Do not dispatch subagents. For human elicitation, use workflow MCP `ask_user_questions` when available — not native `AskUserQuestion`."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.policy.planning_dispatch"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 302
+end_line = 302
+parts = ["Writes are restricted to \\`.gsd/**\\`. Dispatch subagents only to: ${agents}. Do not edit user source files."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.policy.docs"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 305
+end_line = 305
+parts = ["Writes are restricted to `.gsd/**` and project documentation paths (`docs/`, `README*`, `CHANGELOG.md`, root `*.md`). Do not edit application source."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.policy.verification_agents"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 308
+end_line = 308
+parts = [" Dispatch subagents only to: ${formatAllowedAgents(policy.allowedSubagents, sessionProvider)}."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.policy.verification_none"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 309
+end_line = 309
+parts = [" Do not dispatch subagents."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.policy.verification"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 310
+end_line = 310
+parts = ["\\`bash\\` is limited to build/test verification commands. Writes restricted to \\`.gsd/**\\`.${subagentLine}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.agent"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 256
+end_line = 256
+parts = ["**${agent}**"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.allowed_tools"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 354
+end_line = 354
+parts = ["GSD lifecycle tools available here"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.allowed_agents"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 355
+end_line = 355
+parts = ["Subagent types available here"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.allowed_tools_line"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 358
+end_line = 358
+parts = ["${toolLabel}: ${allowedGsdTools.map((t) => `\\`${t}\\``).join(\", \")}."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.allowed_agents_line"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 362
+end_line = 362
+parts = ["${agentLabel}: ${resolvedSubagents.map((agent) => `\\`${agent}\\``).join(\", \")}."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "surface.heading"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 425
+end_line = 425
+parts = ["## Tool Surface\\n\\n${sections}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "system.context_marker"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/system-context.ts"
+line = 442
+end_line = 442
+parts = ["${event.systemPrompt}\\n\\n[SYSTEM CONTEXT — GSD]\\n\\n${systemContent}${preferenceBlock}${runtimeContractBlock}${knowledgeBlock}${codebaseBlock}${worktreeBlock}${subagentModelBlock}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "system.knowledge_global"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/system-context.ts"
+line = 674
+end_line = 674
+parts = ["## Global Knowledge\\nSource: \\`${globalKnowledgePath}\\`\\n\\n${globalKnowledge}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "system.knowledge_project"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/system-context.ts"
+line = 677
+end_line = 677
+parts = ["## Project Knowledge\\nSource: \\`${knowledgePath}\\`\\n\\n${projectKnowledge}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "system.knowledge_block"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/system-context.ts"
+line = 681
+end_line = 681
+parts = ["\\n\\n[KNOWLEDGE — Rules from KNOWLEDGE.md (Patterns and Lessons reach the LLM via the memory block)]\\n\\n${body}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "system.knowledge_truncated"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/system-context.ts"
+line = 699
+end_line = 699
+parts = ["\\n\\n[Knowledge Truncated]\\nFull KNOWLEDGE.md content remains available at the source path(s) above; read on demand only if this excerpt lacks a required rule."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "prefs.heading"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts"
+line = 1099
+end_line = 1099
+parts = ["## GSD Skill Preferences"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "prefs.policy"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts"
+line = 1112
+end_line = 1112
+parts = ["- Treat these as explicit skill-selection policy for GSD work."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "prefs.load"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts"
+line = 1113
+end_line = 1113
+parts = ["- If a listed skill exists and is relevant, load and follow it instead of treating it as a vague suggestion."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "prefs.override"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts"
+line = 1114
+end_line = 1114
+parts = ["- Current user instructions still override these defaults."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "prefs.always"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts"
+line = 1130
+end_line = 1130
+parts = ["- Always use these skills when relevant:"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "prefs.prefer"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts"
+line = 1137
+end_line = 1137
+parts = ["- Prefer these skills when relevant:"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "prefs.avoid"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts"
+line = 1144
+end_line = 1144
+parts = ["- Avoid these skills unless clearly needed:"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "prefs.rules"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts"
+line = 1151
+end_line = 1151
+parts = ["- Situational rules:"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "prefs.when"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts"
+line = 1153
+end_line = 1153
+parts = ["  - When ${rule.when}:"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "prefs.use"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts"
+line = 1155
+end_line = 1155
+parts = ["    - use: ${rule.use.map(fmt).join(\", \")}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "prefs.rule_prefer"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts"
+line = 1158
+end_line = 1158
+parts = ["    - prefer: ${rule.prefer.map(fmt).join(\", \")}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "prefs.rule_avoid"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts"
+line = 1161
+end_line = 1161
+parts = ["    - avoid: ${rule.avoid.map(fmt).join(\", \")}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "prefs.instructions"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts"
+line = 1167
+end_line = 1167
+parts = ["- Additional instructions:"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "prefs.item"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts"
+line = 1132
+end_line = 1132
+parts = ["  - ${fmt(skill)}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "prefs.instruction"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts"
+line = 1169
+end_line = 1169
+parts = ["  - ${instruction}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "prefs.language"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts"
+line = 1175
+end_line = 1175
+parts = ["- Language: Always respond in ${safeLang}."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "prefs.not_found"
+source = "gsd-pi/src/resources/extensions/gsd/preferences.ts"
+line = 1122
+end_line = 1122
+parts = ["${ref} (⚠ not found — check skill name or path)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context.project_heading"
+source = "gsd-pi/packages/gsd-agent-core/src/system-prompt.ts"
+line = 76
+end_line = 76
+parts = ["\\n\\n# Project Context\\n\\n"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context.project_lead"
+source = "gsd-pi/packages/gsd-agent-core/src/system-prompt.ts"
+line = 77
+end_line = 77
+parts = ["Project-specific instructions and guidelines:\\n\\n"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context.project_file"
+source = "gsd-pi/packages/gsd-agent-core/src/system-prompt.ts"
+line = 79
+end_line = 79
+parts = ["## ${filePath}\\n\\n${content}\\n\\n"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context.date"
+source = "gsd-pi/packages/gsd-agent-core/src/system-prompt.ts"
+line = 84
+end_line = 84
+parts = ["\\nCurrent date: ${date}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context.cwd"
+source = "gsd-pi/packages/gsd-agent-core/src/system-prompt.ts"
+line = 85
+end_line = 85
+parts = ["\\nCurrent working directory: ${resolvedCwd}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "commit.unit"
+source = "gsd-pi/src/resources/extensions/gsd/git-service.ts"
+line = 1078
+end_line = 1078
+parts = ["chore: auto-commit after ${unitType}\\n\\nGSD-Unit: ${unitId}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "commit.files_item"
+source = "gsd-pi/src/resources/extensions/gsd/git-service.ts"
+line = 211
+end_line = 211
+parts = ["- ${f}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "commit.context"
+source = "gsd-pi/src/resources/extensions/gsd/git-service.ts"
+line = 218
+end_line = 218
+parts = ["GSD context:\\n${contextLines.join(\"\\n\")}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "commit.task_trailer"
+source = "gsd-pi/src/resources/extensions/gsd/git-service.ts"
+line = 222
+end_line = 222
+parts = ["GSD-Task: ${ctx.taskId}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "commit.milestone"
+source = "gsd-pi/src/resources/extensions/gsd/git-service.ts"
+line = 238
+end_line = 238
+parts = ["- Milestone: ${milestone}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "commit.slice"
+source = "gsd-pi/src/resources/extensions/gsd/git-service.ts"
+line = 239
+end_line = 239
+parts = ["- Slice: ${slice}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "commit.task"
+source = "gsd-pi/src/resources/extensions/gsd/git-service.ts"
+line = 240
+end_line = 240
+parts = ["- Task: ${task}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "commit.named"
+source = "gsd-pi/src/resources/extensions/gsd/git-service.ts"
+line = 250
+end_line = 250
+parts = ["${cleanId} - ${cleanTitle}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "commit.default_description"
+source = "gsd-pi/src/resources/extensions/gsd/git-service.ts"
+line = 258
+end_line = 258
+parts = ["update task"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "commit.exhausted"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts"
+line = 1351
+end_line = 1351
+parts = ["Git ${turnAction} failed after ${MAX_GIT_COMMIT_REMEDIATION_RETRIES} remediation attempts: ${detail}. Pausing auto-mode."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gates.section_empty"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4340
+end_line = 4340
+parts = ["Leave the section empty"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gates.section_record"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4340
+end_line = 4340
+parts = ["Record a \\`${verdict}\\`"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gates.heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4361
+end_line = 4361
+parts = ["## Gates to Close"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gates.intro"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4364
+end_line = 4364
+parts = ["These quality gates are still pending for this unit. You MUST address every one before calling the closing tool — the handler closes the DB row based on whether the corresponding artifact section is present."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gates.no_tool"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4368
+end_line = 4368
+parts = ["**Do NOT call `gsd_save_gate_result` (or any gate-result tool) for these gates** — that tool belongs to a different phase and the call will be blocked. You close each gate purely by writing its named section: a populated section records `pass`, an empty section records `omitted`, and the completion handler persists the verdict for you. Treat any \\\"return verdict\\\" wording in the guidance below as describing that section outcome, not as an instruction to call a tool."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gates.gate"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4372
+end_line = 4372
+parts = ["### ${def.id} — ${def.promptSection}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gates.question"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4374
+end_line = 4374
+parts = ["**Question:** ${def.question}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gates.omit"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4380
+end_line = 4380
+parts = ["If this gate genuinely does not apply to this unit, leave the **${def.promptSection}** section empty and the handler will record it as \\`omitted\\`. Otherwise, fill the section with concrete evidence."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gate_child.evaluating"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4464
+end_line = 4464
+parts = ["You are evaluating quality gate **${def.id}** for slice ${sid} (${sTitle})."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gate_child.working_directory"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4466
+end_line = 4466
+parts = ["**Working directory:** \\`${normalizedBase}\\`. All file reads, writes, and shell commands MUST operate relative to this directory. Do NOT \\`cd\\` to any other directory."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gate_child.question"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4468
+end_line = 4468
+parts = ["## Question: ${def.question}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gate_child.plan_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4472
+end_line = 4472
+parts = ["## Slice Plan"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gate_child.instructions_heading"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4476
+end_line = 4476
+parts = ["## Instructions"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gate_child.analyze"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4478
+end_line = 4478
+parts = ["Analyze the slice plan above and answer the gate question."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gate_child.call"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4479
+end_line = 4479
+parts = ["Call the \\`gsd_save_gate_result\\` tool with:"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gate_child.milestone"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4480
+end_line = 4480
+parts = ["- \\`milestoneId\\`: \"${mid}\""]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gate_child.slice"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4481
+end_line = 4481
+parts = ["- \\`sliceId\\`: \"${sid}\""]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gate_child.gate"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4482
+end_line = 4482
+parts = ["- \\`gateId\\`: \"${def.id}\""]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gate_child.verdict"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4483
+end_line = 4483
+parts = ["- `verdict`: \\\"pass\\\" (no concerns), \\\"flag\\\" (concerns found), or \\\"omitted\\\" (not applicable)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gate_child.rationale"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4484
+end_line = 4484
+parts = ["- `rationale`: one-sentence justification"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gate_child.findings"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4485
+end_line = 4485
+parts = ["- `findings`: detailed markdown findings (or empty if omitted)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "gate_child.plan_missing"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 4446
+end_line = 4446
+parts = ["(plan file not found)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.decisions_header"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts"
+line = 342
+end_line = 342
+parts = ["| # | When | Scope | Decision | Choice | Rationale | Revisable? | Made By |"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.decisions_separator"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts"
+line = 344
+end_line = 344
+parts = ["| --- | --- | --- | --- | --- | --- | --- | --- |"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.decision_row"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts"
+line = 347
+end_line = 347
+parts = ["| ${d.id} | ${d.when_context} | ${d.scope} | ${d.decision} | ${d.choice} | ${d.rationale} | ${d.revisable} | ${d.made_by ?? \"agent\"} |"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.requirement_heading"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts"
+line = 365
+end_line = 365
+parts = ["### ${r.id}: ${r.description}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.requirement_class"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts"
+line = 367
+end_line = 367
+parts = ["- **Class:** ${r.class}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.requirement_status"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts"
+line = 368
+end_line = 368
+parts = ["- **Status:** ${r.status}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.requirement_why"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts"
+line = 369
+end_line = 369
+parts = ["- **Why:** ${r.why}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.requirement_source"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts"
+line = 370
+end_line = 370
+parts = ["- **Source:** ${r.source}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.requirement_owner"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts"
+line = 371
+end_line = 371
+parts = ["- **Primary Owner:** ${r.primary_owner}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.requirement_supporting"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts"
+line = 375
+end_line = 375
+parts = ["- **Supporting Slices:** ${r.supporting_slices}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.requirement_validation"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts"
+line = 378
+end_line = 378
+parts = ["- **Validation:** ${r.validation}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.requirement_notes"
+source = "gsd-pi/src/resources/extensions/gsd/context-store.ts"
+line = 381
+end_line = 381
+parts = ["- **Notes:** ${r.notes}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.decisions_compact_none"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts"
+line = 72
+end_line = 72
+parts = ["# Decisions (compact)\\n(none)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.decisions_compact_header"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts"
+line = 75
+end_line = 75
+parts = ["# Decisions (compact)\\nFields: id | when | scope | decision | choice | rationale | revisable | made_by"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.decisions_compact"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts"
+line = 77
+end_line = 77
+parts = ["${header}\\n\\n${lines.join(\"\\n\")}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.requirement_compact_head"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts"
+line = 87
+end_line = 87
+parts = ["${req.id} [${req.class}] (${req.status}) owner:${req.primary_owner}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.requirement_compact_description"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts"
+line = 88
+end_line = 88
+parts = ["  ${req.description}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.requirement_compact_why"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts"
+line = 89
+end_line = 89
+parts = ["  why: ${req.why}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.requirement_compact_validate"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts"
+line = 90
+end_line = 90
+parts = ["  validate: ${req.validation}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.requirements_compact_none"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts"
+line = 97
+end_line = 97
+parts = ["# Requirements (compact)\\n(none)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.requirements_compact_header"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts"
+line = 100
+end_line = 100
+parts = ["# Requirements (compact)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "fmt.requirements_compact"
+source = "gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts"
+line = 102
+end_line = 102
+parts = ["${header}\\n\\n${blocks.join(\"\\n\\n\")}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.lane.interview"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 111
+end_line = 111
+parts = ["interview"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.lane.research"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 112
+end_line = 112
+parts = ["research"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.lane.triage"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 113
+end_line = 113
+parts = ["triage"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.lane.planning"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 114
+end_line = 114
+parts = ["planning"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.lane.execution"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 115
+end_line = 115
+parts = ["execution"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.lane.verification"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 116
+end_line = 116
+parts = ["verification"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.lane.orchestration"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 117
+end_line = 117
+parts = ["orchestration"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.lane.docs"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 118
+end_line = 118
+parts = ["documentation"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.guidance.interview"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 123
+end_line = 123
+parts = ["Use `gsd_resume` to restore prior discussion, `gsd_exec` for noisy discovery, and `gsd_exec_search` before repeating scans."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.guidance.research"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 125
+end_line = 125
+parts = ["Use `gsd_exec` for noisy research scans, `gsd_exec_search` before reruns, and `gsd_resume` to restore prior findings."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.guidance.triage"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 127
+end_line = 127
+parts = ["Use `gsd_resume` to restore prior triage context, `gsd_exec_search` to reuse evidence, and `gsd_exec` for noisy validation checks."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.guidance.planning"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 129
+end_line = 129
+parts = ["Use `gsd_resume` for planning continuity, `gsd_exec` for noisy checks, and `gsd_exec_search` before rerunning diagnostics."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.guidance.execution"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 131
+end_line = 131
+parts = ["Use `gsd_exec` for builds, tests, and diagnostics, `gsd_exec_search` before reruns, and `gsd_resume` after compaction or resume."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.guidance.verification"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 133
+end_line = 133
+parts = ["Use `gsd_exec` for verification commands, `gsd_exec_search` to reuse prior evidence, and `gsd_resume` after compaction or resume."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.guidance.orchestration"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 135
+end_line = 135
+parts = ["Use `gsd_resume` before resuming orchestration, `gsd_exec_search` to reuse prior runs, and `gsd_exec` for noisy coordination checks."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.guidance.docs"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 137
+end_line = 137
+parts = ["Use `gsd_resume` for prior context, `gsd_exec_search` for saved evidence, and `gsd_exec` for noisy doc validation commands."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.unit.plan-milestone"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 145
+end_line = 145
+parts = ["Use preloaded context and `gsd_milestone_status` for milestone state. Persist planning with `gsd_plan_milestone`, `gsd_plan_slice`, or `gsd_plan_task`; use `gsd_decision_save` and `gsd_requirement_update` when needed. These are the only GSD lifecycle tools available in this unit."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.unit.discuss-milestone"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 147
+end_line = 147
+parts = ["Use `ask_user_questions` to continue the milestone interview, then persist outcomes with `gsd_summary_save`, `gsd_decision_save`, `gsd_requirement_save`, `gsd_requirement_update`, `gsd_plan_milestone`, or `gsd_milestone_generate_id` as appropriate."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.unit.discuss-slice"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 149
+end_line = 149
+parts = ["Use `ask_user_questions` to continue the slice interview, then persist outcomes with `gsd_summary_save` or `gsd_decision_save` as appropriate."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.unit.discuss-project"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 151
+end_line = 151
+parts = ["Use `ask_user_questions` to continue the project interview, then persist outcomes with `gsd_summary_save`, `gsd_decision_save`, or `gsd_requirement_save` as appropriate."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.unit.discuss-requirements"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 153
+end_line = 153
+parts = ["Use `ask_user_questions` to continue the requirements interview, then persist outcomes with `gsd_requirement_save` or `gsd_summary_save` as appropriate."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.unit.replan-slice"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 155
+end_line = 155
+parts = ["Use `gsd_replan_slice` to persist the revised slice plan, and `gsd_decision_save` for planning decisions that need durable rationale."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.unit.reassess-roadmap"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 157
+end_line = 157
+parts = ["Use `gsd_milestone_status` to inspect current milestone state, then `gsd_reassess_roadmap` to persist the roadmap reassessment."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.unit.run-uat"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 159
+end_line = 159
+parts = ["Use `gsd_uat_exec` for acceptance checks so evidence is typed as UAT-owned, and `gsd_resume` after compaction or resume."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.unit.research-project"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 161
+end_line = 161
+parts = ["Dispatch parallel reconnaissance subagents for stack, features, architecture, and pitfalls research; each writes one file under `.gsd/research/` (`STACK.md`, `FEATURES.md`, `ARCHITECTURE.md`, `PITFALLS.md`)."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.unit.gate-evaluate"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 163
+end_line = 163
+parts = ["Use `subagent` to dispatch tester agents, then persist each gate with `gsd_save_gate_result`; rely on testers for verification evidence."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.unit.rewrite-docs"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 165
+end_line = 165
+parts = ["Use the preloaded context and the documents under review as input, then apply the override through `gsd_plan_task`, `gsd_plan_slice`, `gsd_requirement_update`, `gsd_decision_save` or `gsd_summary_save` as appropriate. Do not edit files under `.gsd/`; they are rendered from the database."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.nested.gate-evaluate"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 175
+end_line = 175
+parts = ["Run verification checks to answer the gate question, then persist the verdict with `gsd_save_gate_result`."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.nested"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 197
+end_line = 197
+parts = ["Context Mode (${lane} lane): ${guidance}"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.heading"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 201
+end_line = 201
+parts = ["## Context Mode"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "context_mode.lane"
+source = "gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts"
+line = 203
+end_line = 203
+parts = ["Lane: **${lane} lane**."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.project_knowledge"
+source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts"
+line = 2952
+end_line = 2952
+parts = ["Project Knowledge"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "guided.preamble_greenfield"
+source = "gsd-pi/src/resources/extensions/gsd/guided-flow.ts"
+line = 1222
+end_line = 1222
+parts = ["New project, milestone ${nextId}. Do NOT read or explore .gsd/ — it's empty scaffolding."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "guided.preamble_milestone"
+source = "gsd-pi/src/resources/extensions/gsd/guided-flow.ts"
+line = 326
+end_line = 326
+parts = ["New milestone ${nextId}."]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "guided.completed_summary"
+source = "gsd-pi/src/resources/extensions/gsd/guided-flow.ts"
+line = 1404
+end_line = 1404
+parts = ["${s.id} Summary (completed)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "guided.inline_empty"
+source = "gsd-pi/src/resources/extensions/gsd/guided-flow.ts"
+line = 1415
+end_line = 1415
+parts = ["## Inlined Context\\n\\n_(no context files found yet — go in blind and ask broad questions)_"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "guided.rediscuss"
+source = "gsd-pi/src/resources/extensions/gsd/guided-flow.ts"
+line = 1422
+end_line = 1422
+parts = ["\\n\\n## Re-discuss Mode\\n\\nThis slice already has an existing context file (\\`${sliceContextPath}\\`) from a prior discussion. The user has chosen to re-discuss it. Read the existing context file, interview for any updates, changes, or new decisions, and rewrite the file with merged findings. Do NOT skip the interview — the user explicitly asked to revisit this slice.\\n"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "label.slice_context"
+source = "gsd-pi/src/resources/extensions/gsd/guided-flow.ts"
+line = 1425
+end_line = 1425
+parts = ["Slice Context"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "triage.capture"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts"
+line = 3130
+end_line = 3130
+parts = ["- **${c.id}**: \"${c.text}\" (captured: ${c.timestamp})"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "triage.no_plan"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts"
+line = 3135
+end_line = 3135
+parts = ["(no active slice plan)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "triage.no_roadmap"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts"
+line = 3136
+end_line = 3136
+parts = ["(no active roadmap)"]
+reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "chat.note"
+source = "gsd-pi/src/resources/extensions/gsd/question-transport.ts"
+line = 120
+end_line = 125
+parts = ["## Chat-mode discussions", "", "This project runs discussions in plain chat (`discussion.question_mode: chat`).", "Ask your questions as numbered plain-text messages and end the turn; the user answers in the normal chat.", "Do NOT call `ask_user_questions` for these interviews — the tool stays available for other flows, but the user has asked for plain-chat discussions.", "The depth-verification gate still applies on the plain-text path: before writing the final artifact, ask for explicit confirmation in plain text and wait for it. No response, ambiguity, or a non-confirmation means re-ask — never write without it."]
+join = "\n"
+reason = "text that the prompt builder writes around a carried unit prompt"

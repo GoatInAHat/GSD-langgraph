@@ -408,7 +408,7 @@ count = 1
 
 [[file.change]]
 code = "T1"
-reason = "the project's instruction file is named by the configuration (config.instruction_file, AGENTS.md unless set), not fixed to the original harness's CLAUDE.md"
+reason = "the project's instruction file is named by the configuration (config.instruction_file, CLAUDE.md unless set, the name the carried agent definitions use), not fixed to the original harness's CLAUDE.md"
 find = "- ${PROJECT_ROOT}/CLAUDE.md (Project instructions, if exists"
 replace = "- ${PROJECT_ROOT}/{{instruction_file}} (Project instructions, if exists"
 count = 1

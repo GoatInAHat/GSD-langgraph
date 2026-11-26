@@ -32,7 +32,9 @@ data file::
     reason = "..."
 
 The X1 text is the concatenation of ``parts`` (string concatenation in the source is split into
-parts; a ``text`` key may stand for a single part).  Line changes are resolved against the
+parts; a ``text`` key may stand for a single part).  With ``join`` (for example ``join = "\n"``)
+the parts are joined with it instead: that is how an array of lines that the source joins
+(``[...].join("\n")``) is carried as one text.  Line changes are resolved against the
 upstream line numbers first, then text changes are applied in order.
 
 Usage::
@@ -178,7 +180,7 @@ def x1_text(entry: Mapping[str, Any], *, where: str = "") -> str:
         if idx < 0:
             raise ManifestError(f"{where}: x1 part {part[:60]!r} not found in {entry['source']}:{a}-{b}")
         pos = idx + len(part)
-    return "".join(parts)
+    return str(entry.get("join", "")).join(parts)
 
 
 def _dump_x1(target: str, entries: list[tuple[str, str, str, int]]) -> str:

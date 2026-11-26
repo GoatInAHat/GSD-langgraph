@@ -3,5 +3,5 @@ text = "these threat IDs are already claimed by earlier plans in this phase: {li
 source = "gsd-core/gsd-core/workflows/plan-phase.md:489"
 
 [threat_ids_rule]
-text = "threat IDs are unique within a phase, and new registers continue after the highest in-use `T-{phase}-NN`"
+text = "threat IDs are unique within a phase, and new registers continue after the highest in-use `T-{phase}-NN` — the count only reports an EXISTING collision, it cannot prevent the first one. The reserved `T-{phase}-SC` row is never listed."
 source = "gsd-core/gsd-core/workflows/plan-phase.md:489"

@@ -57,6 +57,7 @@ from gsd_langgraph.core.nodes import (
     add_hook_point,
     ask_node,
     emit,
+    lazy_graph,
     phase_number,
     replaceable,
 )
@@ -159,13 +160,12 @@ ExecutorResult = PlanComplete | CheckpointReached
 
 
 def _apply_glue(model: type[BaseModel]) -> None:
-    """Put the glue descriptions of ``glue/execute.toml`` on a result model's tool schema."""
-    glue = PromptRegistry.default().data("glue/execute")["result"][model.__name__]
-    model.__doc__ = glue["description"]
-    for name, field in model.model_fields.items():
-        if name in glue:
-            field.description = glue[name]
-    model.model_rebuild(force=True)
+    """Declare the glue texts of ``glue/execute.toml`` for a result model's tool schema (applied per run)."""
+    from gsd_langgraph.results import GLUE_ATTR, Glue
+
+    entry = f"result.{model.__name__}"
+    fields = {name: f"{entry}.{name}" for name in model.model_fields if name != "marker"}
+    setattr(model, GLUE_ATTR, Glue("glue/execute", f"{entry}.description", fields))
 
 
 for _model in (PlanComplete, CheckpointReached):
@@ -317,6 +317,26 @@ class ExecuteState(StageState, total=False):
     gate_ok: bool
     spot_attempts: dict[str, int]
     prior_summaries: list[str]
+
+
+@dataclass(frozen=True)
+class ExecutePlanOverrides:
+    """Replaceable parts of :func:`build_execute_plan_graph`.
+
+    ``executor`` runs every plan in place of the routing of ``GSDContext.executors`` (an
+    :class:`~gsd_langgraph.agents.AgentSpec`, or a compiled graph run as the executor's subgraph with
+    the input ``{phase, plan, workspace_key, task, resume, continuation}``).  ``self_check`` replaces the
+    plan's self-check: ``async (state, runtime) -> update`` with the keys ``check_passed``,
+    ``check_reasons``, ``summary_path``, ``self_check``, ``deviations`` and ``commits``.
+    ``check_commits=False`` keeps the built-in self-check and drops its commit probe, for a caller whose
+    orchestrator commits itself or whose executor does not commit with upstream's subjects
+    (``type(NN-MM): ...``).  An active ``Step(replaces="check_plan")`` also skips the built-in check (the
+    plan then counts as checked; the step runs at the point where it is registered).
+    """
+
+    executor: Any = None
+    self_check: Callable[[Mapping[str, Any], Runtime[GSDContext]], Awaitable[Mapping[str, Any]]] | None = None
+    check_commits: bool = True
 
 
 @dataclass(frozen=True)
@@ -677,7 +697,7 @@ async def render_executor_prompt(
         "project_root_expr": project_root_expr,
         "enriched_context": "true" if window >= 500_000 else "false",
         "prior_wave_summaries": " ${PROJECT_ROOT}/".join(prior),
-        "instruction_file": config.instruction_file or "AGENTS.md",
+        "instruction_file": config.instruction_file or "CLAUDE.md",
         "agent_skills": await agent_skills_block(ctx.workspace, config, DEFAULT_EXECUTOR),
         "success_criteria": success_criteria_block(registry, sequential=sequential),
     }
@@ -800,8 +820,12 @@ async def isolate_plan(state: Mapping[str, Any], runtime: Runtime[GSDContext]) -
     }
 
 
-def _executor_target(ctx: GSDContext, state: Mapping[str, Any], config: Any) -> tuple[str, Any]:
-    """``(name, AgentSpec or compiled graph)`` for the plan: the mapped specialist, else ``gsd-executor``."""
+def _executor_target(
+    ctx: GSDContext, state: Mapping[str, Any], config: Any, override: Any = None
+) -> tuple[str, Any]:
+    """``(name, AgentSpec or compiled graph)`` for the plan: the override, the mapped specialist, else ``gsd-executor``."""
+    if override is not None:
+        return getattr(override, "name", None) or "executor", override
     plan = _plan_of(state)
     hint = (plan.agent_hint or "").strip().strip('"')
     if config.workflow.agent_hint_routing and hint:
@@ -849,11 +873,14 @@ def _normalise_result(result: Any) -> Any:
     return result
 
 
-async def run_executor(state: Mapping[str, Any], runtime: Runtime[GSDContext]) -> dict[str, Any]:
+async def run_executor(
+    state: Mapping[str, Any], runtime: Runtime[GSDContext], *, override: Any = None
+) -> dict[str, Any]:
     """Run the plan's executor: exactly one agent run (or one subgraph run) in the plan's workspace.
 
     The prompt is the carried spawn prompt of execute-phase; after a checkpoint the same prompt is
     followed by the continuation glue (the completed-tasks table, the resume point, the answer).
+    ``override`` is :attr:`ExecutePlanOverrides.executor`.
     """
     ctx = runtime.context
     config = await ctx.gsd_config()
@@ -864,7 +891,7 @@ async def run_executor(state: Mapping[str, Any], runtime: Runtime[GSDContext]) -
     resume = state.get("resume")
     if resume:
         prompt = continuation_prompt(prompt, ctx.prompts, resume)
-    name, target = _executor_target(ctx, state, config)
+    name, target = _executor_target(ctx, state, config, override)
     attempts = int(state.get("attempts", 0)) + 1
     emit(
         runtime, "executor", stage=STAGE, phase=phase.number, message=f"{plan.id} -> {name}", attempt=attempts
@@ -917,13 +944,16 @@ async def _deviations(tree: PlanningTree, summary_path: str) -> list[str]:
     ]
 
 
-async def check_plan(state: Mapping[str, Any], runtime: Runtime[GSDContext]) -> dict[str, Any]:
+async def check_plan(
+    state: Mapping[str, Any], runtime: Runtime[GSDContext], *, check_commits: bool = True
+) -> dict[str, Any]:
     """The plan's self-check, on the disk and in git of its workspace (completion reconciliation's two probes).
 
     Complete means: a SUMMARY exists, the first key files it names exist, it does not say
     ``Self-Check: FAILED``, and the plan's commits are on the branch of the workspace.  A run that ended
     without a result (a limit, a plain-text end) is judged by the same evidence: both probes or neither.
-    A workspace without git cannot answer the commit probe, which is then not asked.
+    A workspace without git cannot answer the commit probe, which is then not asked; neither is it with
+    ``check_commits=False`` (:attr:`ExecutePlanOverrides.check_commits`).
     """
     ctx = runtime.context
     plan = _plan_of(state)
@@ -945,7 +975,7 @@ async def check_plan(state: Mapping[str, Any], runtime: Runtime[GSDContext]) -> 
         if verified.self_check == "failed":
             reasons.append("the SUMMARY says Self-Check: FAILED")
         deviations = await _deviations(tree, summary)
-    commits = await plan_commits(ws, plan.id)
+    commits = await plan_commits(ws, plan.id) if check_commits else None
     shas: list[str] = []
     if commits is not None:
         shas = [sha for sha, _ in commits]
@@ -1136,7 +1166,7 @@ def build_execute_plan_graph(
     *,
     checkpointer: Any = None,
     store: Any = None,
-    overrides: Any = None,
+    overrides: ExecutePlanOverrides | None = None,
     name: str = "gsd_execute_plan",
 ) -> CompiledStateGraph[ExecutePlanState, GSDContext, ExecutePlanInput, ExecutePlanOutput]:
     """Execute one plan: isolate, route to its executor, answer checkpoints, check the result.
@@ -1144,9 +1174,26 @@ def build_execute_plan_graph(
     ``checkpointer`` follows LangGraph's semantics (``None`` inherits the parent's when mounted); the
     caller supplies the store.  A re-run after a crash finds the plan's workspace again (``isolate`` is
     idempotent by key) and its commits, and an interrupted agent resumes from its last completed step.
-    ``overrides`` is accepted for the factory shape and unused: this graph has no replaceable subgraph
-    of its own (a specialist executor is chosen with ``GSDContext.executors``).
+    ``overrides`` (:class:`ExecutePlanOverrides`) replaces the executor or the self-check, or drops the
+    self-check's commit probe; ``check_plan`` is also replaceable by a ``Step(replaces="check_plan")``.
     """
+    ov = overrides or ExecutePlanOverrides()
+
+    async def executor(state: Mapping[str, Any], runtime: Runtime[GSDContext]) -> dict[str, Any]:
+        return await run_executor(state, runtime, override=ov.executor)
+
+    async def check(state: Mapping[str, Any], runtime: Runtime[GSDContext]) -> dict[str, Any]:
+        if ov.self_check is not None:
+            return dict(await ov.self_check(state, runtime))
+        return await check_plan(state, runtime, check_commits=ov.check_commits)
+
+    async def checked_or_replaced(state: Mapping[str, Any], runtime: Runtime[GSDContext]) -> dict[str, Any]:
+        update: dict[str, Any] = dict(await replaceable("check_plan", check)(state, runtime))
+        if "check_passed" not in update:  # replaced by a step: the step owns the check
+            update = {**update, "check_passed": True, "check_reasons": []}
+        return update
+
+    executor.__name__ = "run_executor"
     builder: StateGraph[Any, Any, Any, Any] = StateGraph(
         ExecutePlanState,
         context_schema=GSDContext,
@@ -1155,9 +1202,9 @@ def build_execute_plan_graph(
     )
     add_code_node(builder, "isolate", isolate_plan)
     add_code_node(builder, "route_executor", route_executor)
-    add_agent_node(builder, "executor", run_executor)
-    add_agent_node(builder, "continuation", run_executor)
-    add_code_node(builder, "check_plan", check_plan)
+    add_agent_node(builder, "executor", executor)
+    add_agent_node(builder, "continuation", executor)
+    add_code_node(builder, "check_plan", checked_or_replaced)
     builder.add_node("resolve_checkpoint", resolve_checkpoint)
     builder.add_node("resolve_failure", resolve_plan_failure)
     add_code_node(builder, "finish", finish_plan)
@@ -2572,29 +2619,34 @@ def after_aggregate(state: Mapping[str, Any]) -> str:
     return END if state.get("status") else "verify_phase"
 
 
-def _lazy_graph(name: str, override: Any) -> Any:
-    if override is not None:
-        return override
-    import importlib
+def _core_factory(name: str, store: Any = None) -> Callable[[], Any]:
+    """A builder of the ``gsd_langgraph.core`` factory ``name`` (imported when first built: the stages import each other)."""
 
-    return getattr(importlib.import_module("gsd_langgraph.core"), name)()
+    def build() -> Any:
+        import importlib
+
+        return getattr(importlib.import_module("gsd_langgraph.core"), name)(store=store)
+
+    return build
 
 
 def make_verify_phase(
-    override: Any,
+    override: Any, store: Any = None
 ) -> Callable[[Mapping[str, Any], Runtime[GSDContext]], Awaitable[dict[str, Any]]]:
     """Verify the phase goal: the verify graph, which runs the shared verification step in its order.
 
-    The graph is built lazily through ``gsd_langgraph.core`` (a stub is mounted through
-    :class:`ExecuteOverrides`).  A status outside the closed set, or a verification read error, is
+    The graph is built once, on first use, through ``gsd_langgraph.core`` with the factory's ``store``
+    (a stub is mounted through :class:`ExecuteOverrides`).  A status outside the closed set, or a verification read error, is
     reported with the report's ``next_action``, never as "no results".
     """
+
+    verify_graph = lazy_graph(override, _core_factory("build_verify_graph", store))
 
     async def verify_phase(state: Mapping[str, Any], runtime: Runtime[GSDContext]) -> dict[str, Any]:
         ctx = runtime.context
         tree = _tree(ctx.workspace)
         phase = _phase_of(state)
-        graph = _lazy_graph("build_verify_graph", override)
+        graph = verify_graph()
         try:
             before = await read_verification_status(tree, phase.dir, phase_number=phase.number)
             re_verification = before.status in ("passed", "gaps_found", "human_needed")
@@ -2757,7 +2809,9 @@ async def copy_learnings(state: Mapping[str, Any], runtime: Runtime[GSDContext])
     if not config.get("features.global_learnings", False):
         return {}
     try:
-        result = await ctx.workspace.run("gsd_run query learnings.copy")
+        from gsd_langgraph.planning.cli import run_in_process
+
+        result = await run_in_process(["query", "learnings.copy"], ctx.workspace)
         if result.exit_code != 0:
             emit(
                 runtime,
@@ -2839,12 +2893,13 @@ async def blocked(state: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def make_run_transition(
-    override: Any,
+    override: Any, store: Any = None
 ) -> Callable[[Mapping[str, Any], Runtime[GSDContext]], Awaitable[dict[str, Any]]]:
     """``delegate_post_completion_to_transition`` (#1526): the transition graph in post-completion mode (it begins at ``evolve_project``)."""
+    transition_graph = lazy_graph(override, _core_factory("build_transition_graph", store))
 
     async def run_transition(state: Mapping[str, Any], runtime: Runtime[GSDContext]) -> dict[str, Any]:
-        graph = override or _lazy_graph("build_transition_graph", None)
+        graph = transition_graph()
         out = await graph.ainvoke(
             {"phase": _phase_of(state), "post_completion": True}, context=runtime.context
         )
@@ -2893,7 +2948,7 @@ def build_execute_graph(
     "post_merge_gate" | "spot_check")`` takes the place of that node.
     """
     ov = overrides or ExecuteOverrides()
-    plan_graph = ov.execute_plan if ov.execute_plan is not None else build_execute_plan_graph()
+    plan_graph = ov.execute_plan if ov.execute_plan is not None else build_execute_plan_graph(store=store)
     builder: StateGraph[Any, Any, Any, Any] = StateGraph(
         ExecuteState, context_schema=GSDContext, input_schema=ExecuteInput, output_schema=ExecuteOutput
     )
@@ -2938,14 +2993,14 @@ def build_execute_graph(
     plain("interactive_next", interactive_next)
     plain("interactive_stop", interactive_stop)
     code("aggregate_results", aggregate_results)
-    add_agent_node(builder, "verify_phase", make_verify_phase(ov.verify))
+    add_agent_node(builder, "verify_phase", make_verify_phase(ov.verify, store))
     plain("verify_blocked", verify_blocked)
     code("persist_human_items", persist_human_items)
     code("revert_requirements", revert_requirements)
     code("complete_phase_node", complete_phase_node)
     code("copy_learnings", copy_learnings)
     code("close_phase_todos", close_phase_todos)
-    add_agent_node(builder, "run_transition", make_run_transition(ov.transition))
+    add_agent_node(builder, "run_transition", make_run_transition(ov.transition, store))
     plain("execute_done", execute_done)
     plain("blocked", blocked)
 
@@ -3068,6 +3123,7 @@ __all__ = [
     "ExecuteInput",
     "ExecuteOutput",
     "ExecuteOverrides",
+    "ExecutePlanOverrides",
     "ExecutePlanInput",
     "ExecutePlanOutput",
     "ExecutorResult",

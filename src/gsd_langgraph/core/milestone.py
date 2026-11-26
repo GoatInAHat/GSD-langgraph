@@ -41,7 +41,7 @@ from typing import TYPE_CHECKING, Annotated, Any, Literal, TypedDict, cast
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 from langgraph.types import Send
-from pydantic import BaseModel, Field, create_model
+from pydantic import BaseModel
 
 from gsd_langgraph.agents import AgentLimitReached, AgentSpec
 from gsd_langgraph.context import GSDContext
@@ -51,6 +51,7 @@ from gsd_langgraph.core.nodes import (
     agent_node,
     ask_node,
     emit,
+    lazy_graph,
     replaceable,
 )
 from gsd_langgraph.core.state import PhaseRef, StageState
@@ -97,17 +98,22 @@ def glued_model(
 ) -> type[BaseModel]:
     """A role's result model whose tool description is glue text (design 3.8, code ``G``).
 
-    The model is named ``name`` (the name of its result tool) and has one ``outcome`` field, with ``body``
-    (the markdown the role returns) when ``body`` is true.  The texts are the ``glue/lifecycle`` entries
-    ``doc_key``, ``outcome_description`` and ``body_description``.
+    The model is the static class ``name`` of :mod:`gsd_langgraph.results` (the name of its result
+    tool), with one ``outcome`` field and ``body`` (the markdown the role returns) when ``body`` is true;
+    its texts are the ``glue/lifecycle`` entries ``doc_key``, ``outcome_description`` and
+    ``body_description``, applied from the run's registry when the agent is built.  ``prompts`` is
+    checked for the entries, so a registry that lacks one fails here and not inside a run.
     """
-    glue = prompts.data(_GLUE)
-    fields: dict[str, Any] = {
-        "outcome": (Literal[tuple(outcomes)], Field(description=glue["outcome_description"]["text"])),  # type: ignore[valid-type]
-    }
-    if body:
-        fields["body"] = (str, Field(default="", description=glue["body_description"]["text"]))
-    return create_model(name, __doc__=glue[doc_key]["text"], **fields)
+    from typing import get_args
+
+    from gsd_langgraph.results import OUTCOME_MODELS, glue_texts
+
+    model = OUTCOME_MODELS[name]
+    declared = get_args(model.model_fields["outcome"].annotation)
+    if not set(outcomes) <= set(declared) or ("body" in model.model_fields) != body:
+        raise ValueError(f"result model {name} does not declare outcomes {tuple(outcomes)} (body={body})")
+    glue_texts(model, prompts)
+    return model
 
 
 def render_inputs(prompts: PromptRegistry, blocks: Mapping[str, Any]) -> str:
@@ -212,7 +218,10 @@ def _sanitize(value: object) -> str:
 
 
 async def run_command(ws: Workspace, command: str, *, timeout: float | None = None) -> tuple[int, str]:
-    result = await ws.run(command, timeout=timeout)
+    """Run ``command`` as the shell tools do: its ``gsd-tools`` calls in process, the rest in the workspace."""
+    from gsd_langgraph.tools.shell import run_command as run_shell
+
+    result = await run_shell(ws, command, timeout=timeout)
     return result.exit_code, (result.stdout + result.stderr).strip()
 
 
@@ -1986,9 +1995,11 @@ def build_complete_milestone_graph(
     async def finish(state: CompleteState, runtime: Runtime[GSDContext]) -> dict[str, Any]:
         return {"status": "completed"}
 
+    learnings_graph = lazy_graph(ov.get("learnings"), lambda: build_extract_learnings_graph(store=store))
+
     async def learnings_one(item: LearningsSend, runtime: Runtime[GSDContext]) -> dict[str, Any]:
         sub = ov.get("learnings")
-        graph = sub if sub is not None else build_extract_learnings_graph()
+        graph = learnings_graph()
         if callable(sub) and not hasattr(sub, "ainvoke"):
             await sub(item, runtime)
             return {"learnings_done": [str(item["phase"])]}

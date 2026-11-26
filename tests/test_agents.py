@@ -431,3 +431,28 @@ async def test_build_time_node_timeout_reaches_the_error_handler(make_ctx: Any) 
     run = await run_until_interrupt(builder.compile(checkpointer=InMemorySaver()), {}, ctx)
     assert run.output["result"] == AgentLimitReached(limit="timeout")
     assert counter["entries"] == 1
+
+
+async def test_only_the_runs_own_bound_is_a_timeout_limit() -> None:
+    import asyncio
+
+    import pytest
+
+    from gsd_langgraph.agents import _AgentTimeout, _invoke, _limit_from, _Prepared
+
+    class Raising:
+        async def ainvoke(self, *_: Any) -> Any:
+            raise TimeoutError("the transport timed out")
+
+    class Slow:
+        async def ainvoke(self, *_: Any) -> Any:
+            await asyncio.sleep(1)
+            return {}
+
+    with pytest.raises(TimeoutError) as caught:
+        await _invoke(_Prepared(Raising(), {}), [], timeout=5)
+    assert not isinstance(caught.value, _AgentTimeout) and _limit_from(caught.value) is None
+    with pytest.raises(_AgentTimeout) as bound:
+        await _invoke(_Prepared(Slow(), {}), [], timeout=0.01)
+    limit = _limit_from(bound.value)
+    assert limit is not None and limit.limit == "timeout"

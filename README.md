@@ -171,7 +171,10 @@ policy = ChainPolicy([StaticPolicy({"core.plan.research_decision": "Skip researc
 
 The order is fixed: upstream's own mode rules (auto mode takes the recommended option of a question, approves a
 human-verify checkpoint, and so on), then the policy, then one `interrupt` for what is left. A policy answer is recorded
-with `by="policy"`; on a resume the resume value is authoritative, so an answer is stable across replay.
+with `by="policy"`; on a resume the resume value is authoritative, so an answer is stable across replay. With a store
+(`compile(store=...)`) the policy is consulted once per interrupt: its answers are kept in the store until the resume
+value is read. Without one the policy is consulted again on the replay, so it should then be cheap and give the same
+answers.
 
 Resume with `Command(resume=value)` for one pending question, or `Command(resume={interrupt_id: value})` for several.
 A value is an answer dict (`{"choice": label}` or `{"text": words}`), a label or words as a plain string, or a list of
@@ -212,7 +215,10 @@ ctx = GSDContext(models=..., workspace=LocalWorkspace("./myapp"), workspaces=Git
 ```
 
 Agents commit as upstream tells them to, inside the workspace they were given. `integrate` decides what reaches the base
-branch (merge, squash, rebase, a re-commit with your own messages): subclass the factory to own history.
+branch (merge, squash, rebase, a re-commit with your own messages): subclass the factory to own history. The gsd-pi
+loop commits after each unit as upstream's `autoCommitUnit` does; a `Step(replaces="pi_commit")` takes that over. An
+execute-plan graph built with `ExecutePlanOverrides(check_commits=False)` (or its own `self_check`) does not look for the
+executor's commits, for an orchestrator that commits itself.
 
 ## Models
 
@@ -240,7 +246,7 @@ and `Limits(compact_content=True)` selects upstream's compact agent texts.
 
 * **Hooks at loop points.** `Step` (work at a point, a callable or a compiled graph), `Gate` (a check, blocking or
   advisory) and `Contribution` (a fragment injected into a role) registered in a `HookRegistry` at any of upstream's
-  points (`plan:post`, `execute:wave:pre`, `verify:pre`, ...). A step with `replaces="code_review_gate"` (verify) or
+  points (`plan:post`, `execute:wave:pre`, `verify:post`, ...). A step with `replaces="code_review_gate"` (verify) or
   `replaces="review_fix"` (the phase driver) takes the place of a built-in node, so a review of your own replaces
   upstream's code review. What a step returns is kept in the stage's `hook_outputs` channel under its name.
 * **Replacing a stage.** Every factory takes `overrides`, compiled graphs with the stage's input and output schema.
@@ -295,7 +301,10 @@ changes that are declared in the manifests under `prompts/`, each with a code an
 --check` fails when a file under `src/gsd_langgraph/prompts/data/` differs from what its manifest produces, and the test
 suite checks that every upstream file is either carried or declared not carried. The orchestration of the upstream
 workflows is rewritten as graph code, because checkpointing, `Send` and `interrupt` exist only if the orchestration is
-code; what a model reads is carried.
+code; what a model reads is carried. That includes the text upstream's code writes around a prompt: the gsd-pi unit
+prompts are assembled from the string literals of `auto-prompts.ts` and the helpers it calls, each carried verbatim
+with its file and line (`prompts/pi-builders.toml`), and a test fails when a builder writes a heading or sentence of its
+own.
 
 [docs/ADAPTATIONS.md](docs/ADAPTATIONS.md) (generated) lists every adaptation of the flow, every change to a carried file
 and every omitted file with its reason. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describes the method as upstream

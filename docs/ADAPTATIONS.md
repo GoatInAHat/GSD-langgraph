@@ -119,7 +119,7 @@ Research before the security, UI and pattern gates; the pattern mapper on the re
 
 ### Project instruction file
 
-Upstream writes the GSD workflow guidance into the file of the runtime in use (AGENTS.md for codex, opencode, kilo and kimi, .claude/CLAUDE.md for claude, GEMINI.md, .github/copilot-instructions.md). The package has no runtime and writes config.instruction_file, default AGENTS.md, or nothing when it is None.
+Upstream writes the GSD workflow guidance into the file of the runtime in use (AGENTS.md for codex, opencode, kilo and kimi, .claude/CLAUDE.md for claude, GEMINI.md, .github/copilot-instructions.md). The package has no runtime and writes config.instruction_file, default CLAUDE.md (the name every carried agent definition and workflow gives the project's instruction file, which the original harness loaded into every agent session), or nothing when it is None. Every agent of the core edition gets that file in its system prompt under upstream's '# Project Context' heading (gsd-agent-core's system-prompt.ts), as the harness gave it to every session; with instruction_file set to another name (AGENTS.md, say) the agents get that file there, while the carried texts still call it CLAUDE.md.
 
 ### Tool guards
 
@@ -168,6 +168,30 @@ gsd-core/workflows/smart-entry.md and next.md are launchers for a person: they d
 ### Workspaces flag
 
 --ws (the active workstream) is not carried, with the workstream commands: a caller runs one flow per workspace.
+
+### gsd-pi prompt assembly: blocks not carried
+
+The builders of auto-prompts.ts are ported block by block with upstream's literals (prompts/pi-builders.toml). Not carried, each because the port has no source for it: the Project Classification and the Codebase Snapshot of research-milestone and plan-milestone (classifyProject and analyzeCodebase scan the working tree with heuristics of detection.ts and preparation.ts that the port does not carry; a caller adds them as a Contribution into pi:<unit-type>); the knowledge-graph subgraph of research-slice, plan-slice and execute-task (it needs graph.json, which nothing in the port builds); the Web App UAT block of plan-milestone, plan-slice and complete-slice (web-app-uat.ts detection is not carried); the Context Snapshot after compaction (the port compacts no session: each unit is a fresh agent run); the runtime-harness override of run-uat (classifyUatContentForRun is not carried: the UAT type is the unit's uat_type parameter); the Declared Repositories block (the port runs one repository; upstream renders an empty string for one); the explicit 'unavailable' blocks of a database read that failed (the rows are always readable); and the escalation override block of claimOverrideForInjection (escalation.ts is not vendored, the block is off unless phases.mid_execution_escalation is set, and the port's escalation pause hands the person's answer to the escalating task itself). Lost: the sizing hint for tiny projects and the code-reality snapshot of research, which a caller can supply.
+
+### gsd-pi prompt assembly: rows in place of the database
+
+Upstream's builders read its database; the port reads the rows. The roadmap, slice plan, task plan and validation are rendered from the rows (pi/render.py) where upstream read their artifact rows; decisions and requirements are formatted by upstream's formatters (formatDecisionsForPrompt and formatDecisionsCompact, formatRequirementsForPrompt and formatRequirementsCompact) over the rows, scoped as queryDecisionsFromMemories and queryRequirements scope them; KNOWLEDGE.md, RUNTIME.md and QUEUE.md are read from the workspace. A task recovery (TaskRecovery), blocking rework findings (ReworkFinding), an override's issue time and unit, a checkpoint's save time and a capture's time are row fields a caller (or its own recovery or review step) sets; nothing in the port writes recoveries or rework findings, since upstream's lifecycle attempts and review receipts are not carried. The closeout instructions of complete-milestone treat a passing validation row that carries an eventId (or waiverId) as upstream's database receipt. Lost: nothing a caller cannot set.
+
+### gsd-pi tool surface and Context Mode
+
+The '## Tool Surface' block (composeToolSurfaceInstructions) is rendered with upstream's guidance per unit and per tools policy; its allowed-tools line lists the gsd_* tools the port gives the unit (units.UNIT_TOOLS) in place of upstream's unit-registry contract, and its forbidden-tools line is not rendered, since the port binds no forbidden tool and a refused call cannot happen. The '## Context Mode' block (on by default, as upstream) is rendered only when every gsd_* tool its guidance names is a tool of the unit: the lanes name gsd_exec, gsd_exec_search and gsd_resume, which most units of the port do not have (execute-task has them). Lost: the reminder of tools a unit does not have.
+
+### gsd-pi unit system prompt
+
+Upstream's unit session prompt is the pi harness prompt (tools, guidelines, the project's context files, date and working directory) followed by '[SYSTEM CONTEXT — GSD]', system.md and the blocks of buildBeforeAgentStartResult. The port uses system.md as the custom prompt, as gsd-agent-core's customPrompt branch does, and appends in upstream's order: the GSD Skill Preferences block (renderPreferencesForSystemPrompt, without resolved paths), the project knowledge block (loadKnowledgeBlock over the workspace's KNOWLEDGE.md, capped at 12 000 characters), the skills catalogue and the Contributions of hooks, the '# Project Context' block with the project's instruction file, the current date and working directory, and the tool guidelines. Not carried, each with its reason: the runtime contract (runtime-contract.ts is not vendored: the port has no runtime contract file); the codebase map (codebase-generator.ts is not carried); the worktree block (it tells the model to use /worktree commands the port has no use for: the working-directory line names the workspace the unit runs in); the subagent-model block (it tells the model to pass a model to every subagent call, and the port's subagent tool accepts the parameter but ignores it: a subagent's model is the model registry's choice for its role); the global ~/.gsd/agent/KNOWLEDGE.md (no home directory belongs to a workspace); the memory block and the per-turn context message (the memory store is not carried). A caller supplies any of them as a Contribution into pi:<unit-type>.
+
+### gsd-pi post-unit commit
+
+autoCommitUnit is ported as the commit_unit node of the auto loop: after a unit (not one of the lifecycle-only units) that changed files outside .gsd/, the changes are committed through GitWorkspace.commit, with buildTaskCommitMessage's message for execute-task and 'chore: auto-commit after <unit>' for the others (reactive-execute included: buildReactiveTaskCommitContext's batch context is not carried, since the port runs each reactive task as its own execute-task child). A commit a hook refuses re-dispatches the task with the hook's output as its failure context, at most MAX_GIT_COMMIT_REMEDIATION_RETRIES (2) times, then pauses with upstream's message; a refused commit of another unit is reported on the stream and the loop goes on. Upstream's snapshot and status-only git actions and the absorption of snapshot commits are not carried. A caller that commits itself registers Step(replaces='pi_commit').
+
+### The new-project discussion of gsd-pi
+
+buildDiscussPrompt gets upstream's preamble ('New project, milestone M001. ...' for a project without milestones, 'New milestone M00N.' otherwise). A vision the caller passes in the input is sent as the person's first message of the conversation, the answer to the prompt's opening question, in place of being typed by a person. Lost: nothing.
 
 ## Carried files
 
@@ -456,7 +480,7 @@ The prompt of the Agent() call of step 3, the human message of one executor run.
 - T1, text `${PROJECT_ROOT}/${phase_dir}/` (2×): orchestrator-filled path inside the enrichment block.
 - T1, text `${PROJECT_ROOT}/${prior_wave_summaries}`: orchestrator-filled path inside the enrichment block.
 - T1, text `` : ''}`: end of the enrichment conditional.
-- T1, text `- ${PROJECT_ROOT}/CLAUDE.md (Project instructions, if exists`: the project's instruction file is named by the configuration (config.instruction_file, AGENTS.md unless set), not fixed to the original harness's CLAUDE.md.
+- T1, text `- ${PROJECT_ROOT}/CLAUDE.md (Project instructions, if exists`: the project's instruction file is named by the configuration (config.instruction_file, CLAUDE.md unless set, the name the carried agent definitions use), not fixed to the original harness's CLAUDE.md.
 - T1, text `If CLAUDE.md or project instructions reference MCP tools`: the project's instruction file is named by the configuration.
 - T1, text `${AGENT_SKILLS}`: the AGENT_SKILLS block built from the agent_skills configuration (agent_skills_block).
 - S2, text `` (30×): dedent: the prompt sits indented by seven spaces inside a fenced block of the workflow; the executor received it without that indentation.
@@ -2393,7 +2417,7 @@ A span of the file: lines 201-201.
 Codes: S1, R2.
 
 - S1, lines 3-37: the inputs of the step (phase directory and number, phase goal, requirement ids, requirements path, context window) are resolved by the init node of the verify graph; the launcher snippet that defines gsd_run (R2) is part of this span and gsd_run is the console script of this package. Now done by `gsd_langgraph.core.verify:verify_init`.
-- S1, lines 38-66: the verify:post hook dispatch and the SECURITY threats-open gate are the verify:pre and verify:post points of the verify graph (the security capability's step is registered at verify:post by capabilities.py); the graph dispatches steps, gates and contributions by upstream's rules (hooks.run_point). Now done by `gsd_langgraph.core.verify:build_verify_graph`.
+- S1, lines 38-66: the verify:post hook dispatch and the SECURITY threats-open gate are the verify:post point of the verify graph, wired right after the init node and before the code-review gate, as upstream orders them (the security capability's step is registered at verify:post by capabilities.py); no after-fingerprint filter applies here, since nothing is fingerprinted yet; the graph dispatches steps, gates and contributions by upstream's rules (hooks.run_point), and a blocking gate or a halting step stops the sequence before the verifier. verify:pre is not dispatched in this sequence (upstream dispatches it only in verify-work.md, the UAT graph); the after-fingerprint re-dispatch of execute-phase 3d.5 stays in the phase driver. Now done by `gsd_langgraph.core.verify:build_verify_graph`.
 - S1, lines 67-91: the code-review gate is a node: it dispatches the step hooks of execute:post, writes the review disposition and never blocks on a failure; a caller's Step(replaces='code_review_gate') takes its place. Now done by `gsd_langgraph.core.verify:code_review_gate`.
 - S1, lines 92-113: the execute:post gate hooks run by hooks.run_point (two-step gate contract); the TDD review escalation is applied by making the tdd gate blocking when workflow.tdd_mode is on. Now done by `gsd_langgraph.core.verify:execute_post_gates`.
 - S1, lines 114-120: gap-closure parent artifacts: deterministic file edits, done in code. Now done by `gsd_langgraph.core.verify:close_parent_artifacts`.
@@ -3831,7 +3855,7 @@ Codes: V.
 
 ## Text extracted from code
 
-597 strings that reach a model have their home in an upstream code file. Each is carried into package data with its file and lines.
+1050 strings that reach a model have their home in an upstream code file. Each is carried into package data with its file and lines.
 
 | Package data | Key | Upstream | Reason |
 |---|---|---|---|
@@ -3889,7 +3913,460 @@ Codes: V.
 | `core/guards.toml` | `write_guard.block` | `gsd-core/hooks/gsd-write-guard.js:398-406` | Refusal shown to the model for a catastrophic shrink of a curated planning file. It deliberately does not publish the sentinel recipe (upstream round 9). Placeholders are upstream's template expressions. |
 | `core/guards.toml` | `write_guard.read_error` | `gsd-core/hooks/gsd-write-guard.js:349-354` | Refusal shown to the model when a curated planning file cannot be read for a reason other than its absence; the guard fails closed. Placeholders are upstream's template expressions, filled by guards.write_guard. |
 | `core/workflows/plan-phase/strings.toml` | `threat_ids_claimed` | `gsd-core/gsd-core/workflows/plan-phase.md:489` | the sentence section 5.55 tells the orchestrator to surface in the planner spawn prompt when init reports duplicate threat IDs; code fills {list} and {phase} |
-| `core/workflows/plan-phase/strings.toml` | `threat_ids_rule` | `gsd-core/gsd-core/workflows/plan-phase.md:489` | the numbering rule section 5.55 tells the orchestrator to include in the planner spawn prompt whenever the phase already has PLAN files; code fills {phase} |
+| `core/workflows/plan-phase/strings.toml` | `threat_ids_rule` | `gsd-core/gsd-core/workflows/plan-phase.md:489` | the numbering rule section 5.55 tells the orchestrator to include in the planner spawn prompt whenever the phase already has PLAN files, carried through the reserved-row sentence, which governs the planner's numbering; code fills {phase}. The last sentence of the paragraph ('execute-phase hard-stops on a non-empty list regardless of what happened here') is not carried: it tells the orchestrator what a later stage does with init's duplicate list, which the planner neither sees nor writes |
+| `pi/builders.toml` | `anchor.blockers` | `gsd-pi/src/resources/extensions/gsd/phase-anchor.ts:66-66` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `anchor.completed` | `gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:1012-1012` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `anchor.decisions` | `gsd-pi/src/resources/extensions/gsd/phase-anchor.ts:61-61` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `anchor.heading` | `gsd-pi/src/resources/extensions/gsd/phase-anchor.ts:55-55` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `anchor.intent` | `gsd-pi/src/resources/extensions/gsd/phase-anchor.ts:57-57` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `anchor.next_steps` | `gsd-pi/src/resources/extensions/gsd/phase-anchor.ts:71-71` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `anchor.rule` | `gsd-pi/src/resources/extensions/gsd/phase-anchor.ts:75-75` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `assessment_excerpt.checks` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1153-1153` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `assessment_excerpt.edge_cases` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1158-1158` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `assessment_excerpt.heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1148-1148` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `assessment_excerpt.on_demand` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1162-1162` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `assessment_excerpt.source` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1149-1149` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `assessment_excerpt.truncated` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1159-1159` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `assessment_excerpt.verdict` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1152-1152` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `carry.decisions` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1607-1607` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `carry.diagnostics` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1610-1610` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `carry.heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1593-1593` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `carry.item` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1612-1612` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `carry.key_files` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1609-1609` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `carry.none` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1593-1593` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `carry.patterns` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1608-1608` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `carry.provides` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1606-1606` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `chat.note` | `gsd-pi/src/resources/extensions/gsd/question-transport.ts:120-125` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `closeout.attention` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:421-421` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `closeout.attention_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:419-419` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `closeout.none` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:428-428` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `closeout.none_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:426-426` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `closeout.passing` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:411-411` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `closeout.passing_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:409-409` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `closeout.passing_rule` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:413-413` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `closeout.receipt_validated` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:393-393` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `closeout.receipt_waived` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:394-394` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `closeout.satisfied` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:398-398` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `closeout.satisfied_artifact` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:401-401` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `closeout.satisfied_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:396-396` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `closeout.satisfied_no_artifact` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:402-402` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `commit.context` | `gsd-pi/src/resources/extensions/gsd/git-service.ts:218-218` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `commit.default_description` | `gsd-pi/src/resources/extensions/gsd/git-service.ts:258-258` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `commit.exhausted` | `gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:1351-1351` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `commit.files_item` | `gsd-pi/src/resources/extensions/gsd/git-service.ts:211-211` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `commit.milestone` | `gsd-pi/src/resources/extensions/gsd/git-service.ts:238-238` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `commit.named` | `gsd-pi/src/resources/extensions/gsd/git-service.ts:250-250` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `commit.not_tracked` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2677-2677` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `commit.planning_artifacts` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1836-1836` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `commit.slice` | `gsd-pi/src/resources/extensions/gsd/git-service.ts:239-239` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `commit.task` | `gsd-pi/src/resources/extensions/gsd/git-service.ts:240-240` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `commit.task_trailer` | `gsd-pi/src/resources/extensions/gsd/git-service.ts:222-222` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `commit.unit` | `gsd-pi/src/resources/extensions/gsd/git-service.ts:1078-1078` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `compact.footer` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1055-1055` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `compact.plan` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:896-942` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `compact.slice_summary` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:987-1051` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `compact.task_summary` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:945-984` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `complete_milestone.context_reason` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3471-3471` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `complete_milestone.decisions_minimal` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3449-3449` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `complete_milestone.decisions_standard` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3441-3441` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `complete_milestone.on_demand_summaries` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3395-3395` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `complete_milestone.project_minimal` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3452-3452` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `complete_milestone.project_standard` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3444-3444` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `complete_milestone.validation` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3409-3409` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context.cwd` | `gsd-pi/packages/gsd-agent-core/src/system-prompt.ts:85-85` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context.date` | `gsd-pi/packages/gsd-agent-core/src/system-prompt.ts:84-84` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context.project_file` | `gsd-pi/packages/gsd-agent-core/src/system-prompt.ts:79-79` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context.project_heading` | `gsd-pi/packages/gsd-agent-core/src/system-prompt.ts:76-76` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context.project_lead` | `gsd-pi/packages/gsd-agent-core/src/system-prompt.ts:77-77` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.guidance.docs` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:137-137` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.guidance.execution` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:131-131` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.guidance.interview` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:123-123` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.guidance.orchestration` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:135-135` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.guidance.planning` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:129-129` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.guidance.research` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:125-125` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.guidance.triage` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:127-127` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.guidance.verification` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:133-133` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.heading` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:201-201` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.lane` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:203-203` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.lane.docs` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:118-118` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.lane.execution` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:115-115` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.lane.interview` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:111-111` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.lane.orchestration` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:117-117` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.lane.planning` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:114-114` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.lane.research` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:112-112` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.lane.triage` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:113-113` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.lane.verification` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:116-116` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.nested` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:197-197` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.nested.gate-evaluate` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:175-175` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.unit.discuss-milestone` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:147-147` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.unit.discuss-project` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:151-151` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.unit.discuss-requirements` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:153-153` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.unit.discuss-slice` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:149-149` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.unit.gate-evaluate` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:163-163` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.unit.plan-milestone` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:145-145` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.unit.reassess-roadmap` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:157-157` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.unit.replan-slice` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:155-155` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.unit.research-project` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:161-161` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.unit.rewrite-docs` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:165-165` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `context_mode.unit.run-uat` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:159-159` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `db.decisions` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1348-1348` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `db.project` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1415-1415` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `db.requirements` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1391-1391` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `deps.none` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1250-1250` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `deps.not_found` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1271-1271` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `deps.summary` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1269-1269` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `discuss.draft_seed` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1885-1885` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `discuss.draft_seed_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1880-1880` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `discuss.draft_truncated` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1883-1883` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `execute.decisions_template_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2960-2960` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `execute.decisions_template_text` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2962-2962` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `execute.no_prior` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2907-2907` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `execute.on_demand_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:612-612` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `execute.on_demand_text` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:614-614` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `execute.prior_line` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2906-2906` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `execute.runtime_context` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3003-3003` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `execute.task_plan_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2922-2922` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `execute.task_plan_missing` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2929-2929` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `execute.task_plan_source` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2923-2923` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `executor.heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:647-647` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `executor.inline` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:651-651` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `executor.split` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:652-652` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `executor.task_count` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:650-650` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `executor.window` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:649-649` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.decision_row` | `gsd-pi/src/resources/extensions/gsd/context-store.ts:347-347` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.decisions_compact` | `gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:77-77` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.decisions_compact_header` | `gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:75-75` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.decisions_compact_none` | `gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:72-72` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.decisions_header` | `gsd-pi/src/resources/extensions/gsd/context-store.ts:342-342` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.decisions_separator` | `gsd-pi/src/resources/extensions/gsd/context-store.ts:344-344` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.requirement_class` | `gsd-pi/src/resources/extensions/gsd/context-store.ts:367-367` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.requirement_compact_description` | `gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:88-88` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.requirement_compact_head` | `gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:87-87` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.requirement_compact_validate` | `gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:90-90` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.requirement_compact_why` | `gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:89-89` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.requirement_heading` | `gsd-pi/src/resources/extensions/gsd/context-store.ts:365-365` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.requirement_notes` | `gsd-pi/src/resources/extensions/gsd/context-store.ts:381-381` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.requirement_owner` | `gsd-pi/src/resources/extensions/gsd/context-store.ts:371-371` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.requirement_source` | `gsd-pi/src/resources/extensions/gsd/context-store.ts:370-370` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.requirement_status` | `gsd-pi/src/resources/extensions/gsd/context-store.ts:368-368` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.requirement_supporting` | `gsd-pi/src/resources/extensions/gsd/context-store.ts:375-375` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.requirement_validation` | `gsd-pi/src/resources/extensions/gsd/context-store.ts:378-378` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.requirement_why` | `gsd-pi/src/resources/extensions/gsd/context-store.ts:369-369` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.requirements_compact` | `gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:102-102` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.requirements_compact_header` | `gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:100-100` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `fmt.requirements_compact_none` | `gsd-pi/src/resources/extensions/gsd/structured-data-formatter.ts:97-97` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gate_child.analyze` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4478-4478` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gate_child.call` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4479-4479` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gate_child.evaluating` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4464-4464` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gate_child.findings` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4485-4485` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gate_child.gate` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4482-4482` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gate_child.instructions_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4476-4476` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gate_child.milestone` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4480-4480` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gate_child.plan_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4472-4472` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gate_child.plan_missing` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4446-4446` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gate_child.question` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4468-4468` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gate_child.rationale` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4484-4484` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gate_child.slice` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4481-4481` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gate_child.verdict` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4483-4483` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gate_child.working_directory` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4466-4466` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gates.gate` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4372-4372` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gates.heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4361-4361` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gates.intro` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4364-4364` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gates.no_tool` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4368-4368` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gates.omit` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4380-4380` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gates.question` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4374-4374` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gates.section_empty` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4340-4340` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `gates.section_record` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4340-4340` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `guided.completed_summary` | `gsd-pi/src/resources/extensions/gsd/guided-flow.ts:1404-1404` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `guided.inline_empty` | `gsd-pi/src/resources/extensions/gsd/guided-flow.ts:1415-1415` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `guided.preamble_greenfield` | `gsd-pi/src/resources/extensions/gsd/guided-flow.ts:1222-1222` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `guided.preamble_milestone` | `gsd-pi/src/resources/extensions/gsd/guided-flow.ts:326-326` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `guided.rediscuss` | `gsd-pi/src/resources/extensions/gsd/guided-flow.ts:1422-1422` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `inline.block` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:841-841` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `inline.heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2127-2127` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `inline.heading_empty` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1826-1826` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `inline.not_found` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:835-835` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `inline.smart_truncated` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:890-890` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `inline.template` | `gsd-pi/src/resources/extensions/gsd/prompt-loader.ts:262-262` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `knowledge.budgeted` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1537-1537` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `knowledge.scoped` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1497-1497` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `knowledge.truncated` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1534-1534` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.context` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1842-1842` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.current_roadmap` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4019-4019` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.current_slice_plan` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3821-3821` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.decisions` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2313-2313` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.decisions_register` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1808-1808` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.milestone_context` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1798-1798` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.milestone_research` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1801-1801` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.milestone_roadmap` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1795-1795` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.milestone_summary` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3477-3477` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.prior_milestone_summary` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2225-2225` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.prior_milestone_summary_of` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1819-1819` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.project` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1938-1938` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.project_knowledge` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2952-2952` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.project_queue` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2291-2291` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.requirements` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1958-1958` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.research` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2049-2049` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.roadmap` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2311-2311` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.secrets_manifest` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2316-2316` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.slice_context` | `gsd-pi/src/resources/extensions/gsd/guided-flow.ts:1425-1425` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.slice_context_discussion` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2393-2393` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.slice_plan` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3202-3202` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.slice_research` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2578-2578` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.slice_summary` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3227-3227` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.task_plan` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2315-2315` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.task_summary` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2966-2966` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `label.uat` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3230-3230` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `language.directive` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1198-1198` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `malformed.truncated` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1235-1235` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `none` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3849-3849` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `ondemand.decisions.heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1435-1435` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `ondemand.decisions.text` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1437-1437` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `ondemand.milestone_context.heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1443-1443` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `ondemand.milestone_context.text` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1445-1445` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `ondemand.project.heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1427-1427` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `ondemand.project.text` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1429-1429` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `overrides.entry` | `gsd-pi/src/resources/extensions/gsd/files.ts:647-647` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `overrides.heading` | `gsd-pi/src/resources/extensions/gsd/files.ts:652-652` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `overrides.issued` | `gsd-pi/src/resources/extensions/gsd/files.ts:648-648` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `overrides.rule` | `gsd-pi/src/resources/extensions/gsd/files.ts:654-654` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `plan_milestone.on_demand_decisions` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2281-2281` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `plan_milestone.on_demand_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2276-2276` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `plan_milestone.on_demand_project` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2280-2280` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `plan_milestone.on_demand_text` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2278-2278` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `prefs.always` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1130-1130` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `prefs.avoid` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1144-1144` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `prefs.heading` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1099-1099` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `prefs.instruction` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1169-1169` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `prefs.instructions` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1167-1167` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `prefs.item` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1132-1132` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `prefs.language` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1175-1175` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `prefs.load` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1113-1113` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `prefs.not_found` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1122-1122` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `prefs.override` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1114-1114` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `prefs.policy` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1112-1112` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `prefs.prefer` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1137-1137` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `prefs.rule_avoid` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1161-1161` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `prefs.rule_prefer` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1158-1158` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `prefs.rules` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1151-1151` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `prefs.use` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1155-1155` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `prefs.when` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1153-1153` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `reassess.capture` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4108-4108` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `reassess.capture_default` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4108-4108` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `reassess.on_demand_decisions` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4069-4069` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `reassess.on_demand_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4063-4063` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `reassess.on_demand_project` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4067-4067` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `reassess.on_demand_requirements` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4068-4068` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `reassess.on_demand_text` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4065-4065` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.action_id` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:219-219` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.attempt` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:220-220` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.authorized_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:239-239` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.checkpoint` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:224-224` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.confirmed_context` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:227-227` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.contract.continue` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:212-212` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.contract.remediate` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:204-204` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.contract.repair` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:201-201` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.contract.replan_done` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:208-208` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.contract.replan_pending` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:209-209` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.contract.retry` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:198-198` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.evidence_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:231-231` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.failure` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:222-222` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.failure_kind` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:221-221` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.fence` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:235-235` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.fence_json` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:233-233` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:216-216` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.next_action` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:229-229` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.rationale` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:223-223` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.repair_summary` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:226-226` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.required_action` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:218-218` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `recovery.unresolved` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:228-228` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `reopen.diagnosis` | `gsd-pi/src/resources/extensions/gsd/reopen-reason.ts:35-35` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `reopen.heading` | `gsd-pi/src/resources/extensions/gsd/reopen-reason.ts:31-31` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `reopen.rule` | `gsd-pi/src/resources/extensions/gsd/reopen-reason.ts:33-33` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `replan_slice.capture` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3855-3855` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `replan_slice.capture_default` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3855-3855` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `replan_task.missing_plan` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2876-2876` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `research.on_demand_decisions` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2122-2122` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `research.on_demand_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2116-2116` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `research.on_demand_project` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2120-2120` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `research.on_demand_requirements` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2121-2121` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `research.on_demand_text` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2118-2118` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `research.resume_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2020-2020` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `research.resume_label` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2016-2016` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `research.resume_text` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2022-2022` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `resume.completed` | `gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:271-271` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `resume.evidence` | `gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:274-274` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `resume.heading` | `gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:267-267` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `resume.next_action` | `gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:275-275` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `resume.none_line` | `gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:267-267` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `resume.none_task` | `gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:283-283` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `resume.remaining` | `gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:273-273` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `resume.source` | `gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:270-270` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rework.command` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:183-183` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rework.description` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:178-178` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rework.finding` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:176-176` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rework.heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:170-170` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rework.required_fix` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:179-179` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rework.required_verification` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:181-181` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rework.rule` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:172-172` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rework.status` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:177-177` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rewrite.context` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4578-4578` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rewrite.decisions` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4571-4571` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rewrite.no_documents` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4590-4590` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rewrite.no_slice` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4596-4596` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rewrite.override_change` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4585-4585` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rewrite.override_during` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4587-4587` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rewrite.override_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4584-4584` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rewrite.override_issued` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4586-4586` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rewrite.project` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4575-4575` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rewrite.requirements` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4573-4573` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rewrite.roadmap` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4581-4581` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rewrite.slice_plan` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4534-4534` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `rewrite.task_plan` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:4562-4562` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `roadmap.excerpt` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1560-1560` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `roadmap.see_full` | `gsd-pi/src/resources/extensions/gsd/context-store.ts:591-591` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `skill_activation.default` | `gsd-pi/src/resources/extensions/gsd/prompt-loader.ts:202-202` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `slice.hard_scope_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2760-2760` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `slice.hard_scope_text` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2761-2761` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `slice.on_demand_decisions_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2420-2420` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `slice.on_demand_decisions_planning` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2600-2600` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `slice.on_demand_decisions_research` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2422-2422` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `slice.soft_scope_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2720-2720` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `slice.soft_scope_text` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2721-2721` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `slice_excerpt.heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1621-1621` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `slice_excerpt.not_found` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1622-1622` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `slice_excerpt.observability` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1640-1640` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `slice_excerpt.source` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1633-1633` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `slice_excerpt.verification` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1637-1637` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `source_paths.decisions` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:722-722` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `source_paths.fallback` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:744-744` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `source_paths.project` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:712-712` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `source_paths.queue` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:727-727` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `source_paths.requirements` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:717-717` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `source_paths.saved` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:735-735` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.affects` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1096-1096` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.blocker_none` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1093-1093` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.blocker_recorded` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1093-1093` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.blockers` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1093-1093` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.deviations` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1118-1118` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.duration` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1094-1094` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.follow_ups` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1124-1124` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.full` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1085-1085` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.header` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1077-1077` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.key_decisions` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1097-1097` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.key_files` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1102-1102` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.known_limitations` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1121-1121` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.malformed` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1134-1134` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.more` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1101-1101` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.not_found` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1079-1079` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.on_demand` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1129-1129` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.one_liner` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1089-1089` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.patterns` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1098-1098` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.provides` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1095-1095` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.section_truncated` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1114-1114` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.title` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1088-1088` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `summary_excerpt.verification` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1091-1091` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.agent` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:256-256` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.allowed_agents` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:355-355` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.allowed_agents_line` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:362-362` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.allowed_tools` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:354-354` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.allowed_tools_line` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:358-358` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.heading` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:425-425` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.plan_milestone` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:290-290` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.plan_milestone_dispatch` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:288-288` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.plan_slice` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:276-276` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.plan_slice_dispatch` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:274-274` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.plan_slice_no_dispatch` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:275-275` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.policy.docs` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:305-305` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.policy.planning` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:299-299` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.policy.planning_dispatch` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:302-302` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.policy.verification` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:310-310` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.policy.verification_agents` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:308-308` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.policy.verification_none` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:309-309` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.refine_slice` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:283-283` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.refine_slice_dispatch` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:281-281` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.refine_slice_no_dispatch` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:282-282` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.research_slice_dispatch` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:266-266` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.sync_dispatch` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:227-227` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.unit.complete-milestone` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:243-243` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.unit.complete-slice` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:233-233` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.unit.execute-task` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:239-239` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.unit.gate-evaluate` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:235-235` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.unit.reactive-execute` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:237-237` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.unit.replan-slice` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:245-245` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.unit.run-uat` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:231-231` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `surface.unit.validate-milestone` | `gsd-pi/src/resources/extensions/gsd/unit-context-composer.ts:241-241` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `system.context_marker` | `gsd-pi/src/resources/extensions/gsd/bootstrap/system-context.ts:442-442` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `system.knowledge_block` | `gsd-pi/src/resources/extensions/gsd/bootstrap/system-context.ts:681-681` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `system.knowledge_global` | `gsd-pi/src/resources/extensions/gsd/bootstrap/system-context.ts:674-674` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `system.knowledge_project` | `gsd-pi/src/resources/extensions/gsd/bootstrap/system-context.ts:677-677` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `system.knowledge_truncated` | `gsd-pi/src/resources/extensions/gsd/bootstrap/system-context.ts:699-699` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.blocker` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1187-1187` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.blocker_label` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1169-1169` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.blocker_no` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1187-1187` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.blocker_yes` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1187-1187` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.deviations_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1215-1215` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.diagnostics_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1212-1212` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.header` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1170-1170` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.key_decisions` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1189-1189` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.key_files` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1194-1194` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.known_issues_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1218-1218` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.label` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1169-1169` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.malformed` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1178-1178` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.more` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1193-1193` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.not_found` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1172-1172` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.on_demand` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1223-1223` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.one_liner` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1183-1183` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.patterns` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1190-1190` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.provides` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1188-1188` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.section_truncated` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1201-1201` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.title` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1182-1182` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.verification` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1185-1185` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_excerpt.verification_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1209-1209` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_plan.source_durable` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2835-2835` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `task_plan.source_saved` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2834-2834` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `triage.capture` | `gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:3130-3130` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `triage.no_plan` | `gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:3135-3135` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `triage.no_roadmap` | `gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:3136-3136` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `truncate.one_section` | `gsd-pi/src/resources/extensions/gsd/context-budget.ts:180-180` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `truncate.sections` | `gsd-pi/src/resources/extensions/gsd/context-budget.ts:205-205` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `uat.block` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3904-3904` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `uat.not_found` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3900-3900` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `uat.project_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3946-3946` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `uat.project_text` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3948-3948` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.class_contract` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3554-3554` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.class_integration` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3555-3555` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.class_operational` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3556-3556` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.class_uat` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3557-3557` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.classes_header` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3564-3564` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.classes_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3560-3560` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.classes_rule` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3562-3562` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.classes_separator` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3565-3565` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.context_reason` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3749-3749` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.decisions_minimal` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3727-3727` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.decisions_standard` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3719-3719` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.follow_ups` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3633-3633` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.gate_flag` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3659-3659` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.gate_flags_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3668-3668` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.gate_flags_text` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3670-3670` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.gate_label_q3` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3645-3645` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.gate_label_q4` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3646-3646` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.gate_no_findings` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3658-3658` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.gate_rationale` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3660-3660` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.known_limitations` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3634-3634` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.on_demand_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3617-3617` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.on_demand_text` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3619-3619` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.outstanding` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3637-3637` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.previous` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3688-3688` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.project_minimal` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3730-3730` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validate.project_standard` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3722-3722` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `vision.ask` | `gsd-pi/src/resources/extensions/gsd/vision-ask.ts:11-11` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `workflow.dispatch` | `gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts:43-43` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `workflow.heading` | `gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts:21-21` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `workflow.source` | `gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts:22-22` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `workflow.task` | `gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts:47-47` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `workflow.truncated` | `gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts:29-29` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `workflow.truncated_text` | `gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts:30-30` | text that the prompt builder writes around a carried unit prompt |
 | `pi/extract-learnings.toml` | `steps.raw` | `gsd-pi/src/resources/extensions/gsd/commands-extract-learnings.ts:193-286` | buildExtractionStepsBlock, the {{extractLearningsSteps}} block of complete-milestone; raw template-literal text: the port removes the backslash escapes and substitutes ${ctx.milestoneId} and ${ctx.relativeOutputPath} |
 | `pi/gates.toml` | `MV01.guidance.1` | `gsd-pi/src/resources/extensions/gsd/gate-registry.ts:128-128` | a line of the gate's guidance, joined with newlines as gate-registry.ts joins them |
 | `pi/gates.toml` | `MV01.guidance.2` | `gsd-pi/src/resources/extensions/gsd/gate-registry.ts:129-129` | a line of the gate's guidance, joined with newlines as gate-registry.ts joins them |
@@ -4435,7 +4912,7 @@ Codes: V.
 
 ## Files not carried
 
-1081 upstream files are not carried. They are grouped by code and reason; each remains under `upstream/`.
+1080 upstream files are not carried. They are grouped by code and reason; each remains under `upstream/`.
 
 ### C: not carried; its logic is code in the named module
 
@@ -4748,8 +5225,6 @@ Codes: V.
   - `gsd-pi/packages/pi-coding-agent/src/core/tools/ls.ts`
 - the read tool: schema and description ported (module `gsd_langgraph.tools.files`). 1 file(s):
   - `gsd-pi/packages/pi-coding-agent/src/core/tools/read.ts`
-- the strict placeholder check and literal substitution; ported as the renderer (module `gsd_langgraph.prompts.render`). 1 file(s):
-  - `gsd-pi/src/resources/extensions/gsd/prompt-loader.ts`
 - the subagent tool: single, parallel and chain modes ported as child agent runs (module `gsd_langgraph.tools.delegate`). 1 file(s):
   - `gsd-pi/src/resources/extensions/subagent/index.ts`
 - the tool's validation and persistence are ported in gsd_langgraph.pi.tools over typed rows (D5); its parameter schema and descriptions come from bootstrap/db-tools.ts (X1, prompts/data/pi/tools.toml) (module `gsd_langgraph.pi.tools`). 26 file(s):

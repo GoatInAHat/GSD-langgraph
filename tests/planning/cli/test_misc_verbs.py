@@ -75,13 +75,13 @@ async def test_agent_skills_block_and_warnings(project, gsd) -> None:
 
 async def test_generate_claude_md_writes_the_configured_instruction_file(project, gsd) -> None:
     out = parsed(await gsd(project, "generate-claude-md"))
-    assert out["claude_md_path"] == "AGENTS.md" and out["action"] == "created"
-    text = project.resolve("AGENTS.md").read_text()
+    assert out["claude_md_path"] == "CLAUDE.md" and out["action"] == "created"
+    text = project.resolve("CLAUDE.md").read_text()
     assert "<!-- GSD:project-start" in text and "**Demo**" in text and "A demo project." in text
     assert "## GSD Workflow Enforcement" in text and "`/gsd:quick`" in text and "formatGsdSlash" not in text
     again = parsed(await gsd(project, "generate-claude-md"))
     assert again["action"] == "updated"
-    project.resolve("AGENTS.md").write_text("hand written\n")
+    project.resolve("CLAUDE.md").write_text("hand written\n")
     skipped = parsed(await gsd(project, "generate-claude-md"))
     assert skipped["action"] == "skipped"
     project.resolve(".planning/config.json").write_text(json.dumps({"instruction_file": "docs/RULES.md"}))

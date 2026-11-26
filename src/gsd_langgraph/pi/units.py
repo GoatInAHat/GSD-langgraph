@@ -30,7 +30,7 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal, TypedDict, get_args
 
-from langchain_core.messages import AIMessage, BaseMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.runtime import Runtime
@@ -286,9 +286,10 @@ async def _inputs(
 ) -> PromptInputs:
     ctx = runtime.context
     config = await ctx.gsd_pi_config()
+    request = unit or state["unit"]
     return PromptInputs(
         rows=state.get("rows") or PiRows(),
-        unit=unit or state["unit"],
+        unit=request,
         prompts=ctx.prompts,
         config=config,
         workspace=workspace,
@@ -296,6 +297,7 @@ async def _inputs(
         context_window=config.context_window_override or ctx.limits.context_window,
         structured_questions=structured,
         working_directory=working_directory(workspace),
+        gsd_tools=UNIT_TOOLS.get(request.unit_type, ()),
     )
 
 
@@ -350,8 +352,16 @@ async def _agent(
     catalog = await unit_catalog(ctx, workspace)
     contributions = (state.get("contributions") or {}).get(f"pi:{unit_type}", ())
     if role == "pi/prompts/system":
-        system = unit_system_prompt(
-            ctx.prompts, catalog, unit_type, [t.name for t in tools], contributions=contributions
+        system = await unit_system_prompt(
+            ctx.prompts,
+            catalog,
+            unit_type,
+            [t.name for t in tools],
+            contributions=contributions,
+            workspace=workspace,
+            config=config,
+            instruction_file=(await ctx.gsd_config()).instruction_file,
+            working_directory=working_directory(workspace),
         )
     else:
         system = ctx.prompts.role(role).body.strip() + "\n"
@@ -422,7 +432,9 @@ def _agent_unit(unit_type: str) -> Any:
         if unit_type == "discuss-headless":
             prompt = await build_discuss_headless(inp, state.get("spec", "") or unit.params.get("spec", ""))
             prompt = apply_language_directive(
-                workflow_dispatch(runtime.context.prompts, prompt), await _language(runtime)
+                workflow_dispatch(runtime.context.prompts, prompt),
+                await _language(runtime),
+                runtime.context.prompts,
             )
         else:
             prompt = await build_prompt(inp, await _language(runtime))
@@ -511,10 +523,12 @@ def _conversation_unit(unit_type: str) -> Any:
         chat_mode = str(dict(config.discussion).get("question_mode", "")) == "chat"
         structured = not chat_mode
         inp = await _inputs(state, runtime, ctx.workspace, structured=structured)
+        vision = ""
         if unit_type == "discuss":
-            prompt = await build_discuss(inp, vision=state.get("vision", "") or unit.params.get("vision", ""))
+            prompt = await build_discuss(inp)
             prompt = workflow_dispatch(ctx.prompts, prompt)
-            prompt = apply_language_directive(prompt, await _language(runtime))
+            prompt = apply_language_directive(prompt, await _language(runtime), ctx.prompts)
+            vision = str(state.get("vision", "") or unit.params.get("vision", ""))
         else:
             prompt = await build_prompt(inp, await _language(runtime))
         scope = ToolScope(
@@ -529,12 +543,16 @@ def _conversation_unit(unit_type: str) -> Any:
         )
         tools = gsd_tools(UNIT_TOOLS.get(unit_type, ()), scope)
         catalog = await unit_catalog(ctx, ctx.workspace)
-        system = unit_system_prompt(
+        system = await unit_system_prompt(
             ctx.prompts,
             catalog,
             unit_type,
             [t.name for t in tools],
             contributions=(state.get("contributions") or {}).get(f"pi:{unit_type}", ()),
+            workspace=ctx.workspace,
+            config=config,
+            instruction_file=(await ctx.gsd_config()).instruction_file,
+            working_directory=working_directory(ctx.workspace),
         )
         role_key = f"pi/units/{unit_type}"
         unit_ctx = ctx.evolve(prompts=ctx.prompts.with_override(role_key, system), language=None)
@@ -557,7 +575,13 @@ def _conversation_unit(unit_type: str) -> Any:
         )
         # Invoked inside this node, the conversation is a namespaced subgraph of the run: it inherits the
         # checkpointer, so a person's answer resumes it at the relay that asked.
-        out = await graph.ainvoke({"task": prompt, "system_started": True}, context=unit_ctx)
+        # A vision the caller supplies is the person's first message: the answer to the prompt's opening question.
+        start: dict[str, Any] = (
+            {"messages": [HumanMessage(content=prompt), HumanMessage(content=vision)], "system_started": True}
+            if vision
+            else {"task": prompt, "system_started": True}
+        )
+        out = await graph.ainvoke(start, context=unit_ctx)
         messages: list[BaseMessage] = list(out.get("messages") or [])
         text = ""
         for m in reversed(messages):
@@ -605,7 +629,9 @@ async def gate_child_node(state: PiState, runtime: Runtime[GSDContext]) -> dict[
     unit: UnitRequest = state["unit"]
     gid = state["child"]["gate"]
     inp = await _inputs(state, runtime, ctx.workspace)
-    prompt = apply_language_directive(gate_child_prompt(inp, gid), await _language(runtime))
+    prompt = apply_language_directive(
+        gate_child_prompt(inp, gid), await _language(runtime), runtime.context.prompts
+    )
     ops, _text, _limit = await _agent(
         state,
         runtime,
@@ -793,7 +819,7 @@ async def scout_child(state: PiState, runtime: Runtime[GSDContext]) -> dict[str,
         for k in ("PROJECT", "REQUIREMENTS")
     ]
     prompt = f"{assembled(ctx, inputs)}\n\n{scout_dimension_prompt(ctx.prompts, dim)}"
-    prompt = apply_language_directive(prompt, await _language(runtime))
+    prompt = apply_language_directive(prompt, await _language(runtime), runtime.context.prompts)
     unit: UnitRequest = state["unit"]
     await _agent(
         state,
@@ -875,7 +901,7 @@ async def reviewer_child(state: PiState, runtime: Runtime[GSDContext]) -> dict[s
 
     evidence = await inlined_context(inp, "validate-milestone")
     prompt = apply_language_directive(
-        f"{reviewer_prompt(inp, letter)}\n\n{evidence}", await _language(runtime)
+        f"{reviewer_prompt(inp, letter)}\n\n{evidence}", await _language(runtime), ctx.prompts
     )
     _ops, text, _limit = await _agent(
         state,
@@ -914,7 +940,9 @@ async def validation_synthesis(state: PiState, runtime: Runtime[GSDContext]) -> 
         ],
     )
     inp = await _inputs(state, runtime, ctx.workspace)
-    prompt = apply_language_directive(await build_validate_milestone(inp, reports), await _language(runtime))
+    prompt = apply_language_directive(
+        await build_validate_milestone(inp, reports), await _language(runtime), runtime.context.prompts
+    )
     prompt = _retry_prefix(runtime, unit) + prompt
     ops, text, limit = await _agent(
         state, runtime, unit_type="validate-milestone", prompt=prompt, workspace=ctx.workspace

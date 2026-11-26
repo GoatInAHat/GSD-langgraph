@@ -4,8 +4,10 @@
 canonical ``CONFIG_DEFAULTS`` (``gsd-core/bin/shared/config-defaults.manifest.json``), the keys
 of the shipped template (``gsd-core/templates/config.json``), the defaults documented in
 ``gsd-core/references/planning-config.md`` and the ``config`` sections of the carried capability
-manifests.  The port adds one key, ``instruction_file`` (default ``"AGENTS.md"``), the file the
-project's workflow guidance is written to; upstream derived it from the runtime in use.
+manifests.  The port adds one key, ``instruction_file`` (default ``"CLAUDE.md"``, the name every carried prompt
+gives the project's instruction file), the file the project's workflow guidance is written to and
+that every agent of the core edition gets under ``# Project Context`` in its system prompt;
+upstream derived it from the runtime in use.
 ``workflow.max_discuss_passes`` is kept although no workflow reads it at the pinned commit.
 
 :class:`PiConfig` is gsd-pi's ``.gsd/PREFERENCES.md`` frontmatter, with the keys of upstream's
@@ -286,7 +288,7 @@ class GSDConfig(BaseModel):
     context: Literal["dev", "research", "review"] | str | None = None
     agent_skills: dict[str, str | list[str]] = Field(default_factory=dict)
     model_overrides: dict[str, str] | None = None
-    instruction_file: str | None = "AGENTS.md"
+    instruction_file: str | None = "CLAUDE.md"
     gates: Gates = Field(default_factory=Gates)
     git: Git = Field(default_factory=Git)
     workflow: Workflow = Field(default_factory=Workflow)

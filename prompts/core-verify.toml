@@ -41,7 +41,7 @@ node = "gsd_langgraph.core.verify:verify_init"
 
 [[file.change]]
 code = "S1"
-reason = "the verify:post hook dispatch and the SECURITY threats-open gate are the verify:pre and verify:post points of the verify graph (the security capability's step is registered at verify:post by capabilities.py); the graph dispatches steps, gates and contributions by upstream's rules (hooks.run_point)"
+reason = "the verify:post hook dispatch and the SECURITY threats-open gate are the verify:post point of the verify graph, wired right after the init node and before the code-review gate, as upstream orders them (the security capability's step is registered at verify:post by capabilities.py); no after-fingerprint filter applies here, since nothing is fingerprinted yet; the graph dispatches steps, gates and contributions by upstream's rules (hooks.run_point), and a blocking gate or a halting step stops the sequence before the verifier. verify:pre is not dispatched in this sequence (upstream dispatches it only in verify-work.md, the UAT graph); the after-fingerprint re-dispatch of execute-phase 3d.5 stays in the phase driver"
 cut = { from_line = 38, to_line = 66 }
 node = "gsd_langgraph.core.verify:build_verify_graph"
 

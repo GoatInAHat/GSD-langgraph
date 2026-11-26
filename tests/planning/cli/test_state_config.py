@@ -118,7 +118,7 @@ async def test_config_new_project_and_ensure_section(tmp_path, gsd) -> None:
     assert (
         cfg["workflow"]["research"] is False
         and cfg["workflow"]["plan_check"] is True
-        and cfg["instruction_file"] == "AGENTS.md"
+        and cfg["instruction_file"] == "CLAUDE.md"
     )
     assert parsed(await gsd(ws, "config-new-project"))["created"] is False
     assert (await gsd(tmp_path and ws, "config-new-project", "{bad")).exit_code == 1
@@ -132,4 +132,4 @@ async def test_resolvers_and_small_readers(project, gsd) -> None:
     assert parsed(await gsd(project, "resolve-granularity", "planning"))["granularity"] == "standard"
     assert (await gsd(project, "verify-path-exists", "src/a.py", "--pick", "type")).stdout == "file"
     assert parsed(await gsd(project, "verify-path-exists", "nope"))["exists"] is False
-    assert (await gsd(project, "project-instruction-file")).stdout == "AGENTS.md\n"
+    assert (await gsd(project, "project-instruction-file")).stdout == "CLAUDE.md\n"

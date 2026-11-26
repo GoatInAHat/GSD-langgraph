@@ -35,14 +35,13 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.runtime import Runtime, get_runtime
 from langgraph.types import Send
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 from gsd_langgraph.agents import AgentLimitReached, AgentReply, AgentResult, AgentSpec, add_agent_node
 from gsd_langgraph.context import GSDContext
 from gsd_langgraph.core.nodes import add_code_node, agent_node, emit, phase_number
 from gsd_langgraph.core.state import PhaseRef, StageState, merge_dicts
 from gsd_langgraph.core.uat import (
-    _glue_text,
     _section,
     set_field,
     set_gaps,
@@ -52,6 +51,7 @@ from gsd_langgraph.hooks import BlockedInfo
 from gsd_langgraph.interaction import Question, ask, ask_many, record
 from gsd_langgraph.planning.phase import find_phase
 from gsd_langgraph.planning.uat import parse_gaps, parse_tests
+from gsd_langgraph.results import glued
 
 DEBUG_DIR = ".planning/debug"
 DEBUGGER_ROLE = "core/agents/gsd-debugger"
@@ -88,8 +88,7 @@ _LABEL_RE = re.compile(
 _SLUG_OK = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 
-def _described(key: str) -> ConfigDict:
-    return ConfigDict(json_schema_extra={"description": _glue_text(key)})
+_GLUE = "glue/verify"
 
 
 # -- result models ---------------------------------------------------------------------------------------------
@@ -100,10 +99,10 @@ class FileIssue(BaseModel):
     issue: str = ""
 
 
+@glued(_GLUE, "diagnosis_found")
 class RootCauseFound(AgentResult):
     """The debugger's return for ``goal: find_root_cause_only``."""
 
-    model_config = _described("diagnosis_found")
     marker: Literal["## ROOT CAUSE FOUND"] = "## ROOT CAUSE FOUND"
     debug_session: str = ""
     root_cause: str = ""
@@ -113,10 +112,10 @@ class RootCauseFound(AgentResult):
     specialist_hint: str = ""
 
 
+@glued(_GLUE, "diagnosis_inconclusive")
 class InvestigationInconclusive(AgentResult):
     """The debugger's return when it cannot find the root cause."""
 
-    model_config = _described("diagnosis_inconclusive")
     marker: Literal["## INVESTIGATION INCONCLUSIVE"] = "## INVESTIGATION INCONCLUSIVE"
     debug_session: str = ""
     what_was_checked: list[str] = Field(default_factory=list)
@@ -128,10 +127,10 @@ class InvestigationInconclusive(AgentResult):
 DiagnosisReturn = RootCauseFound | InvestigationInconclusive
 
 
+@glued(_GLUE, "session_complete")
 class DebugSessionComplete(AgentResult):
     """The session manager's terminal summary."""
 
-    model_config = _described("session_complete")
     marker: Literal["## DEBUG SESSION COMPLETE"] = "## DEBUG SESSION COMPLETE"
     abandoned: bool = False
     session: str = ""
@@ -139,10 +138,10 @@ class DebugSessionComplete(AgentResult):
     fix: str = ""
 
 
+@glued(_GLUE, "session_continue")
 class ContinueRequired(AgentResult):
     """The session manager's non-terminal marker."""
 
-    model_config = _described("session_continue")
     marker: Literal["## CONTINUE_REQUIRED"] = "## CONTINUE_REQUIRED"
     session: str = ""
     status: str = ""
