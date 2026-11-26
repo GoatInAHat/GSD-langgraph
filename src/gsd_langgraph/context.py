@@ -86,7 +86,9 @@ class Limits:
     node_timeout: float | None = None
     """Seconds, applied to agent nodes; a timeout routes to the node's fallback branch."""
     command_timeout: float = 600.0
-    """``Workspace.run`` default for commands the package runs (upstream's test gate: 600 s)."""
+    """Seconds for a command that has no bound of its own: gsd-pi's ``bash`` without ``timeout_ms``, and the
+    test, hook and fetch commands the package runs (upstream's test gate: 600 s).  gsd-core's ``Bash`` keeps
+    its own 120 s default and 600 s cap."""
     roadmap_revisions: int = 3
     """Added bound on roadmap revise loops."""
     verify_gap_rounds: int = 2

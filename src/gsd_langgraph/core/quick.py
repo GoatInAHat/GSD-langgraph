@@ -679,7 +679,9 @@ async def quick_branch(state: QuickState, runtime: Runtime[GSDContext]) -> dict[
         if not result.ok:
             return _blocked(f"Could not switch to existing quick-task branch '{name}'.")
         return {}
-    fetched = await ws.run(f"git fetch --quiet origin {quote_args(base)}")
+    fetched = await ws.run(
+        f"git fetch --quiet origin {quote_args(base)}", timeout=runtime.context.limits.command_timeout
+    )
     if (
         not fetched.ok
         and not (

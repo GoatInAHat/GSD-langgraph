@@ -7,9 +7,11 @@ through :class:`ExecuteOverrides`.
 
 from __future__ import annotations
 
+import asyncio
 import subprocess
 from collections.abc import Mapping, Sequence
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, TypedDict
 
 import pytest
@@ -51,6 +53,7 @@ from gsd_langgraph.core.execute import (
     plan_uses_isolation,
     project_root_pin_block,
     render_executor_prompt,
+    run_wave_hooks,
     worktree_branch_check_block,
 )
 from gsd_langgraph.core.state import PhaseRef, PlanRef
@@ -1161,6 +1164,18 @@ async def test_pre_commit_hooks_run_once_after_the_merge_when_the_project_opted_
     )
     assert result.question_ids == ["core.execute.hooks_failed"]
     assert "lint failed" in result.interrupts[0]["data"]["output"]
+
+
+async def test_a_pre_commit_hook_that_never_ends_is_stopped_at_the_command_timeout(tmp_path: Path) -> None:
+    ws = make_repo(tmp_path)
+    hook = ws.root / ".git/hooks/pre-commit"
+    hook.write_text("#!/bin/sh\nsleep 60\n")
+    hook.chmod(0o755)
+    ctx = make_ctx(ws, {}, config=config(worktree_skip_hooks=True)).evolve(
+        limits=Limits(retry_initial_delay=0.0, command_timeout=0.5)
+    )
+    out = await asyncio.wait_for(run_wave_hooks({"phase": "1"}, SimpleNamespace(context=ctx)), timeout=20)
+    assert out["hook_failure"]
 
 
 # -- resume after a crash ---------------------------------------------------------------------------
