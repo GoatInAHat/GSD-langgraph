@@ -1,0 +1,36 @@
+# Points where the gsd-pi auto loop stops for a person (upstream pauses auto-mode with a reason and the person
+# runs a command, then `/gsd auto`). Hand-written data: every text is upstream's stop reason, rendered with the
+# values of the stop, with its source in the upstream repository. The options are the actions the person could
+# take at that pause; the port turns the pause into an interrupt so that a policy can answer it.
+
+[[question]]
+id = "pi.escalation"
+header = "Escalation"
+text = "{{reason}}"
+options = []
+free_text = true
+source = "gsd-pi:src/resources/extensions/gsd/auto-dispatch.ts:594-605 (escalating-task → pause-for-escalation); the question and options are the escalation object the task saved with gsd_task_complete"
+
+[[question]]
+id = "pi.slice_discussion"
+header = "Slice discussion"
+text = "{{reason}}"
+options = [
+  { label = "Discuss now", description = "run the slice discussion (guided-discuss-slice), then resume auto-mode" },
+  { label = "Stop", description = "stop auto-mode" },
+]
+recommended = "Discuss now"
+free_text = false
+source = "gsd-pi:src/resources/extensions/gsd/auto-dispatch.ts:980-1005 (planning (require_slice_discussion) → pause for discussion)"
+
+[[question]]
+id = "pi.blocked"
+header = "Blocked"
+text = "{{reason}}"
+options = [
+  { label = "Retry", description = "derive the state again and resume auto-mode" },
+  { label = "Stop", description = "stop auto-mode" },
+]
+recommended = "Stop"
+free_text = true
+source = "gsd-pi:src/resources/extensions/gsd/state/derive/from-db.ts (blocked states) and auto-dispatch.ts stop actions"

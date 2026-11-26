@@ -1,0 +1,448 @@
+"""The auto loop of the gsd-pi edition (``build_auto_graph``).
+
+``init → derive → dispatch ⇒ {unit: unit_<type> → post_unit → derive, heal: heal → dispatch,
+skip: derive, stop: ask → derive | END, complete: END}``
+
+* ``init`` applies the input: rows of an existing project, captures and overrides a caller adds,
+  and, when the project has no milestone yet, the entry discussion (``discuss-headless`` from a
+  specification, or the interactive ``discuss``), wrapped in the workflow-protocol excerpt as
+  upstream's guided dispatch wraps it.
+* ``derive`` computes the position from the rows (:func:`~gsd_langgraph.pi.derive.derive_position`),
+  routes pending captures to ``triage-captures``, writes ``STATE.md``, and bounds the loop by
+  ``limits.flow_iterations`` (upstream's liveness cap of 500).
+* ``dispatch`` runs the rule table (:mod:`gsd_langgraph.pi.dispatch`).
+* each ``unit_<type>`` node is the unit's compiled graph (:func:`~gsd_langgraph.pi.units.build_unit_graph`),
+  mounted as a subgraph, so a question asked inside a unit resumes there.
+* ``post_unit`` ports ``auto-post-unit.ts``: artifact verification (pending gates of owner units
+  included) with re-dispatch at most 3 times; pre-execution checks after planning with at most 2
+  retries through the stored-retry rule; after a task, the verification gate and the
+  post-execution checks with ``verification_max_retries`` (default 2) retries; overrides resolved
+  after ``rewrite-docs``; a same-unit repeat stop.
+* ``ask`` turns upstream's pauses (an escalation, a required slice discussion, a blocked state, a
+  unit that failed its retries) into one interrupt each, which a policy may answer.
+"""
+
+from __future__ import annotations
+
+import contextlib
+from collections.abc import Mapping
+from typing import Any
+
+from langgraph.graph import END, START, StateGraph
+from langgraph.graph.state import CompiledStateGraph
+from langgraph.runtime import Runtime
+from langgraph.types import Command
+
+from gsd_langgraph.context import GSDContext
+from gsd_langgraph.core.state import AnsweredQuestion
+from gsd_langgraph.interaction import Option, Question, ask
+from gsd_langgraph.pi import paths
+from gsd_langgraph.pi.checks import (
+    DEFAULT_VERIFICATION_RETRIES,
+    MAX_ARTIFACT_RETRIES,
+    MAX_PRE_EXECUTION_RETRIES,
+    post_execution_checks,
+    pre_execution_checks,
+    verification_failure_context,
+    verification_gate,
+    verify_unit_artifacts,
+)
+from gsd_langgraph.pi.derive import derive_position
+from gsd_langgraph.pi.dispatch import Dispatch, DispatchContext, Heal, Skip, Stop, dispatch
+from gsd_langgraph.pi.render import render_plan_projection, render_state, write_projection
+from gsd_langgraph.pi.state import (
+    AutoInput,
+    AutoOutput,
+    Override,
+    PiRows,
+    PiState,
+    Position,
+    RowOp,
+    UnitRequest,
+    add,
+    apply_ops,
+    patch,
+    put,
+    set_meta,
+)
+from gsd_langgraph.pi.tools import new_capture
+from gsd_langgraph.pi.units import UNIT_TYPES, build_unit_graph
+
+REPEAT_LIMIT = 6
+"""The same unit id dispatched this many times in a row stops the loop (same-input repeat detection)."""
+
+
+def _node(unit_type: str) -> str:
+    return f"unit_{unit_type.replace('-', '_')}"
+
+
+def _next_milestone_id(rows: PiRows) -> str:
+    numbers = [
+        int(m[1:])
+        for m in [*rows.milestones, *(rows.meta.get("reserved_milestones") or [])]
+        if m[1:].isdigit()
+    ]
+    return f"M{(max(numbers) if numbers else 0) + 1:03d}"
+
+
+async def init(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any]:
+    """Apply the input and choose between the entry discussion and the loop."""
+    rows: PiRows = state.get("rows") or PiRows()
+    ops: list[RowOp] = []
+    raw: Mapping[str, Any] = state  # type: ignore[assignment]
+    for i, text in enumerate(raw.get("captures") or []):
+        cap = new_capture(text, len(rows.captures) + i)
+        if cap.id not in rows.captures:
+            ops.append(put("captures", cap.id, cap))
+    for i, text in enumerate(raw.get("overrides") or []):
+        oid = f"OVR-{len(rows.overrides) + i + 1:03d}"
+        ops.append(put("overrides", oid, Override(id=oid, content=text)))
+    rows = apply_ops(rows, ops)
+    if not rows.milestones:
+        config = await runtime.context.gsd_pi_config()
+        spec = state.get("spec") or ""
+        mid = _next_milestone_id(rows)
+        if spec or config.headless:
+            if not spec:
+                return Command(
+                    goto=END,
+                    update={"rows": ops, "stopped_reason": "No milestones found. Run /gsd to create one."},
+                )
+            unit = UnitRequest(
+                unit_type="discuss-headless", unit_id=mid, milestone=mid, params={"spec": spec}, rule="entry"
+            )
+        else:
+            unit = UnitRequest(
+                unit_type="discuss",
+                unit_id=mid,
+                milestone=mid,
+                params={"vision": state.get("vision") or ""},
+                rule="entry",
+            )
+        return Command(
+            goto=_node(unit.unit_type),
+            update={"rows": ops, "unit": unit, "iteration": 0, "last_units": [unit.unit_id]},
+        )
+    return Command(goto="derive", update={"rows": ops, "iteration": 0, "last_units": []})
+
+
+async def derive(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any]:
+    """Derive the position; bound the loop; send pending captures to triage."""
+    ctx = runtime.context
+    rows: PiRows = state.get("rows") or PiRows()
+    config = await ctx.gsd_pi_config()
+    position = derive_position(rows, config)
+    iteration = int(state.get("iteration") or 0) + 1
+    with contextlib.suppress(OSError):
+        await ctx.workspace.write_text(paths.root_file("STATE"), render_state(rows, position))
+    if iteration > ctx.limits.flow_iterations:
+        return Command(
+            goto=END,
+            update={
+                "position": position,
+                "phase": position.phase,
+                "iteration": iteration,
+                "stopped_reason": f"Auto-mode stopped: iteration bound {ctx.limits.flow_iterations} reached.",
+            },
+        )
+    if any(c.status == "pending" for c in rows.captures.values()) and not rows.meta.get("triage-in-progress"):
+        unit = UnitRequest(
+            unit_type="triage-captures",
+            unit_id="CAPTURES",
+            milestone=position.milestone,
+            slice=position.slice,
+            rule="captures",
+        )
+        return Command(
+            goto=_node("triage-captures"), update={"position": position, "iteration": iteration, "unit": unit}
+        )
+    return Command(
+        goto="dispatch", update={"position": position, "phase": position.phase, "iteration": iteration}
+    )
+
+
+async def dispatch_node(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any]:
+    """Run the rule table on the derived position."""
+    ctx = runtime.context
+    rows: PiRows = state.get("rows") or PiRows()
+    position: Position = state.get("position") or derive_position(rows)
+    decision = await dispatch(DispatchContext(position, rows, await ctx.gsd_pi_config(), ctx.workspace))
+    if isinstance(decision, Dispatch):
+        unit = decision.unit
+        last = [*(state.get("last_units") or []), unit.unit_id][-REPEAT_LIMIT:]
+        if len(last) == REPEAT_LIMIT and len(set(last)) == 1:
+            return _stop(
+                f"Auto-mode stopped: unit {unit.unit_type} {unit.unit_id} was dispatched {REPEAT_LIMIT} times in a row.",
+                "pi.blocked",
+                position,
+            )
+        return Command(
+            goto=_node(unit.unit_type),
+            update={"unit": unit, "rows": list(decision.ops), "last_units": last, "unit_outcome": {}},
+        )
+    if isinstance(decision, Heal):
+        return Command(goto="heal", update={"unit_outcome": {"heal": [decision.milestone, decision.slice]}})
+    if isinstance(decision, Skip):
+        return Command(goto="derive", update={"rows": list(decision.ops)})
+    assert isinstance(decision, Stop)
+    if decision.final:
+        return Command(goto=END, update={"stopped_reason": decision.reason})
+    return _stop(decision.reason, decision.question or "pi.blocked", position, decision.data)
+
+
+def _stop(
+    reason: str, question: str, position: Position | None, data: Mapping[str, Any] | None = None
+) -> Command[Any]:
+    return Command(
+        goto="ask",
+        update={
+            "unit_outcome": {"stop": {"reason": reason, "question": question, "data": dict(data or {})}},
+            "position": position,
+        },
+    )
+
+
+async def heal(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any]:
+    """The projection heal: re-render the slice PLAN from the rows, then match again (``auto-dispatch.ts:1443``)."""
+    mid, sid = (state.get("unit_outcome") or {}).get("heal", [None, None])
+    await render_plan_projection(runtime.context.workspace, state["rows"], mid, sid)
+    return Command(goto="dispatch")
+
+
+async def post_unit(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any]:
+    """``auto-post-unit.ts``: artifact verification, checks after planning and execution, bookkeeping."""
+    ctx = runtime.context
+    unit: UnitRequest = state["unit"]
+    rows: PiRows = state.get("rows") or PiRows()
+    outcome: Mapping[str, Any] = state.get("unit_outcome") or {}
+    config = await ctx.gsd_pi_config()
+    ws = ctx.workspace
+    ops: list[RowOp] = []
+    mid, sid, tid = unit.milestone or "", unit.slice or "", unit.task or ""
+    if outcome.get("blocked"):
+        info = outcome["blocked"]
+        return _stop(
+            f"Unit {unit.unit_type} {unit.unit_id} was blocked by a hook: {info.get('message', info)}",
+            "pi.blocked",
+            state.get("position"),
+        )
+    if outcome.get("stopped"):
+        return _stop(str(outcome.get("text") or "unit stopped"), "pi.blocked", state.get("position"))
+    if outcome.get("status") == "stopped":
+        return _stop(
+            str(outcome.get("stop_reason") or "conversation stopped"), "pi.blocked", state.get("position")
+        )
+    if unit.unit_type == "rewrite-docs":
+        ops += [patch("overrides", o.id, resolved=True) for o in rows.overrides.values() if not o.resolved]
+    if unit.unit_type == "research-project":
+        files = (outcome.get("params") or {}).get("files") or {}
+        unit = unit.model_copy(
+            update={"params": {**unit.params, "files": {k.upper(): v for k, v in files.items()}}}
+        )
+    missing = verify_unit_artifacts(unit, rows)
+    retry_key = f"artifact_retries:{unit.unit_id}"
+    if missing and unit.unit_type != "research-project":
+        attempts = rows.counters.get(retry_key, 0) + 1
+        if attempts > MAX_ARTIFACT_RETRIES:
+            return _stop(
+                f"Unit {unit.unit_type} {unit.unit_id} did not produce {', '.join(missing)} after {MAX_ARTIFACT_RETRIES} "
+                "re-dispatches. Auto-mode paused.",
+                "pi.blocked",
+                state.get("position"),
+            )
+        return Command(
+            goto=_node(unit.unit_type), update={"rows": [*ops, add(retry_key)], "unit_outcome": {}}
+        )
+    if rows.counters.get(retry_key):
+        ops.append(add(retry_key, -rows.counters[retry_key]))
+    if unit.unit_type in ("plan-slice", "refine-slice") and sid:
+        report = await pre_execution_checks(rows, mid, sid, ws)
+        key = f"pre_exec_retries:{mid}/{sid}"
+        if not report.passed:
+            attempts = rows.counters.get(key, 0) + 1
+            if attempts > MAX_PRE_EXECUTION_RETRIES:
+                return _stop(
+                    f"Pre-execution checks refused the plan of {mid}/{sid} after {MAX_PRE_EXECUTION_RETRIES} "
+                    f"retries:\n{report.render()}",
+                    "pi.blocked",
+                    state.get("position"),
+                )
+            ops += [
+                add(key),
+                set_meta(f"retry/plan/{mid}/{sid}", unit.unit_type),
+                set_meta(f"retry/plan-findings/{mid}/{sid}", report.render()),
+            ]
+        else:
+            ops += [
+                set_meta(f"retry/plan/{mid}/{sid}", None),
+                set_meta(f"retry/plan-findings/{mid}/{sid}", None),
+            ]
+    if unit.unit_type == "execute-task" and tid:
+        task = rows.tasks.get(f"{mid}/{sid}/{tid}")
+        if task is not None and task.done and not task.blocker_discovered:
+            outcomes = await verification_gate(
+                rows, mid, sid, tid, ws, config, timeout=ctx.limits.command_timeout
+            )
+            post = await post_execution_checks(rows, mid, sid, tid, ws)
+            failed = [o for o in outcomes if o.exit_code != 0 or o.timed_out]
+            if failed or not post.passed:
+                key = f"verification_retries:{mid}/{sid}/{tid}"
+                attempts = rows.counters.get(key, 0) + 1
+                limit = (
+                    config.verification_max_retries
+                    if config.verification_max_retries is not None
+                    else DEFAULT_VERIFICATION_RETRIES
+                )
+                context = verification_failure_context(failed) + (
+                    ("\n\n" + post.render()) if not post.passed else ""
+                )
+                if config.verification_auto_fix is not False and attempts <= limit:
+                    ops += [
+                        add(key),
+                        patch(
+                            "tasks", f"{mid}/{sid}/{tid}", status="pending", summary=None, full_summary_md=""
+                        ),
+                        set_meta(f"retry/execute-task/{mid}/{sid}", tid),
+                        set_meta(f"retry/verification/{mid}/{sid}/{tid}", context),
+                    ]
+                    after = apply_ops(rows, ops)
+                    await write_projection(ws, rows, after)
+                    return Command(goto="derive", update={"rows": ops})
+                return _stop(
+                    f"Verification failed for {mid}/{sid}/{tid} after {limit} retries.\n{context}",
+                    "pi.blocked",
+                    state.get("position"),
+                )
+            ops += [
+                set_meta(f"retry/execute-task/{mid}/{sid}", None),
+                set_meta(f"retry/verification/{mid}/{sid}/{tid}", None),
+            ]
+    if unit.unit_type == "triage-captures":
+        ops.append(set_meta("triage-in-progress", None))
+        stop = apply_ops(rows, ops).meta.get("stop_requested")
+        if stop:
+            return Command(
+                goto=END,
+                update={
+                    "rows": [*ops, set_meta("stop_requested", None)],
+                    "stopped_reason": f"Stopped by a capture: {stop}",
+                },
+            )
+    if ops:
+        await write_projection(ws, rows, apply_ops(rows, ops))
+    return Command(goto="derive", update={"rows": ops})
+
+
+def _escalation_question(rows: PiRows, position: Position | None, reason: str) -> tuple[Question, str | None]:
+    task = None
+    if position and position.milestone and position.slice:
+        task = next(
+            (
+                t
+                for t in rows.slice_tasks(position.milestone, position.slice)
+                if t.escalation and not t.escalation.get("resolved")
+            ),
+            None,
+        )
+    if task is None or not task.escalation:
+        return Question(id="pi.escalation", text=reason, stage="pi", source="auto-dispatch.ts:594"), None
+    esc = task.escalation
+    recommended = str(esc.get("recommendation", ""))
+    options = tuple(
+        Option(
+            label=str(o.get("label", o.get("id", ""))),
+            description=str(o.get("tradeoffs", "")),
+            recommended=recommended in (o.get("id"), o.get("label")),
+        )
+        for o in esc.get("options", [])
+    )
+    question = Question(
+        id="pi.escalation",
+        text=str(esc.get("question", reason)),
+        header="Escalation",
+        options=options,
+        stage="pi",
+        source="auto-dispatch.ts:594",
+        data={"task": task.id, "rationale": esc.get("recommendationRationale", "")},
+    )
+    return question, f"{task.milestone_id}/{task.slice_id}/{task.id}"
+
+
+async def ask_node(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any]:
+    """One interrupt for a pause of the loop; the answer resumes or stops it."""
+    ctx = runtime.context
+    rows: PiRows = state.get("rows") or PiRows()
+    stop = (state.get("unit_outcome") or {}).get("stop") or {}
+    reason = str(stop.get("reason", ""))
+    qid = str(stop.get("question") or "pi.blocked")
+    position = state.get("position")
+    task_key = None
+    if qid == "pi.escalation":
+        question, task_key = _escalation_question(rows, position, reason)
+    else:
+        question = ctx.prompts.question(qid).to_question(
+            {"reason": reason}, data=dict(stop.get("data") or {}), stage="pi"
+        )
+    answer = await ask(question, runtime, state)
+    record = [AnsweredQuestion.of(question, answer)]
+    value = answer.value
+    if qid == "pi.escalation" and task_key:
+        task = rows.tasks[task_key]
+        esc = {**(task.escalation or {}), "resolved": True, "choice": value, "pending": False}
+        return Command(
+            goto="derive", update={"rows": [patch("tasks", task_key, escalation=esc)], "answers": record}
+        )
+    if qid == "pi.slice_discussion":
+        if value == "Stop":
+            return Command(goto=END, update={"answers": record, "stopped_reason": reason})
+        sid = str((stop.get("data") or {}).get("slice") or (position.slice if position else ""))
+        mid = position.milestone if position else None
+        unit = UnitRequest(
+            unit_type="discuss-slice",
+            unit_id=f"{mid}/{sid}",
+            milestone=mid,
+            slice=sid,
+            rule="slice-discussion",
+        )
+        return Command(
+            goto=_node("discuss-slice"), update={"answers": record, "unit": unit, "unit_outcome": {}}
+        )
+    if value == "Retry":
+        return Command(goto="derive", update={"answers": record})
+    return Command(goto=END, update={"answers": record, "stopped_reason": reason})
+
+
+def build_auto_graph(
+    *,
+    checkpointer: Any = None,
+    store: Any = None,
+    name: str = "gsd_pi_auto",
+) -> CompiledStateGraph[Any, Any, Any, Any]:
+    """The gsd-pi auto loop as a compiled graph (input :class:`AutoInput`, output :class:`AutoOutput`).
+
+    Usable alone with a checkpointer (questions interrupt; resume with ``Command(resume=...)``) or
+    mounted as a subgraph of a larger graph (``checkpointer=None`` inherits the parent's).  The
+    package keeps no persistence of its own: ``checkpointer`` and ``store`` are the caller's.
+    """
+    builder: StateGraph[Any, Any, Any, Any] = StateGraph(
+        PiState, context_schema=GSDContext, input_schema=AutoInput, output_schema=_AutoOut
+    )
+    unit_nodes = [_node(t) for t in UNIT_TYPES]
+    builder.add_node("init", init, destinations=("derive", END, *unit_nodes))
+    builder.add_node("derive", derive, destinations=("dispatch", END, _node("triage-captures")))
+    builder.add_node("dispatch", dispatch_node, destinations=("heal", "derive", "ask", END, *unit_nodes))
+    builder.add_node("heal", heal, destinations=("dispatch",))
+    builder.add_node("post_unit", post_unit, destinations=("derive", "ask", END, *unit_nodes))
+    builder.add_node("ask", ask_node, destinations=("derive", END, _node("discuss-slice")))
+    for unit_type in UNIT_TYPES:
+        builder.add_node(_node(unit_type), build_unit_graph(unit_type), retry_policy=None)
+        builder.add_edge(_node(unit_type), "post_unit")
+    builder.add_edge(START, "init")
+    return builder.compile(checkpointer=checkpointer, store=store, name=name)
+
+
+class _AutoOut(AutoOutput, total=False):
+    pass
+
+
+__all__ = ["AutoInput", "AutoOutput", "build_auto_graph"]

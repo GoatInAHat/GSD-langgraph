@@ -1,0 +1,298 @@
+# Questions of the lifecycle, ship and quick stages.
+# Hand-written data: every text is upstream's, with its source (file:lines of the upstream repository).
+# {{name}} marks a value that the graph supplies; [X], {N} and the like are upstream's own placeholders, which the
+# asking role fills.
+#
+# Asked by nodes of the graphs (a policy may answer them by id): every entry whose source does not say "asked by the role".
+# Listed for their wording only: the entries whose source says "asked by the role" are put to the person by a role
+# through the AskUserQuestion tool and reach a policy as questions with the ids "<role>.tool.<hash>".
+#
+# The options of core.lifecycle.transition.confirm (Yes, No) and of core.lifecycle.complete.push_tag (Yes, No) are the
+# port's: upstream waits for a confirmation or a y/n and gives no list. Where upstream numbers its choices
+# ("1. ... 2. ... 3. ..."), they are the options in that order.
+#
+# Not carried as questions, with the reason:
+# * transition.md:104-105 and ship.md:94-105: "offer to create a branch now" when the branching strategy is none or the
+#   branch is protected: the ShipWorkspace protocol has no operation that creates a branch, and upstream words no
+#   question; the preflight reports the warning instead;
+# * ship.md:92 "ask user to commit or stash first": a blocking message of the preflight, not a choice;
+# * quick-batch.md: the batch coordinator asks nothing upstream before its per-item questions listed below.
+
+[[question]]
+id = "core.lifecycle.transition.confirm"
+header = "Transition"
+text = "Phase {{phase}} complete — all {{plan_count}} plans finished. Ready to mark done and move to {{next_phase}}?"
+recommended = "Yes"
+source = "gsd-core/gsd-core/workflows/transition.md:145-151 (shown when the mode is interactive and gates.confirm_transition is not false)"
+[[question.options]]
+label = "Yes"
+description = "Mark the phase done and move on"
+[[question.options]]
+label = "No"
+description = "Stay on the current phase"
+
+[[question]]
+id = "core.lifecycle.transition.incomplete"
+header = "Transition"
+text = "Phase {{phase}} has incomplete plans:\n{{listing}}\n\n⚠️ Safety rail: Skipping plans requires confirmation (destructive action)"
+recommended = "Continue current phase (execute remaining plans)"
+source = "gsd-core/gsd-core/workflows/transition.md:153-173 (always asked, in every mode)"
+[[question.options]]
+label = "Continue current phase (execute remaining plans)"
+[[question.options]]
+label = "Mark complete anyway (skip remaining plans)"
+[[question.options]]
+label = "Review what's left"
+
+[[question]]
+id = "core.lifecycle.graduation.action"
+header = "Graduation"
+text = "Cluster: \"{title}\" [{category}, {K} phases] → {target}\nAction [P/D/X/A]:"
+source = "gsd-core/gsd-core/workflows/graduation.md:118-127 (asked by the role through AskUserQuestion, once per cluster; P Promote now, D Defer, X Dismiss, A Defer all remaining)"
+
+[[question]]
+id = "core.lifecycle.complete.open_artifacts"
+header = "Open artifacts"
+text = "These items are open. Choose an action:"
+source = "gsd-core/gsd-core/workflows/complete-milestone.md:57-63 (data.audit is the audit-open report, which upstream displays before asking)"
+[[question.options]]
+label = "Resolve"
+description = "stop and fix items, then re-run /gsd:complete-milestone"
+[[question.options]]
+label = "Acknowledge all"
+description = "document as deferred and proceed with close"
+[[question.options]]
+label = "Cancel"
+description = "exit without closing"
+
+[[question]]
+id = "core.lifecycle.complete.phases_unverified"
+header = "Verification"
+text = "Verification: override needed\n{{listing}}"
+source = "gsd-core/gsd-core/workflows/complete-milestone.md:103-108,128 (a phase whose phase_complete is not true or whose verification_status is not passed requires an explicit choice)"
+[[question.options]]
+label = "Proceed anyway"
+description = "record verification overrides in MILESTONES.md/STATE.md"
+[[question.options]]
+label = "Run verification first"
+description = "/gsd:verify-work {phase} or /gsd:execute-phase {phase}"
+[[question.options]]
+label = "Abort"
+description = "return to development"
+
+[[question]]
+id = "core.lifecycle.complete.requirements_incomplete"
+header = "Requirements"
+text = "Requirements: {{checked}}/{{total}} v1 requirements checked off\n\n⚠ Unchecked Requirements:\n\n{{listing}}"
+source = "gsd-core/gsd-core/workflows/complete-milestone.md:130-147"
+[[question.options]]
+label = "Proceed anyway"
+description = "mark milestone complete with known gaps"
+[[question.options]]
+label = "Run audit first"
+description = "/gsd:audit-milestone to assess gap severity"
+[[question.options]]
+label = "Abort"
+description = "return to development"
+
+[[question]]
+id = "core.lifecycle.complete.confirm_scope"
+header = "Scope"
+text = "Ready to mark this milestone as shipped?\n(yes / wait / adjust scope)"
+recommended = "yes"
+source = "gsd-core/gsd-core/workflows/complete-milestone.md:169-180 (shown unless the mode is yolo or gates.confirm_milestone_scope is false; data.summary is the scope upstream presents first)"
+[[question.options]]
+label = "yes"
+[[question.options]]
+label = "wait"
+description = "Stop; return when ready"
+[[question.options]]
+label = "adjust scope"
+description = "Ask which phases to include"
+
+[[question]]
+id = "core.lifecycle.complete.archive_quick"
+header = "Quick tasks"
+text = "Archive completed quick tasks into this milestone too?"
+recommended = "Skip"
+source = "gsd-core/gsd-core/workflows/complete-milestone.md:270-274 (asked when .planning/quick/ holds a directory; opt-in, so Skip is the recommended answer)"
+[[question.options]]
+label = "Yes — archive quick tasks into {{version}}"
+[[question.options]]
+label = "Skip"
+
+[[question]]
+id = "core.lifecycle.complete.branches"
+header = "Git branches"
+text = "Git Branches Detected\n\nBranching strategy: {{strategy}}\nBranches: {{branches}}"
+recommended = "Squash merge"
+source = "gsd-core/gsd-core/workflows/complete-milestone.md:530 and complete-milestone/detail/elaboration.md:184-196"
+[[question.options]]
+label = "Squash merge"
+description = "Merge branch(es) to the base branch as one commit each"
+[[question.options]]
+label = "Merge with history"
+description = "Merge branch(es) to the base branch"
+[[question.options]]
+label = "Delete without merging"
+description = "Already merged or not needed"
+[[question.options]]
+label = "Keep branches"
+description = "Leave for manual handling"
+
+[[question]]
+id = "core.lifecycle.complete.push_tag"
+header = "Tag"
+text = "Push tag to remote? (y/n)"
+source = "gsd-core/gsd-core/workflows/complete-milestone/steps/git-tag.md:24-26"
+[[question.options]]
+label = "Yes"
+[[question.options]]
+label = "No"
+
+[[question]]
+id = "core.lifecycle.release_map.confirm"
+header = "Release map"
+text = "Create these tags? Nothing is pushed."
+source = "gsd-core/gsd-core/workflows/complete-milestone/steps/release-map.md:35-41 (asked by the role through AskUserQuestion, Part 1 step 4)"
+[[question.options]]
+label = "Create"
+[[question.options]]
+label = "Edit"
+[[question.options]]
+label = "Cancel"
+
+[[question]]
+id = "core.lifecycle.release_map.push"
+header = "Release map"
+text = "Push tag <tag> from <repo> to remote <remote> (<url>)? (y/n)"
+source = "gsd-core/gsd-core/workflows/complete-milestone/steps/release-map.md:Part 2 (asked by the role, one question per repository)"
+
+[[question]]
+id = "core.lifecycle.cleanup.proceed"
+header = "Cleanup"
+text = "Proceed with archiving and pruning?"
+recommended = "Yes — archive phases and prune stale branches"
+source = "gsd-core/gsd-core/workflows/cleanup.md:160-163 (data.dry_run is the summary upstream shows first)"
+[[question.options]]
+label = "Yes — archive phases and prune stale branches"
+[[question.options]]
+label = "Cancel"
+
+[[question]]
+id = "core.lifecycle.cleanup.quick"
+header = "Cleanup"
+text = "Archive ALL {{count}} quick-task directories into {{version}} — {{name}}? This buckets every remaining quick task into this ONE milestone; there is no way to split them per-milestone."
+recommended = "Skip"
+source = "gsd-core/gsd-core/workflows/cleanup.md:165-169 (a separate, explicit question: the bucket-all must not be folded into the first)"
+[[question.options]]
+label = "Yes — archive quick tasks into {{version}}"
+[[question.options]]
+label = "Skip"
+
+[[question]]
+id = "core.lifecycle.ship.review"
+header = "Review"
+text = "PR created. Run a code review before merge?"
+recommended = "Skip review"
+source = "gsd-core/gsd-core/workflows/ship.md:470-480"
+[[question.options]]
+label = "Skip review"
+description = "PR is ready — merge when CI passes"
+[[question.options]]
+label = "Self-review"
+description = "I'll review the diff in the PR myself"
+[[question.options]]
+label = "Request review"
+description = "Request review from a teammate"
+
+[[question]]
+id = "core.lifecycle.quick.description"
+header = "Quick Task"
+text = "What do you want to do?"
+source = "gsd-core/gsd-core/workflows/quick.md:52-60 (asked when no description was given; an empty answer asks again: \"Please provide a task description.\")"
+
+[[question]]
+id = "core.lifecycle.quick.gray_areas"
+header = "Gray Areas"
+text = "Which areas need clarification before planning?"
+source = "gsd-core/gsd-core/workflows/quick/steps/discussion-phase.md:27-41 (asked by the role through AskUserQuestion, multi-select; the last option is All clear)"
+
+[[question]]
+id = "core.lifecycle.quick.area"
+header = "{area_name}"
+text = "{specific_question_about_this_area}"
+source = "gsd-core/gsd-core/workflows/quick/steps/discussion-phase.md:45-67 (asked by the role through AskUserQuestion, one to two per area; the last option is You decide)"
+
+[[question]]
+id = "core.lifecycle.quick.conflict"
+header = "Revision conflict"
+text = "The planner returned ## REVISION_CONFLICT. Which do you want to take?\n\n{{table}}"
+source = "gsd-core/gsd-core/workflows/quick/steps/plan-checker-loop.md:143-149 (accepting the plan with the blocker open is not offered here)"
+[[question.options]]
+label = "Adopt a named alternative"
+[[question.options]]
+label = "Override the named constraint and apply the hint"
+[[question.options]]
+label = "Amend the constraint itself"
+
+[[question]]
+id = "core.lifecycle.quick.max_iterations"
+header = "Plan check"
+text = "Max iterations reached. {{count}} issues remain:\n{{issues}}"
+recommended = "Force proceed"
+source = "gsd-core/gsd-core/workflows/quick/steps/plan-checker-loop.md:167-171"
+[[question.options]]
+label = "Force proceed"
+[[question.options]]
+label = "Abort"
+
+[[question]]
+id = "core.lifecycle.quick.verify_gaps"
+header = "Verification"
+text = "Verification found gaps:\n{{summary}}"
+recommended = "Accept as-is"
+source = "gsd-core/gsd-core/workflows/quick/steps/quick-verification.md:52"
+[[question.options]]
+label = "Re-run executor to fix gaps"
+[[question.options]]
+label = "Accept as-is"
+
+[[question]]
+id = "core.lifecycle.quick.verify_unusable"
+header = "Verification"
+text = "Verification produced no usable status ({{status}})."
+recommended = "Accept as-is without verification"
+source = "gsd-core/gsd-core/workflows/quick/steps/quick-verification.md:53"
+[[question.options]]
+label = "Re-run the verifier"
+[[question.options]]
+label = "Accept as-is without verification"
+
+[[question]]
+id = "core.lifecycle.fast.task"
+header = "Fast"
+text = "What's the quick fix? (one sentence)"
+source = "gsd-core/gsd-core/workflows/fast.md:18-23"
+
+[[question]]
+id = "core.lifecycle.batch.conflict"
+header = "Revision conflict"
+text = "The planner returned ## REVISION_CONFLICT for {{quick_id}}. Which do you want to take?\n\n{{table}}"
+source = "gsd-core/gsd-core/workflows/quick-batch/steps/plan-checker-loop.md:118-129"
+[[question.options]]
+label = "Adopt a named alternative"
+[[question.options]]
+label = "Override the named constraint and apply the hint"
+[[question.options]]
+label = "Amend the constraint itself"
+
+[[question]]
+id = "core.lifecycle.batch.item_check_exhausted"
+header = "Plan check"
+text = "Max iterations reached for {{quick_id}}. {{count}} issues remain:\n{{issues}}"
+source = "gsd-core/gsd-core/workflows/quick-batch/steps/plan-checker-loop.md:139-144"
+[[question.options]]
+label = "Force-proceed with this item as-is"
+[[question.options]]
+label = "Mark this item failed"

@@ -1,0 +1,79 @@
+# Glue of the verify, UAT, diagnosis and debug stages (code G): text the package writes for a model.
+# Each entry has the text and the reason it exists.  None of it restates or summarises an upstream rule:
+# it introduces assembled inputs, or describes a field of a result that upstream expressed as a marker.
+
+[inputs_intro]
+text = "The orchestrator has assembled these inputs for you:"
+reason = "introduces the labelled inputs that the graph assembles in place of the variables the original workflow computed in shell (PHASE_DIR, MVP_MODE, COVERAGE, VERIFY_PRE_PRODUCED); the carried text names them and is unchanged"
+
+[classify_task]
+text = "Classify the person's response to the test below by the rules above. The caller records the result in the UAT file; do not update any file."
+reason = "the carried process_response step tells the model to update the file; here the file is written by the caller, and the model's output is the classification only"
+
+[test_list_tests]
+text = "The tests derived from the SUMMARY files, in the order they are presented to the person: for each, a name and its expected user-observable outcome. Entries that the coverage classification auto-passed are not listed."
+reason = "describes the result of the extraction step, which upstream expressed as a list of name and expected pairs that create_uat_file consumed"
+
+[response_kind]
+text = "pass, skipped, blocked, deferred (a deferred follow-up that is not a current-phase blocker) or issue, by the rules of the step"
+reason = "the five outcomes of the process_response step as the values of a field"
+
+[response_blocked_by]
+text = "For a blocked response: server, physical-device, release-build, third-party, prior-phase or other, inferred as the step says"
+reason = "the blocked_by tag of the process_response step as a field"
+
+[response_severity]
+text = "For an issue: blocker, major, minor or cosmetic, inferred from the person's words as the severity inference says"
+reason = "the severity of an issue as a field"
+
+[response_reason]
+text = "The person's reason for a skip, or their words verbatim for a blocked or deferred response; empty otherwise"
+reason = "the reason field of the process_response step as a field"
+
+[planner_complete]
+text = "Return this when the fix plans are written (## PLANNING COMPLETE)."
+reason = "the planner's return marker as a result"
+
+[planner_inconclusive]
+text = "Return this when the fix plans cannot be written (## PLANNING INCONCLUSIVE)."
+reason = "the planner's return marker as a result"
+
+[planner_conflict]
+text = "Return this when a checker issue's hint contradicts a locked decision or a constraint the plans encode (## REVISION_CONFLICT), with the conflict and the alternatives."
+reason = "the planner's return marker as a result"
+
+[checker_passed]
+text = "Return this when all checks pass (## VERIFICATION PASSED)."
+reason = "the plan checker's return marker as a result"
+
+[checker_issues]
+text = "Return this with the structured issue list (## ISSUES FOUND): for each issue its plan, dimension, severity, required property, description, task and fix hint."
+reason = "the plan checker's return marker as a result"
+
+[diagnosis_found]
+text = "Return this when the root cause is found (## ROOT CAUSE FOUND)."
+reason = "the debugger's return marker as a result"
+
+[diagnosis_inconclusive]
+text = "Return this when the investigation cannot find the root cause (## INVESTIGATION INCONCLUSIVE)."
+reason = "the debugger's return marker as a result"
+
+[session_complete]
+text = "Return this when the session is finished (## DEBUG SESSION COMPLETE). Set abandoned when the summary carries the line **Status:** ABANDONED (the session was stopped by the person's choice)."
+reason = "the session manager's terminal summary as a result; upstream uses one heading for a resolved and an abandoned session, told apart by the Status line"
+
+[session_continue]
+text = "Return this when the investigation is still in progress and your own turn or context budget is exhausted (## CONTINUE_REQUIRED)."
+reason = "the session manager's non-terminal marker as a result"
+
+[tdd_blocked]
+text = "Phase blocked: {count} TDD plan(s) violate the RED→GREEN gate sequence under TDD.\nResolve and re-run /gsd:execute-phase, or override with /gsd:execute-phase {phase} --force-mvp-gate to ship anyway."
+reason = "the message of the TDD review escalation of verify-phase-goal.md (lines 105-106), shown to the person when the verify graph is blocked by it; carried here because the graph, not a model, displays it"
+
+[security_missing]
+text = "⚠ Security enforcement enabled — /gsd:secure-phase {phase} did not produce SECURITY.md.\nResolve the security review failure before advancing to the next phase."
+reason = "the message of verify-work.md lines 629-630 shown when the security step produced no SECURITY.md"
+
+[security_threats_open]
+text = "⚠ Security gate: {threats_open} threats open\n  /gsd:secure-phase {phase} — resolve before advancing"
+reason = "the message of verify-work.md lines 640-641 shown when SECURITY.md reports open threats"

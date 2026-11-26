@@ -1,0 +1,54 @@
+# Glue of the lifecycle, ship and quick stages: the only text of these stages that the package writes for a model.
+# Each entry has its reason; none restates or summarises an upstream rule.
+
+[inputs_intro]
+text = "The orchestrator has assembled these inputs for you:"
+reason = "introduces the labelled blocks of a role's first message (design 3.6, glue code G)"
+
+[outcome_description]
+text = "How the workflow ended."
+reason = "description of the one field of each result tool"
+
+[body_description]
+text = "The markdown the workflow returns."
+reason = "description of the body field of the result tools that return text"
+
+[result_transition]
+text = "Call this when the workflow is complete. outcome is \"done\"."
+reason = "description of the result tool by which the transition role ends its run (design 3.8, glue code G)"
+
+[result_graduation]
+text = "Call this when the workflow is complete. outcome is \"done\" when the graduation scan ran, and \"skipped\" when its guard checks skipped it silently."
+reason = "description of the result tool by which the graduation role ends its run (design 3.8, glue code G); the two outcomes are the two ways upstream's steps end"
+
+[result_audit]
+text = "Call this when the workflow is complete. outcome is \"written\" when the milestone audit file was written, and \"exited\" when the workflow ended without writing it."
+reason = "description of the result tool by which the audit role ends its run (design 3.8, glue code G)"
+
+[result_evolve]
+text = "Call this when the review is complete. outcome is \"done\"."
+reason = "description of the result tool by which the PROJECT.md review role ends its run (design 3.8, glue code G)"
+
+[result_close]
+text = "Call this when the workflow is complete. outcome is \"done\"."
+reason = "description of the result tool by which the milestone reorganize role ends its run (design 3.8, glue code G)"
+
+[result_release_map]
+text = "Call this when the part you were asked to run is complete. outcome is \"done\", or \"cancelled\" when the person chose Cancel and nothing was written."
+reason = "description of the result tool by which the release-map role ends its run (design 3.8, glue code G)"
+
+[result_learnings]
+text = "Call this when the workflow is complete. outcome is \"written\" when the LEARNINGS.md file was written, and \"exited\" when the workflow ended without writing it."
+reason = "description of the result tool by which the learnings role ends its run (design 3.8, glue code G)"
+
+[result_pr_body]
+text = "Call this with the finished pull request body as body. outcome is \"written\"."
+reason = "description of the result tool by which the pr_body role returns the body it generated (design 3.8, glue code G); upstream held the body in a shell variable"
+
+[result_fast]
+text = "Call this when the workflow is complete. outcome is \"done\" when the task was done and committed, and \"redirected\" when the task needed planning and you stopped."
+reason = "description of the result tool by which the fast role ends its run (design 3.8, glue code G); the two outcomes are the two ways upstream's steps end"
+
+[result_quick_discussion]
+text = "Call this when the discussion is complete. outcome is \"written\" when CONTEXT.md was written, and \"skipped\" when the person chose All clear."
+reason = "description of the result tool by which the quick discussion role ends its run (design 3.8, glue code G)"

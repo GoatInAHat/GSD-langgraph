@@ -1,0 +1,59 @@
+["claude_md.fallback.architecture"]
+text = "Architecture not yet mapped. Follow existing patterns found in the codebase."
+source = "gsd-core/src/profile-output.cts:279"
+
+["claude_md.fallback.conventions"]
+text = "Conventions not yet established. Will populate as patterns emerge during development."
+source = "gsd-core/src/profile-output.cts:278"
+
+["claude_md.fallback.project"]
+text = "Project not yet initialized. Run ${String(formatGsdSlash('new-project', runtime))} to set up."
+source = "gsd-core/src/profile-output.cts:276"
+
+["claude_md.fallback.skills"]
+text = "No project skills found. Add skills to any of: `.claude/skills/`, `.agents/skills/`, `.cursor/skills/`, `.github/skills/`, or `.codex/skills/` with a `SKILL.md` index file."
+source = "gsd-core/src/profile-output.cts:280"
+
+["claude_md.fallback.stack"]
+text = "Technology stack not yet documented. Will populate after codebase mapping or first phase."
+source = "gsd-core/src/profile-output.cts:277"
+
+["claude_md.heading.architecture"]
+text = "## Architecture"
+source = "gsd-core/src/profile-output.cts:1135"
+
+["claude_md.heading.conventions"]
+text = "## Conventions"
+source = "gsd-core/src/profile-output.cts:1134"
+
+["claude_md.heading.project"]
+text = "## Project"
+source = "gsd-core/src/profile-output.cts:1132"
+
+["claude_md.heading.skills"]
+text = "## Project Skills"
+source = "gsd-core/src/profile-output.cts:1136"
+
+["claude_md.heading.stack"]
+text = "## Technology Stack"
+source = "gsd-core/src/profile-output.cts:1133"
+
+["claude_md.heading.workflow"]
+text = "## GSD Workflow Enforcement"
+source = "gsd-core/src/profile-output.cts:1137"
+
+["claude_md.profile_placeholder"]
+text = "<!-- GSD:profile-start -->\n## Developer Profile\n\n> Profile not yet configured. Run `${String(formatGsdSlash('profile-user', runtime))}` to generate your developer profile.\n> This section is managed by `generate-claude-profile` -- do not edit manually.\n<!-- GSD:profile-end -->"
+source = "gsd-core/src/profile-output.cts:303"
+
+["claude_md.workflow_enforcement"]
+text = "Before using Edit, Write, or other file-changing tools, start work through a GSD command so planning artifacts and execution context stay in sync.\n\nUse these entry points:\n- `${String(formatGsdSlash('fast', runtime))}` for a trivial task inline, with no subagents and no PLAN.md\n- `${String(formatGsdSlash('quick', runtime))}` for small fixes, doc updates, and ad-hoc tasks\n- `${String(formatGsdSlash('debug', runtime))}` for investigation and bug fixing\n- `${String(formatGsdSlash('execute-phase', runtime))}` for planned phase work\n\nDo not make direct repo edits outside a GSD workflow unless the user explicitly asks to bypass it."
+source = "gsd-core/src/profile-output.cts:289"
+
+["config_schema.dynamic_key_patterns"]
+text = "    {\n      \"topLevel\": \"agent_tools\",\n      \"source\": \"^agent_tools\\\\.(\\\\*|[a-zA-Z0-9_-]+)$\",\n      \"description\": \"agent_tools.<selector>\"\n    },\n    {\n      \"topLevel\": \"agent_skills\",\n      \"source\": \"^agent_skills\\\\.[a-zA-Z0-9_-]+$\",\n      \"description\": \"agent_skills.<agent-type>\"\n    },\n    {\n      \"topLevel\": \"features\",\n      \"source\": \"^features\\\\.[a-zA-Z0-9_]+$\",\n      \"description\": \"features.<feature_name>\"\n    },\n    {\n      \"topLevel\": \"claude_md_assembly\",\n      \"source\": \"^claude_md_assembly\\\\.blocks\\\\.[a-zA-Z0-9_]+$\",\n      \"description\": \"claude_md_assembly.blocks.<section>\"\n    },\n    {\n      \"topLevel\": \"model_profile_overrides\",\n      \"source\": \"^model_profile_overrides\\\\.[a-zA-Z0-9_-]+\\\\.(opus|sonnet|haiku)$\",\n      \"description\": \"model_profile_overrides.<runtime>.<opus|sonnet|haiku>\"\n    },\n    {\n      \"topLevel\": \"models\",\n      \"source\": \"^models\\\\.(planning|discuss|research|execution|verification|completion)$\",\n      \"description\": \"models.<planning|discuss|research|execution|verification|completion>\"\n    },\n    {\n      \"topLevel\": \"granularities\",\n      \"source\": \"^granularities\\\\.(planning|discuss|research|execution|verification|completion)$\",\n      \"description\": \"granularities.<planning|discuss|research|execution|verification|completion>\"\n    },\n    {\n      \"topLevel\": \"dynamic_routing\",\n      \"source\": \"^dynamic_routing\\\\.(enabled|escalate_on_failure|max_escalations|provider_escalation|tier_models\\\\.(light|standard|heavy))$\",\n      \"description\": \"dynamic_routing.<enabled|escalate_on_failure|max_escalations|provider_escalation|tier_models.<light|standard|heavy>>\"\n    },\n    {\n      \"topLevel\": \"model_overrides\",\n      \"source\": \"^model_overrides\\\\.[a-zA-Z0-9_-]+$\",\n      \"description\": \"model_overrides.<agent-id>\"\n    },\n    {\n      \"topLevel\": \"effort\",\n      \"source\": \"^effort\\\\.routing_tier_defaults\\\\.(light|standard|heavy)$\",\n      \"description\": \"effort.routing_tier_defaults.<light|standard|heavy>\"\n    },\n    {\n      \"topLevel\": \"effort\",\n      \"source\": \"^effort\\\\.agent_overrides\\\\.[a-zA-Z0-9_-]+$\",\n      \"description\": \"effort.agent_overrides.<agent-id>\"\n    },\n    {\n      \"topLevel\": \"fast_mode\",\n      \"source\": \"^fast_mode\\\\.routing_tier_defaults\\\\.(light|standard|heavy)$\",\n      \"description\": \"fast_mode.routing_tier_defaults.<light|standard|heavy>\"\n    },\n    {\n      \"topLevel\": \"fast_mode\",\n      \"source\": \"^fast_mode\\\\.agent_overrides\\\\.[a-zA-Z0-9_-]+$\",\n      \"description\": \"fast_mode.agent_overrides.<agent-id>\"\n    },\n    {\n      \"topLevel\": \"review\",\n      \"source\": \"^review\\\\.reviewer_instances\\\\.[a-zA-Z0-9_-]+\\\\.(cli|model|agent)$\",\n      \"description\": \"review.reviewer_instances.<instance-name>.<cli|model|agent> (#1517)\"\n    },\n    {\n      \"topLevel\": \"model_policy\",\n      \"source\": \"^model_policy\\\\.runtime_tiers\\\\.[a-zA-Z0-9_-]+\\\\.(opus|sonnet|haiku)$\",\n      \"description\": \"model_policy.runtime_tiers.<runtime>.<opus|sonnet|haiku> (#3587)\"\n    },\n    {\n      \"topLevel\": \"phase_commit_docs\",\n      \"source\": \"^phase_commit_docs\\\\.\\\\d+[A-Z]?(?:\\\\.\\\\d+)*$\",\n      \"description\": \"phase_commit_docs.<phase-id> — per-phase commit_docs override (#3587). The <phase-id> segment is a hand-copy of the canonical PHASE_NUMBER_TOKEN_SOURCE grammar owned by src/phase-id.cts (#2128); this manifest is hand-maintained JSON so it cannot import that constant. Pinned against drift by the behavioral parity test in tests/commit-docs-bypass.test.cjs (folded 'phase-commit-docs' block, describe block 'E', #3587) — do not hand-edit this pattern without updating that test.\"\n    }\n"
+source = "gsd-core/gsd-core/bin/shared/config-schema.manifest.json:136"
+
+["config_schema.valid_keys"]
+text = "    \"mode\",\n    \"gates.execute_next_plan\",\n    \"gates.confirm_transition\",\n    \"gates.confirm_milestone_scope\",\n    \"granularity\",\n    \"parallelization\",\n    \"commit_docs\",\n    \"model_profile\",\n    \"search_gitignored\",\n    \"brave_search\",\n    \"firecrawl\",\n    \"exa_search\",\n    \"tavily_search\",\n    \"ref_search\",\n    \"perplexity\",\n    \"jina\",\n    \"workflow.plan_check\",\n    \"workflow.verifier\",\n    \"workflow.auto_advance\",\n    \"workflow.node_repair\",\n    \"workflow.node_repair_budget\",\n    \"workflow.smart_zone_tokens\",\n    \"workflow.human_verify_mode\",\n    \"workflow.text_mode\",\n    \"workflow.compact_content\",\n    \"workflow.research_before_questions\",\n    \"workflow.discuss_mode\",\n    \"workflow.skip_discuss\",\n    \"workflow.auto_prune_state\",\n    \"workflow.use_worktrees\",\n    \"workflow.worktree_skip_hooks\",\n    \"workflow.code_review_command\",\n    \"workflow.code_review_depth_overrides\",\n    \"workflow.plan_bounce\",\n    \"workflow.plan_bounce_script\",\n    \"workflow.plan_bounce_passes\",\n    \"workflow.plan_chunked\",\n    \"workflow.specless_probe_fallback\",\n    \"workflow.plan_review_convergence\",\n    \"workflow.agent_hint_routing\",\n    \"code_quality.fallow.enabled\",\n    \"code_quality.fallow.scope\",\n    \"code_quality.fallow.profile\",\n    \"code_quality.fallow.mcp\",\n    \"ship.pr_body_sections\",\n    \"git.branching_strategy\",\n    \"git.base_branch\",\n    \"git.protected_branches\",\n    \"git.allow_default_branch_commits\",\n    \"git.create_tag\",\n    \"git.repo_tagging\",\n    \"git.phase_branch_template\",\n    \"git.milestone_branch_template\",\n    \"git.quick_branch_template\",\n    \"planning.commit_docs\",\n    \"planning.pr_strict\",\n    \"planning.search_gitignored\",\n    \"planning.sub_repos\",\n    \"planning.chunked_parallel\",\n    \"agent_tools\",\n    \"review.default_reviewers\",\n    \"review.max_prompt_tokens\",\n    \"review.max_prompt_tokens_per_reviewer\",\n    \"review.parallel_lanes\",\n    \"workflow.cross_ai_execution\",\n    \"workflow.cross_ai_command\",\n    \"workflow.cross_ai_timeout\",\n    \"workflow.subagent_timeout\",\n    \"workflow.test_gate_timeout\",\n    \"workflow.test_command\",\n    \"workflow.build_command\",\n    \"workflow.mvp_mode\",\n    \"workflow.context_guard_mode\",\n    \"executor.stall_detect_interval_minutes\",\n    \"executor.stall_threshold_minutes\",\n    \"planner.stall_detection_enabled\",\n    \"planner.stall_detect_interval_minutes\",\n    \"planner.stall_threshold_minutes\",\n    \"workflow.inline_plan_threshold\",\n    \"hooks.context_warnings\",\n    \"hooks.context_warning_threshold\",\n    \"hooks.context_critical_threshold\",\n    \"hooks.workflow_guard\",\n    \"hooks.commit_types\",\n    \"hooks.secret_read_exempt\",\n    \"hooks.community\",\n    \"workflow.context_coverage_gate\",\n    \"statusline.show_last_command\",\n    \"statusline.context_position\",\n    \"statusline.show_context_tokens\",\n    \"statusline.state_format\",\n    \"statusline.show_git\",\n    \"statusline.show_state_freshness\",\n    \"workflow.max_discuss_passes\",\n    \"features.thinking_partner\",\n    \"context\",\n    \"features.global_learnings\",\n    \"learnings.max_inject\",\n    \"project_code\",\n    \"phase_id_convention\",\n    \"phase_naming\",\n    \"manager.flags.discuss\",\n    \"manager.flags.plan\",\n    \"manager.flags.execute\",\n    \"response_language\",\n    \"context_window\",\n    \"graphify.build_timeout\",\n    \"graphify.auto_update\",\n    \"graphify.graph_path\",\n    \"claude_md_path\",\n    \"claude_md_assembly.mode\",\n    \"runtime\",\n    \"resolve_model_ids\",\n    \"effort.default\",\n    \"fast_mode.enabled\",\n    \"audit.enabled\",\n    \"plan_review.source_grounding\",\n    \"plan_review.source_grounding_authority\",\n    \"model_policy.provider\",\n    \"model_policy.budget\",\n    \"model_policy.high\",\n    \"model_policy.medium\",\n    \"model_policy.low\",\n    \"agent_skills_security.trusted_global_roots\",\n    \"capabilities.strict_known_registries\",\n    \"capabilities.auto_update\",\n    \"security.injection_blocking\"\n"
+source = "gsd-core/gsd-core/bin/shared/config-schema.manifest.json:4"

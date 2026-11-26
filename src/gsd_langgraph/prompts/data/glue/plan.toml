@@ -1,0 +1,76 @@
+# Glue of the plan stage: text the package itself writes for a model (code G of the design).
+# Limited to the line that introduces assembled inputs and the labels of its blocks, and the
+# descriptions of the result schemas that upstream expressed as return markers.  No entry restates
+# or summarises an upstream rule; each says only where an upstream value goes.
+
+[inputs]
+intro = "The orchestrator has assembled these inputs for you:"
+reason = "introduces values the upstream orchestrator put into a spawn prompt in its own words"
+
+[inputs.labels]
+threat_ids = "Threat IDs"
+ai_framework = "AI framework"
+person = "Answers of the person"
+open_conflicts = "Open plan-revision conflicts (REVIEWS.md)"
+thinking_partner = "Thinking partner recommendation"
+conflict_resolution = "Chosen resolution of the plan-revision conflict"
+issues = "Checker issues"
+reviews_file = "REVIEWS.md"
+plans = "Plans"
+roadmap_section = "Roadmap section"
+phase_goal = "Phase goal"
+
+# --- result schemas: one per return marker ----------------------------------------------------
+[schema]
+marker = "The return marker of your final output, exactly as written in your instructions."
+body = "The markdown you return under the marker."
+reason = "upstream's agents end with a marker heading and markdown; the structured result carries both"
+
+[schema.planner]
+plan_count = "How many PLAN.md files the plan set has, when you report it."
+rows = "The rows of the outline table you wrote, one per plan."
+plan_id = "The plan ID you wrote."
+sub_phases = "The sub-phases you propose, with the source items each takes."
+items = "Each unplanned item of your source audit."
+conflicts = "One entry per row of your conflict table, each field one line of plain text."
+issues_addressed = "The 'Issues addressed' value of your revision summary."
+
+[schema.outline_row]
+plan_id = "Plan ID column."
+objective = "Objective column."
+wave = "Wave column (1 when blank)."
+depends_on = "Depends On column, as plan IDs (empty for none)."
+requirements = "Requirements column, as requirement IDs."
+
+[schema.sub_phase]
+name = "The sub-phase, as you name it in your proposal."
+items = "The source items (REQ-IDs, D-XX decisions, RESEARCH items) it takes."
+rationale = "Why the split is necessary for it."
+
+[schema.unplanned]
+item = "The unplanned item."
+source = "The source artifact and section it comes from."
+details = "Why you flagged it."
+
+[schema.conflict]
+dimension = "The issue's dimension."
+plan = "The issue's plan."
+required_property = "The required_property that cannot be reached."
+conflicts_with = "The locked decision, instruction-file rule or plan constraint it conflicts with."
+alternatives = "The alternatives you considered, in one line."
+
+[schema.checker]
+issues = "Every BLOCKER, WARNING and INFO entry of your return: the entries of your structured issues list and any entry you list in prose. An entry without a severity counts as a blocker."
+
+[schema.research]
+blocked_by = "The 'Blocked by' value of your RESEARCH BLOCKED return."
+
+[schema.review_summary]
+current_high = "<N> of your CYCLE_SUMMARY line."
+current_actionable = "<M> of your CYCLE_SUMMARY line."
+high_concerns = "The bullets of your '## Current HIGH Concerns' section (empty for 'None.')."
+actionable_concerns = "The bullets of your '## Current Actionable Non-HIGH Concerns' section (empty for 'None.')."
+
+[schema.grounding]
+hard_block = "True when a symbol's severity has hardBlock: true."
+blocking_symbols = "The symbols whose severity has hardBlock: true, with their quoted plan line."

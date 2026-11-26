@@ -1,0 +1,1 @@
+<required_reading>{{required_reading}}</required_reading><gaps>{{gaps}}</gaps><test_infrastructure>{{test_infrastructure}}</test_infrastructure><constraints>Never modify impl files. Max 3 debug iterations. Escalate impl bugs.</constraints>

@@ -1,0 +1,542 @@
+# Questions, notices and role questions of the project entry (new-project, onboard, map-codebase) and new-milestone.
+# Hand-written data: every text is upstream's, with its source (file:lines of the upstream repository).
+# {{name}} marks a value the node supplies where upstream left a [placeholder] or a {variable}.
+# Not carried as questions, with the reason: the saved-defaults question of new-project.md:340-353 (the defaults file
+# is outside the workspace; a caller supplies defaults through GSDContext.config), the global defaults selection
+# questions that follow it, the requirements and goals questions asked by roles ([[agent_question]] below), and the
+# approval of the requirements list (asked in conversation by the requirements role).
+
+[[question]]
+id = "core.new_project.map_offer"
+header = "Codebase"
+text = "I detected existing code in this directory. Would you like to map the codebase first?"
+recommended = "Map codebase first"
+source = "gsd-core/workflows/new-project/steps/codebase-map-offer.md:6-10"
+[[question.options]]
+label = "Map codebase first"
+description = "Run /gsd:map-codebase to understand existing architecture (Recommended)"
+[[question.options]]
+label = "Skip mapping"
+description = "Proceed with project initialization"
+
+[[question]]
+id = "core.new_project.mode"
+header = "Mode"
+text = "How do you want to work?"
+recommended = "YOLO (Recommended)"
+source = "gsd-core/workflows/new-project.md:473-478"
+[[question.options]]
+label = "YOLO (Recommended)"
+description = "Auto-approve, just execute"
+[[question.options]]
+label = "Interactive"
+description = "Confirm at each step"
+
+[[question]]
+id = "core.new_project.granularity"
+header = "Granularity"
+text = "How finely should scope be sliced into phases?"
+source = "gsd-core/workflows/new-project.md:481-489"
+[[question.options]]
+label = "Coarse"
+description = "Fewer, broader phases (3-5 phases, 1-3 plans each)"
+[[question.options]]
+label = "Standard"
+description = "Balanced phase size (5-8 phases, 3-5 plans each)"
+[[question.options]]
+label = "Fine"
+description = "Many focused phases (8-12 phases, 5-10 plans each)"
+
+[[question]]
+id = "core.new_project.auto.granularity"
+header = "Granularity"
+text = "How finely should scope be sliced into phases?"
+recommended = "Coarse (Recommended)"
+source = "gsd-core/workflows/new-project/steps/auto-mode-config.md:12-19"
+[[question.options]]
+label = "Coarse (Recommended)"
+description = "Fewer, broader phases (3-5 phases, 1-3 plans each)"
+[[question.options]]
+label = "Standard"
+description = "Balanced phase size (5-8 phases, 3-5 plans each)"
+[[question.options]]
+label = "Fine"
+description = "Many focused phases (8-12 phases, 5-10 plans each)"
+
+[[question]]
+id = "core.new_project.execution"
+header = "Execution"
+text = "Run plans in parallel?"
+recommended = "Parallel (Recommended)"
+source = "gsd-core/workflows/new-project.md:491-498"
+[[question.options]]
+label = "Parallel (Recommended)"
+description = "Independent plans run simultaneously"
+[[question.options]]
+label = "Sequential"
+description = "One plan at a time"
+
+[[question]]
+id = "core.new_project.auto.execution"
+header = "Execution"
+text = "Run plans in parallel?"
+recommended = "Parallel (Recommended)"
+source = "gsd-core/workflows/new-project/steps/auto-mode-config.md:22-29"
+[[question.options]]
+label = "Parallel (Recommended)"
+description = "Independent plans run simultaneously"
+[[question.options]]
+label = "Sequential"
+description = "One plan at a time"
+
+[[question]]
+id = "core.new_project.git_tracking"
+header = "Git Tracking"
+text = "Commit planning docs to git?"
+recommended = "Yes (Recommended)"
+source = "gsd-core/workflows/new-project.md:500-507"
+[[question.options]]
+label = "Yes (Recommended)"
+description = "Planning docs tracked in version control"
+[[question.options]]
+label = "No"
+description = "Keep .planning/ local-only (add to .gitignore)"
+
+[[question]]
+id = "core.new_project.auto.git_tracking"
+header = "Git Tracking"
+text = "Commit planning docs to git?"
+recommended = "Yes (Recommended)"
+source = "gsd-core/workflows/new-project/steps/auto-mode-config.md:31-38"
+[[question.options]]
+label = "Yes (Recommended)"
+description = "Planning docs tracked in version control"
+[[question.options]]
+label = "No"
+description = "Keep .planning/ local-only (add to .gitignore)"
+
+[[question]]
+id = "core.new_project.workflow_research"
+header = "Research"
+text = "Research before planning each phase? (adds tokens/time)"
+recommended = "Yes (Recommended)"
+source = "gsd-core/workflows/new-project.md:530-537"
+[[question.options]]
+label = "Yes (Recommended)"
+description = "Investigate domain, find patterns, surface gotchas"
+[[question.options]]
+label = "No"
+description = "Plan directly from requirements"
+
+[[question]]
+id = "core.new_project.auto.workflow_research"
+header = "Research"
+text = "Research before planning each phase? (adds tokens/time)"
+recommended = "Yes (Recommended)"
+source = "gsd-core/workflows/new-project/steps/auto-mode-config.md:47-54"
+[[question.options]]
+label = "Yes (Recommended)"
+description = "Investigate domain, find patterns, surface gotchas"
+[[question.options]]
+label = "No"
+description = "Plan directly from requirements"
+
+[[question]]
+id = "core.new_project.plan_check"
+header = "Plan Check"
+text = "Verify plans will achieve their goals? (adds tokens/time)"
+recommended = "Yes (Recommended)"
+source = "gsd-core/workflows/new-project.md:539-546"
+[[question.options]]
+label = "Yes (Recommended)"
+description = "Catch gaps before execution starts"
+[[question.options]]
+label = "No"
+description = "Execute plans without verification"
+
+[[question]]
+id = "core.new_project.auto.plan_check"
+header = "Plan Check"
+text = "Verify plans will achieve their goals? (adds tokens/time)"
+recommended = "Yes (Recommended)"
+source = "gsd-core/workflows/new-project/steps/auto-mode-config.md:56-63"
+[[question.options]]
+label = "Yes (Recommended)"
+description = "Catch gaps before execution starts"
+[[question.options]]
+label = "No"
+description = "Execute plans without verification"
+
+[[question]]
+id = "core.new_project.verifier"
+header = "Verifier"
+text = "Verify work satisfies requirements after each phase? (adds tokens/time)"
+recommended = "Yes (Recommended)"
+source = "gsd-core/workflows/new-project.md:548-555"
+[[question.options]]
+label = "Yes (Recommended)"
+description = "Confirm deliverables match phase goals"
+[[question.options]]
+label = "No"
+description = "Trust execution, skip verification"
+
+[[question]]
+id = "core.new_project.auto.verifier"
+header = "Verifier"
+text = "Verify work satisfies requirements after each phase? (adds tokens/time)"
+recommended = "Yes (Recommended)"
+source = "gsd-core/workflows/new-project/steps/auto-mode-config.md:65-72"
+[[question.options]]
+label = "Yes (Recommended)"
+description = "Confirm deliverables match phase goals"
+[[question.options]]
+label = "No"
+description = "Trust execution, skip verification"
+
+[[question]]
+id = "core.new_project.compact_content"
+header = "Compact Content"
+text = "Use token-minimized instruction content where available? (smaller context footprint)"
+recommended = "No (Recommended)"
+source = "gsd-core/workflows/new-project.md:557-564"
+[[question.options]]
+label = "No (Recommended)"
+description = "Full instruction detail loaded every time. Best while evaluating GSD or on a large context window."
+[[question.options]]
+label = "Yes"
+description = "Terser instructions where a compact variant exists; canonical detail loads only when actually needed. Frees up context for long sessions or large codebases."
+
+[[question]]
+id = "core.new_project.auto.drift_guard"
+header = "Drift Guard"
+text = "Enable the plan drift-guard? It verifies that symbols your plans cite (decorators, classes, functions, CLI flags) actually exist in your source at review time, catching hallucinated names before execution. [Y/n]"
+recommended = "Yes (Recommended)"
+source = "gsd-core/workflows/new-project/steps/auto-mode-config.md:74-81"
+[[question.options]]
+label = "Yes (Recommended)"
+description = "Resolve symbol references against live source during plan review — catches hallucinated names before execution"
+[[question.options]]
+label = "No"
+description = "Skip symbol grounding — plan review proceeds without source verification"
+
+[[question]]
+id = "core.new_project.ai_models"
+header = "AI Models"
+text = "Which AI models for planning agents?"
+recommended = "Adaptive (Recommended)"
+source = "gsd-core/workflows/new-project.md:574-582"
+[[question.options]]
+label = "Adaptive (Recommended)"
+description = "Role-based cost optimization: heavy roles use the highest-tier model available on the active runtime, light roles use the cheapest. Best balance of quality and cost across all supported runtimes (Claude, Codex, Antigravity, OpenRouter, local)."
+[[question.options]]
+label = "Standard tier…"
+description = "Choose Quality, Balanced, or Budget — flat tier applied to all agents"
+[[question.options]]
+label = "Inherit"
+description = "Use the current session model for all agents (required for non-Claude runtimes: Codex, Antigravity, OpenCode /model, OpenRouter, local models)"
+
+[[question]]
+id = "core.new_project.auto.ai_models"
+header = "AI Models"
+text = "Which AI models for planning agents?"
+recommended = "Adaptive (Recommended)"
+source = "gsd-core/workflows/new-project/steps/auto-mode-config.md:91-99"
+[[question.options]]
+label = "Adaptive (Recommended)"
+description = "Role-based cost optimization: heavy roles use the highest-tier model available on the active runtime, light roles use the cheapest. Best balance of quality and cost across all supported runtimes (Claude, Codex, Antigravity, OpenRouter, local)."
+[[question.options]]
+label = "Standard tier…"
+description = "Choose Quality, Balanced, or Budget — flat tier applied to all agents"
+[[question.options]]
+label = "Inherit"
+description = "Use the current session model for all agents (required for non-Claude runtimes: Codex, Antigravity, OpenCode /model, OpenRouter, local models)"
+
+[[question]]
+id = "core.new_project.model_tier"
+header = "Model Tier"
+text = "Which standard profile? (Quality / Balanced / Budget)"
+source = "gsd-core/workflows/new-project.md:593-601"
+[[question.options]]
+label = "Quality"
+description = "Opus everywhere except verification (highest cost) — Claude only"
+[[question.options]]
+label = "Balanced"
+description = "Opus for planning, Sonnet for research/execution/verification — Claude only"
+[[question.options]]
+label = "Budget"
+description = "Sonnet for writing, Haiku for research/verification (lowest cost) — Claude only"
+
+[[question]]
+id = "core.new_project.auto.model_tier"
+header = "Model Tier"
+text = "Which standard profile? (Quality / Balanced / Budget)"
+source = "gsd-core/workflows/new-project/steps/auto-mode-config.md:110-118"
+[[question.options]]
+label = "Quality"
+description = "Opus everywhere except verification (highest cost) — Claude only"
+[[question.options]]
+label = "Balanced"
+description = "Opus for planning, Sonnet for research/execution/verification — Claude only"
+[[question.options]]
+label = "Budget"
+description = "Sonnet for writing, Haiku for research/verification (lowest cost) — Claude only"
+
+[[question]]
+id = "core.new_project.pr_body"
+header = "PR Body"
+text = "Which optional PRD-style sections should /gsd:ship include in PR bodies?"
+multi_select = true
+source = "gsd-core/workflows/new-project/steps/auto-mode-config.md:137-148"
+[[question.options]]
+label = "User Stories & Acceptance Criteria"
+description = "Append user-facing stories and acceptance checks from REQUIREMENTS.md"
+[[question.options]]
+label = "Risks & Dependencies"
+description = "Append rollout risks, dependencies, and rollback notes from PLAN.md"
+[[question.options]]
+label = "Success Metrics & Release Criteria"
+description = "Append measurable Definition of Done and release checks for stakeholder review"
+[[question.options]]
+label = "Stakeholder Review & Approval"
+description = "Append approval checklist for projects that need sign-off traceability"
+
+[[question]]
+id = "core.new_project.sub_repos"
+header = "Multi-Repo Workspace"
+text = "I detected separate git repos in this workspace. Which directories contain code that GSD should commit to?"
+multi_select = true
+source = "gsd-core/workflows/new-project.md:664-668"
+
+[[question]]
+id = "core.new_project.research_decision"
+header = "Research"
+text = "Research the domain ecosystem before defining requirements?"
+recommended = "Research first (Recommended)"
+source = "gsd-core/workflows/new-project.md:690-694"
+[[question.options]]
+label = "Research first (Recommended)"
+description = "Discover standard stacks, expected features, architecture patterns"
+[[question.options]]
+label = "Skip research"
+description = "I know this domain well, go straight to requirements"
+
+[[question]]
+id = "core.new_project.structure_mode"
+text = "Mode prompt: Vertical MVP vs Horizontal Layers."
+recommended = "Vertical MVP"
+source = "gsd-core/workflows/new-project.md:946-951"
+[[question.options]]
+label = "Vertical MVP"
+description = "get a working app fast, add features slice by slice. Each phase delivers an end-to-end user capability. (Recommended for new products and rapid-iteration MVPs.)"
+[[question.options]]
+label = "Horizontal Layers"
+description = "build complete technical layers (DB → API → UI → wiring) and assemble at the end. (Better for infrastructure-heavy projects with multiple developers.)"
+
+[[question]]
+id = "core.new_project.roadmap_approval"
+header = "Roadmap"
+text = "Does this roadmap structure work for you?"
+recommended = "Approve"
+source = "gsd-core/workflows/new-project.md:1071-1076"
+[[question.options]]
+label = "Approve"
+description = "Commit and continue"
+[[question.options]]
+label = "Adjust phases"
+description = "Tell me what to change"
+[[question.options]]
+label = "Review full file"
+description = "Show raw ROADMAP.md"
+
+[[question]]
+id = "core.new_milestone.roadmap_approval"
+header = "Roadmap"
+text = "Does this roadmap structure work for you?"
+recommended = "Approve"
+source = "gsd-core/workflows/new-milestone.md:612-616; gsd-core/workflows/new-project.md:1071-1076"
+[[question.options]]
+label = "Approve"
+description = "Commit and continue"
+[[question.options]]
+label = "Adjust phases"
+description = "Tell me what to change"
+[[question.options]]
+label = "Review full file"
+description = "Show raw ROADMAP.md"
+
+[[question]]
+id = "core.new_project.roadmap_feedback"
+text = "Tell me what to change"
+source = "gsd-core/workflows/new-project.md:1075"
+
+[[question]]
+id = "core.new_milestone.research_enabled"
+text = "Research the domain ecosystem for new features before defining requirements?"
+recommended = "Research first (Recommended)"
+source = "gsd-core/workflows/new-milestone.md:346-348"
+[[question.options]]
+label = "Research first (Recommended)"
+description = "Discover patterns, features, architecture for NEW capabilities"
+[[question.options]]
+label = "Skip research for this milestone"
+description = "Go straight to requirements (does not change your default)"
+
+[[question]]
+id = "core.new_milestone.research_disabled"
+text = "Research the domain ecosystem for new features before defining requirements?"
+source = "gsd-core/workflows/new-milestone.md:352-354"
+[[question.options]]
+label = "Skip research (current default)"
+description = "Go straight to requirements"
+[[question.options]]
+label = "Research first"
+description = "Discover patterns, features, architecture for NEW capabilities"
+
+[[question]]
+id = "core.map_codebase.existing"
+text = ".planning/codebase/ already exists with these documents:\n{{documents}}\n\nWhat's next?"
+source = "gsd-core/workflows/map-codebase.md:99-107"
+[[question.options]]
+label = "Refresh"
+description = "Delete existing and remap codebase"
+[[question.options]]
+label = "Update"
+description = "Keep existing, only update specific documents"
+[[question.options]]
+label = "Skip"
+description = "Use existing codebase map as-is"
+
+[[question]]
+id = "core.map_codebase.secrets"
+text = "⚠️  SECURITY ALERT: Potential secrets detected in codebase documents!\n\nFound patterns that look like API keys or tokens in:\n{{matches}}\n\nThis would expose credentials if committed.\n\n**Action required:**\n1. Review the flagged content above\n2. If these are real secrets, they must be removed before committing\n3. Consider adding sensitive files to Claude Code \"Deny\" permissions\n\nPausing before commit. Reply \"safe to proceed\" if the flagged content is not actually sensitive, or edit the files first."
+source = "gsd-core/workflows/map-codebase.md:418-431"
+[[question.options]]
+label = "safe to proceed"
+description = "the flagged content is not actually sensitive"
+[[question.options]]
+label = "edit the files first"
+description = "remove the flagged content, then check again"
+
+[[question]]
+id = "core.onboard.map_codebase"
+header = "Codebase"
+text = "{{reason}} Map it first?"
+recommended = "Map codebase first"
+source = "gsd-core/workflows/onboard.md:63-67"
+[[question.options]]
+label = "Map codebase first"
+description = "Run `{{command}}` from worktree root `{{root}}` (Recommended)"
+[[question.options]]
+label = "Skip mapping"
+description = "Continue with weaker onboarding context"
+
+[[question]]
+id = "core.onboard.ingest_docs"
+header = "Docs"
+text = "Detected {{doc_candidate_count}} possible ADR/PRD/SPEC/RFC document(s). Ingest them first?"
+recommended = "Ingest docs first"
+source = "gsd-core/workflows/onboard.md:141-145"
+[[question.options]]
+label = "Ingest docs first"
+description = "Run `{{command}}` from worktree root `{{root}}` (Recommended)"
+[[question.options]]
+label = "Skip docs ingest"
+description = "Continue to `{{new_project_command}}`"
+
+[[notice]]
+id = "core.new_project.auto_requires_document"
+text = "Error: --auto requires an idea document.\n\nUsage:\n  /gsd:new-project --auto @your-idea.md\n  /gsd:new-project --auto [paste or write your idea here]\n\nThe document should describe what you want to build."
+source = "gsd-core/workflows/new-project/steps/auto-mode-detection.md:24-32"
+note = "raised as the error of the setup node when auto is true and neither idea nor documents are given"
+
+[[notice]]
+id = "core.new_project.exists"
+text = "Error — project already initialized. Use `/gsd:progress`."
+source = "gsd-core/workflows/new-project.md:103"
+note = "the blocked message of the setup node when PROJECT.md exists and the initialisation is complete"
+
+[[notice]]
+id = "core.new_project.self_heal"
+text = "⚠ #222 self-heal: synthesizer returned SUMMARY.md inline without writing it; orchestrator persisted the file."
+source = "gsd-core/workflows/new-project.md:767"
+note = "emitted on the custom stream when the synthesize node persists the returned document"
+
+[[notice]]
+id = "core.new_milestone.reset_unsafe"
+text = "Stop and explain that reset numbering is unsafe without a completed milestone archive target.\nTell the user to complete/archive the previous milestone first, then rerun `/gsd:new-milestone --reset-phase-numbers ${GSD_WS}`."
+source = "gsd-core/workflows/new-milestone/steps/reset-phase-safety.md:18-19"
+note = "the blocked message of the state node when --reset-phase-numbers meets phase directories and no archive path"
+
+[[notice]]
+id = "core.onboard.skip_partial"
+text = "Skipping codebase mapping may give downstream steps weaker context, but project planning exists and is incomplete.\n\nPROJECT.md: {{#if project_exists}}present{{else}}missing{{/if}}\nREQUIREMENTS.md: {{#if requirements_exists}}present{{else}}missing{{/if}}\nROADMAP.md: {{#if roadmap_exists}}present{{else}}missing{{/if}}\nSTATE.md: {{#if state_exists}}present{{else}}missing{{/if}}\n\nRun the appropriate lower-level command to fill the missing planning artifact(s), then rerun {{onboard_command}}."
+source = "gsd-core/workflows/onboard.md:83-92"
+
+[[notice]]
+id = "core.onboard.skip_ingest"
+text = "Skipping codebase mapping may give downstream steps weaker context, but existing ADR/PRD/SPEC/RFC documents should still be ingested before {{new_project_command}}.\n\nRun from worktree root {{root}}:\n\n{{ingest_docs_command}}\n\nThen rerun {{onboard_command}} from the same worktree root."
+source = "gsd-core/workflows/onboard.md:98-106"
+
+[[notice]]
+id = "core.onboard.skip_map"
+text = "Skipping codebase mapping may give {{new_project_command}} weaker context."
+source = "gsd-core/workflows/onboard.md:112-113"
+note = "emitted as a warning; the graph then goes on to new-project, where upstream printed the command and exited"
+
+[[notice]]
+id = "core.onboard.ingest_chosen"
+text = "Run from worktree root {{root}}:\n\n{{command}}\n\nThen rerun {{onboard_command}} from the same worktree root."
+source = "gsd-core/workflows/onboard.md:150-154"
+
+[[notice]]
+id = "core.onboard.skip_ingest_docs"
+text = "Skipping docs ingest may omit existing ADR/PRD/SPEC/RFC context from {{new_project_command}}."
+source = "gsd-core/workflows/onboard.md:160-160"
+note = "emitted as a warning; the graph then goes on to new-project"
+
+[[notice]]
+id = "core.onboard.partial_planning"
+text = "Project planning exists but is incomplete.\n\nMissing files: {{missing}}\nREQUIREMENTS.md: {{#if requirements_exists}}present{{else}}missing{{/if}}\nROADMAP.md: {{#if roadmap_exists}}present{{else}}missing{{/if}}\nSTATE.md: {{#if state_exists}}present{{else}}missing{{/if}}\n\nRun the appropriate lower-level command to fill the missing planning artifact(s), then rerun {{onboard_command}}."
+source = "gsd-core/workflows/onboard.md:207-216"
+
+[[agent_question]]
+role = "new-project:questioning"
+header = "Ready?"
+text = "I think I understand what you're after. Ready to create PROJECT.md?"
+source = "gsd-core/workflows/new-project.md:185-189"
+note = "asked by the questioning role (text in core/workflows/new-project.md and references/questioning.md); the role ends on its result tool after the person chooses Create PROJECT.md"
+
+[[agent_question]]
+role = "new-project:requirements"
+header = "[Category]"
+text = "Which [category] features are in v1?"
+source = "gsd-core/workflows/new-project.md:857-864"
+note = "asked by the requirements role once per category (text in core/workflows/new-project/requirements.md)"
+
+[[agent_question]]
+role = "new-project:requirements"
+header = "Additions"
+text = "Any requirements research missed? (Features specific to your vision)"
+source = "gsd-core/workflows/new-project.md:876-880"
+note = "asked by the requirements role"
+
+[[agent_question]]
+role = "new-milestone:goals"
+header = "Seeds"
+text = "These planted seeds match your milestone goals. Include any in this milestone's scope?"
+source = "gsd-core/workflows/new-milestone.md:122-128"
+note = "asked by the goals role (text in core/workflows/new-milestone.md)"
+
+[[agent_question]]
+role = "new-milestone:goals"
+header = "Confirm?"
+text = "Does this capture what you want to build in this milestone?"
+source = "gsd-core/workflows/new-milestone.md:161-165"
+note = "asked by the goals role; the role ends on its result tool after the person chooses Looks good"
+
+[[agent_question]]
+role = "new-milestone:requirements"
+header = "[Category]"
+text = "Scope each category via AskUserQuestion"
+source = "gsd-core/workflows/new-milestone.md:487-490"
+note = "asked by the milestone requirements role (text in core/workflows/new-milestone/requirements.md)"

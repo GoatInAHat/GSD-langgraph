@@ -1,0 +1,129 @@
+# Glue of the autonomous driver: the notices it puts on the custom stream.
+# No text here reaches a model.  Each notice is upstream's own banner or sentence of
+# gsd-core/workflows/autonomous.md (the source line is given), with {{name}} where upstream wrote a
+# ${VARIABLE} or {placeholder} that the graph fills.  The banners are emitted as events
+# (gsd_langgraph.core.nodes.emit); nothing is printed.
+
+[phase_banner]
+text = "### GSD ► AUTONOMOUS ▸ Phase {{label}}: {{name}} [{{bar}}] {{percent}}%"
+source = "autonomous.md:244-250 (N is the roadmap phase number, T the milestone's phase count; an 8-character bar)"
+
+[context_exists]
+text = "Phase {{phase}}: Context exists — skipping discuss."
+source = "autonomous.md:267-271"
+
+[ui_spec_missing]
+text = "Phase {{phase}}: UI-SPEC generation did not produce output — continuing without design contract."
+source = "references/autonomous-ui-design-contract.md:42"
+
+[review_skipped]
+text = "Code review skipped (code-review capability inactive)"
+source = "autonomous.md:432"
+
+[review_error]
+text = "Phase {{phase}}: code review and fix failed (non-blocking): {{error}}"
+source = "autonomous.md:445 (the error is displayed as non-blocking)"
+
+[verification_passed]
+text = "Phase {{phase}} ✅ {{name}} — Verification passed"
+source = "autonomous.md:462"
+
+[human_validation_passed]
+text = "Phase {{phase}} ✅ Human validation passed"
+source = "autonomous.md:470"
+
+[deferred]
+text = "Phase {{phase}} ⏭ {{state}} — resume with {{resume}}"
+source = "autonomous.md:484, 523, 538"
+
+[gaps_persist]
+text = "Gaps persist after closure attempt."
+source = "autonomous.md:521"
+
+[phase_skipped]
+text = "Phase {{phase}} ⏭ {{name}} — Skipped by user"
+source = "autonomous.md:785"
+
+[stopped]
+text = "### GSD ► AUTONOMOUS ▸ STOPPED"
+source = "autonomous.md:790"
+
+[stopped_summary]
+text = " Completed: {{completed}}\n Skipped: {{skipped}}\n Remaining: {{remaining}}\n\n Resume with: /gsd:autonomous {{resume}}"
+source = "autonomous.md:791-796"
+
+[needs_human]
+text = "Phase {{phase}} ⛔ {{name}} — needs_human\n\n{{problem}}"
+source = "autonomous.md:783 (the unmet items are the blocker descriptions)"
+
+[no_roadmap]
+text = "No ROADMAP.md found. Run /gsd:new-milestone first."
+source = "autonomous.md:128"
+
+[startup_banner]
+text = "### GSD ► AUTONOMOUS\n\n Milestone: {{version}} — {{name}}\n Phases: {{total}} total, {{complete}} complete"
+source = "autonomous.md:134-138"
+
+[single_phase_mode]
+text = "Single phase mode: Phase {{only}}"
+source = "autonomous.md:140"
+
+[starting_from]
+text = "Starting from phase {{from_phase}}"
+source = "autonomous.md:141"
+
+[stopping_after]
+text = "Stopping after phase {{to_phase}}"
+source = "autonomous.md:142"
+
+[phase_plan]
+text = "## Phase Plan\n\n| # | Phase | Status |\n|---|-------|--------|\n{{phases}}"
+source = "autonomous.md:218-226"
+
+[only_done]
+text = "### GSD ► AUTONOMOUS ▸ PHASE {{only}} COMPLETE ✓\n\n Phase {{only}} — Done\n Mode: Single phase (--only)\n\n Lifecycle skipped — run /gsd:autonomous without --only\n after all phases complete to trigger audit/complete/cleanup."
+source = "autonomous.md:644-652"
+
+[only_nothing]
+text = "Phase {{only}} is already complete. Nothing to do."
+source = "autonomous.md:197"
+
+[to_done]
+text = "All phases through {{to_phase}} are already completed. Nothing to do."
+source = "autonomous.md:189-191"
+
+[to_reached]
+text = "### GSD ► AUTONOMOUS ▸ --to {{to_phase}} REACHED\n\n Completed through phase {{to_phase}} as requested.\n Remaining phases were not executed.\n\n Resume with: /gsd:autonomous --from {{next_phase}}"
+source = "autonomous.md:592-599"
+
+[deferred_pending]
+text = "Autonomous run stopped with deferred verification phases still pending. Resume them with the commands listed in Deferred Verification."
+source = "autonomous.md:625"
+
+[lifecycle_banner]
+text = "### GSD ► AUTONOMOUS ▸ LIFECYCLE\n\n All phases complete → Starting lifecycle: audit → complete → cleanup\n Milestone: {{version}} — {{name}}"
+source = "autonomous.md:661-665"
+
+[audit_passed]
+text = "Audit ✅ passed — proceeding to complete milestone"
+source = "autonomous.md:688"
+
+[audit_gaps]
+text = "⚠ Audit: Gaps Found"
+source = "autonomous.md:697"
+
+[audit_tech_debt]
+text = "⚠ Audit: Tech Debt Identified"
+source = "autonomous.md:712"
+
+[audit_gaps_accepted]
+text = "Audit ⏭ Gaps accepted — proceeding to complete milestone"
+source = "autonomous.md:704"
+
+[audit_debt_accepted]
+text = "Audit ⏭ Tech debt acknowledged — proceeding to complete milestone"
+source = "autonomous.md:719"
+
+[complete_banner]
+text = "### GSD ► AUTONOMOUS ▸ COMPLETE 🎉\n\n Milestone: {{version}} — {{name}}\n Status: Complete ✅\n Lifecycle: audit ✅ → complete ✅ → cleanup ✅\n\n Ship it! 🚀"
+source = "autonomous.md:759-766"

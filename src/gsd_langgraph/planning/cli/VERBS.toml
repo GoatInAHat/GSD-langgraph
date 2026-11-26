@@ -1,0 +1,919 @@
+# Decisions for every verb of upstream/VERBS.tsv (design 3.14).
+# status: implemented (src/gsd_langgraph/planning/cli/), orchestration-only (a graph node does it; asked from the
+# command line it says so and exits 1), or external-tool-absent (answers as upstream does when the tool is absent).
+
+[verb."agent-skills"]
+status = "implemented"
+reason = "project skills are read from the workspace; `global:` skills are the caller's (GSDContext.skills) and are reported as skipped"
+
+[verb."agent.classify-failure"]
+status = "implemented"
+reason = "ported from core:src/agent-command-router.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."assumption-delta scan"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."audit-open"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."audit-uat"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."capability set"]
+status = "orchestration-only"
+reason = "capability activation is the hook registry's `when` over the context's config; there is no installer state to set"
+
+[verb."check"]
+status = "implemented"
+reason = "ported from core:src/check-command-router.cts and the gate-*.cts modules with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."check auto-mode"]
+status = "implemented"
+reason = "ported from core:src/check-command-router.cts and the gate-*.cts modules with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."check evaluation-scope"]
+status = "implemented"
+reason = "ported from core:src/check-command-router.cts and the gate-*.cts modules with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."check predicate"]
+status = "orchestration-only"
+reason = "declarative gate predicates are evaluated by the hook registry (planning.predicates) at the loop points, not from a shell"
+
+[verb."check tdd-red-evidence"]
+status = "implemented"
+reason = "ported from core:src/check-command-router.cts and the gate-*.cts modules with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."check ui-plan-gate"]
+status = "implemented"
+reason = "ported from core:src/check-command-router.cts and the gate-*.cts modules with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."check verify-command-paths"]
+status = "implemented"
+reason = "ported from core:src/check-command-router.cts and the gate-*.cts modules with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."check verify-failure-directions"]
+status = "implemented"
+reason = "ported from core:src/check-command-router.cts and the gate-*.cts modules with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."check.decision-coverage-plan"]
+status = "implemented"
+reason = "ported from core:src/check-command-router.cts and the gate-*.cts modules with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."check.decision-coverage-verify"]
+status = "implemented"
+reason = "ported from core:src/check-command-router.cts and the gate-*.cts modules with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."classify-confidence"]
+status = "implemented"
+reason = "ported from research-provider.cts (no package-registry lookup)"
+
+[verb."claude-orchestration"]
+status = "orchestration-only"
+reason = "Claude Code agent-teams orchestration belongs to the original harness (O-H)"
+
+[verb."commit"]
+status = "implemented"
+reason = "goes through GitWorkspace.commit (D11); --amend and --no-verify use the workspace shell"
+
+[verb."commit-to-subrepo"]
+status = "implemented"
+reason = "goes through GitWorkspace.commit of the sub-repository's workspace"
+
+[verb."config get-value"]
+status = "orchestration-only"
+reason = "not a verb: a mention of the command name in prose (the inventory's false positive)"
+
+[verb."config-ensure-section"]
+status = "implemented"
+reason = "ported from core:src/config.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."config-get"]
+status = "implemented"
+reason = "ported from core:src/config.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."config-new-project"]
+status = "implemented"
+reason = "ported from core:src/config.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."config-set"]
+status = "implemented"
+reason = "ported from core:src/config.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."config-set-model-profile"]
+status = "implemented"
+reason = "ported from core:src/config.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."current-timestamp"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."detect-custom-files"]
+status = "orchestration-only"
+reason = "installer, importer or harness-integration command (O-H or O-P); no stage of the flow calls it"
+
+[verb."dispatch-capacity"]
+status = "orchestration-only"
+reason = "isolation and dispatch of plans are the execute graph's WorkspaceFactory (isolate, integrate, discard) and Send fan-out, not shell bookkeeping"
+
+[verb."dispatch-isolation"]
+status = "orchestration-only"
+reason = "isolation and dispatch of plans are the execute graph's WorkspaceFactory (isolate, integrate, discard) and Send fan-out, not shell bookkeeping"
+
+[verb."dispatch-should-flatten"]
+status = "orchestration-only"
+reason = "isolation and dispatch of plans are the execute graph's WorkspaceFactory (isolate, integrate, discard) and Send fan-out, not shell bookkeeping"
+
+[verb."docs-init"]
+status = "orchestration-only"
+reason = "installer, importer or harness-integration command (O-H or O-P); no stage of the flow calls it"
+
+[verb."drift-guard authority"]
+status = "implemented"
+reason = "ported from core:src/plan-drift-guard.cts and the drift-guard router of gsd-tools.cjs"
+
+[verb."drift-guard phase-status"]
+status = "implemented"
+reason = "ported from core:src/plan-drift-guard.cts and the drift-guard router of gsd-tools.cjs"
+
+[verb."drift-guard severity"]
+status = "implemented"
+reason = "ported from core:src/plan-drift-guard.cts and the drift-guard router of gsd-tools.cjs"
+
+[verb."effort sync"]
+status = "orchestration-only"
+reason = "installer, importer or harness-integration command (O-H or O-P); no stage of the flow calls it"
+
+[verb."error"]
+status = "orchestration-only"
+reason = "not a verb: a mention of the command name in prose (the inventory's false positive)"
+
+[verb."estimate-calibrate"]
+status = "implemented"
+reason = "ported from core:src/estimate-cli.cts (cmdEstimateCalibrate) and core:src/phase-estimation.cts as gsd_langgraph.planning.estimation; the carried extract-learnings workflow calls it"
+
+[verb."estimate-check"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."eval.score"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."find-phase"]
+status = "implemented"
+reason = "ported from core:src/phase.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."from-gsd2"]
+status = "orchestration-only"
+reason = "installer, importer or harness-integration command (O-H or O-P); no stage of the flow calls it"
+
+[verb."frontmatter.get"]
+status = "implemented"
+reason = "ported from core:src/frontmatter.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."frontmatter.set"]
+status = "implemented"
+reason = "ported from core:src/frontmatter.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."frontmatter.validate"]
+status = "implemented"
+reason = "ported from core:src/frontmatter.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."generate-claude-md"]
+status = "implemented"
+reason = "writes config.instruction_file; its guidance texts are X1 data in core/cli.toml"
+
+[verb."generate-claude-profile"]
+status = "orchestration-only"
+reason = "developer profiling is a command a person starts (O-P); no stage of the flow calls it"
+
+[verb."generate-dev-preferences"]
+status = "orchestration-only"
+reason = "developer profiling is a command a person starts (O-P); no stage of the flow calls it"
+
+[verb."generate-slug"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."git.base-branch"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."graphify"]
+status = "external-tool-absent"
+reason = "graphify is an external tool the package does not run; it answers as upstream does when no graph exists (exists:false) or the capability is off"
+
+[verb."graphify build"]
+status = "external-tool-absent"
+reason = "graphify is an external tool the package does not run; it answers as upstream does when no graph exists (exists:false) or the capability is off"
+
+[verb."graphify diff"]
+status = "external-tool-absent"
+reason = "graphify is an external tool the package does not run; it answers as upstream does when no graph exists (exists:false) or the capability is off"
+
+[verb."graphify query"]
+status = "external-tool-absent"
+reason = "graphify is an external tool the package does not run; it answers as upstream does when no graph exists (exists:false) or the capability is off"
+
+[verb."graphify status"]
+status = "external-tool-absent"
+reason = "graphify is an external tool the package does not run; it answers as upstream does when no graph exists (exists:false) or the capability is off"
+
+[verb."history-digest"]
+status = "implemented"
+reason = "ported from core:src/commands.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."init ingest-docs"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init phase-op"]
+status = "implemented"
+reason = "ported from core:src/init.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."init plan-phase"]
+status = "implemented"
+reason = "ported from core:src/init.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."init.autonomous"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.code-review"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.complete-milestone"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.debug"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.discuss-phase-assumptions"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.docs-update"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.execute-phase"]
+status = "implemented"
+reason = "ported from core:src/init.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."init.list-workspaces"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.manager"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.map-codebase"]
+status = "implemented"
+reason = "ported from core:src/init.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."init.milestone-op"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.new-milestone"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.new-project"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.new-workspace"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.phase-op"]
+status = "implemented"
+reason = "ported from core:src/init.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."init.plan-phase"]
+status = "implemented"
+reason = "ported from core:src/init.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."init.progress"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.quick"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.quick-batch"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.remove-workspace"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.resume"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.review"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.todos"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.transition"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."init.verify-work"]
+status = "orchestration-only"
+reason = "the stage graph assembles the context of this workflow in code (typed state), so no model reads this bundle"
+
+[verb."inspect-dispatch-isolation"]
+status = "orchestration-only"
+reason = "isolation and dispatch of plans are the execute graph's WorkspaceFactory (isolate, integrate, discard) and Send fan-out, not shell bookkeeping"
+
+[verb."intel"]
+status = "external-tool-absent"
+reason = "the intel capability's index is built by an external updater the package does not run; it answers as upstream does when the capability is off (disabled)"
+
+[verb."intel api-surface"]
+status = "external-tool-absent"
+reason = "the intel capability's index is built by an external updater the package does not run; it answers as upstream does when the capability is off (disabled)"
+
+[verb."intel extract-exports"]
+status = "implemented"
+reason = "deterministic regex extraction; no external parser"
+
+[verb."intel patch-meta"]
+status = "implemented"
+reason = "deterministic JSON patch of _meta.updated_at"
+
+[verb."intel query"]
+status = "external-tool-absent"
+reason = "the intel capability's index is built by an external updater the package does not run; it answers as upstream does when the capability is off (disabled)"
+
+[verb."intel snapshot"]
+status = "external-tool-absent"
+reason = "the intel capability's index is built by an external updater the package does not run; it answers as upstream does when the capability is off (disabled)"
+
+[verb."intel validate"]
+status = "external-tool-absent"
+reason = "the intel capability's index is built by an external updater the package does not run; it answers as upstream does when the capability is off (disabled)"
+
+[verb."learnings.copy"]
+status = "implemented"
+reason = "ported from core:src/learnings.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."learnings.query"]
+status = "implemented"
+reason = "ported from core:src/learnings.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."list-seeds"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."loop render-hooks"]
+status = "implemented"
+reason = "the graph runs the active hooks of a point as nodes, so the answer lists them and renders nothing"
+
+[verb."milestone complete"]
+status = "implemented"
+reason = "ported from core:src/milestone.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."milestone release-tags"]
+status = "implemented"
+reason = "ported from core:src/milestone.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."milestone.archive-quick"]
+status = "implemented"
+reason = "ported from core:src/milestone.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."milestone.complete"]
+status = "implemented"
+reason = "ported from core:src/milestone.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."normalize-test-command"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."package-legitimacy check"]
+status = "external-tool-absent"
+reason = "package registries are not queried by gsd-tools; every package answers verdict SUS with the reason"
+
+[verb."phase uat-passed"]
+status = "implemented"
+reason = "ported from core:src/phase.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."phase-plan-index"]
+status = "implemented"
+reason = "ported from core:src/phase.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."phase.add"]
+status = "implemented"
+reason = "ported from core:src/phase.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."phase.complete"]
+status = "implemented"
+reason = "ported from core:src/phase.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."phase.insert"]
+status = "implemented"
+reason = "ported from core:src/phase.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."phase.list-artifacts"]
+status = "implemented"
+reason = "not in the pinned CJS CLI (the agent text calls it); written from how plan-checker uses it"
+
+[verb."phase.list-plans"]
+status = "implemented"
+reason = "ported from core:src/phase.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."phase.mvp-mode"]
+status = "implemented"
+reason = "ported from core:src/phase.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."phase.next-decimal"]
+status = "implemented"
+reason = "ported from core:src/phase.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."phase.remove"]
+status = "implemented"
+reason = "ported from core:src/phase.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."phase.tdd-applicable"]
+status = "implemented"
+reason = "ported from core:src/phase.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."phases.clear"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."phases.list"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."plan.task-structure"]
+status = "implemented"
+reason = "not in the pinned CJS CLI (the agent text calls it); written from how plan-checker uses it"
+
+[verb."planning inspect"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."pr-subrepo"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."profile-questionnaire"]
+status = "orchestration-only"
+reason = "developer profiling is a command a person starts (O-P); no stage of the flow calls it"
+
+[verb."profile-sample"]
+status = "orchestration-only"
+reason = "developer profiling is a command a person starts (O-P); no stage of the flow calls it"
+
+[verb."progress"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."progress.bar"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."project-instruction-file"]
+status = "implemented"
+reason = "answers config.instruction_file (default AGENTS.md): the port has one instruction file, not one per runtime"
+
+[verb."quick-batch cleanup-entry"]
+status = "orchestration-only"
+reason = "the quick-batch graph (build_quick_batch_graph) schedules the waves of a batch in code"
+
+[verb."quick-batch complete"]
+status = "orchestration-only"
+reason = "the quick-batch graph (build_quick_batch_graph) schedules the waves of a batch in code"
+
+[verb."quick-batch create"]
+status = "orchestration-only"
+reason = "the quick-batch graph (build_quick_batch_graph) schedules the waves of a batch in code"
+
+[verb."quick-batch effective-concurrency"]
+status = "orchestration-only"
+reason = "the quick-batch graph (build_quick_batch_graph) schedules the waves of a batch in code"
+
+[verb."quick-batch filter-executed"]
+status = "orchestration-only"
+reason = "the quick-batch graph (build_quick_batch_graph) schedules the waves of a batch in code"
+
+[verb."quick-batch merge-eligible"]
+status = "orchestration-only"
+reason = "the quick-batch graph (build_quick_batch_graph) schedules the waves of a batch in code"
+
+[verb."quick-batch merge-routing"]
+status = "orchestration-only"
+reason = "the quick-batch graph (build_quick_batch_graph) schedules the waves of a batch in code"
+
+[verb."quick-batch parse-args"]
+status = "orchestration-only"
+reason = "the quick-batch graph (build_quick_batch_graph) schedules the waves of a batch in code"
+
+[verb."quick-batch resume"]
+status = "orchestration-only"
+reason = "the quick-batch graph (build_quick_batch_graph) schedules the waves of a batch in code"
+
+[verb."quick-batch spawn-plan"]
+status = "orchestration-only"
+reason = "the quick-batch graph (build_quick_batch_graph) schedules the waves of a batch in code"
+
+[verb."quick-batch update"]
+status = "orchestration-only"
+reason = "the quick-batch graph (build_quick_batch_graph) schedules the waves of a batch in code"
+
+[verb."quick-batch verification-routing"]
+status = "orchestration-only"
+reason = "the quick-batch graph (build_quick_batch_graph) schedules the waves of a batch in code"
+
+[verb."quick-tasks-append"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."quick-tasks-migrate"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."refactor"]
+status = "external-tool-absent"
+reason = "the refactor-trigger capability needs an external analyser the package does not run; it answers disabled"
+
+[verb."requirements.mark-complete"]
+status = "implemented"
+reason = "ported from core:src/milestone.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."requirements.ready-ids"]
+status = "implemented"
+reason = "ported from core:src/milestone.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."requirements.revert-phase"]
+status = "implemented"
+reason = "ported from core:src/milestone.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."research-plan"]
+status = "implemented"
+reason = "ported from research-provider.cts; the cache is the workspace's .planning/research/.cache"
+
+[verb."research-store put"]
+status = "implemented"
+reason = "ported from research-store.cts; the cache is the workspace's .planning/research/.cache"
+
+[verb."resolve-agent"]
+status = "orchestration-only"
+reason = "isolation and dispatch of plans are the execute graph's WorkspaceFactory (isolate, integrate, discard) and Send fan-out, not shell bookkeeping"
+
+[verb."resolve-dispatch-type"]
+status = "orchestration-only"
+reason = "isolation and dispatch of plans are the execute graph's WorkspaceFactory (isolate, integrate, discard) and Send fan-out, not shell bookkeeping"
+
+[verb."resolve-execution"]
+status = "implemented"
+reason = "effort and fast mode are resolved from config; model and runtime-specific effort rendering are the caller's (ModelRegistry), so they answer inherit"
+
+[verb."resolve-model"]
+status = "implemented"
+reason = "the caller's ModelRegistry chooses the model of a role, so the answer is always model=inherit with upstream's profile, effort and tier fields"
+
+[verb."resolve-package-manager"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and model-resolver.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."restore-custom-files"]
+status = "orchestration-only"
+reason = "installer, importer or harness-integration command (O-H or O-P); no stage of the flow calls it"
+
+[verb."review-lane availability"]
+status = "external-tool-absent"
+reason = "the reviewer CLIs (claude, gemini, codex ...) are tools the package does not run; every lane answers unavailable and the review subgraph does the review"
+
+[verb."review-lane dispatch-step"]
+status = "external-tool-absent"
+reason = "the reviewer CLIs (claude, gemini, codex ...) are tools the package does not run; every lane answers unavailable and the review subgraph does the review"
+
+[verb."review-lane explicit-from-argv"]
+status = "external-tool-absent"
+reason = "the reviewer CLIs (claude, gemini, codex ...) are tools the package does not run; every lane answers unavailable and the review subgraph does the review"
+
+[verb."review-lane flags"]
+status = "external-tool-absent"
+reason = "the reviewer CLIs (claude, gemini, codex ...) are tools the package does not run; every lane answers unavailable and the review subgraph does the review"
+
+[verb."review-lane invoke"]
+status = "external-tool-absent"
+reason = "the reviewer CLIs (claude, gemini, codex ...) are tools the package does not run; every lane answers unavailable and the review subgraph does the review"
+
+[verb."review-lane plan"]
+status = "external-tool-absent"
+reason = "the reviewer CLIs (claude, gemini, codex ...) are tools the package does not run; every lane answers unavailable and the review subgraph does the review"
+
+[verb."review-lane sections"]
+status = "external-tool-absent"
+reason = "the reviewer CLIs (claude, gemini, codex ...) are tools the package does not run; every lane answers unavailable and the review subgraph does the review"
+
+[verb."roadmap analyze"]
+status = "implemented"
+reason = "ported from core:src/roadmap.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."roadmap get-phase"]
+status = "implemented"
+reason = "ported from core:src/roadmap.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."roadmap milestone-scope"]
+status = "implemented"
+reason = "ported from core:src/roadmap.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."roadmap.analyze"]
+status = "implemented"
+reason = "ported from core:src/roadmap.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."roadmap.annotate-dependencies"]
+status = "implemented"
+reason = "ported from core:src/roadmap.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."roadmap.get-phase"]
+status = "implemented"
+reason = "ported from core:src/roadmap.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."roadmap.update-plan-progress"]
+status = "implemented"
+reason = "ported from core:src/roadmap.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."run-with-timeout"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."scan-sessions"]
+status = "orchestration-only"
+reason = "developer profiling is a command a person starts (O-P); no stage of the flow calls it"
+
+[verb."select-revert-commits"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."skills-root"]
+status = "orchestration-only"
+reason = "installer, importer or harness-integration command (O-H or O-P); no stage of the flow calls it"
+
+[verb."smart-entry"]
+status = "orchestration-only"
+reason = "a command a person starts (O-P); no step of the flow reaches it"
+
+[verb."stamp-codebase-map"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."state planned-phase"]
+status = "implemented"
+reason = "ported from core:src/state.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."state-snapshot"]
+status = "implemented"
+reason = "ported from core:src/state.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."state.add-blocker"]
+status = "implemented"
+reason = "ported from core:src/state.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."state.add-decision"]
+status = "implemented"
+reason = "ported from core:src/state.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."state.add-roadmap-evolution"]
+status = "implemented"
+reason = "ported from core:src/state.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."state.advance-plan"]
+status = "implemented"
+reason = "ported from core:src/state.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."state.begin-phase"]
+status = "implemented"
+reason = "ported from core:src/state.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."state.get"]
+status = "implemented"
+reason = "ported from core:src/state.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."state.json"]
+status = "implemented"
+reason = "ported from core:src/state.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."state.load"]
+status = "implemented"
+reason = "ported from core:src/state.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."state.milestone-switch"]
+status = "implemented"
+reason = "ported from core:src/state.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."state.patch"]
+status = "implemented"
+reason = "ported from core:src/state.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."state.planned-phase"]
+status = "implemented"
+reason = "ported from core:src/state.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."state.record-metric"]
+status = "implemented"
+reason = "ported from core:src/state.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."state.record-session"]
+status = "implemented"
+reason = "ported from core:src/state.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."state.update"]
+status = "implemented"
+reason = "ported from core:src/state.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."state.update-progress"]
+status = "implemented"
+reason = "ported from core:src/state.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."stats.json"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."summary-extract"]
+status = "implemented"
+reason = "ported from core:src/commands.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."task resolve-content"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."task.is-behavior-adding"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."teams-status"]
+status = "orchestration-only"
+reason = "installer, importer or harness-integration command (O-H or O-P); no stage of the flow calls it"
+
+[verb."todo.match-phase"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."uat classify-coverage"]
+status = "implemented"
+reason = "ported from core:src/uat.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."uat.classify-coverage"]
+status = "implemented"
+reason = "ported from core:src/uat.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."uat.complete-session"]
+status = "implemented"
+reason = "ported from core:src/uat.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."uat.render-checkpoint"]
+status = "implemented"
+reason = "ported from core:src/uat.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."user-story.validate"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."validate.context"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."validate.health"]
+status = "implemented"
+reason = "ported from core:src/commands.cts and the router in gsd-tools.cjs with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."verification status"]
+status = "implemented"
+reason = "ported from core:src/verification.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."verification.append-audit"]
+status = "implemented"
+reason = "ported from core:src/verification.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."verification.fingerprint"]
+status = "implemented"
+reason = "ported from core:src/verification.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."verification.resolve-file"]
+status = "implemented"
+reason = "ported from core:src/verification.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."verification.status"]
+status = "implemented"
+reason = "ported from core:src/verification.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."verify codebase-drift"]
+status = "implemented"
+reason = "ported from core:src/verify.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."verify context-drift"]
+status = "implemented"
+reason = "ported from core:src/verify.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."verify-summary"]
+status = "implemented"
+reason = "ported from core:src/verify.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."verify.artifacts"]
+status = "implemented"
+reason = "ported from core:src/verify.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."verify.commits"]
+status = "implemented"
+reason = "ported from core:src/verify.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."verify.key-links"]
+status = "implemented"
+reason = "ported from core:src/verify.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."verify.plan-structure"]
+status = "implemented"
+reason = "ported from core:src/verify.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."websearch"]
+status = "external-tool-absent"
+reason = "web search is a tool the caller supplies; gsd-tools has no search service and answers available:false"
+
+[verb."windows"]
+status = "implemented"
+reason = "ported from core:src/broken-windows.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."workstream.complete"]
+status = "implemented"
+reason = "ported from core:src/workstream.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."workstream.create"]
+status = "implemented"
+reason = "ported from core:src/workstream.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."workstream.list"]
+status = "implemented"
+reason = "ported from core:src/workstream.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."workstream.progress"]
+status = "implemented"
+reason = "ported from core:src/workstream.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."workstream.set"]
+status = "implemented"
+reason = "ported from core:src/workstream.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."workstream.status"]
+status = "implemented"
+reason = "ported from core:src/workstream.cts with upstream's arguments, --raw/--pick, exit codes and JSON shape"
+
+[verb."worktree set-baseref"]
+status = "orchestration-only"
+reason = "git worktrees are created, reaped and merged by GitWorktreeFactory (isolate, integrate, discard)"
+
+[verb."worktree.base-check"]
+status = "orchestration-only"
+reason = "git worktrees are created, reaped and merged by GitWorktreeFactory (isolate, integrate, discard)"
+
+[verb."worktree.cleanup-wave"]
+status = "orchestration-only"
+reason = "git worktrees are created, reaped and merged by GitWorktreeFactory (isolate, integrate, discard)"
+
+[verb."worktree.create"]
+status = "orchestration-only"
+reason = "git worktrees are created, reaped and merged by GitWorktreeFactory (isolate, integrate, discard)"
+
+[verb."worktree.reap-orphans"]
+status = "orchestration-only"
+reason = "git worktrees are created, reaped and merged by GitWorktreeFactory (isolate, integrate, discard)"
+
+[verb."worktree.record-agent"]
+status = "orchestration-only"
+reason = "git worktrees are created, reaped and merged by GitWorktreeFactory (isolate, integrate, discard)"
+
+[verb."worktree.worker-complete"]
+status = "orchestration-only"
+reason = "git worktrees are created, reaped and merged by GitWorktreeFactory (isolate, integrate, discard)"
+
+[verb."worktree.worker-record"]
+status = "orchestration-only"
+reason = "git worktrees are created, reaped and merged by GitWorktreeFactory (isolate, integrate, discard)"
+
+[verb."worktree.worker-status"]
+status = "orchestration-only"
+reason = "git worktrees are created, reaped and merged by GitWorktreeFactory (isolate, integrate, discard)"
+
+[verb."write-profile"]
+status = "orchestration-only"
+reason = "developer profiling is a command a person starts (O-P); no stage of the flow calls it"

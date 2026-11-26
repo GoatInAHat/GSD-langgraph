@@ -1,0 +1,1819 @@
+["gsd_capture_resolve.description"]
+text = "Classify one user capture (triage) in one SQLite Domain Operation. CAPTURES.md is rendered from the database."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3065"
+
+["gsd_capture_resolve.guideline.1"]
+text = "Use gsd_capture_resolve once per capture after the classification is confirmed. Never edit .gsd/CAPTURES.md; the database is the only source of capture state."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3068"
+
+["gsd_capture_resolve.guideline.2"]
+text = "The tool only records the classification. It does not carry out the resolution."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3069"
+
+["gsd_capture_resolve.param.captureId"]
+text = "Capture ID (e.g. CAP-1a2b3c4d)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3072"
+
+["gsd_capture_resolve.param.classification"]
+text = "Confirmed classification"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3075"
+
+["gsd_capture_resolve.param.rationale"]
+text = "Why this classification"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3078"
+
+["gsd_capture_resolve.param.resolution"]
+text = "What will happen (for backtrack, name the target milestone ID)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3077"
+
+["gsd_checkpoint_save.description"]
+text = "Save a Work Checkpoint row for a milestone, slice or task when work stops before it is complete. The row is the resume state; CONTINUE.md is rendered from it and is never read back."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2439"
+
+["gsd_checkpoint_save.guideline.1"]
+text = "Use gsd_checkpoint_save when you pause or hand off unfinished work. Do not write CONTINUE.md, continue.md or HANDOFF.md."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2442"
+
+["gsd_checkpoint_save.guideline.2"]
+text = "Pass taskId when a task is in progress: the next session of that task gets the checkpoint in its Resume State."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2443"
+
+["gsd_checkpoint_save.guideline.3"]
+text = "nextAction is one concrete action, not a goal."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2444"
+
+["gsd_checkpoint_save.param.confirmedContext"]
+text = "What is done and confirmed, with evidence"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2459"
+
+["gsd_checkpoint_save.param.evidence"]
+text = "Commands, files and results that support the confirmed context"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2466"
+
+["gsd_checkpoint_save.param.kind"]
+text = "pause: work stops and the same work resumes; handoff: another session or a later phase picks the work up"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2456"
+
+["gsd_checkpoint_save.param.milestoneId"]
+text = "Milestone ID (e.g. M001)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2447"
+
+["gsd_checkpoint_save.param.nextAction"]
+text = "The one concrete action the next session takes first"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2470"
+
+["gsd_checkpoint_save.param.sliceId"]
+text = "Slice ID (e.g. S01); omit for a milestone checkpoint"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2449"
+
+["gsd_checkpoint_save.param.taskId"]
+text = "Task ID (e.g. T01); pass it when a task is in progress"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2452"
+
+["gsd_checkpoint_save.param.unresolved"]
+text = "Remaining work, open questions, and what not to do"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2462"
+
+["gsd_complete_milestone.description"]
+text = "Commit validated Milestone completion in one revision- and Authority-Epoch-fenced SQLite operation, then render the readable SUMMARY projection."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1912"
+
+["gsd_complete_milestone.guideline.1"]
+text = "Use gsd_complete_milestone when all slices in a milestone are finished and the milestone needs to be recorded."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1916"
+
+["gsd_complete_milestone.guideline.2"]
+text = "Adopted Milestones require every Slice to be terminal with current completion or cancellation authorization; legacy imports still require every Slice complete."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1917"
+
+["gsd_complete_milestone.guideline.3"]
+text = "Adopted Milestones derive completion readiness from current durable validation evidence; verificationPassed remains required for legacy imports."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1918"
+
+["gsd_complete_milestone.guideline.4"]
+text = "Exact invocation replays return the original receipt; historical replays report superseded instead of presenting stale work as current."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1919"
+
+["gsd_complete_milestone.guideline.5"]
+text = "On success, summaryPath identifies the readable SUMMARY projection; stale means it needs automated repair."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1920"
+
+["gsd_complete_milestone.param.actorName"]
+text = "Caller-provided actor identity for the audit trail (e.g. 'executor-01', 'gsd-orchestrator')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1981"
+
+["gsd_complete_milestone.param.definitionOfDoneResults"]
+text = "Markdown detailing how each definition-of-done item was met"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1946"
+
+["gsd_complete_milestone.param.deviations"]
+text = "Deviations from the original plan"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1975"
+
+["gsd_complete_milestone.param.followUps"]
+text = "Follow-up items for future milestones"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1972"
+
+["gsd_complete_milestone.param.keyDecisions"]
+text = "Key architectural/pattern decisions made during the milestone"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1958"
+
+["gsd_complete_milestone.param.keyFiles"]
+text = "Key files created or modified during the milestone"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1963"
+
+["gsd_complete_milestone.param.lessonsLearned"]
+text = "Lessons learned during the milestone"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1968"
+
+["gsd_complete_milestone.param.milestoneId"]
+text = "Milestone ID (e.g. M001)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1924"
+
+["gsd_complete_milestone.param.narrative"]
+text = "Detailed narrative of what happened during the milestone"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1930"
+
+["gsd_complete_milestone.param.oneLiner"]
+text = "One-sentence summary of what the milestone achieved"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1927"
+
+["gsd_complete_milestone.param.requirementOutcomes"]
+text = "Markdown detailing requirement status transitions with evidence"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1952"
+
+["gsd_complete_milestone.param.successCriteriaResults"]
+text = "Markdown detailing how each success criterion was met or not met"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1940"
+
+["gsd_complete_milestone.param.title"]
+text = "Milestone title"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1925"
+
+["gsd_complete_milestone.param.triggerReason"]
+text = "Caller-provided reason this action was triggered (e.g. 'milestone validation passed')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1987"
+
+["gsd_complete_milestone.param.verificationPassed"]
+text = "Must be true — confirms that code change verification, success criteria, and definition of done checks all passed before completion"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1934"
+
+["gsd_decision_save.description"]
+text = "Record a project decision to the GSD database and regenerate DECISIONS.md. Decision IDs are auto-assigned — never provide an ID manually."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:321"
+
+["gsd_decision_save.guideline.1"]
+text = "Use gsd_decision_save when recording an architectural, pattern, library, or observability decision."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:326"
+
+["gsd_decision_save.guideline.2"]
+text = "Decision IDs are auto-assigned (D001, D002, ...) — never guess or provide an ID."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:327"
+
+["gsd_decision_save.guideline.3"]
+text = "All fields except revisable, when_context, made_by, supersedes, and impacts are required."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:328"
+
+["gsd_decision_save.guideline.4"]
+text = "To reverse or replace an earlier decision, set supersedes to its ID. Only an active decision can be superseded."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:329"
+
+["gsd_decision_save.guideline.5"]
+text = "Impacts are optional; each needs kind (revalidates/supersedes/blocks) and a target: milestone_id (optionally slice_id/task_id) or free-text scope."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:330"
+
+["gsd_decision_save.guideline.6"]
+text = "The tool writes to the DB and regenerates .gsd/DECISIONS.md automatically."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:331"
+
+["gsd_decision_save.guideline.7"]
+text = "Set made_by to 'human' when the user explicitly directed the decision, 'agent' when the LLM chose autonomously (default), or 'collaborative' when it was discussed and agreed together."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:332"
+
+["gsd_decision_save.param.choice"]
+text = "The choice made"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:340"
+
+["gsd_decision_save.param.decision"]
+text = "What is being decided"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:339"
+
+["gsd_decision_save.param.impacts"]
+text = "Optional downstream impacts recorded with the decision. Omit or pass [] for none. Each needs a target: milestone_id (optionally slice_id/task_id) or free-text scope."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:392"
+
+["gsd_decision_save.param.impacts[].kind"]
+text = "Impact kind: 'revalidates' marks scope work that must be revisited, 'supersedes' names the decision this replaces, 'blocks' marks scope work that cannot proceed."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:369"
+
+["gsd_decision_save.param.impacts[].milestone_id"]
+text = "Target milestone ID (e.g. 'M001')."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:372"
+
+["gsd_decision_save.param.impacts[].note"]
+text = "Why this impact holds."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:387"
+
+["gsd_decision_save.param.impacts[].scope"]
+text = "Free scope text for targets that have no unit ID. Give milestone_id/slice_id/task_id or scope."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:383"
+
+["gsd_decision_save.param.impacts[].slice_id"]
+text = "Target slice ID; requires milestone_id."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:375"
+
+["gsd_decision_save.param.impacts[].task_id"]
+text = "Target task ID; requires milestone_id and slice_id."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:378"
+
+["gsd_decision_save.param.made_by"]
+text = "Who made this decision: 'human' (user directed), 'agent' (LLM decided autonomously), or 'collaborative' (discussed and agreed). Default: 'agent'"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:355"
+
+["gsd_decision_save.param.rationale"]
+text = "Why this choice was made"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:341"
+
+["gsd_decision_save.param.revisable"]
+text = "Whether this can be revisited (default: 'Yes')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:344"
+
+["gsd_decision_save.param.scope"]
+text = "Scope of the decision (e.g. 'architecture', 'library', 'observability')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:337"
+
+["gsd_decision_save.param.supersedes"]
+text = "ID of the active decision that this decision replaces (e.g. 'D003'). The old decision is marked superseded."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:361"
+
+["gsd_decision_save.param.when_context"]
+text = "When/context for the decision (e.g. milestone ID)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:349"
+
+["gsd_milestone_generate_id.description"]
+text = "Generate the next milestone ID for a new GSD milestone and register its database row. Respects the unique_milestone_ids preference. Always use this tool when creating a new milestone — never invent milestone IDs manually."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1017"
+
+["gsd_milestone_generate_id.guideline.1"]
+text = "ALWAYS call gsd_milestone_generate_id before creating a new milestone directory or writing milestone files."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1023"
+
+["gsd_milestone_generate_id.guideline.2"]
+text = "Never invent or hardcode milestone IDs like M001, M002 — always use this tool."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1024"
+
+["gsd_milestone_generate_id.guideline.3"]
+text = "Call it once per milestone you need to create. For multi-milestone projects, call it once for each milestone in sequence."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1025"
+
+["gsd_milestone_generate_id.guideline.4"]
+text = "The tool returns the correct format based on project preferences (e.g. M001 or M001-r5jzab)."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1026"
+
+["gsd_milestone_set_dependencies.description"]
+text = "Replace the depends_on list of one open Milestone in one SQLite Domain Operation."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3022"
+
+["gsd_milestone_set_dependencies.guideline.1"]
+text = "Use gsd_milestone_set_dependencies to change dependencies. Never edit depends_on in a CONTEXT.md file; the database is the only source."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3025"
+
+["gsd_milestone_set_dependencies.guideline.2"]
+text = "dependsOn replaces the whole list; pass [] to remove all dependencies. Unknown or discarded milestones and dependency cycles are refused."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3026"
+
+["gsd_milestone_set_dependencies.param.dependsOn"]
+text = "Milestone IDs that must be complete first"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3031"
+
+["gsd_plan_milestone.description"]
+text = "Write milestone planning state to the GSD database, render ROADMAP.md from DB, and clear caches after a successful render."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1073"
+
+["gsd_plan_milestone.guideline.1"]
+text = "Use gsd_plan_milestone for milestone planning instead of writing ROADMAP.md directly."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1077"
+
+["gsd_plan_milestone.guideline.2"]
+text = "Requires milestoneId, title, vision, and slices[] — never pass only milestoneId + sliceId (that is gsd_plan_slice)."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1078"
+
+["gsd_plan_milestone.guideline.3"]
+text = "Keep parameters flat and provide the full milestone planning payload, including slices."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1079"
+
+["gsd_plan_milestone.guideline.4"]
+text = "Milestone and slice titles are normalized automatically: forward slash (/) becomes '-', en/em dashes become ' - ' (#2588)."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1080"
+
+["gsd_plan_milestone.guideline.5"]
+text = "The tool validates input, writes milestone and slice planning data transactionally, renders ROADMAP.md from DB, and clears both state and parse caches after success."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1081"
+
+["gsd_plan_milestone.guideline.6"]
+text = "Use the canonical name gsd_plan_milestone; gsd_milestone_plan is only an alias."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1082"
+
+["gsd_plan_milestone.param.actorName"]
+text = "Caller-provided actor identity for the audit trail (e.g. 'executor-01', 'gsd-orchestrator')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1208"
+
+["gsd_plan_milestone.param.boundaryMapMarkdown"]
+text = "Boundary map markdown block"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1202"
+
+["gsd_plan_milestone.param.definitionOfDone"]
+text = "Definition of done bullets"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1195"
+
+["gsd_plan_milestone.param.dependsOn"]
+text = "Milestone dependencies"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1151"
+
+["gsd_plan_milestone.param.keyRisks"]
+text = "Structured risk entries"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1164"
+
+["gsd_plan_milestone.param.keyRisks[].risk"]
+text = "Risk statement"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1161"
+
+["gsd_plan_milestone.param.keyRisks[].whyItMatters"]
+text = "Why the risk matters"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1162"
+
+["gsd_plan_milestone.param.milestoneId"]
+text = "Milestone ID (e.g. M001)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1086"
+
+["gsd_plan_milestone.param.proofStrategy"]
+text = "Structured proof strategy entries"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1178"
+
+["gsd_plan_milestone.param.proofStrategy[].retireIn"]
+text = "Where it will be retired"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1173"
+
+["gsd_plan_milestone.param.proofStrategy[].riskOrUnknown"]
+text = "Risk or unknown to retire"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1171"
+
+["gsd_plan_milestone.param.proofStrategy[].whatWillBeProven"]
+text = "What proof will be produced"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1175"
+
+["gsd_plan_milestone.param.requirementCoverage"]
+text = "Requirement coverage text"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1199"
+
+["gsd_plan_milestone.param.slices"]
+text = "Planned slices for the milestone"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1144"
+
+["gsd_plan_milestone.param.slices[].demo"]
+text = "Roadmap demo text / After this"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1103"
+
+["gsd_plan_milestone.param.slices[].depends"]
+text = "Slice dependency IDs"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1101"
+
+["gsd_plan_milestone.param.slices[].goal"]
+text = "Slice goal"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1104"
+
+["gsd_plan_milestone.param.slices[].integrationClosure"]
+text = "Slice integration closure (required for full slices; omit for sketches)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1121"
+
+["gsd_plan_milestone.param.slices[].isSketch"]
+text = "ADR-011: true marks this slice as a sketch awaiting refine-slice expansion"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1134"
+
+["gsd_plan_milestone.param.slices[].observabilityImpact"]
+text = "Slice observability impact (required for full slices; omit for sketches)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1127"
+
+["gsd_plan_milestone.param.slices[].proofLevel"]
+text = "Slice proof level (required for full slices; omit for sketches)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1115"
+
+["gsd_plan_milestone.param.slices[].risk"]
+text = "Slice risk"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1099"
+
+["gsd_plan_milestone.param.slices[].sketchScope"]
+text = "ADR-011: 2–3 sentence scope boundary, required when isSketch=true"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1140"
+
+["gsd_plan_milestone.param.slices[].sliceId"]
+text = "Slice ID (e.g. S01)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1094"
+
+["gsd_plan_milestone.param.slices[].successCriteria"]
+text = "Slice success criteria block (required for full slices; omit for sketches)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1109"
+
+["gsd_plan_milestone.param.slices[].title"]
+text = "Slice title; forward slash (/), en dash, and em dash characters are normalized automatically"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1097"
+
+["gsd_plan_milestone.param.status"]
+text = "Milestone status (defaults to active)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1148"
+
+["gsd_plan_milestone.param.successCriteria"]
+text = "Top-level success criteria bullets"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1155"
+
+["gsd_plan_milestone.param.title"]
+text = "Milestone title; forward slash (/), en dash, and em dash characters are normalized automatically"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1089"
+
+["gsd_plan_milestone.param.triggerReason"]
+text = "Caller-provided reason this action was triggered (e.g. 'plan-phase complete')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1214"
+
+["gsd_plan_milestone.param.verificationContract"]
+text = "Verification contract text"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1182"
+
+["gsd_plan_milestone.param.verificationIntegration"]
+text = "Integration verification text"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1185"
+
+["gsd_plan_milestone.param.verificationOperational"]
+text = "Operational verification text"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1188"
+
+["gsd_plan_milestone.param.verificationUat"]
+text = "UAT verification text"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1191"
+
+["gsd_plan_milestone.param.vision"]
+text = "Milestone vision"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1091"
+
+["gsd_plan_slice.description"]
+text = "Write slice planning state to the GSD database, render S##-PLAN.md plus task PLAN artifacts from DB, and clear caches after a successful render."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1244"
+
+["gsd_plan_slice.guideline.1"]
+text = "Use gsd_plan_slice for slice planning instead of writing S##-PLAN.md or task PLAN files directly."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1248"
+
+["gsd_plan_slice.guideline.2"]
+text = "For incremental planning, call gsd_plan_slice with slice metadata only, then call gsd_plan_task once per task."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1249"
+
+["gsd_plan_slice.guideline.3"]
+text = "When tasks is omitted or empty, the tool writes only slice planning metadata and preserves existing tasks."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1250"
+
+["gsd_plan_slice.guideline.4"]
+text = "When tasks is non-empty, the tool validates input, requires an existing parent slice, writes slice/task planning data, renders PLAN.md and task plan files from DB, and clears both state and parse caches after success."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1251"
+
+["gsd_plan_slice.guideline.5"]
+text = "Every task must declare requiredWorkflowTools; use [] for ordinary implementation tasks. Tools unavailable to execute-task are rejected before persistence."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1252"
+
+["gsd_plan_slice.guideline.6"]
+text = "Use the canonical name gsd_plan_slice; gsd_slice_plan is only an alias."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1253"
+
+["gsd_plan_slice.param.actorName"]
+text = "Caller-provided actor identity for the audit trail (e.g. 'executor-01', 'gsd-orchestrator')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1327"
+
+["gsd_plan_slice.param.goal"]
+text = "Slice goal"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1259"
+
+["gsd_plan_slice.param.integrationClosure"]
+text = "Slice integration closure"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1312"
+
+["gsd_plan_slice.param.milestoneId"]
+text = "Milestone ID (e.g. M001)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1257"
+
+["gsd_plan_slice.param.observabilityImpact"]
+text = "Slice observability impact"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1315"
+
+["gsd_plan_slice.param.proofLevel"]
+text = "Slice proof level"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1309"
+
+["gsd_plan_slice.param.sliceId"]
+text = "Slice ID (e.g. S01)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1258"
+
+["gsd_plan_slice.param.successCriteria"]
+text = "Slice success criteria block"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1306"
+
+["gsd_plan_slice.param.targetRepositories"]
+text = "Slice-wide default repository id(s) (parent workspace); must match a Declared Repository. Omit for single-repo projects."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1320"
+
+["gsd_plan_slice.param.tasks"]
+text = "Optional full task replacement for the slice. Omit for incremental planning, then call gsd_plan_task once per task."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1300"
+
+["gsd_plan_slice.param.tasks[].description"]
+text = "Task description / steps block"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1266"
+
+["gsd_plan_slice.param.tasks[].estimate"]
+text = "Task estimate string"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1268"
+
+["gsd_plan_slice.param.tasks[].expectedOutput"]
+text = "Array<string> of files this task creates or overwrites; pass [\"path\"] or [], never prose or a single string"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1282"
+
+["gsd_plan_slice.param.tasks[].files"]
+text = "Array<string> of files likely touched; pass [\"path\"] or [], never a single string"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1271"
+
+["gsd_plan_slice.param.tasks[].inputs"]
+text = "Array<string> of input files or references; pass [\"path\"] or [], never a single string"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1278"
+
+["gsd_plan_slice.param.tasks[].observabilityImpact"]
+text = "Task observability impact"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1289"
+
+["gsd_plan_slice.param.tasks[].requiredWorkflowTools"]
+text = "Workflow tools required during execution; pass [] for ordinary tasks. Lifecycle mutations such as gsd_requirement_update are completion-owned and rejected here."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1286"
+
+["gsd_plan_slice.param.tasks[].targetRepositories"]
+text = "Repository id(s) this task touches (parent workspace); must match a Declared Repository. Omit for single-repo projects."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1294"
+
+["gsd_plan_slice.param.tasks[].taskId"]
+text = "Task ID (e.g. T01)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1263"
+
+["gsd_plan_slice.param.tasks[].title"]
+text = "Task title"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1264"
+
+["gsd_plan_slice.param.tasks[].verify"]
+text = "Verification command or block"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1274"
+
+["gsd_plan_slice.param.triggerReason"]
+text = "Caller-provided reason this action was triggered (e.g. 'plan-phase complete')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1333"
+
+["gsd_plan_task.description"]
+text = "Write task planning state to the GSD database, render the slice PLAN from DB, and clear caches after a successful render."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1417"
+
+["gsd_plan_task.guideline.1"]
+text = "Use gsd_plan_task for task planning instead of writing task PLAN files directly."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1421"
+
+["gsd_plan_task.guideline.2"]
+text = "Keep parameters flat and provide the full task planning payload."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1422"
+
+["gsd_plan_task.guideline.3"]
+text = "Declare requiredWorkflowTools explicitly; use [] for ordinary implementation tasks. Tools unavailable to execute-task are rejected before persistence."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1423"
+
+["gsd_plan_task.guideline.4"]
+text = "The tool validates input, requires an existing parent slice, writes task planning data, renders the slice PLAN file from DB, and clears both state and parse caches after success."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1424"
+
+["gsd_plan_task.guideline.5"]
+text = "Use the canonical name gsd_plan_task; gsd_task_plan is only an alias."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1425"
+
+["gsd_plan_task.param.actorName"]
+text = "Caller-provided actor identity for the audit trail (e.g. 'executor-01', 'gsd-orchestrator')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1466"
+
+["gsd_plan_task.param.description"]
+text = "Task description / steps block"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1433"
+
+["gsd_plan_task.param.estimate"]
+text = "Task estimate string"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1435"
+
+["gsd_plan_task.param.expectedOutput"]
+text = "Array<string> of files this task creates or overwrites; pass [\"path\"] or [], never prose or a single string"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1447"
+
+["gsd_plan_task.param.files"]
+text = "Array<string> of files likely touched; pass [\"path\"] or [], never a single string"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1438"
+
+["gsd_plan_task.param.inputs"]
+text = "Array<string> of input files or references; pass [\"path\"] or [], never a single string"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1443"
+
+["gsd_plan_task.param.milestoneId"]
+text = "Milestone ID (e.g. M001)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1428"
+
+["gsd_plan_task.param.observabilityImpact"]
+text = "Task observability impact"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1454"
+
+["gsd_plan_task.param.requiredWorkflowTools"]
+text = "Workflow tools required during execution; pass [] for ordinary tasks. Lifecycle mutations such as gsd_requirement_update are completion-owned and rejected here."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1451"
+
+["gsd_plan_task.param.sliceId"]
+text = "Slice ID (e.g. S01)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1429"
+
+["gsd_plan_task.param.targetRepositories"]
+text = "Repository id(s) this task touches (parent workspace); must match a Declared Repository. Omit for single-repo projects."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1459"
+
+["gsd_plan_task.param.taskId"]
+text = "Task ID (e.g. T01)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1430"
+
+["gsd_plan_task.param.title"]
+text = "Task title"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1431"
+
+["gsd_plan_task.param.triggerReason"]
+text = "Caller-provided reason this action was triggered (e.g. 'plan-phase complete')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1472"
+
+["gsd_plan_task.param.verify"]
+text = "Verification command or block"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1440"
+
+["gsd_project_snapshot.description"]
+text = "Read the DB-authoritative project snapshot (issue #2102): progress, milestone, and slice/task state in one payload. Use instead of combining multiple read tools or parsing markdown projections."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3798"
+
+["gsd_project_snapshot.guideline.1"]
+text = "Use gsd_project_snapshot for a one-shot view of project state — do not assemble it from markdown projections."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3804"
+
+["gsd_project_snapshot.guideline.2"]
+text = "The snapshot is DB-authoritative; projections may be stale after migrations or failed regens."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3805"
+
+["gsd_project_snapshot.guideline.3"]
+text = "Optionally pass projectDir to target a specific project root; defaults to the session working directory."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3806"
+
+["gsd_project_snapshot.param.projectDir"]
+text = "Project root to read the snapshot for. Defaults to the current working directory."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3812"
+
+["gsd_reassess_roadmap.description"]
+text = "Reassess the milestone roadmap after a slice completes. Structurally enforces preservation of completed slices — structural mutations to completed slice IDs are rejected, while explicit evidence-metadata corrections remain available. Writes assessment to DB, applies slice mutations, re-renders ROADMAP.md, and renders ROADMAP-ASSESSMENT.md."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2499"
+
+["gsd_reassess_roadmap.guideline.1"]
+text = "Use gsd_reassess_roadmap (canonical) or gsd_roadmap_reassess (alias) after a slice completes to reassess the roadmap."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2505"
+
+["gsd_reassess_roadmap.guideline.2"]
+text = "The tool structurally enforces that completed slices cannot be modified or removed. Use metadataCorrections only for audited acceptance/evidence language; it cannot change status, tasks, or dependencies."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2506"
+
+["gsd_reassess_roadmap.guideline.3"]
+text = "Parameters: milestoneId, completedSliceId, verdict, assessment, sliceChanges (object with modified, added, removed arrays), and optional metadataCorrections."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2507"
+
+["gsd_reassess_roadmap.guideline.4"]
+text = "sliceChanges.modified items: sliceId, title, risk (optional), depends (optional), demo (optional)."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2508"
+
+["gsd_reassess_roadmap.param.actorName"]
+text = "Caller-provided actor identity for the audit trail (e.g. 'executor-01', 'gsd-orchestrator')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2585"
+
+["gsd_reassess_roadmap.param.assessment"]
+text = "Assessment text explaining the decision"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2520"
+
+["gsd_reassess_roadmap.param.completedSliceId"]
+text = "Slice ID that just completed"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2513"
+
+["gsd_reassess_roadmap.param.metadataCorrections"]
+text = "Narrow DB-backed acceptance and completed-slice metadata corrections"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2580"
+
+["gsd_reassess_roadmap.param.metadataCorrections.completedSlices"]
+text = "Evidence-only corrections for completed slices; structural fields are unavailable"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2579"
+
+["gsd_reassess_roadmap.param.metadataCorrections.completedSlices[].demo"]
+text = "Corrected completed-slice demo language"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2573"
+
+["gsd_reassess_roadmap.param.metadataCorrections.completedSlices[].goal"]
+text = "Corrected completed-slice boundary goal"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2574"
+
+["gsd_reassess_roadmap.param.metadataCorrections.completedSlices[].integrationClosure"]
+text = "Corrected completed-slice integration closure"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2577"
+
+["gsd_reassess_roadmap.param.metadataCorrections.completedSlices[].observabilityImpact"]
+text = "Corrected completed-slice verification/observability language"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2578"
+
+["gsd_reassess_roadmap.param.metadataCorrections.completedSlices[].proofLevel"]
+text = "Corrected completed-slice proof language"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2576"
+
+["gsd_reassess_roadmap.param.metadataCorrections.completedSlices[].sliceId"]
+text = "Completed slice whose evidence metadata is corrected"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2572"
+
+["gsd_reassess_roadmap.param.metadataCorrections.completedSlices[].successCriteria"]
+text = "Corrected completed-slice success criteria"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2575"
+
+["gsd_reassess_roadmap.param.metadataCorrections.milestone"]
+text = "Audited milestone acceptance-metadata corrections"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2570"
+
+["gsd_reassess_roadmap.param.metadataCorrections.milestone.boundaryMapMarkdown"]
+text = "Corrected boundary-map markdown"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2569"
+
+["gsd_reassess_roadmap.param.metadataCorrections.milestone.definitionOfDone"]
+text = "Corrected definition-of-done criteria"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2567"
+
+["gsd_reassess_roadmap.param.metadataCorrections.milestone.requirementCoverage"]
+text = "Corrected requirement coverage text"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2568"
+
+["gsd_reassess_roadmap.param.metadataCorrections.milestone.successCriteria"]
+text = "Corrected milestone success criteria"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2562"
+
+["gsd_reassess_roadmap.param.metadataCorrections.milestone.verificationContract"]
+text = "Corrected contract verification language"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2563"
+
+["gsd_reassess_roadmap.param.metadataCorrections.milestone.verificationIntegration"]
+text = "Corrected integration verification language"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2564"
+
+["gsd_reassess_roadmap.param.metadataCorrections.milestone.verificationOperational"]
+text = "Corrected operational verification language"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2565"
+
+["gsd_reassess_roadmap.param.metadataCorrections.milestone.verificationUat"]
+text = "Corrected UAT verification language"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2566"
+
+["gsd_reassess_roadmap.param.milestoneId"]
+text = "Milestone ID (e.g. M001)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2511"
+
+["gsd_reassess_roadmap.param.sliceChanges"]
+text = "Slice changes to apply"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2558"
+
+["gsd_reassess_roadmap.param.sliceChanges.added"]
+text = "New slices to add"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2552"
+
+["gsd_reassess_roadmap.param.sliceChanges.added[].demo"]
+text = "Demo text"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2550"
+
+["gsd_reassess_roadmap.param.sliceChanges.added[].depends"]
+text = "Dependencies"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2548"
+
+["gsd_reassess_roadmap.param.sliceChanges.added[].risk"]
+text = "Risk level"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2546"
+
+["gsd_reassess_roadmap.param.sliceChanges.added[].sliceId"]
+text = "New slice ID"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2544"
+
+["gsd_reassess_roadmap.param.sliceChanges.added[].title"]
+text = "New slice title"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2545"
+
+["gsd_reassess_roadmap.param.sliceChanges.modified"]
+text = "Slices to modify"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2540"
+
+["gsd_reassess_roadmap.param.sliceChanges.modified[].demo"]
+text = "Updated demo text"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2537"
+
+["gsd_reassess_roadmap.param.sliceChanges.modified[].depends"]
+text = "Updated dependencies"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2533"
+
+["gsd_reassess_roadmap.param.sliceChanges.modified[].risk"]
+text = "Updated risk level"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2529"
+
+["gsd_reassess_roadmap.param.sliceChanges.modified[].sliceId"]
+text = "Slice ID to modify"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2526"
+
+["gsd_reassess_roadmap.param.sliceChanges.modified[].title"]
+text = "Updated slice title"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2527"
+
+["gsd_reassess_roadmap.param.sliceChanges.removed"]
+text = "Slice IDs to remove"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2555"
+
+["gsd_reassess_roadmap.param.triggerReason"]
+text = "Caller-provided reason this action was triggered (e.g. 'slice S01 completed, reassessing remaining roadmap')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2591"
+
+["gsd_reassess_roadmap.param.verdict"]
+text = "Assessment verdict (e.g. 'roadmap-confirmed', 'roadmap-adjusted')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2517"
+
+["gsd_replan_slice.description"]
+text = "Replan a slice after a blocker is discovered. Structurally enforces preservation of completed tasks — mutations to completed task IDs are rejected with actionable error payloads. Writes replan history to DB, applies task mutations, re-renders PLAN.md, and renders REPLAN.md."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2199"
+
+["gsd_replan_slice.guideline.1"]
+text = "Use gsd_replan_slice (canonical) or gsd_slice_replan (alias) when a blocker is discovered and the slice plan needs rewriting."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2205"
+
+["gsd_replan_slice.guideline.2"]
+text = "The tool structurally enforces that completed tasks cannot be updated or removed — violations return specific error payloads naming the blocked task ID."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2206"
+
+["gsd_replan_slice.guideline.3"]
+text = "Parameters: milestoneId, sliceId, blockerTaskId, blockerDescription, whatChanged, updatedTasks (array), removedTaskIds (array)."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2207"
+
+["gsd_replan_slice.guideline.4"]
+text = "updatedTasks items: taskId, title, description, estimate, files, verify, inputs, expectedOutput, requiredWorkflowTools ([] for ordinary tasks)."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2208"
+
+["gsd_replan_slice.param.actorName"]
+text = "Caller-provided actor identity for the audit trail (e.g. 'executor-01', 'gsd-orchestrator')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2253"
+
+["gsd_replan_slice.param.blockerDescription"]
+text = "Description of the blocker"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2217"
+
+["gsd_replan_slice.param.blockerTaskId"]
+text = "Task ID that discovered the blocker"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2214"
+
+["gsd_replan_slice.param.milestoneId"]
+text = "Milestone ID (e.g. M001)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2211"
+
+["gsd_replan_slice.param.removedTaskIds"]
+text = "Task IDs to remove from the slice"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2247"
+
+["gsd_replan_slice.param.sliceId"]
+text = "Slice ID (e.g. S01)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2212"
+
+["gsd_replan_slice.param.triggerReason"]
+text = "Caller-provided reason this action was triggered (e.g. 'blocker discovered during execution')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2259"
+
+["gsd_replan_slice.param.updatedTasks"]
+text = "Tasks to upsert (update existing or insert new)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2244"
+
+["gsd_replan_slice.param.updatedTasks[].description"]
+text = "Task description / steps block"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2227"
+
+["gsd_replan_slice.param.updatedTasks[].estimate"]
+text = "Task estimate string"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2229"
+
+["gsd_replan_slice.param.updatedTasks[].expectedOutput"]
+text = "Files this task creates or overwrites"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2238"
+
+["gsd_replan_slice.param.updatedTasks[].files"]
+text = "Files likely touched"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2231"
+
+["gsd_replan_slice.param.updatedTasks[].inputs"]
+text = "Input files or references"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2235"
+
+["gsd_replan_slice.param.updatedTasks[].requiredWorkflowTools"]
+text = "Workflow tools required during task execution; use [] for ordinary tasks"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2241"
+
+["gsd_replan_slice.param.updatedTasks[].taskId"]
+text = "Task ID (e.g. T01)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2224"
+
+["gsd_replan_slice.param.updatedTasks[].title"]
+text = "Task title"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2225"
+
+["gsd_replan_slice.param.updatedTasks[].verify"]
+text = "Verification command or block"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2233"
+
+["gsd_replan_slice.param.whatChanged"]
+text = "Summary of what changed in the plan"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2220"
+
+["gsd_replan_task.description"]
+text = "Update one pending task's planning contract after rework without touching sibling tasks. Completed tasks are structurally protected. Re-renders the task/slice PLAN projection and records replan history."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2289"
+
+["gsd_replan_task.guideline.1"]
+text = "Use gsd_replan_task when a reopened pending task needs its title, description, files, verify, inputs, or expectedOutput updated for rework."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2293"
+
+["gsd_replan_task.guideline.2"]
+text = "The task must already exist and be pending; completed tasks are rejected."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2294"
+
+["gsd_replan_task.guideline.3"]
+text = "Set reworkBriefRef when a structured rework brief triggered the task replan."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2295"
+
+["gsd_replan_task.param.actorName"]
+text = "Caller-provided actor identity for the audit trail"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2329"
+
+["gsd_replan_task.param.description"]
+text = "Updated task description incorporating rework scope"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2303"
+
+["gsd_replan_task.param.estimate"]
+text = "Updated task estimate string"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2305"
+
+["gsd_replan_task.param.expectedOutput"]
+text = "Updated files this task creates or overwrites"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2316"
+
+["gsd_replan_task.param.files"]
+text = "Updated files likely touched"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2307"
+
+["gsd_replan_task.param.inputs"]
+text = "Updated input files or references"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2313"
+
+["gsd_replan_task.param.milestoneId"]
+text = "Milestone ID (e.g. M001)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2298"
+
+["gsd_replan_task.param.requiredWorkflowTools"]
+text = "Workflow tools required during task execution; use [] for ordinary tasks"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2319"
+
+["gsd_replan_task.param.reworkBriefRef"]
+text = "Rework brief ID/reference that triggered this task replan"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2324"
+
+["gsd_replan_task.param.sliceId"]
+text = "Slice ID (e.g. S01)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2299"
+
+["gsd_replan_task.param.taskId"]
+text = "Task ID (e.g. T01)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2300"
+
+["gsd_replan_task.param.title"]
+text = "Updated task title"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2301"
+
+["gsd_replan_task.param.triggerReason"]
+text = "Caller-provided reason this action was triggered"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2334"
+
+["gsd_replan_task.param.verify"]
+text = "Updated verification command or block"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2310"
+
+["gsd_requirement_save.description"]
+text = "Record a new requirement to the GSD database and regenerate REQUIREMENTS.md. Requirement IDs are auto-assigned — never provide an ID manually."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:641"
+
+["gsd_requirement_save.guideline.1"]
+text = "Use gsd_requirement_save when recording a new capability, quality attribute, constraint, or anti-feature requirement."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:646"
+
+["gsd_requirement_save.guideline.2"]
+text = "Use one of these classes: core-capability, primary-user-loop, launchability, continuity, failure-visibility, integration, quality-attribute, operability, admin/support, compliance/security, differentiator, constraint, anti-feature."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:647"
+
+["gsd_requirement_save.guideline.3"]
+text = "Requirement IDs are auto-assigned (R001, R002, ...) — never guess or provide an ID."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:648"
+
+["gsd_requirement_save.guideline.4"]
+text = "class, description, why, and source are required. All other fields are optional."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:649"
+
+["gsd_requirement_save.guideline.5"]
+text = "The tool writes to the DB and regenerates .gsd/REQUIREMENTS.md automatically."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:650"
+
+["gsd_requirement_save.param.class"]
+text = "Requirement class"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:669"
+
+["gsd_requirement_save.param.description"]
+text = "Short description of the requirement"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:672"
+
+["gsd_requirement_save.param.notes"]
+text = "Additional notes"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:691"
+
+["gsd_requirement_save.param.primary_owner"]
+text = "Primary owning slice"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:683"
+
+["gsd_requirement_save.param.source"]
+text = "Origin of the requirement (e.g. 'user-research', 'design', 'M001')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:677"
+
+["gsd_requirement_save.param.status"]
+text = "Status (default: 'active')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:680"
+
+["gsd_requirement_save.param.supporting_slices"]
+text = "Supporting slices"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:686"
+
+["gsd_requirement_save.param.validation"]
+text = "Validation criteria"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:689"
+
+["gsd_requirement_save.param.why"]
+text = "Why this requirement matters"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:674"
+
+["gsd_requirement_update.description"]
+text = "Update an existing requirement in the GSD database and regenerate REQUIREMENTS.md. Provide the requirement ID (e.g. R001) and any fields to update."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:506"
+
+["gsd_requirement_update.guideline.1"]
+text = "Use gsd_requirement_update to change status, validation, notes, or other fields on an existing requirement."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:511"
+
+["gsd_requirement_update.guideline.2"]
+text = "The id parameter is required — it must be an existing RXXX identifier."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:512"
+
+["gsd_requirement_update.guideline.3"]
+text = "All other fields are optional — only provided fields are updated."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:513"
+
+["gsd_requirement_update.guideline.4"]
+text = "The tool verifies the requirement exists before updating."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:514"
+
+["gsd_requirement_update.param.description"]
+text = "Updated description"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:528"
+
+["gsd_requirement_update.param.id"]
+text = "The requirement ID (e.g. R001, R014)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:517"
+
+["gsd_requirement_update.param.notes"]
+text = "Additional notes"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:526"
+
+["gsd_requirement_update.param.primary_owner"]
+text = "Primary owning slice"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:531"
+
+["gsd_requirement_update.param.status"]
+text = "New status (e.g. 'active', 'validated', 'deferred')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:520"
+
+["gsd_requirement_update.param.supporting_slices"]
+text = "Supporting slices"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:534"
+
+["gsd_requirement_update.param.validation"]
+text = "Validation criteria or proof"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:524"
+
+["gsd_research_decision_save.description"]
+text = "Record the project research decision (research or skip) in one SQLite Domain Operation."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3044"
+
+["gsd_research_decision_save.guideline.1"]
+text = "Use gsd_research_decision_save to record the user's answer to the project research question. Never write .gsd/runtime/research-decision.json; the database is the only source of the decision."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3047"
+
+["gsd_research_decision_save.guideline.2"]
+text = "research runs the project research stage before milestone planning. skip goes straight to milestone work. No recorded decision means skip."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3048"
+
+["gsd_research_decision_save.param.decision"]
+text = "research or skip"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3052"
+
+["gsd_save_gate_result.description"]
+text = "Save the result of a quality gate evaluation (Q3-Q8 or MV01-MV04) to the GSD database. Called by gate evaluation sub-agents after analyzing a specific quality question."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3120"
+
+["gsd_save_gate_result.guideline.1"]
+text = "Use gsd_save_gate_result after evaluating a quality gate question."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3125"
+
+["gsd_save_gate_result.guideline.2"]
+text = "gateId must be one of: Q3, Q4, Q5, Q6, Q7, Q8, MV01, MV02, MV03, MV04."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3126"
+
+["gsd_save_gate_result.guideline.3"]
+text = "verdict must be: pass (no concerns), flag (concerns found), or omitted (not applicable)."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3127"
+
+["gsd_save_gate_result.guideline.4"]
+text = "rationale should be a one-sentence justification for the verdict."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3128"
+
+["gsd_save_gate_result.guideline.5"]
+text = "findings should contain detailed markdown analysis (or empty string if omitted)."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3129"
+
+["gsd_save_gate_result.param.findings"]
+text = "Detailed markdown findings"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3146"
+
+["gsd_save_gate_result.param.gateId"]
+text = "Gate ID: Q3, Q4, Q5, Q6, Q7, Q8, MV01, MV02, MV03, or MV04"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3136"
+
+["gsd_save_gate_result.param.milestoneId"]
+text = "Milestone ID (e.g. M001)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3132"
+
+["gsd_save_gate_result.param.rationale"]
+text = "One-sentence justification"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3144"
+
+["gsd_save_gate_result.param.sliceId"]
+text = "Slice ID (e.g. S01)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3133"
+
+["gsd_save_gate_result.param.taskId"]
+text = "Task ID for task-scoped gates (Q5/Q6/Q7)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3140"
+
+["gsd_save_gate_result.param.verdict"]
+text = "pass, flag, or omitted"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:3143"
+
+["gsd_slice_complete.description"]
+text = "Commit evidence-backed Slice completion and closeout facts to SQLite in one revision- and Authority-Epoch-fenced operation, then refresh readable projections. Projection failure leaves the database completion committed and is reported as stale."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1703"
+
+["gsd_slice_complete.guideline.1"]
+text = "Use gsd_slice_complete (or gsd_complete_slice) when every Task is terminal with current durable completion proof or a current authorized cancellation Waiver."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1708"
+
+["gsd_slice_complete.guideline.2"]
+text = "Open Tasks, running Attempts, missing current passing evidence, and unauthorized cancellation block completion."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1709"
+
+["gsd_slice_complete.guideline.3"]
+text = "On a current success, returns summaryPath and uatPath; stale identifies projection repair, while duplicate and superseded classify an exact receipt replay."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1710"
+
+["gsd_slice_complete.guideline.4"]
+text = "Exact retries require the host to preserve the private invocation identity; matching parameters alone are not replay identity."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1711"
+
+["gsd_slice_complete.param.actorName"]
+text = "Caller-provided actor identity for the audit trail (e.g. 'executor-01', 'gsd-orchestrator')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1834"
+
+["gsd_slice_complete.param.affects"]
+text = "Downstream slices affected"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1782"
+
+["gsd_slice_complete.param.deviations"]
+text = "Deviations from the slice plan, or 'None.'"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1736"
+
+["gsd_slice_complete.param.drillDownPaths"]
+text = "Paths to task summaries for drill-down"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1777"
+
+["gsd_slice_complete.param.filesModified"]
+text = "Files modified with descriptions"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1818"
+
+["gsd_slice_complete.param.filesModified[].description"]
+text = "What changed"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1816"
+
+["gsd_slice_complete.param.filesModified[].path"]
+text = "File path"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1815"
+
+["gsd_slice_complete.param.followUps"]
+text = "Follow-up work discovered during execution, or 'None.'"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1744"
+
+["gsd_slice_complete.param.keyDecisions"]
+text = "Key decisions made during this slice"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1754"
+
+["gsd_slice_complete.param.keyFiles"]
+text = "Key files created or modified"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1749"
+
+["gsd_slice_complete.param.knownLimitations"]
+text = "Known limitations or gaps, or 'None.'"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1740"
+
+["gsd_slice_complete.param.milestoneId"]
+text = "Milestone ID (e.g. M001)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1716"
+
+["gsd_slice_complete.param.narrative"]
+text = "Detailed narrative of what happened across all tasks"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1722"
+
+["gsd_slice_complete.param.observabilitySurfaces"]
+text = "Observability surfaces added"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1764"
+
+["gsd_slice_complete.param.oneLiner"]
+text = "One-line summary of what the slice accomplished"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1719"
+
+["gsd_slice_complete.param.patternsEstablished"]
+text = "Patterns established by this slice"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1759"
+
+["gsd_slice_complete.param.provides"]
+text = "What this slice provides to downstream slices"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1769"
+
+["gsd_slice_complete.param.requirementsAdvanced"]
+text = "Requirements advanced by this slice"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1791"
+
+["gsd_slice_complete.param.requirementsAdvanced[].how"]
+text = "How it was advanced"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1789"
+
+["gsd_slice_complete.param.requirementsAdvanced[].id"]
+text = "Requirement ID"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1788"
+
+["gsd_slice_complete.param.requirementsInvalidated"]
+text = "Requirements invalidated or re-scoped"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1809"
+
+["gsd_slice_complete.param.requirementsInvalidated[].id"]
+text = "Requirement ID"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1806"
+
+["gsd_slice_complete.param.requirementsInvalidated[].what"]
+text = "What changed"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1807"
+
+["gsd_slice_complete.param.requirementsSurfaced"]
+text = "New requirements surfaced"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1773"
+
+["gsd_slice_complete.param.requirementsValidated"]
+text = "Requirements validated by this slice"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1800"
+
+["gsd_slice_complete.param.requirementsValidated[].id"]
+text = "Requirement ID"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1797"
+
+["gsd_slice_complete.param.requirementsValidated[].proof"]
+text = "What proof validates it"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1798"
+
+["gsd_slice_complete.param.requires"]
+text = "Upstream slice dependencies consumed"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1827"
+
+["gsd_slice_complete.param.requires[].provides"]
+text = "What was consumed from it"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1825"
+
+["gsd_slice_complete.param.requires[].slice"]
+text = "Dependency slice ID"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1824"
+
+["gsd_slice_complete.param.sliceId"]
+text = "Slice ID (e.g. S01)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1715"
+
+["gsd_slice_complete.param.sliceTitle"]
+text = "Title of the slice"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1717"
+
+["gsd_slice_complete.param.triggerReason"]
+text = "Caller-provided reason this action was triggered (e.g. 'all tasks verified')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1840"
+
+["gsd_slice_complete.param.uatContent"]
+text = "UAT test content (markdown body)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1731"
+
+["gsd_slice_complete.param.verification"]
+text = "Optional closeout prose describing verification. Durable Task proof is read from SQLite and cannot be supplied by this field."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1727"
+
+["gsd_summary_save.description"]
+text = "Save a summary, research, UI spec, AI spec, spec, context, assessment, or UAT artifact to the GSD database and write it to disk. Computes the file path from milestone/slice/task IDs automatically. UAT artifacts are slice-scoped (milestone_id + slice_id, no task_id) and persist to the slice's UAT record, which re-renders the slice's UAT markdown after the slice completes."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:745"
+
+["gsd_summary_save.guideline.1"]
+text = "Use gsd_summary_save to persist structured artifacts (SUMMARY, RESEARCH, UI-SPEC, AI-SPEC, SPEC, CONTEXT, ASSESSMENT, CONTEXT-DRAFT, PROJECT, PROJECT-DRAFT, REQUIREMENTS, REQUIREMENTS-DRAFT, UAT)."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:751"
+
+["gsd_summary_save.guideline.2"]
+text = "milestone_id is required for milestone/slice/task artifacts. Omit milestone_id only for root-level PROJECT/PROJECT-DRAFT/REQUIREMENTS/REQUIREMENTS-DRAFT."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:752"
+
+["gsd_summary_save.guideline.3"]
+text = "The tool computes the relative path automatically: milestones/M001/M001-SUMMARY.md, milestones/M001/slices/S01/S01-SUMMARY.md, etc."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:753"
+
+["gsd_summary_save.guideline.4"]
+text = "Root-level artifact paths are PROJECT.md, PROJECT-DRAFT.md, REQUIREMENTS.md, and REQUIREMENTS-DRAFT.md."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:754"
+
+["gsd_summary_save.guideline.5"]
+text = "artifact_type must be one of: SUMMARY, RESEARCH, UI-SPEC, AI-SPEC, SPEC, CONTEXT, ASSESSMENT, CONTEXT-DRAFT, PROJECT, PROJECT-DRAFT, REQUIREMENTS, REQUIREMENTS-DRAFT, UAT."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:755"
+
+["gsd_summary_save.guideline.6"]
+text = "UAT (despite the tool name) saves the slice's UAT acceptance document: pass milestone_id + slice_id and no task_id; it persists to the slice's UAT record, so corrections to a completed slice's UAT markdown survive projection flushes."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:756"
+
+["gsd_summary_save.guideline.7"]
+text = "A slice-scoped SUMMARY (slice_id, no task_id) is a completion artifact: the slice must be terminal (done and closed) or the save is rejected — record mid-flight findings as CONTEXT, CONTEXT-DRAFT, or ASSESSMENT instead. Task-scoped SUMMARY keeps its staging path (#2994)."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:757"
+
+["gsd_summary_save.guideline.8"]
+text = "Use CONTEXT-DRAFT for incremental draft persistence; use CONTEXT for the final milestone context after depth verification."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:758"
+
+["gsd_summary_save.guideline.9"]
+text = "Keep each content payload under "
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:759"
+
+["gsd_summary_save.param.artifact_type"]
+text = "Artifact type to save"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:790"
+
+["gsd_summary_save.param.content"]
+text = "The full markdown content of the artifact. Maximum "
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:793"
+
+["gsd_summary_save.param.milestone_id"]
+text = "Milestone ID (e.g. M001). Omit only for root-level PROJECT/PROJECT-DRAFT/REQUIREMENTS/REQUIREMENTS-DRAFT artifacts."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:765"
+
+["gsd_summary_save.param.slice_id"]
+text = "Slice ID (e.g. S01)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:769"
+
+["gsd_summary_save.param.task_id"]
+text = "Task ID (e.g. T01)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:772"
+
+["gsd_task_complete.description"]
+text = "Record a Task execution result and verification input in SQLite. Canonical Tasks advance to host verification or recovery and publish completion only after a current passing Technical Verdict; legacy Tasks complete directly and refresh readable projections."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1502"
+
+["gsd_task_complete.guideline.1"]
+text = "Use gsd_task_complete (or gsd_complete_task) when a task is finished and needs to be recorded."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1506"
+
+["gsd_task_complete.guideline.2"]
+text = "Include verification whenever possible. If verification is omitted, the executor derives it from verificationEvidence when possible."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1507"
+
+["gsd_task_complete.guideline.3"]
+text = "verificationEvidence is an array of objects with command, exitCode, verdict, durationMs."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1508"
+
+["gsd_task_complete.guideline.4"]
+text = "The tool validates required fields and returns an error message if verification cannot be derived."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1509"
+
+["gsd_task_complete.guideline.5"]
+text = "Canonical success returns attemptId, resultId, nextStage, and summaryPath while completion awaits host verification; a blocker routes to recovery and returns recoveryActionId for gsd_task_recovery_resume when a recovery action is recorded."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1510"
+
+["gsd_task_complete.guideline.6"]
+text = "Legacy success returns summaryPath and may report stale projection repair or a duplicate non-mutating retry; matching parameters alone do not make a replay."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1511"
+
+["gsd_task_complete.param.actorName"]
+text = "Caller-provided actor identity for the audit trail (e.g. 'executor-01', 'gsd-orchestrator')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1667"
+
+["gsd_task_complete.param.blockerDiscovered"]
+text = "Whether a plan-invalidating blocker was discovered"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1571"
+
+["gsd_task_complete.param.deviations"]
+text = "Deviations from the task plan, or 'None.'"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1533"
+
+["gsd_task_complete.param.escalation"]
+text = "ADR-011 Phase 2: optional escalation payload. Only honored when phases.mid_execution_escalation is true."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1612"
+
+["gsd_task_complete.param.escalation.continueWithDefault"]
+text = "When true, the recommendation is recorded as the default, but auto-mode still pauses until the user resolves via /gsd escalate resolve."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1607"
+
+["gsd_task_complete.param.escalation.options"]
+text = "2–3 options the user can choose between."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1596"
+
+["gsd_task_complete.param.escalation.options[].id"]
+text = "Short id (e.g. 'A', 'B') used by /gsd escalate resolve."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1586"
+
+["gsd_task_complete.param.escalation.options[].label"]
+text = "One-line label."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1588"
+
+["gsd_task_complete.param.escalation.options[].tradeoffs"]
+text = "1-2 sentences on the tradeoffs of this option."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1590"
+
+["gsd_task_complete.param.escalation.question"]
+text = "The question the user needs to answer — one clear sentence."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1580"
+
+["gsd_task_complete.param.escalation.recommendation"]
+text = "Option id the executor recommends."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1600"
+
+["gsd_task_complete.param.escalation.recommendationRationale"]
+text = "Why the recommendation — 1–2 sentences."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1603"
+
+["gsd_task_complete.param.failureModes"]
+text = "Q5: what breaks when dependencies fail; leave empty only when genuinely not applicable"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1544"
+
+["gsd_task_complete.param.keyDecisions"]
+text = "List of key decisions made during this task"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1566"
+
+["gsd_task_complete.param.keyFiles"]
+text = "List of key files created or modified"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1561"
+
+["gsd_task_complete.param.knownIssues"]
+text = "Known issues discovered but not fixed, or 'None.'"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1538"
+
+["gsd_task_complete.param.loadProfile"]
+text = "Q6: expected load, 10x breakpoint, and protection; leave empty only when genuinely not applicable"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1550"
+
+["gsd_task_complete.param.milestoneId"]
+text = "Milestone ID (e.g. M001)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1517"
+
+["gsd_task_complete.param.narrative"]
+text = "Detailed narrative of what happened during the task"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1522"
+
+["gsd_task_complete.param.negativeTests"]
+text = "Q7: malformed inputs, error paths, and boundary tests; leave empty only when genuinely not applicable"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1556"
+
+["gsd_task_complete.param.oneLiner"]
+text = "One-line summary of what was accomplished"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1519"
+
+["gsd_task_complete.param.reworkResolution"]
+text = "Resolution evidence for structured rework findings linked to this task"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1659"
+
+["gsd_task_complete.param.reworkResolution[].decisionRef"]
+text = "Decision reference required for deferred-with-override findings"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1653"
+
+["gsd_task_complete.param.reworkResolution[].evidence"]
+text = "Concrete evidence that the required fix was completed"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1648"
+
+["gsd_task_complete.param.reworkResolution[].findingId"]
+text = "Rework finding ID being resolved (e.g. F1)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1641"
+
+["gsd_task_complete.param.reworkResolution[].status"]
+text = "Resolution status for this finding"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1644"
+
+["gsd_task_complete.param.sliceId"]
+text = "Slice ID (e.g. S01)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1516"
+
+["gsd_task_complete.param.taskId"]
+text = "Task ID (e.g. T01)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1515"
+
+["gsd_task_complete.param.triggerReason"]
+text = "Caller-provided reason this action was triggered (e.g. 'task verified after retry')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1673"
+
+["gsd_task_complete.param.verification"]
+text = "What was verified and how — commands run, tests passed, behavior confirmed. If omitted, derived from verificationEvidence when possible."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1527"
+
+["gsd_task_complete.param.verificationEvidence"]
+text = "Array of verification evidence entries (structured objects only)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1633"
+
+["gsd_task_complete.param.verificationEvidence[].command"]
+text = "Verification command that was run: the exact gsd_exec script"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1620"
+
+["gsd_task_complete.param.verificationEvidence[].durationMs"]
+text = "Duration of the command in milliseconds"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1628"
+
+["gsd_task_complete.param.verificationEvidence[].exitCode"]
+text = "Exit code of the command"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1622"
+
+["gsd_task_complete.param.verificationEvidence[].verdict"]
+text = "Pass/fail verdict (e.g. '✅ pass', '❌ fail', 'pass: all checks green'). Bare 'pass'/'passed'/'fail'/'failed', leading markers, and 'verdict: <details>' descriptions are accepted."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:1625"
+
+["gsd_task_reopen.description"]
+text = "Reset a completed task back to 'pending' so it can be re-done. Cleans up SUMMARY.md so the DB-filesystem reconciler does not auto-correct the task back to complete. Both the parent slice and milestone must still be open — use gsd_slice_reopen first if the slice has been closed."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2622"
+
+["gsd_task_reopen.guideline.1"]
+text = "Use gsd_task_reopen when a completed task needs to be re-done (e.g. verification missed a regression, requirements changed)."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2627"
+
+["gsd_task_reopen.guideline.2"]
+text = "Will fail if the parent slice or milestone is already closed — reopen those first."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2628"
+
+["gsd_task_reopen.guideline.3"]
+text = "Will fail if the task is not currently 'complete' — there is nothing to reopen."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2629"
+
+["gsd_task_reopen.guideline.4"]
+text = "Use the canonical name gsd_task_reopen; gsd_reopen_task is only an alias."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2630"
+
+["gsd_task_reopen.param.actorName"]
+text = "Caller-provided actor identity for the audit trail (e.g. 'executor-01', 'gsd-orchestrator')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2646"
+
+["gsd_task_reopen.param.milestoneId"]
+text = "Milestone ID (e.g. M001)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2633"
+
+["gsd_task_reopen.param.reason"]
+text = "Why the task is being reopened (recorded in the audit trail)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2639"
+
+["gsd_task_reopen.param.sliceId"]
+text = "Slice ID (e.g. S01)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2634"
+
+["gsd_task_reopen.param.taskId"]
+text = "Task ID (e.g. T01)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2635"
+
+["gsd_task_reopen.param.triggerReason"]
+text = "Caller-provided reason this action was triggered (e.g. 'regression discovered post-completion')"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2652"
+
+["gsd_uat_result_save.description"]
+text = "Save a structured UAT result for a slice. Validates evidence, writes the ASSESSMENT artifact, records attempt history, and saves the aggregate UAT gate result."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:928"
+
+["gsd_uat_result_save.guideline.1"]
+text = "Call gsd_uat_result_save once after all UAT checks have been executed."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:933"
+
+["gsd_uat_result_save.guideline.2"]
+text = "Every PASS or FAIL check must cite objective evidence, preferably a gsd_uat_exec evidence ID."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:934"
+
+["gsd_uat_result_save.guideline.3"]
+text = "Include the presented and blocked tool set in presentation so tool timing is auditable."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:935"
+
+["gsd_uat_result_save.guideline.4"]
+text = "Do not use raw gsd_summary_save as a substitute for UAT results."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:936"
+
+["gsd_uat_result_save.param.attempt"]
+text = "Attempt number or auto"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:959"
+
+["gsd_uat_result_save.param.checks"]
+text = "Structured check results"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:952"
+
+["gsd_uat_result_save.param.checks[].description"]
+text = "Check description"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:860"
+
+["gsd_uat_result_save.param.checks[].evidence"]
+text = "Objective evidence references"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:869"
+
+["gsd_uat_result_save.param.checks[].evidence[].executionId"]
+text = "Stable execution or artifact id"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:854"
+
+["gsd_uat_result_save.param.checks[].evidence[].kind"]
+text = "Evidence kind. Valid values: "
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:843"
+
+["gsd_uat_result_save.param.checks[].evidence[].note"]
+text = "Short evidence note"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:846"
+
+["gsd_uat_result_save.param.checks[].evidence[].ref"]
+text = "Kind-specific evidence ref: gsd_uat_exec/gsd_exec use an evidence id or .gsd/exec/*.meta.json path; screenshot/log use a path under .gsd/exec/, .gsd/uat/, or .artifacts/browser/; url uses an http(s) URL; browser uses an http(s) URL or .artifacts/browser/ path."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:253"
+
+["gsd_uat_result_save.param.checks[].evidence[].tool"]
+text = "Tool that produced the evidence"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:851"
+
+["gsd_uat_result_save.param.checks[].evidence[].unitType"]
+text = "Unit that produced the evidence"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:848"
+
+["gsd_uat_result_save.param.checks[].id"]
+text = "Stable check ID from the UAT spec"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:859"
+
+["gsd_uat_result_save.param.checks[].mode"]
+text = "Evidence mode"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:862"
+
+["gsd_uat_result_save.param.checks[].nonAutomatable"]
+text = "True when the check is explicitly non-automatable"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:879"
+
+["gsd_uat_result_save.param.checks[].notes"]
+text = "Observed result, failure notes, or human instruction"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:874"
+
+["gsd_uat_result_save.param.checks[].result"]
+text = "Check result"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:865"
+
+["gsd_uat_result_save.param.milestoneId"]
+text = "Milestone ID (e.g. M001)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:940"
+
+["gsd_uat_result_save.param.notes"]
+text = "Overall verdict rationale"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:956"
+
+["gsd_uat_result_save.param.presentation.blockedTools"]
+text = "Tool names blocked from the model with reasons"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:908"
+
+["gsd_uat_result_save.param.presentation.presentedTools"]
+text = "Tool names actually presented to the model"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:899"
+
+["gsd_uat_result_save.param.presentation.surface"]
+text = "Tool presentation surface"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:887"
+
+["gsd_uat_result_save.param.previousAttemptId"]
+text = "Prior attempt ID, when retrying"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:962"
+
+["gsd_uat_result_save.param.sliceId"]
+text = "Slice ID (e.g. S01)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:943"
+
+["gsd_uat_result_save.param.uatType"]
+text = "Declared UAT mode"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:945"
+
+["gsd_uat_result_save.param.verdict"]
+text = "Overall UAT verdict: PASS, FAIL, or PARTIAL"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:948"
+
+["gsd_validate_milestone.description"]
+text = "Validate a milestone before completion — persist validation results to the DB, render VALIDATION.md to disk. Records verdict (pass/needs-attention/needs-remediation) and rationale."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2019"
+
+["gsd_validate_milestone.guideline.1"]
+text = "Use gsd_validate_milestone when all slices are done and the milestone needs validation before completion."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2023"
+
+["gsd_validate_milestone.guideline.2"]
+text = "Parameters: milestoneId, verdict, remediationRound, successCriteriaChecklist, sliceDeliveryAudit, crossSliceIntegration, requirementCoverage, verificationClasses (optional), verificationEvidence (required for planned classes), verdictRationale, remediationPlan (optional)."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2024"
+
+["gsd_validate_milestone.guideline.3"]
+text = "If verification classes were planned, verificationClasses must be a complete canonical table with one row for every applicable planned class using the exact class names Contract, Integration, Operational, and UAT. Do not submit a partial table."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2025"
+
+["gsd_validate_milestone.guideline.4"]
+text = "Planned verification text marked as none/not required/not applicable/N/A (including suffixed variants such as 'not required - backend-only') is treated as not applicable and does not require a class row."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2026"
+
+["gsd_validate_milestone.guideline.5"]
+text = "If verdict is 'needs-remediation', also provide remediationPlan and use gsd_reassess_roadmap to add remediation slices to the roadmap."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2027"
+
+["gsd_validate_milestone.guideline.6"]
+text = "On success, returns validationPath where VALIDATION.md was written."
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2028"
+
+["gsd_validate_milestone.param.crossSliceIntegration"]
+text = "Markdown describing any cross-slice boundary mismatches"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2047"
+
+["gsd_validate_milestone.param.milestoneId"]
+text = "Milestone ID (e.g. M001)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2031"
+
+["gsd_validate_milestone.param.remediationPlan"]
+text = "Remediation plan (required if verdict is needs-remediation)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2113"
+
+["gsd_validate_milestone.param.remediationRound"]
+text = "Remediation round (0 for first validation)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2036"
+
+["gsd_validate_milestone.param.requirementCoverage"]
+text = "Markdown describing any unaddressed requirements"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2050"
+
+["gsd_validate_milestone.param.sliceDeliveryAudit"]
+text = "Markdown table auditing each slice's claimed vs delivered output"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2044"
+
+["gsd_validate_milestone.param.successCriteriaChecklist"]
+text = "Markdown checklist of success criteria with pass/fail and evidence"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2040"
+
+["gsd_validate_milestone.param.verdict"]
+text = "Validation verdict"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2033"
+
+["gsd_validate_milestone.param.verdictRationale"]
+text = "Why this verdict was chosen"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2108"
+
+["gsd_validate_milestone.param.verificationClasses"]
+text = "Complete markdown table describing verification class compliance and gaps; include one canonical row for every applicable planned class (Contract, Integration, Operational, UAT)"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2055"
+
+["gsd_validate_milestone.param.verificationEvidence"]
+text = "Current source-bound structured evidence for each applicable planned verification class"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2103"
+
+["gsd_validate_milestone.param.verificationEvidence[].evidenceClass"]
+text = "All entries for one verification class must use the same evidence class; browser-required Slices are satisfied by 'browser' entries or 'runtime' entries running gsd_uat_exec"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2079"
+
+["gsd_validate_milestone.param.verificationEvidence[].sliceId"]
+text = "ID of the Slice this evidence was produced for; required when it satisfies a browser-required Slice and must equal that Slice's ID"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2072"
+
+["gsd_validate_milestone.param.verificationEvidence[].testedSourceRevision"]
+text = "Aggregate source revision the evidence was tested against, formatted sha256:<hex>; it must equal the source snapshot the tool computes for a new validation attempt — on a stale-revision error, copy the revision from the message into every evidence entry only when the evidence genuinely reflects the current source, otherwise re-produce the evidence against current source"
+source = "gsd-pi/src/resources/extensions/gsd/bootstrap/db-tools.ts:2093"

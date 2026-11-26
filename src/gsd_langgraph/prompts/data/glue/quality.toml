@@ -1,0 +1,100 @@
+# Glue of the code-review and capability stages: the only text of these stages that the package writes for a model.
+# Each entry has its reason; none restates or summarises an upstream rule.
+
+[inputs_intro]
+text = "The orchestrator has assembled these inputs for you:"
+reason = "introduces the labelled blocks of a role's first message (design 3.6, glue code G)"
+
+[result_tool.discovery_secure]
+text = "Call this when the threat register is built and every threat is classified. Give the register as data; the orchestrator decides what happens next."
+reason = "the description of the result tool by which the discovery role of secure-phase ends its run (design 3.8): upstream's orchestrator held the register in its own context"
+
+[result_tool.discovery_validate]
+text = "Call this when the requirements are mapped to tests and every requirement is classified COVERED, PARTIAL or MISSING. Give the map and the gaps as data; the orchestrator decides what happens next."
+reason = "the description of the result tool by which the discovery role of validate-phase ends its run: upstream's orchestrator held the map in its own context"
+
+[result_tool.record]
+text = "Call this when the file named in the inputs is written and its audit trail is appended."
+reason = "the description of the result tool by which a role that writes SECURITY.md or VALIDATION.md ends its run"
+
+[result_tool.add_tests]
+text = "Call this when the test generation is complete or cannot continue. Give the counts of the results table and the files committed."
+reason = "the description of the result tool by which the add-tests role ends its run: upstream's workflow ends with a display"
+
+[result_tool.probe]
+text = "Call this when the UI Considerations section is written to the UI-SPEC, or when the probe was stopped."
+reason = "the description of the result tool by which the UI-probe role ends its run"
+
+[result_tool.playwright]
+text = "Call this when the automated pass is finished or skipped."
+reason = "the description of the result tool by which the Playwright verification role of ui-review ends its run"
+
+[intel_spawn]
+text = "focus: {{focus}}\nproject_root: {{project_root}}"
+reason = "gsd-intel-updater.md (<upstream_input>) says its spawn prompt carries a `focus: full|partial` directive and the project root path, and gives no wording; this is the form"
+
+[intel_partial_files]
+text = "files: {{files}}"
+reason = "gsd-intel-updater.md says `partial --files <paths>` updates specific file entries only; this is the line that carries the paths"
+
+[review_lane_line]
+text = "- {{slug}}: {{review_path}}"
+reason = "upstream's evidence list has one `- <slug>: <reviewPath>` line per lane that produced a review (code-review.md:724); this is its form"
+
+# -- the result tools that stand for upstream's return markers (gsd-core/agents/*.md, <structured_returns>) ----
+
+[result_tool.secured]
+text = "Return this when every threat of the register is verified closed: the `## SECURED` return of the security auditor. Give the markdown of the return as `body`, and `threats_open`."
+reason = "the description of the result tool that stands for the marker `## SECURED` (gsd-security-auditor.md:100-118)"
+
+[result_tool.open_threats]
+text = "Return this when some threats are verified closed and some are open: the `## OPEN_THREATS` return of the security auditor. Give the markdown of the return as `body`, and `threats_open`, the number of blocking open threats."
+reason = "the description of the result tool that stands for the marker `## OPEN_THREATS` (gsd-security-auditor.md:120-149)"
+
+[result_tool.escalate_security]
+text = "Return this when the audit cannot be done and nothing is closed: the `## ESCALATE` return of the security auditor. Give the markdown of the return as `body`."
+reason = "the description of the result tool that stands for the marker `## ESCALATE` (gsd-security-auditor.md:151-163)"
+
+[result_tool.gaps_filled]
+text = "Return this when every gap has a test: the `## GAPS FILLED` return of the Nyquist auditor. Give the markdown of the return as `body`, and the test files to commit."
+reason = "the description of the result tool that stands for the marker `## GAPS FILLED` (gsd-nyquist-auditor.md:132-152)"
+
+[result_tool.partial]
+text = "Return this when some gaps have a test and some were escalated: the `## PARTIAL` return of the Nyquist auditor. Give the markdown of the return as `body`, the test files to commit and the escalated requirements."
+reason = "the description of the result tool that stands for the marker `## PARTIAL` (gsd-nyquist-auditor.md:154-174)"
+
+[result_tool.escalate_validation]
+text = "Return this when no gap could be filled: the `## ESCALATE` return of the Nyquist auditor. Give the markdown of the return as `body`."
+reason = "the description of the result tool that stands for the marker `## ESCALATE` (gsd-nyquist-auditor.md:176-191)"
+
+[result_tool.ui_spec_complete]
+text = "Return this when UI-SPEC.md is written: the `## UI-SPEC COMPLETE` return of the UI researcher. Give the markdown of the return as `body`."
+reason = "the description of the result tool that stands for the marker `## UI-SPEC COMPLETE` (gsd-ui-researcher.md:370-404)"
+
+[result_tool.ui_spec_blocked]
+text = "Return this when the contract cannot be written: the `## UI-SPEC BLOCKED` return of the UI researcher. Give the markdown of the return as `body`."
+reason = "the description of the result tool that stands for the marker `## UI-SPEC BLOCKED` (gsd-ui-researcher.md:429-444)"
+
+[result_tool.revision_conflict]
+text = "Return this, in revision mode only, instead of `## UI-SPEC COMPLETE` when a checker hint contradicts a locked answer, capability guidance or a constraint of the spec: the `## REVISION_CONFLICT` return. Give the markdown of the return as `body`, and the `required_property` of each conflict."
+reason = "the description of the result tool that stands for the marker `## REVISION_CONFLICT` (gsd-ui-researcher.md:406-428)"
+
+[result_tool.ui_spec_verified]
+text = "Return this when the contract passes: the `## UI-SPEC VERIFIED` return of the UI checker. Give the markdown of the return as `body`."
+reason = "the description of the result tool that stands for the marker `## UI-SPEC VERIFIED` (gsd-ui-checker.md:332-358)"
+
+[result_tool.ui_issues_found]
+text = "Return this when a dimension blocks: the `## ISSUES FOUND` return of the UI checker. Give the markdown of the return as `body`, and the blocking issues."
+reason = "the description of the result tool that stands for the marker `## ISSUES FOUND` (gsd-ui-checker.md:359-384)"
+
+[result_tool.ui_review_complete]
+text = "Return this when UI-REVIEW.md is written: the `## UI REVIEW COMPLETE` return of the UI auditor. Give the markdown of the return as `body`, the overall score out of 24 and the six pillar scores."
+reason = "the description of the result tool that stands for the marker `## UI REVIEW COMPLETE` (gsd-ui-auditor.md:532-561)"
+
+[result_tool.framework_recommendation]
+text = "Return this when the interview is done and a framework is chosen: the `FRAMEWORK_RECOMMENDATION` block of the framework selector, one field per line of the block."
+reason = "the description of the result tool that stands for the `FRAMEWORK_RECOMMENDATION` block (gsd-framework-selector.md:118-148), which upstream's orchestrator parsed from text"
+
+[tool.ui_consideration_probe]
+text = "Classify UI elements, propose the state considerations they raise (the eight shape-rooted categories of the UI-consideration probe), merge the resolutions given and return the coverage report as JSON: { items, coverage }, with the detected element kinds of each element under `elements`. `elements` is one object per UI element or surface: { id, text, text_en (optional), elements (optional authored kinds) }. `resolutions` are { requirement_id, category, status: resolved|dismissed|unresolved, verification: explicit|backstop (resolved only), resolution, reason }. Refuses an empty array, an element whose text is empty or still holds a <replace: …> placeholder, and invalid shapes."
+reason = "the description of the tool that replaces the shell block which ran the compiled UI-consideration engine (ui-phase.md:343-432); upstream's engine had a command line and no description"

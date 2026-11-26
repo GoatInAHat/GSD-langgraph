@@ -1,0 +1,276 @@
+# Questions of the plan stage (plan-phase, review, plan-review-convergence), carried verbatim with
+# their upstream source.  Placeholders are {{name}}, filled by gsd_langgraph.core.plan and
+# gsd_langgraph.core.review_plans.  Where upstream asks with no question sentence (it displays a
+# block and offers numbered options), the text is the block upstream displays, named in `source`.
+
+# --- plan-phase §4: no CONTEXT.md -------------------------------------------------------------
+[[question]]
+id = "core.plan.no_context"
+header = "No context"
+text = "No CONTEXT.md found for Phase {{phase}}. Plans will use research and requirements only — your design preferences won't be included. Continue or capture context first?"
+options = [
+  { label = "Continue without context", description = "Plan using research + requirements only" },
+  { label = "Gather context (assumptions mode)", description = "Analyze codebase and surface assumptions before planning" },
+  { label = "Run discuss-phase first", description = "Capture design decisions before planning" },
+]
+free_text = false
+source = "gsd-core/gsd-core/workflows/plan-phase.md:274-282"
+notes = "The second option depends on workflow.discuss_mode: 'Gather context (assumptions mode)' when it is assumptions, else 'Run discuss-phase first'; the node passes the matching pair."
+
+# --- plan-phase §5.1: research decision -------------------------------------------------------
+[[question]]
+id = "core.plan.research_decision"
+header = "Research"
+text = "Research before planning Phase {{phase}}: {{phase_name}}?"
+options = [
+  { label = "Research first (Recommended)", description = "Investigate domain, patterns, and dependencies before planning. Best for new features, unfamiliar integrations, or architectural changes." },
+  { label = "Skip research", description = "Plan directly from context and requirements. Best for bug fixes, simple refactors, or well-understood tasks." },
+]
+recommended = "Research first (Recommended)"
+free_text = false
+source = "gsd-core/gsd-core/workflows/plan-phase.md:381-391"
+
+# --- plan-phase §5 Handle Researcher Return: RESEARCH BLOCKED --------------------------------
+[[question]]
+id = "core.plan.research_blocked"
+text = "{{blocker}}"
+options = [
+  { label = "Provide context", description = "" },
+  { label = "Skip research", description = "" },
+  { label = "Abort", description = "" },
+]
+source = "gsd-core/gsd-core/workflows/plan-phase.md:441"
+notes = "Upstream displays the researcher's blocker and offers the three options; the text is the researcher's RESEARCH BLOCKED return. 'Provide context' takes the person's words."
+
+# --- plan-phase §7.5: Nyquist artifacts missing -----------------------------------------------
+[[question]]
+id = "core.plan.nyquist_missing"
+text = "{{validation_missing}}"
+options = [
+  { label = "Re-run: `/gsd:plan-phase {{phase}} --research`", description = "" },
+  { label = "Disable Nyquist with the exact command: `gsd_run query config-set workflow.nyquist_validation false`", description = "" },
+  { label = "Continue anyway (plans fail Dimension 8)", description = "" },
+]
+free_text = false
+source = "gsd-core/gsd-core/workflows/plan-phase.md:666-672"
+notes = "Upstream asks with the three options when VALIDATION.md is missing; the text names the missing file."
+
+# --- plan-phase §6: existing plans ------------------------------------------------------------
+[[question]]
+id = "core.plan.existing_plans"
+text = "{{plan_list}}"
+options = [
+  { label = "Add more plans", description = "" },
+  { label = "View existing", description = "" },
+  { label = "Replan from scratch", description = "" },
+]
+free_text = false
+source = "gsd-core/gsd-core/workflows/plan-phase.md:606-610"
+notes = "Upstream lists the existing *-PLAN.md files and offers the three options."
+
+# --- plan-phase §9b: phase split --------------------------------------------------------------
+[[question]]
+id = "core.plan.phase_split"
+text = "## Phase {{phase}} exceeds context budget for full-fidelity implementation\n\n{{proposal}}"
+options = [
+  { label = "Split into sub-phases", description = "" },
+  { label = "Proceed anyway", description = "planner will attempt all, quality may degrade past 50% context" },
+  { label = "Prioritize", description = "you choose which items to implement now, rest become a follow-up phase" },
+]
+free_text = false
+source = "gsd-core/gsd-core/workflows/plan-phase/detail/elaboration.md:52-67"
+notes = "The planner's PHASE SPLIT RECOMMENDED return carries the proposed sub-phases, which upstream lays out under the heading."
+
+[[question]]
+id = "core.plan.prioritize"
+text = "**Option 3: Prioritize** — you choose which items to implement now,\nrest become a follow-up phase"
+multi_select = true
+free_text = false
+source = "gsd-core/gsd-core/workflows/plan-phase/detail/elaboration.md:63-71"
+notes = "The options are the source items of the planner's proposal; the chosen ones are 'now', the rest 'later'."
+
+# --- plan-phase §9c: source audit gaps (one per unplanned item) -------------------------------
+[[question]]
+id = "core.plan.source_audit"
+text = "## ⚠ Unplanned: {{item}}\n\nSource: {{item_source}}\nDetails: {{details}}"
+options = [
+  { label = "Add plan", description = "Add a plan to cover this item (recommended)" },
+  { label = "Split", description = "Split phase — move to a sub-phase with related items" },
+  { label = "Defer", description = "Defer — add to backlog (developer confirms this is intentional)" },
+]
+recommended = "Add plan"
+free_text = false
+source = "gsd-core/gsd-core/workflows/plan-phase/detail/elaboration.md:84-99"
+
+# --- plan-phase §9: planner checkpoint --------------------------------------------------------
+[[question]]
+id = "core.plan.planner_checkpoint"
+text = "{{checkpoint}}"
+source = "gsd-core/gsd-core/workflows/plan-phase.md:990"
+notes = "Upstream presents the planner's CHECKPOINT REACHED return to the person and takes the response."
+
+# --- plan-phase §9: planning inconclusive -----------------------------------------------------
+[[question]]
+id = "core.plan.inconclusive"
+text = "{{attempts}}"
+options = [
+  { label = "Add context", description = "" },
+  { label = "Retry", description = "" },
+  { label = "Manual", description = "" },
+]
+source = "gsd-core/gsd-core/workflows/plan-phase.md:991"
+notes = "Upstream shows the planner's attempts and offers the three options; 'Add context' takes the person's words."
+
+# --- plan-phase §9a: planner filesystem fallback ----------------------------------------------
+[[question]]
+id = "core.plan.planner_fallback"
+text = "◆ Planner wrote {{disk_plans}} plan(s) to disk but did not emit a PLANNING COMPLETE marker.\n\n  Plans found on disk:\n  {{plan_list}}"
+options = [
+  { label = "Accept plans", description = "treat as `## PLANNING COMPLETE` and continue through step 9 `## PLANNING COMPLETE` handling (so `--skip-verify` / `plan_checker_enabled=false` are honored — may skip to step 13 rather than step 10)" },
+  { label = "Retry planner", description = "re-spawn the planner with the same prompt (return to step 8)" },
+  { label = "Stop", description = "exit; user can re-run `/gsd:plan-phase {N}` to resume" },
+]
+free_text = false
+source = "gsd-core/gsd-core/workflows/plan-phase/detail/elaboration.md:26-36"
+notes = "The banner's second line (the Windows stdio hang pattern) is left out: in the port an empty return comes from a call limit or a node timeout."
+
+# --- plan-phase §11a: checker filesystem fallback ---------------------------------------------
+[[question]]
+id = "core.plan.checker_fallback"
+text = "◆ Checker return was empty or truncated. {{disk_plans}} plan(s) exist on disk."
+options = [
+  { label = "Accept verification", description = "treat as `## VERIFICATION PASSED` and continue to step 13" },
+  { label = "Retry checker", description = "re-spawn the checker with the same prompt (return to step 10)" },
+  { label = "Stop", description = "exit; user can re-run `/gsd:plan-phase {N}` to resume" },
+]
+free_text = false
+source = "gsd-core/gsd-core/workflows/plan-phase/detail/elaboration.md:109-116"
+notes = "The banner's second line (the Windows stdio hang pattern) is left out, as in core.plan.planner_fallback."
+
+# --- plan-phase §11: thinking partner ---------------------------------------------------------
+[[question]]
+id = "core.plan.thinking_partner"
+text = "{{analysis}}\n\nApply this to the revision?"
+options = [
+  { label = "Yes", description = "" },
+  { label = "No, I'll decide", description = "" },
+]
+free_text = false
+source = "gsd-core/gsd-core/workflows/plan-phase/detail/elaboration.md:126-138"
+notes = "The analysis is the thinking partner role's filled template."
+
+# --- plan-phase §12: revision loop ------------------------------------------------------------
+[[question]]
+id = "core.plan.stall"
+text = "Issues remain after {{n}} revision attempts with no progress. Proceed with current output?"
+options = [
+  { label = "Proceed anyway", description = "" },
+  { label = "Adjust approach", description = "" },
+]
+source = "gsd-core/gsd-core/workflows/plan-phase.md:1149-1157"
+notes = "'Adjust approach' opens freeform discussion: the person's words go to the full replan."
+
+[[question]]
+id = "core.plan.stall_persists"
+text = "Stall persists after 2 re-planning attempts. The following issues could not be resolved automatically:\n{{issues}}\nConsider resolving these issues manually or running `/gsd:debug` to investigate root causes."
+options = [
+  { label = "Proceed anyway", description = "" },
+  { label = "Abandon", description = "" },
+]
+free_text = false
+source = "gsd-core/gsd-core/workflows/plan-phase.md:1159-1165"
+
+[[question]]
+id = "core.plan.max_iterations"
+text = "Max iterations reached. {{count}} issues remain:\n{{issues}}"
+options = [
+  { label = "Force proceed", description = "" },
+  { label = "Provide guidance and retry", description = "" },
+  { label = "Abandon", description = "" },
+]
+source = "gsd-core/gsd-core/workflows/plan-phase.md:1288-1294"
+notes = "'Provide guidance and retry' takes the person's words; the planner replans with them (revision-loop.md, After 3 Iterations: re-enter the producing step with updated context)."
+
+[[question]]
+id = "core.plan.revision_conflict"
+text = "{{conflict}}"
+options = [
+  { label = "Adopt a named alternative", description = "" },
+  { label = "Override the named constraint and apply the hint", description = "" },
+  { label = "Amend the constraint itself", description = "" },
+]
+source = "gsd-core/gsd-core/references/revision-loop.md:142-146"
+notes = "Upstream presents the conflict and its alternatives and asks which to take; accepting the output with the blocker open is not offered here. The person may name the alternative in words."
+
+[[question]]
+id = "core.plan.revise_fallback"
+text = "{{reply}}"
+options = [
+  { label = "Accept as revised", description = "to step 13" },
+  { label = "Retry", description = "" },
+  { label = "Stop", description = "" },
+]
+free_text = false
+source = "gsd-core/gsd-core/workflows/plan-phase.md:1211"
+notes = "Offered when the revision returns neither revised plans nor a conflict (empty, truncated or ended by a limit)."
+
+# --- plan-phase §13: requirements coverage gate -----------------------------------------------
+[[question]]
+id = "core.plan.requirements_coverage"
+text = "## ⚠ Requirements Coverage Gap\n\n{{gap}}"
+options = [
+  { label = "Re-plan to include missing requirements (recommended)", description = "" },
+  { label = "Move uncovered requirements to next phase", description = "" },
+  { label = "Proceed anyway — accept coverage gaps", description = "" },
+]
+recommended = "Re-plan to include missing requirements (recommended)"
+free_text = false
+source = "gsd-core/gsd-core/workflows/plan-phase.md:1332-1351"
+
+# --- plan-phase §13a: decision coverage gate --------------------------------------------------
+[[question]]
+id = "core.plan.decision_coverage"
+text = "{{message}}"
+options = [
+  { label = "Re-plan to cover missing decisions (recommended)", description = "" },
+  { label = "Edit CONTEXT.md to mark dropped decisions as [informational] / Discretion", description = "" },
+  { label = "Proceed anyway — accept the coverage gap", description = "" },
+]
+recommended = "Re-plan to cover missing decisions (recommended)"
+free_text = false
+source = "gsd-core/gsd-core/workflows/plan-phase.md:1399-1414"
+notes = "The text is the gate's message, which names each uncovered decision. 'Edit CONTEXT.md' re-runs the gate after the person's edit."
+
+# --- chunked-planning-mode §8.5.1 and §8.5.2 --------------------------------------------------
+[[question]]
+id = "core.plan.outline_failed"
+text = "{{reply}}"
+options = [
+  { label = "Retry outline", description = "" },
+  { label = "Stop", description = "" },
+]
+free_text = false
+source = "gsd-core/gsd-core/workflows/plan-phase/steps/chunked-planning-mode.md:83"
+
+[[question]]
+id = "core.plan.chunk_failed"
+text = "{{reply}}"
+options = [
+  { label = "Retry", description = "" },
+  { label = "Stop", description = "" },
+]
+free_text = false
+source = "gsd-core/gsd-core/workflows/plan-phase/steps/chunked-planning-mode.md:201-204"
+notes = "Scoped to one plan of the outline; sibling plans of the wave keep their commits either way."
+
+# --- plan-review-convergence §5c: max cycles --------------------------------------------------
+[[question]]
+id = "core.plan_review.max_cycles"
+header = "Convergence"
+text = "Plan convergence did not complete after {{max_cycles}} cycles. {{high_count}} HIGH concerns and {{actionable_count}} actionable non-HIGH concerns remain:\n\n{{high_lines}}\n\n{{actionable_lines}}\n\nHow would you like to proceed?"
+options = [
+  { label = "Proceed anyway", description = "Accept plans with remaining review concerns and move to execution" },
+  { label = "Manual review", description = "Stop here — review REVIEWS.md and address concerns manually" },
+]
+free_text = false
+source = "gsd-core/gsd-core/workflows/plan-review-convergence.md:563-576"

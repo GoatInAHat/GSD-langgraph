@@ -1,0 +1,207 @@
+["MV01.guidance.1"]
+text = "Walk the success-criteria checklist from the milestone roadmap."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:128"
+
+["MV01.guidance.2"]
+text = "For each criterion, point to the slice / assessment / verification evidence that proves it."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:129"
+
+["MV01.guidance.3"]
+text = "Return verdict 'flag' if any criterion is unmet or unverifiable."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:130"
+
+["MV01.question"]
+text = "Is every success criterion in the milestone roadmap satisfied?"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:126"
+
+["MV01.section"]
+text = "Success Criteria Checklist"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:132"
+
+["MV02.guidance.1"]
+text = "Confirm every slice listed in the roadmap has a SUMMARY.md."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:140"
+
+["MV02.guidance.2"]
+text = "Confirm each slice has an ASSESSMENT verdict of 'pass' (or justified 'omitted')."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:141"
+
+["MV02.guidance.3"]
+text = "Flag missing artifacts and slices with outstanding follow-ups or known limitations."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:142"
+
+["MV02.question"]
+text = "Does every slice have a SUMMARY.md and a passing assessment?"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:138"
+
+["MV02.section"]
+text = "Slice Delivery Audit"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:144"
+
+["MV03.guidance.1"]
+text = "Trace at least one cross-slice flow proving the pieces compose."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:152"
+
+["MV03.guidance.2"]
+text = "Flag gaps where two slices were built in isolation with no integration evidence."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:153"
+
+["MV03.question"]
+text = "Do the slices integrate end-to-end?"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:150"
+
+["MV03.section"]
+text = "Cross-Slice Integration"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:155"
+
+["MV04.guidance.1"]
+text = "For each requirement advanced, validated, surfaced, or invalidated across the milestone's slices, confirm the milestone-level evidence matches."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:163"
+
+["MV04.guidance.2"]
+text = "Flag requirements that slices claim to advance but no artifact proves."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:164"
+
+["MV04.question"]
+text = "Are all touched requirements covered and still coherent?"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:161"
+
+["MV04.section"]
+text = "Requirement Coverage"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:166"
+
+["Q3.guidance.1"]
+text = "Identify abuse scenarios: parameter tampering, replay attacks, privilege escalation."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:52"
+
+["Q3.guidance.2"]
+text = "Map data exposure risks: PII, tokens, secrets accessible through this slice."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:53"
+
+["Q3.guidance.3"]
+text = "Define input trust boundaries: untrusted user input reaching DB, API, or filesystem."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:54"
+
+["Q3.guidance.4"]
+text = "If none apply, return verdict 'omitted' with rationale explaining why."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:55"
+
+["Q3.question"]
+text = "How can this be exploited?"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:50"
+
+["Q3.section"]
+text = "Abuse Surface"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:57"
+
+["Q4.guidance.1"]
+text = "List the R-IDs (e.g. R001, R003) touched by this slice; see the milestone requirements artifact at .gsd/milestones/<id>/REQUIREMENTS.md."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:65"
+
+["Q4.guidance.2"]
+text = "Identify what must be re-tested after shipping."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:66"
+
+["Q4.guidance.3"]
+text = "Flag decisions that should be revisited given the new scope."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:67"
+
+["Q4.guidance.4"]
+text = "If no existing requirements are affected, return verdict 'omitted'."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:68"
+
+["Q4.question"]
+text = "Which existing requirements (R-IDs) does this slice touch, and which must be re-tested?"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:63"
+
+["Q4.section"]
+text = "Broken Promises"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:70"
+
+["Q5.guidance.1"]
+text = "Enumerate the task's external dependencies (APIs, filesystem, network, subprocesses)."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:78"
+
+["Q5.guidance.2"]
+text = "Describe the failure path for each: timeout, malformed response, connection loss."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:79"
+
+["Q5.guidance.3"]
+text = "Verify the implementation handles each failure or explicitly bubbles the error."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:80"
+
+["Q5.guidance.4"]
+text = "Return verdict 'omitted' only if the task has no external dependencies."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:81"
+
+["Q5.question"]
+text = "What breaks when dependencies fail?"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:76"
+
+["Q5.section"]
+text = "Failure Modes"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:83"
+
+["Q6.guidance.1"]
+text = "Identify the resource that saturates first at 10x the expected load."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:91"
+
+["Q6.guidance.2"]
+text = "Describe the protection applied (pool sizing, rate limiting, pagination, caching)."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:92"
+
+["Q6.guidance.3"]
+text = "Return verdict 'omitted' if the task has no runtime load dimension."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:93"
+
+["Q6.question"]
+text = "What is the 10x load breakpoint?"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:89"
+
+["Q6.section"]
+text = "Load Profile"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:95"
+
+["Q7.guidance.1"]
+text = "List malformed inputs, error paths, and boundary conditions the tests cover."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:103"
+
+["Q7.guidance.2"]
+text = "Point to the specific test files or cases that assert each negative scenario."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:104"
+
+["Q7.guidance.3"]
+text = "Return verdict 'omitted' only if the task has no meaningful negative surface."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:105"
+
+["Q7.question"]
+text = "What negative tests protect this task?"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:101"
+
+["Q7.section"]
+text = "Negative Tests"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:107"
+
+["Q8.guidance.1"]
+text = "Describe the health signal (metric, log line, dashboard) that proves the slice works."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:115"
+
+["Q8.guidance.2"]
+text = "Describe the failure signal that triggers an alert or paging."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:116"
+
+["Q8.guidance.3"]
+text = "Document the recovery procedure and any monitoring gaps."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:117"
+
+["Q8.guidance.4"]
+text = "Return verdict 'omitted' only for slices with no runtime behavior at all."
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:118"
+
+["Q8.question"]
+text = "How will ops know this slice is healthy or broken?"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:113"
+
+["Q8.section"]
+text = "Operational Readiness"
+source = "gsd-pi/src/resources/extensions/gsd/gate-registry.ts:120"

@@ -1,0 +1,304 @@
+# Questions of the discuss, spec and MVP stages.
+# Hand-written data: every text is upstream's, with its source (file:lines of the upstream repository).
+# [X], {N}, [Area] and the like are upstream's own placeholders, which the asking role fills; {{name}} marks a
+# value that the graph supplies.
+#
+# One question is asked by a node of the graph: core.discuss.no_context.  The others are asked by the
+# discussion, spec and MVP roles themselves through the AskUserQuestion tool, as the carried workflow tells them
+# to, and reach a policy as questions with the ids "<role>.tool.<hash>"; they are listed here with their
+# upstream wording so that a caller can recognise them and write a policy for them.
+#
+# Not carried as questions, with the reason:
+# * the interrupted-discussion checkpoint question (discuss-phase.md:224, "Resume" / "Start fresh"): the file
+#   checkpoint is replaced by the graph checkpoint, and the instruction is cut (prompts/core-discuss.toml);
+# * the multi-select over matching todos (discuss-phase.md:282, discuss-phase-assumptions.md:207) and the
+#   per-area questions of the default flow (modes/default.md:49-61): upstream gives no wording, the role writes
+#   them from the phase;
+# * the three free-text prompts of the MVP story are listed below, as upstream words them.
+
+[[question]]
+id = "core.discuss.no_context"
+header = "Discuss"
+text = "Phase {{phase}} ({{name}}) encountered an issue: Discuss for phase {{phase}} did not produce CONTEXT.md."
+recommended = "Fix and retry"
+source = "gsd-core/gsd-core/workflows/autonomous.md:327,776-779 (the blocker prompt and its first option; Stop is the port's, for a discussion run alone)"
+[[question.options]]
+label = "Fix and retry"
+description = "Re-run the failed step (discuss, plan, or execute) for this phase"
+[[question.options]]
+label = "Stop"
+description = "Leave the phase without a CONTEXT.md"
+
+[[question]]
+id = "core.discuss.context_exists"
+header = "Context"
+text = "Phase [X] already has context. What do you want to do?"
+recommended = "Update it"
+source = "gsd-core/gsd-core/workflows/discuss-phase.md:211 (asked by the role; under --auto the first option is taken, :209)"
+[[question.options]]
+label = "Update it"
+[[question.options]]
+label = "View it"
+[[question.options]]
+label = "Skip"
+
+[[question]]
+id = "core.discuss.plans_exist"
+header = "Plans exist"
+text = "Phase [X] already has {plan_count} plan(s) created without user context. Your decisions here won't affect existing plans unless you replan."
+recommended = "Continue and replan after"
+source = "gsd-core/gsd-core/workflows/discuss-phase.md:230 (asked by the role; under --auto the first option is taken, :228)"
+[[question.options]]
+label = "Continue and replan after"
+[[question.options]]
+label = "View existing plans"
+[[question.options]]
+label = "Cancel"
+
+[[question]]
+id = "core.discuss.gray_areas"
+header = "Discuss"
+text = "Which areas do you want to discuss for [phase name]?"
+multi_select = true
+source = "gsd-core/gsd-core/workflows/discuss-phase.md:342-345 (asked by the role; under --auto or --all every area is selected, :340)"
+
+[[question]]
+id = "core.discuss.more_questions"
+header = "[Area]"
+text = "More questions about [area], or move to next? (Remaining: [list other unvisited areas])"
+source = "gsd-core/gsd-core/workflows/discuss-phase/modes/default.md:63-66 (asked by the role)"
+[[question.options]]
+label = "More questions"
+[[question.options]]
+label = "Next area"
+
+[[question]]
+id = "core.discuss.done"
+header = "Done"
+text = "We've discussed [list areas]. Which gray areas remain unclear?"
+source = "gsd-core/gsd-core/workflows/discuss-phase/modes/default.md:76-79 (asked by the role)"
+[[question.options]]
+label = "Explore more gray areas"
+[[question.options]]
+label = "I'm ready for context"
+
+[[question]]
+id = "core.discuss.thinking_partner"
+text = "Want me to think through the tradeoffs before we lock this in?"
+source = "gsd-core/gsd-core/workflows/discuss-phase/modes/default.md:103-108 (asked by the role when features.thinking_partner is on)"
+[[question.options]]
+label = "Yes, analyze"
+[[question.options]]
+label = "No, decision made"
+
+[[question]]
+id = "core.discuss.advisor_approach"
+header = "{area_name}"
+text = "Which approach for {area_name}?"
+source = "gsd-core/gsd-core/workflows/discuss-phase/modes/advisor.md:138-142 (asked by the role; the options are the Option column of the synthesized table)"
+
+[[question]]
+id = "core.discuss.advisor_done"
+header = "Done"
+text = "That covers [list areas]. Ready to create context?"
+source = "gsd-core/gsd-core/workflows/discuss-phase/modes/advisor.md:162-164 (asked by the role)"
+[[question.options]]
+label = "Create context"
+[[question.options]]
+label = "Revisit an area"
+
+[[question]]
+id = "core.discuss.assumptions.context_exists"
+header = "Context"
+text = "Phase [X] already has context. What do you want to do?"
+recommended = "Update it"
+source = "gsd-core/gsd-core/workflows/discuss-phase-assumptions.md:131-137 (asked by the role; under --auto the first option is taken, :129)"
+[[question.options]]
+label = "Update it"
+description = "Re-analyze codebase and refresh assumptions"
+[[question.options]]
+label = "View it"
+description = "Show me what's there"
+[[question.options]]
+label = "Skip"
+description = "Use existing context as-is"
+
+[[question]]
+id = "core.discuss.assumptions.plans_exist"
+header = "Plans exist"
+text = "Phase [X] already has {plan_count} plan(s) created without user context. Your decisions here won't affect existing plans unless you replan."
+recommended = "Continue and replan after"
+source = "gsd-core/gsd-core/workflows/discuss-phase-assumptions.md:149-155 (asked by the role; under --auto the first option is taken, :147)"
+[[question.options]]
+label = "Continue and replan after"
+[[question.options]]
+label = "View existing plans"
+[[question.options]]
+label = "Cancel"
+
+[[question]]
+id = "core.discuss.assumptions.confirm"
+header = "Assumptions"
+text = "These all look right?"
+source = "gsd-core/gsd-core/workflows/discuss-phase-assumptions.md:407-412 (asked by the role; under --auto it is skipped, :400-405)"
+[[question.options]]
+label = "Yes, proceed"
+description = "Write CONTEXT.md with these assumptions as decisions"
+[[question.options]]
+label = "Let me correct some"
+description = "Select which assumptions to change"
+
+[[question]]
+id = "core.discuss.assumptions.corrections"
+header = "Corrections"
+text = "Which assumptions need correcting?"
+multi_select = true
+source = "gsd-core/gsd-core/workflows/discuss-phase-assumptions.md:424-427 (asked by the role; the options are the assumptions, each with its If wrong consequence)"
+
+[[question]]
+id = "core.discuss.assumptions.correction"
+header = "{Area Name}"
+text = "What should we do instead for: {assumption statement}?"
+source = "gsd-core/gsd-core/workflows/discuss-phase-assumptions.md:431-434 (asked by the role, once per selected correction)"
+
+[[question]]
+id = "core.spec.spec_exists"
+header = "Spec"
+text = "Phase [X] already has a SPEC.md. What do you want to do?"
+recommended = "Skip"
+source = "gsd-core/gsd-core/workflows/spec-phase.md:85-91 (asked by the role; under --auto Skip is taken, :79-83)"
+[[question.options]]
+label = "Update it"
+description = "Revise and re-score"
+[[question.options]]
+label = "View it"
+description = "Show current spec"
+[[question.options]]
+label = "Skip"
+description = "Exit (use existing spec as-is)"
+
+[[question]]
+id = "core.spec.gate_passed"
+header = "Spec Gate Passed"
+text = "Ambiguity is [score] — requirements are clear enough to write SPEC.md. Proceed?"
+source = "gsd-core/gsd-core/workflows/spec-phase.md:165-171 (asked by the role; under --auto the step is jumped, :163)"
+[[question.options]]
+label = "Yes — write SPEC.md"
+[[question.options]]
+label = "One more round"
+[[question.options]]
+label = "Done talking — write it"
+
+[[question]]
+id = "core.spec.max_rounds"
+header = "Max Rounds"
+text = "After 6 rounds, ambiguity is [score]. [List dimensions still below minimum.] What would you like to do?"
+source = "gsd-core/gsd-core/workflows/spec-phase.md:177-183 (asked by the role; under --auto SPEC.md is written anyway, :175)"
+[[question.options]]
+label = "Write SPEC.md anyway — flag gaps"
+description = "Write SPEC.md, mark unresolved dimensions in Ambiguity Report"
+[[question.options]]
+label = "Keep talking"
+description = "Continue (no round limit from here)"
+[[question.options]]
+label = "Abandon"
+description = "Exit without writing"
+
+[[question]]
+id = "core.spec.edge_none"
+text = "The edge probe found no applicable edges for any requirement — is this genuinely an edge-free spec, or should we revisit the requirement wording / authored shapes?"
+source = "gsd-core/gsd-core/workflows/spec-phase.md:330-333 (asked by the role through AskUserQuestion; upstream lists no options)"
+
+[[question]]
+id = "core.spec.edge_unresolved"
+header = "Edge Coverage"
+text = "[N] edge(s) are unresolved: [list]. What do you want to do?"
+source = "gsd-core/gsd-core/workflows/spec-phase.md:359-363 (asked by the role)"
+[[question.options]]
+label = "Resolve now"
+description = "loop back"
+[[question.options]]
+label = "Write SPEC.md anyway — flag unresolved"
+[[question.options]]
+label = "Keep probing"
+
+[[question]]
+id = "core.spec.prohibitions_unresolved"
+header = "Prohibitions"
+text = "[N] prohibition(s) are unresolved: [list]. What do you want to do?"
+source = "gsd-core/gsd-core/workflows/spec-phase.md:450-454 (asked by the role)"
+[[question.options]]
+label = "Resolve now"
+description = "loop back"
+[[question.options]]
+label = "Write SPEC.md anyway — flag unresolved"
+[[question.options]]
+label = "Keep probing"
+
+[[question]]
+id = "core.mvp.already_mvp"
+text = "Phase ${PHASE} is already in MVP mode with goal: «${PHASE_GOAL}». Re-run user-story prompts and SPIDR check?"
+source = "gsd-core/gsd-core/workflows/mvp-phase.md:75-79 (asked by the role)"
+[[question.options]]
+label = "Re-prompt"
+[[question.options]]
+label = "Abort"
+
+[[question]]
+id = "core.mvp.story_role"
+text = "As a [user role]?"
+source = "gsd-core/gsd-core/workflows/mvp-phase.md:85-87 (asked by the role; free text; examples: \"new user\", \"admin\", \"signed-in customer\", \"API consumer\")"
+
+[[question]]
+id = "core.mvp.story_capability"
+text = "I want to [capability]?"
+source = "gsd-core/gsd-core/workflows/mvp-phase.md:89-91 (asked by the role; free text; examples: \"register and log in\", \"upload a CSV\", \"see my dashboard\")"
+
+[[question]]
+id = "core.mvp.story_outcome"
+text = "So that [outcome]?"
+source = "gsd-core/gsd-core/workflows/mvp-phase.md:93-95 (asked by the role; free text; examples: \"I can access my account\", \"I can bulk-import contacts\", \"I can see at a glance what needs attention\")"
+
+[[question]]
+id = "core.mvp.spidr_walk"
+text = "Your story: «${USER_STORY}»\n\nThis story has [signal description, e.g., 'two compound capabilities joined by and']. Splitting it into multiple phases will produce a cleaner Walking Skeleton and reduce the risk of mid-phase scope creep.\n\nWant to walk through SPIDR splitting?"
+source = "gsd-core/gsd-core/workflows/mvp-phase.md:130-136 (asked by the role)"
+[[question.options]]
+label = "Yes, walk through SPIDR"
+[[question.options]]
+label = "No, proceed with the story as-is"
+
+[[question]]
+id = "core.mvp.spidr_axis"
+text = "Which axis best fits how to split this story?"
+source = "gsd-core/gsd-core/workflows/mvp-phase.md:144-146 (asked by the role; the options are the five axes of spidr-splitting.md, each with its targeted question as the description)"
+[[question.options]]
+label = "Spike"
+[[question.options]]
+label = "Paths"
+[[question.options]]
+label = "Interfaces"
+[[question.options]]
+label = "Data"
+[[question.options]]
+label = "Rules"
+
+[[question]]
+id = "core.mvp.accept_split"
+text = "Accept this split?"
+source = "gsd-core/gsd-core/workflows/mvp-phase.md:154-162 (asked by the role)"
+[[question.options]]
+label = "Accept"
+[[question.options]]
+label = "Modify"
+[[question.options]]
+label = "Reject"
+
+[[question]]
+id = "core.mvp.apply_roadmap"
+text = "Apply these changes to ROADMAP.md?"
+source = "gsd-core/gsd-core/workflows/mvp-phase.md:182-186 (asked by the role)"
+[[question.options]]
+label = "Apply"
+[[question.options]]
+label = "Cancel"

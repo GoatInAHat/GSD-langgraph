@@ -1,0 +1,7 @@
+[threat_ids_claimed]
+text = "these threat IDs are already claimed by earlier plans in this phase: {list}; number new registers continuing after the phase's highest in-use `T-{phase}-NN`"
+source = "gsd-core/gsd-core/workflows/plan-phase.md:489"
+
+[threat_ids_rule]
+text = "threat IDs are unique within a phase, and new registers continue after the highest in-use `T-{phase}-NN`"
+source = "gsd-core/gsd-core/workflows/plan-phase.md:489"

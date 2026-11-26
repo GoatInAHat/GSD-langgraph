@@ -1,0 +1,31 @@
+# Glue of the discuss, spec and MVP stages: the only text of these stages that the package writes for a model.
+# Each entry has its reason; none restates or summarises an upstream rule.
+
+[inputs_intro]
+text = "The orchestrator has assembled these inputs for you:"
+reason = "introduces the labelled blocks of a role's first message (design 3.6, glue code G)"
+
+[result_discuss]
+text = "Call this when the workflow is complete. outcome is \"written\" when CONTEXT.md was written or updated, and \"exited\" when the workflow ended without writing it (the person chose Skip or Cancel, or the phase was not found)."
+reason = "description of the result tool by which the discussion role ends its conversation (design 3.8, glue code G); the outcomes are the two ways upstream's steps end"
+
+[result_spec]
+text = "Call this when the workflow is complete. outcome is \"written\" when SPEC.md was written, and \"exited\" when the workflow ended without writing it (the person chose Skip or Abandon, or the phase was not found)."
+reason = "description of the result tool by which the spec role ends its conversation (design 3.8, glue code G)"
+
+[result_mvp]
+text = "Call this when the workflow is complete. outcome is \"applied\" when ROADMAP.md was changed and verified, and \"exited\" when the workflow ended without changing it (an error, an abort, or a cancel)."
+reason = "description of the result tool by which the MVP role ends its conversation (design 3.8, glue code G)"
+
+[outcome_description]
+text = "How the workflow ended."
+reason = "description of the one field of each result tool"
+
+[edge_probe_tool]
+text = "Compute the edge-completeness coverage report of the requirements gathered in this spec session. Takes requirements, an array of {id, text, text_en?, shapes?}; returns the report {items, coverage}. Refuses an empty array, a requirement that still holds the <replace: …> placeholder, and an invalid shape."
+reason = "description of the tool that replaces the compiled edge-probe engine that spec-phase.md ran in shell (it states what the tool takes and returns, and no rule)"
+
+[edge_probe_requirements]
+text = "The requirements of the SPEC: one object per requirement with id, text, optionally text_en (a faithful English translation of text) and shapes."
+reason = "description of the tool's parameter"
+

@@ -1,0 +1,183 @@
+# Questions of the code-review and capability stages (security, validation, UI, AI integration).
+# Hand-written data: every text is upstream's, with its source (file:lines of the upstream repository).
+# {{name}} marks a value that the graph supplies; [X], {N} and the like are upstream's own placeholders, which the
+# asking role fills.
+#
+# Asked by a node of the graph: the first ten.  The role-asked ones at the end (the add-tests role, the UI
+# probe) are asked by the role itself through the AskUserQuestion tool, as the carried text tells it to, and
+# reach a policy as questions with the ids "<role>.tool.<hash>"; they are listed with their upstream wording so
+# that a caller can recognise them and write a policy for them.
+#
+# Not carried as questions, with the reason:
+# * the framework selector's interview (gsd-framework-selector.md:25-110): the agent asks it itself, with its own
+#   wording and options, in one AskUserQuestion call of at most six questions;
+# * the question of code review: the stage asks none (upstream's review and fix workflows decide by flags);
+# * the per-finding triage of a review is a hand edit of the disposition ledger, not a question.
+
+[[question]]
+id = "core.secure.threat_plan"
+header = "Threat plan"
+text = "Phase {{phase}} ({{name}}) has {{open}} open threat(s). Threat table:\n\n{{threat_table}}"
+recommended = "Verify all open threats"
+source = "gsd-core/gsd-core/workflows/secure-phase.md:96-100 (the options; upstream gives the question as `the threat table`)"
+[[question.options]]
+label = "Verify all open threats"
+description = "Spawn the security auditor"
+[[question.options]]
+label = "Accept all open — document in accepted risks log"
+description = "Add them to SECURITY.md accepted risks and set all CLOSED"
+[[question.options]]
+label = "Cancel"
+description = "Exit without verifying"
+
+[[question]]
+id = "core.secure.open_threats"
+header = "Open threats"
+text = "The auditor found {{open}} blocking threat(s) still open for Phase {{phase}} ({{name}}):\n\n{{open_table}}"
+recommended = "Block"
+source = "gsd-core/gsd-core/workflows/secure-phase.md:139 (`present user with accept/block choice`) and :159-168 (the enforcing gate); the labels are the port's, taken from those two places"
+[[question.options]]
+label = "Accept"
+description = "Document the open threats as accepted risks in SECURITY.md"
+[[question.options]]
+label = "Block"
+description = "Phase advancement blocked until threats_open: 0"
+
+[[question]]
+id = "core.validate.gap_plan"
+header = "Gap plan"
+text = "Phase {{phase}} ({{name}}) has {{gaps}} validation gap(s). Gap table:\n\n{{gap_table}}"
+recommended = "Fix all gaps"
+source = "gsd-core/gsd-core/workflows/validate-phase.md:99-102 (the options; upstream gives the question as `the gap table`)"
+[[question.options]]
+label = "Fix all gaps"
+description = "Spawn the Nyquist auditor"
+[[question.options]]
+label = "Skip — mark manual-only"
+description = "Add the gaps to Manual-Only in VALIDATION.md"
+[[question.options]]
+label = "Cancel"
+description = "Exit without filling gaps"
+
+[[question]]
+id = "core.ui.existing_spec"
+header = "Existing UI-SPEC"
+text = "UI-SPEC.md already exists for Phase {{phase}}. What would you like to do?"
+recommended = "Skip — keep current UI-SPEC, proceed to verification"
+source = "gsd-core/gsd-core/workflows/ui-phase.md:116-126 (under --auto the choice is Skip, :109-115)"
+[[question.options]]
+label = "Update — re-run researcher with existing as baseline"
+[[question.options]]
+label = "View — display current UI-SPEC and exit"
+[[question.options]]
+label = "Skip — keep current UI-SPEC, proceed to verification"
+
+[[question]]
+id = "core.ui.revision_conflict"
+header = "UI-SPEC conflict"
+text = "The UI researcher could not apply a checker hint without breaking a constraint of the spec:\n\n{{conflict}}\n\nWhich do you want to take?"
+recommended = "Adopt a named alternative"
+source = "gsd-core/gsd-core/workflows/ui-phase.md:279-286 (`Present the conflict and its alternatives to the user and ask which to take: adopt a named alternative / override the named constraint and apply the hint / amend the constraint itself`)"
+[[question.options]]
+label = "Adopt a named alternative"
+[[question.options]]
+label = "Override the named constraint and apply the hint"
+[[question.options]]
+label = "Amend the constraint itself"
+
+[[question]]
+id = "core.ui.max_iterations"
+header = "UI-SPEC revisions"
+text = "Max revision iterations reached. Remaining issues:\n\n{{issues}}"
+recommended = "Force approve — proceed with current UI-SPEC (FLAGs become accepted)"
+source = "gsd-core/gsd-core/workflows/ui-phase.md:293-305"
+[[question.options]]
+label = "Force approve — proceed with current UI-SPEC (FLAGs become accepted)"
+[[question.options]]
+label = "Edit manually — open UI-SPEC.md in editor, re-run /gsd:ui-phase"
+[[question.options]]
+label = "Abandon — exit without approving"
+
+[[question]]
+id = "core.ui_review.existing"
+header = "Existing UI Review"
+text = "UI-REVIEW.md already exists for Phase {{phase}}."
+recommended = "View — display current review and exit"
+source = "gsd-core/gsd-core/workflows/ui-review.md:66-74 (under --auto the choice is View, :62-64)"
+[[question.options]]
+label = "Re-audit — run fresh audit"
+[[question.options]]
+label = "View — display current review and exit"
+
+[[question]]
+id = "core.ai.existing_spec"
+header = "Existing AI-SPEC"
+text = "AI-SPEC.md already exists for Phase {{phase}}. What would you like to do?"
+recommended = "Skip — keep current AI-SPEC and exit"
+source = "gsd-core/gsd-core/workflows/ai-integration-phase.md:95-105 (under --auto the choice is Skip, :89-93)"
+[[question.options]]
+label = "Update — re-run with existing as baseline"
+[[question.options]]
+label = "View — display current AI-SPEC and exit"
+[[question.options]]
+label = "Skip — keep current AI-SPEC and exit"
+
+[[question]]
+id = "core.ai.validation_failed"
+header = "AI-SPEC validation"
+text = "The completed AI-SPEC.md is missing required content:\n\n{{missing}}\n\nDo you want to re-run the specific step or continue anyway?"
+recommended = "Continue anyway"
+source = "gsd-core/gsd-core/workflows/ai-integration-phase.md:267 (`Display specific missing sections. Ask user if they want to re-run the specific step or continue anyway.`)"
+[[question.options]]
+label = "Re-run the specific step"
+[[question.options]]
+label = "Continue anyway"
+
+[[question]]
+id = "core.eval.existing"
+header = "Existing Eval Review"
+text = "EVAL-REVIEW.md already exists for Phase {{phase}}."
+recommended = "View — display current review and exit"
+source = "gsd-core/gsd-core/workflows/eval-review.md:66-74 (under --auto the choice is View, :62-64)"
+[[question.options]]
+label = "Re-audit — run fresh audit"
+[[question.options]]
+label = "View — display current review and exit"
+
+# -- asked by the roles themselves -------------------------------------------------------------
+
+[[question]]
+id = "core.add_tests.classification"
+header = "Test Classification"
+text = "## Files classified for testing\n\n### TDD (Unit Tests) — {N} files\n{list of files with brief reason}\n\n### E2E (Browser Tests) — {M} files\n{list of files with brief reason}\n\n### Skip — {K} files\n{list of files with brief reason}\n\n{if $EXTRA_INSTRUCTIONS: \"Additional instructions: ${EXTRA_INSTRUCTIONS}\"}\n\nHow would you like to proceed?"
+source = "gsd-core/gsd-core/workflows/add-tests.md:120-141 (asked by the add-tests role)"
+[[question.options]]
+label = "Approve and generate test plan"
+[[question.options]]
+label = "Adjust classification (I'll specify changes)"
+[[question.options]]
+label = "Cancel"
+
+[[question]]
+id = "core.add_tests.structure"
+header = "Test Structure"
+text = "I found multiple test locations. Where should I create tests?"
+source = "gsd-core/gsd-core/workflows/add-tests.md:168-172 (asked by the add-tests role; the options are the discovered locations)"
+
+[[question]]
+id = "core.add_tests.plan"
+header = "Test Plan"
+text = "## Test Generation Plan\n\n### Unit Tests ({N} tests across {M} files)\n{for each file: test file path, list of test cases}\n\n### E2E Tests ({P} tests across {Q} files)\n{for each file: test file path, list of test scenarios}\n\n### Test Commands\n- Unit: {discovered test command}\n- E2E: {discovered e2e command}\n\nReady to generate?"
+source = "gsd-core/gsd-core/workflows/add-tests.md:192-212 (asked by the add-tests role)"
+[[question.options]]
+label = "Generate all"
+[[question.options]]
+label = "Cherry-pick (I'll specify which)"
+[[question.options]]
+label = "Adjust plan"
+
+[[question]]
+id = "core.ui.probe_no_applicable"
+header = "UI probe"
+text = "The UI probe found no applicable state considerations — is this genuinely a state-free surface, or should we revisit the element descriptions?"
+source = "gsd-core/gsd-core/workflows/ui-phase.md:434-436 (asked by the probe role)"

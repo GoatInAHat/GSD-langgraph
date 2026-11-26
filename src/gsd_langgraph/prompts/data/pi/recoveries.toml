@@ -1,0 +1,39 @@
+["empty_turn.nudge.1"]
+text = "Your last turn announced an action (e.g. \"I'll write…\" or \"Let me call…\") but contained no tool call. The system records zero tool-use blocks for that turn. Execute the announced action NOW as a tool call in this turn. Do not describe it again. Retry "
+source = "gsd-pi/src/resources/extensions/gsd/guided-unit-completion.ts:260"
+
+["ready_reject.nudge.1"]
+text = "You emitted \"Milestone "
+source = "gsd-pi/src/resources/extensions/gsd/guided-unit-completion.ts:174"
+
+["ready_reject.nudge.2"]
+text = " ready.\" but neither "
+source = "gsd-pi/src/resources/extensions/gsd/guided-unit-completion.ts:174"
+
+["ready_reject.nudge.3"]
+text = " nor "
+source = "gsd-pi/src/resources/extensions/gsd/guided-unit-completion.ts:175"
+
+["ready_reject.nudge.4"]
+text = " exists on disk. The ready phrase is a POST-WRITE signal and has been rejected. In this turn: (1) write PROJECT.md, REQUIREMENTS.md, and the milestone CONTEXT.md, (2) call gsd_plan_milestone, then (3) emit the ready phrase. Do not describe these steps — execute them as tool calls. This is retry "
+source = "gsd-pi/src/resources/extensions/gsd/guided-unit-completion.ts:175"
+
+["ready_reject.nudge.5"]
+text = "; further "
+source = "gsd-pi/src/resources/extensions/gsd/guided-unit-completion.ts:180"
+
+["ready_reject.nudge.6"]
+text = "premature signals will clear the session."
+source = "gsd-pi/src/resources/extensions/gsd/guided-unit-completion.ts:181"
+
+["ready_reject.stop.1"]
+text = "Milestone "
+source = "gsd-pi/src/resources/extensions/gsd/guided-unit-completion.ts:159"
+
+["ready_reject.stop.2"]
+text = ": LLM signaled \"ready\" "
+source = "gsd-pi/src/resources/extensions/gsd/guided-unit-completion.ts:159"
+
+["ready_reject.stop.3"]
+text = " times without writing files. Stopping auto-nudge. Run /gsd to try again."
+source = "gsd-pi/src/resources/extensions/gsd/guided-unit-completion.ts:159"

@@ -1,0 +1,181 @@
+# Questions of the verify, UAT, diagnosis and debug stages, carried from the upstream text with their source lines.
+# Each [[question]] is an interrupt point (or a point a policy may answer); the text and options are upstream's.
+
+[[question]]
+id = "core.verify.regression"
+text = """## ⚠ Cross-Phase Regression Detected
+
+Phase {{phase}} execution may have broken functionality from prior phases.
+
+{{detail}}"""
+options = [
+  { label = "Fix regressions before verification", description = "(recommended)" },
+  { label = "Continue to verification anyway", description = "(regressions will compound)" },
+  { label = "Abort phase", description = "roll back and re-plan" },
+]
+recommended = "Fix regressions before verification"
+free_text = false
+source = "gsd-core/gsd-core/workflows/execute-phase/steps/regression-gate.md:50-64"
+
+[[question]]
+id = "core.uat.sessions"
+text = """## Active UAT Sessions
+
+{{table}}
+
+Reply with a number to resume, or provide a phase number to start new."""
+free_text = true
+source = "gsd-core/gsd-core/workflows/verify-work.md:132-143"
+
+[[question]]
+id = "core.uat.test"
+text = """### CHECKPOINT: Verification Required
+
+**Test {{number}}: {{name}}**
+
+{{expected}}
+
+---
+
+**Type `pass` or describe what's wrong.**"""
+free_text = true
+source = "gsd-core/src/uat.cts:1242-1256 (buildCheckpoint, the english frame of CHECKPOINT_FRAMES); verify-work.md step present_test renders it through uat.render-checkpoint"
+
+[[question]]
+id = "core.uat.deferred"
+text = """Deferred follow-ups recorded: {{count}}
+
+They currently live only in {{phase_num}}-UAT.md. Promote them to the ROADMAP.md backlog?"""
+options = [
+  { label = "Promote to ROADMAP.md 999.x backlog", description = "[P]" },
+  { label = "Keep them in the UAT file only", description = "[K]" },
+]
+recommended = "Keep them in the UAT file only"
+free_text = false
+source = "gsd-core/gsd-core/workflows/verify-work.md:549-558"
+
+[[question]]
+id = "core.uat.artifact_check"
+text = """Phase {{phase}} Artifact Check
+
+---
+
+{{items}}
+
+---
+These items are open. Proceed anyway? [Y/n]"""
+options = [
+  { label = "Proceed anyway", description = "[Y] record the acknowledged gaps in VERIFICATION.md" },
+  { label = "Stop", description = "[n] resolve the items and re-run verify-work" },
+]
+recommended = "Proceed anyway"
+free_text = false
+source = "gsd-core/gsd-core/workflows/verify-work.md:766-778"
+
+[[question]]
+id = "core.uat.revision_conflict"
+text = """The planner returned ## REVISION_CONFLICT while revising the fix plans.
+
+{{conflict}}
+
+Which do you want to take?"""
+options = [
+  { label = "Adopt a named alternative", description = "one of the alternatives listed above" },
+  { label = "Override the named constraint and apply the hint", description = "the hint is applied although it contradicts the constraint" },
+  { label = "Amend the constraint itself", description = "the constraint is changed, then the hint applies" },
+]
+free_text = true
+source = "gsd-core/gsd-core/workflows/verify-work.md:833-842"
+
+[[question]]
+id = "core.uat.max_iterations"
+text = """Max iterations reached. {{count}} issues remain.
+
+{{issues}}"""
+options = [
+  { label = "Force proceed", description = "execute despite issues" },
+  { label = "Provide guidance", description = "user gives direction, retry" },
+  { label = "Abandon", description = "exit, user runs /gsd:plan-phase manually" },
+]
+free_text = true
+source = "gsd-core/gsd-core/workflows/verify-work.md:852-861"
+
+[[question]]
+id = "core.debug.active_sessions"
+text = """Active Debug Sessions
+
+{{table}}
+
+Pick a number to resume, or describe a new issue."""
+free_text = true
+source = "gsd-core/gsd-core/workflows/debug.md:161-170"
+
+[[question]]
+id = "core.debug.symptom.expected"
+text = "**Expected behavior** - What should happen?"
+free_text = true
+source = "gsd-core/gsd-core/workflows/debug.md:200"
+
+[[question]]
+id = "core.debug.symptom.actual"
+text = "**Actual behavior** - What happens instead?"
+free_text = true
+source = "gsd-core/gsd-core/workflows/debug.md:201"
+
+[[question]]
+id = "core.debug.symptom.errors"
+text = "**Error messages** - Any errors? (paste or describe)"
+free_text = true
+source = "gsd-core/gsd-core/workflows/debug.md:202"
+
+[[question]]
+id = "core.debug.symptom.timeline"
+text = "**Timeline** - When did this start? Ever worked?"
+free_text = true
+source = "gsd-core/gsd-core/workflows/debug.md:203"
+
+[[question]]
+id = "core.debug.symptom.reproduction"
+text = "**Reproduction** - How do you trigger it?"
+free_text = true
+source = "gsd-core/gsd-core/workflows/debug.md:204"
+
+[[question]]
+id = "core.debug.symptom_confirm.expected"
+text = "{{field}}: {{value}} (from $ARGUMENTS)"
+options = [{ label = "Accept as-is", description = "" }, { label = "Edit", description = "type the corrected value" }]
+recommended = "Accept as-is"
+free_text = true
+source = "gsd-core/gsd-core/workflows/debug.md:189-191"
+
+[[question]]
+id = "core.debug.symptom_confirm.actual"
+text = "{{field}}: {{value}} (from $ARGUMENTS)"
+options = [{ label = "Accept as-is", description = "" }, { label = "Edit", description = "type the corrected value" }]
+recommended = "Accept as-is"
+free_text = true
+source = "gsd-core/gsd-core/workflows/debug.md:189-191"
+
+[[question]]
+id = "core.debug.symptom_confirm.errors"
+text = "{{field}}: {{value}} (from $ARGUMENTS)"
+options = [{ label = "Accept as-is", description = "" }, { label = "Edit", description = "type the corrected value" }]
+recommended = "Accept as-is"
+free_text = true
+source = "gsd-core/gsd-core/workflows/debug.md:189-191"
+
+[[question]]
+id = "core.debug.symptom_confirm.timeline"
+text = "{{field}}: {{value}} (from $ARGUMENTS)"
+options = [{ label = "Accept as-is", description = "" }, { label = "Edit", description = "type the corrected value" }]
+recommended = "Accept as-is"
+free_text = true
+source = "gsd-core/gsd-core/workflows/debug.md:189-191"
+
+[[question]]
+id = "core.debug.symptom_confirm.reproduction"
+text = "{{field}}: {{value}} (from $ARGUMENTS)"
+options = [{ label = "Accept as-is", description = "" }, { label = "Edit", description = "type the corrected value" }]
+recommended = "Accept as-is"
+free_text = true
+source = "gsd-core/gsd-core/workflows/debug.md:189-191"

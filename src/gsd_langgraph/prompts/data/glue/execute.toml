@@ -1,0 +1,48 @@
+# Glue of the execute stage: the text the package itself writes for a model, limited to the line that
+# introduces assembled inputs, the prompt of a continuation agent (upstream gives only its placeholder
+# list), and the descriptions of the result tool of the executor.  No glue restates an upstream rule.
+
+[continuation_prompt]
+reason = "checkpoint_handling of execute-phase.md says a continuation agent's prompt is built from the placeholders {completed_tasks_table}, {resume_task_number} + {resume_task_name}, {user_response} and {resume_instructions} and that there is no template file; the executor's <continuation_handling> keys on <completed_tasks>. This is the assembly of those placeholders."
+text = """<completed_tasks>
+{{completed_tasks_table}}
+</completed_tasks>
+
+Resume at task {{resume_task_number}}: {{resume_task_name}}
+User response: {{user_response}}
+{{resume_instructions}}"""
+
+[resume_instructions]
+reason = "{resume_instructions}: 'Based on checkpoint type' (checkpoint_handling). The rule itself is item 4 of the executor's <continuation_handling>; this line only names the checkpoint type that the continuation resumes."
+text = "The checkpoint was a {{type}} checkpoint (gate: {{gate}}). Handle it as your <continuation_handling> directs."
+
+[inputs_intro]
+reason = "the line that introduces the inputs the orchestrator assembled for a role that has no spawn prompt of its own in the workflow"
+text = "The orchestrator has assembled these inputs for you:"
+
+[result.PlanComplete]
+reason = "description of the result tool of the executor; the fields are the completion_format of agents/gsd-executor.md"
+description = "Call this when the plan is complete: all tasks executed and committed, SUMMARY.md created and committed. It is the structured form of the '## PLAN COMPLETE' completion format."
+plan = "The plan, {phase}-{plan}."
+tasks = "Tasks completed over total, for example 3/3."
+summary = "The path of SUMMARY.md."
+commits = "Every commit of the plan, previous and new if you are a continuation agent, each as 'hash: message'."
+duration = "The duration of the plan."
+body = "The rest of the completion message, if any."
+
+[result.CheckpointReached]
+reason = "description of the result tool of the executor; the fields are the checkpoint_return_format of agents/gsd-executor.md"
+description = "Call this when you hit a checkpoint or an authentication gate and must stop. It is the structured form of the '## CHECKPOINT REACHED' return format."
+type = "human-verify, decision or human-action."
+gate = "blocking or blocking-human: copy the task's gate attribute verbatim (precondition-unmet checkpoints report blocking-human)."
+plan = "The plan, {phase}-{plan}."
+progress = "Tasks complete over total, for example 2/3."
+completed_tasks = "The Completed Tasks table: one row per completed task, previous and new, with its commit hash and key files."
+current_task = "Task {N}: the task name."
+status = "blocked, awaiting verification or awaiting decision."
+blocked_by = "The specific blocker."
+details = "The Checkpoint Details: type-specific content."
+awaiting = "What the user needs to do or provide."
+options = "For a decision: the options, each with an id, a name and, if you have them, pros and cons."
+auto_select = "For a decision: the option the task's auto_select names, if it has one."
+body = "Anything else of the return."

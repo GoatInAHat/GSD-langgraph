@@ -1,0 +1,237 @@
+# The questions of the execute stage (execute-phase and execute-plan).  Each entry carries the wording of the
+# upstream file named in `source` (path:lines of the pinned commit); an entry whose wording is the port's own
+# says so in its source.  {{...}} are placeholders that core.execute fills.
+
+[[question]]
+id = "core.execute.safe_resume"
+header = "Safe resume"
+text = """SAFE-RESUME GATE: plan {{plan_id}} has production commits and no SUMMARY.md. Stopping before spawning a new executor: continuing risks duplicate work and stale STATE.md/ROADMAP progress.
+
+Commits of the plan:
+{{commits}}"""
+free_text = false
+source = "gsd-core/gsd-core/workflows/execute-phase.md:213-234"
+
+[[question.options]]
+label = "close out manually"
+description = "inspect commits, write SUMMARY.md, then update STATE/ROADMAP."
+
+[[question.options]]
+label = "re-execute from scratch"
+description = "revert or supersede partial commits before dispatch."
+
+[[question.options]]
+label = "mark-and-skip"
+description = "record the anomaly and move on only with explicit confirmation."
+
+[[question]]
+id = "core.execute.blocking_antipattern"
+header = "Blocking anti-pattern"
+text = """{{antipattern_check}}
+
+The blocking anti-pattern of {{continue_here}}:
+{{antipattern}}"""
+free_text = true
+source = "gsd-core/gsd-core/workflows/execute-phase.md:266-288"
+
+[[question]]
+id = "core.execute.interactive_plan"
+header = "Plan"
+text = """## Plan {{plan_id}}: {{plan_name}}
+
+Objective: {{objective}}
+Tasks: {{task_count}}
+
+Options:
+- Execute (proceed with all tasks)
+- Review first (show task breakdown before starting)
+- Skip (move to next plan)
+- Stop (end execution, save progress)"""
+free_text = false
+source = "gsd-core/gsd-core/workflows/execute-phase/detail/elaboration.md:26-38"
+
+[[question.options]]
+label = "Execute"
+description = "proceed with all tasks"
+
+[[question.options]]
+label = "Review first"
+description = "show task breakdown before starting"
+
+[[question.options]]
+label = "Skip"
+description = "move to next plan"
+
+[[question.options]]
+label = "Stop"
+description = "end execution, save progress"
+
+[[question]]
+id = "core.execute.interactive_review"
+header = "Plan"
+text = """{{plan_text}}
+
+Execute, Modify, Skip."""
+free_text = false
+source = "gsd-core/gsd-core/workflows/execute-phase/detail/elaboration.md:40"
+
+[[question.options]]
+label = "Execute"
+
+[[question.options]]
+label = "Modify"
+description = "edit the plan, then run the phase again"
+
+[[question.options]]
+label = "Skip"
+
+[[question]]
+id = "core.execute.cross_ai_failure"
+header = "Cross-AI"
+text = """The external command failed for plan {{plan_id}} (exit code {{exit_code}}).
+
+{{error}}
+
+The external command may have left uncommitted changes or partial edits in the working tree. Review `git status` and `git diff` before proceeding."""
+free_text = false
+source = "gsd-core/gsd-core/workflows/execute-phase/detail/elaboration.md:113-120"
+
+[[question.options]]
+label = "retry"
+description = "run the same plan through cross-AI again"
+
+[[question.options]]
+label = "skip"
+description = "fall back to normal executor for this plan (re-add to execute_waves list)"
+
+[[question.options]]
+label = "abort"
+description = "stop execution entirely, preserve state for resume"
+
+[[question]]
+id = "core.execute.checkpoint"
+header = "Checkpoint"
+text = """## Checkpoint: {{type}}
+
+**Plan:** {{plan}}
+**Progress:** {{progress}}
+
+{{details}}
+
+{{awaiting}}"""
+free_text = true
+source = "gsd-core/gsd-core/workflows/execute-phase.md:1105-1131"
+
+[[question]]
+id = "core.execute.integration"
+header = "Worktree merge"
+text = """Wave {{wave}}: the isolated runs could not be merged into the project.
+
+{{conflicts}}
+
+The worktree-isolation contract holds through recovery: the default is a safe halt. Re-attempt in a fresh, narrowly-scoped worktree, or inspect or discard the rejected worktree without merging."""
+free_text = false
+source = "gsd-core/gsd-core/workflows/execute-phase/steps/worktree-recovery-policy.md:7-11 (the policy; the wording of the question is the port's own)"
+
+[[question.options]]
+label = "Re-attempt in a fresh, narrowly-scoped worktree"
+
+[[question.options]]
+label = "Inspect or discard the rejected worktree without merging"
+description = "the worktree is left in place; the plan is not integrated"
+
+[[question.options]]
+label = "Stop"
+description = "end execution; the run can be resumed"
+
+[[question]]
+id = "core.execute.hooks_failed"
+header = "Hooks"
+text = """⚠ Pre-commit hooks failed — review before continuing
+
+{{output}}"""
+free_text = false
+source = "gsd-core/gsd-core/workflows/execute-phase.md:833-844"
+
+[[question.options]]
+label = "Fix hook issues now"
+
+[[question.options]]
+label = "Continue to next wave"
+
+[[question]]
+id = "core.execute.post_merge_failure"
+header = "Post-merge failure"
+text = """## ⚠ Post-Merge Test Failure (cumulative failures: {{failure_count}})
+
+Wave {{wave}} worktrees merged successfully, but {{failed}} tests fail after merge.
+This typically indicates conflicting changes across parallel plans
+(e.g., type definitions, shared imports, API contracts).
+
+Failed tests:
+{{failure_output}}
+
+Options:
+1. Fix now (recommended) — resolve conflicts before next wave
+2. Continue — failures may compound in subsequent waves
+
+{{compounding_note}}"""
+recommended = "Fix now (recommended)"
+free_text = false
+source = "gsd-core/gsd-core/workflows/execute-phase.md:997-1034"
+
+[[question.options]]
+label = "Fix now (recommended)"
+description = "resolve conflicts before next wave"
+
+[[question.options]]
+label = "Continue"
+description = "failures may compound in subsequent waves"
+
+[[question]]
+id = "core.execute.spot_check_failed"
+header = "Spot-check"
+text = """Spot-check failed for plan {{plan_id}}:
+{{reasons}}"""
+free_text = false
+source = "gsd-core/gsd-core/workflows/execute-phase.md:1036-1050"
+
+[[question.options]]
+label = "Retry plan"
+
+[[question.options]]
+label = "Continue with remaining waves"
+
+[[question]]
+id = "core.execute.plan_failed"
+header = "Plan failed"
+text = """Plan {{plan_id}} failed: {{reason}}
+
+Continuing may cascade into dependent plan failures."""
+free_text = false
+source = "gsd-core/gsd-core/workflows/execute-phase.md:1065-1087, 1420-1427"
+
+[[question.options]]
+label = "Retry plan"
+
+[[question.options]]
+label = "Continue"
+description = "skip this plan"
+
+[[question.options]]
+label = "Stop"
+
+[[question]]
+id = "core.execute.wiring_gap"
+header = "Cross-plan wiring"
+text = """## Cross-Plan Wiring Gap
+
+{{rows}}"""
+free_text = false
+source = "gsd-core/gsd-core/references/execute-phase-between-wave-reset.md:1-6"
+
+[[question.options]]
+label = "Investigate and fix before continuing"
+
+[[question.options]]
+label = "Continue with cascade risk"

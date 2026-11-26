@@ -1,0 +1,58 @@
+# Glue of the project entry and new-milestone: the only text of these stages that the package writes for a model or a person.
+# Each entry has its reason; none restates or summarises an upstream rule.
+
+[inputs_intro]
+text = "The orchestrator has assembled these inputs for you:"
+reason = "introduces the labelled blocks of a role's first message (design 3.6, glue code G)"
+
+[project_mode_line]
+text = "PROJECT_MODE={{project_mode}}"
+reason = "upstream says `Pass PROJECT_MODE to the roadmapper` (new-project.md:982) without giving the form; this is the form"
+
+[no_project]
+text = "There is no PROJECT.md: a milestone starts from an initialised project (build_new_project_graph)."
+reason = "upstream reads PROJECT.md first (new-milestone.md:67) and does not say what happens without one; this is the blocked message"
+
+[research_not_ready]
+text = "The research synthesizer returned no SUMMARY.md and nothing to recover it from: {{detail}}"
+reason = "the stop of step 6 (`surface the error and stop`, new-project.md:768) needs a message; upstream gives none"
+
+[update_documents]
+text = "Which documents should be updated?"
+reason = "upstream says only `Ask which documents to update` (map-codebase.md:112); it gives no wording"
+
+[roadmap_revision_limit]
+text = "The roadmap has been revised {{revisions}} times, which is the limit ({{limit}}). Approve it as it is, or stop?"
+reason = "added bound on roadmap revisions (design D8, 5.15); upstream says `Loop until user approves` and gives no bound"
+
+[revision_limit_approve]
+text = "Approve"
+reason = "option of the bound's question: the same word as upstream's approval option"
+
+[revision_limit_stop]
+text = "Stop"
+reason = "option of the bound's question"
+
+[lane_retry]
+text = "The previous attempt returned {{marker}} or wrote no file: {{detail}} Try again."
+reason = "a lane that returns BLOCKED or writes no file is retried once (design 3.11 graph 2); upstream gives no retry text"
+
+[research_blocker_file]
+text = "# {{name}}: research blocked\n\n{{detail}}\n"
+reason = "the BLOCKER note that stands in the place of a research file when its lane stays blocked after one retry (design 3.11)"
+
+[seed_context_line]
+text = "Selected seeds: {{seeds}}"
+reason = "carries `$SELECTED_SEEDS` (new-milestone.md:132) from the goals role to the requirements role, as the accumulator of the session"
+
+[result_questioning]
+text = "Call this when PROJECT.md is written."
+reason = "description of the result tool of the questioning role (design 3.8, glue code G)"
+
+[result_requirements]
+text = "Call this when REQUIREMENTS.md is written and the person has confirmed the list."
+reason = "description of the result tool of the requirements role"
+
+[result_goals]
+text = "Call this when the person has confirmed the milestone."
+reason = "description of the result tool of the goals role"

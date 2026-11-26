@@ -1,0 +1,134 @@
+# Questions of the autonomous driver (core.flow): the post-execution routing of step 3d, the blocker of step 6,
+# and the audit decisions of step 5a.
+# Hand-written data: every label is upstream's, with its source (file:lines of the upstream repository).
+# {{name}} marks a value the graph supplies where upstream left a ${VARIABLE} or {placeholder}.
+#
+# Upstream marks no option of these questions as recommended, so none is marked here: a RecommendedPolicy leaves
+# them to a person, and a caller who wants them answered writes a policy for the ids below.
+#
+# Where upstream names the options but gives no wording for the question itself ("Ask how to proceed", "ask
+# whether to validate now or continue without validation"), the text is the port's one-line statement of what
+# upstream says is being decided; it is marked "(port wording)" in the source line.
+#
+# Not upstream's, marked as such: core.flow.lifecycle_blocker (upstream presents the phase blocker for the
+# lifecycle too, where there is no phase to skip) and core.flow.next_milestone (upstream's driver ends at the
+# lifecycle; the next milestone is offered by the whole-flow graph).
+
+[[question]]
+id = "core.flow.human_needed"
+header = "Verification"
+text = "Phase {{phase}} ({{name}}) needs human verification. Validate now, or continue without validation?"
+free_text = false
+source = "gsd-core/workflows/autonomous.md:466-468 (port wording; options as upstream names them)"
+[[question.options]]
+label = "Validate now"
+description = "Present the human verification items and record the result"
+[[question.options]]
+label = "Continue without validation"
+description = "Record the phase as verification_deferred_human and stop autonomous mode"
+
+[[question]]
+id = "core.flow.validation_result"
+header = "Validation"
+text = "Validation result?"
+source = "gsd-core/workflows/autonomous.md:468"
+[[question.options]]
+label = "All good — continue"
+description = "Set the VERIFICATION status to passed and transition"
+[[question.options]]
+label = "Found issues"
+description = "Describe the issues; they become the blocker's description"
+
+[[question]]
+id = "core.flow.gaps"
+header = "Gaps found"
+text = "⚠ Phase {{phase}}: {{name}} — Gaps Found\nScore: {{score}} must-haves verified\n\nHow to proceed?"
+free_text = false
+source = "gsd-core/workflows/autonomous.md:488-494 (port wording; the banner and the options are upstream's)"
+[[question.options]]
+label = "Run gap closure"
+description = "One attempt: plan the gaps, execute, verify again"
+[[question.options]]
+label = "Continue without fixing"
+description = "Record the phase as verification_deferred_gaps and stop autonomous mode"
+[[question.options]]
+label = "Stop autonomous mode"
+description = "Stop with the gaps remaining"
+
+[[question]]
+id = "core.flow.gaps_persist"
+header = "Gaps persist"
+text = "Gaps persist after closure attempt. Phase {{phase}} ({{name}}) still has gaps."
+free_text = false
+source = "gsd-core/workflows/autonomous.md:521-524 (the first sentence and the options are upstream's)"
+[[question.options]]
+label = "Continue anyway"
+description = "Record the phase as verification_deferred_gaps and stop autonomous mode"
+[[question.options]]
+label = "Stop autonomous mode"
+description = "Stop with the gaps remaining"
+
+[[question]]
+id = "core.flow.blocker"
+header = "Blocker"
+text = "Phase {{phase}} ({{name}}) encountered an issue: {{description}}"
+free_text = false
+source = "gsd-core/workflows/autonomous.md:774-781"
+[[question.options]]
+label = "Fix and retry"
+description = "Re-run the failed step (discuss, plan, or execute) for this phase"
+[[question.options]]
+label = "Skip this phase"
+description = "Mark phase as skipped, continue to the next incomplete phase"
+[[question.options]]
+label = "Stop autonomous mode"
+description = "Display summary of progress so far and exit cleanly"
+
+[[question]]
+id = "core.flow.lifecycle_blocker"
+header = "Blocker"
+text = "Milestone {{version}} ({{name}}) encountered an issue: {{description}}"
+free_text = false
+source = "gsd-core/workflows/autonomous.md:774-781 (the blocker's wording for a failure of the lifecycle, where upstream has no phase; the option Skip this phase is dropped because there is none)"
+[[question.options]]
+label = "Fix and retry"
+description = "Re-run the failed step of the lifecycle"
+[[question.options]]
+label = "Stop autonomous mode"
+description = "Display summary of progress so far and exit cleanly"
+
+[[question]]
+id = "core.flow.audit_gaps"
+header = "Audit"
+text = "Milestone audit found gaps. How to proceed?"
+free_text = false
+source = "gsd-core/workflows/autonomous.md:700-706"
+[[question.options]]
+label = "Continue anyway — accept gaps"
+[[question.options]]
+label = "Stop — fix gaps manually"
+
+[[question]]
+id = "core.flow.audit_tech_debt"
+header = "Audit"
+text = "Milestone audit found tech debt. How to proceed?"
+free_text = false
+source = "gsd-core/workflows/autonomous.md:715-721"
+[[question.options]]
+label = "Continue with tech debt"
+[[question.options]]
+label = "Stop — address debt first"
+
+[[question]]
+id = "core.flow.next_milestone"
+header = "Next milestone"
+text = "Milestone {{version}} is complete and cleaned up. Start the next milestone?"
+recommended = "Done"
+free_text = false
+source = "not upstream's: gsd-core/workflows/autonomous.md ends at the lifecycle (5d, 'Ship it!'); the offer is the whole-flow graph's"
+[[question.options]]
+label = "Start the next milestone"
+description = "Run new-milestone, then continue with its phases"
+[[question.options]]
+label = "Done"
+description = "Stop here"
