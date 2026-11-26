@@ -7,7 +7,7 @@ exported by `gsd_langgraph`; the stage factories are in `gsd_langgraph.core`.
 | Extension point | Mechanism |
 |---|---|
 | Answers in place of a person | `GSDContext.policy`, an asynchronous `AnswerPolicy` |
-| The idea and the requirements from documents | the `documents` input of the project graphs |
+| The idea and the requirements from documents | the `documents` input of the project and milestone graphs |
 | Parallel isolation per plan or task | `GSDContext.workspaces`, a `WorkspaceFactory` |
 | Who owns history | the factory's `integrate`, and `commit_docs` and `sub_repos` |
 | Gates between steps | `Gate` at a loop point |
@@ -65,6 +65,24 @@ that upstream skips under auto are not asked. Every other question goes to the p
 ```python
 out = await graph.ainvoke(
     {"documents": ["docs/brief.md"], "auto": True}, config, context=ctx, durability="sync"
+)
+```
+
+A later milestone takes its goals from upstream's `.planning/MILESTONE-CONTEXT.md`, which new-milestone reads in its
+first steps and consumes. `build_new_milestone_graph` takes `documents` (paths or text) and writes them to that file;
+`build_project_graph` gives the next milestone `milestone_documents`, with `auto`, when `next_milestone` is set or the
+person starts it; the entry's `documents` go to the first milestone only.
+
+```python
+out = await graph.ainvoke(
+    {
+        "documents": ["docs/brief.md"],
+        "auto": True,
+        "next_milestone": "v2",
+        "milestone_documents": ["docs/v2.md"],
+    },
+    config,
+    context=ctx,
 )
 ```
 

@@ -1008,6 +1008,40 @@ async def test_new_milestone_runs_the_new_project_sequence(tmp_path: Path, tools
     assert ctx.models.roles["new-milestone:link-todos"].calls  # pending todos are linked
 
 
+async def test_new_milestone_documents_become_the_milestone_context_the_goals_role_reads(
+    tmp_path: Path, tools: Any
+) -> None:
+    ws = git_init(
+        tmp_path / "p",
+        files={
+            ".planning/PROJECT.md": PROJECT_MD,
+            ".planning/STATE.md": "s\n",
+            "docs/v1.1.md": "# v1.1\n\nEmail alerts and a daily digest.\n",
+        },
+    )
+    tools(ws)
+    seen: list[str] = []
+
+    def read_context(messages: list[Any]) -> Any:
+        seen.append((tmp_path / "p/.planning/MILESTONE-CONTEXT.md").read_text(encoding="utf-8"))
+        return returns(GOALS)
+
+    script = milestone_script(Order(), [], GOALS)
+    script["new-milestone:goals"] = [read_context]
+    ctx = real_ctx(ws, script)
+    out = (
+        await graph_run(
+            P.build_new_milestone_graph,
+            {"documents": ["docs/v1.1.md", "Digest at 8am."], "auto": True},
+            ctx,
+            answers_for(**{"core.new_milestone.roadmap_approval": {"choice": "Approve"}}),
+        )
+    ).output
+    assert out["status"] == "complete"
+    assert seen == ["# v1.1\n\nEmail alerts and a daily digest.\n\nDigest at 8am.\n"]
+    assert not (tmp_path / "p/.planning/MILESTONE-CONTEXT.md").exists()  # consumed by step 6
+
+
 async def test_new_milestone_without_a_project_is_blocked(tmp_path: Path, tools: Any) -> None:
     ws = git_init(tmp_path / "p", files={"a.txt": "x"})
     tools(ws)

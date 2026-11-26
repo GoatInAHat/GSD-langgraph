@@ -813,6 +813,8 @@ class FlowInput(TypedDict, total=False):
     """With no project: map the codebase first (the onboard flow) instead of new-project."""
     next_milestone: str | bool
     """After the lifecycle: a milestone name (or ``True``) starts the next milestone without asking."""
+    milestone_documents: list[str]
+    """The next milestone's documents (workspace paths or text), given to the new-milestone stage with ``auto``."""
 
 
 class FlowOutput(TypedDict, total=False):
@@ -841,6 +843,7 @@ class FlowState(StageState, total=False):
     max_cycles: int
     onboard: bool
     next_milestone: str | bool
+    milestone_documents: list[str]
     completed: Annotated[list[str], operator.add]
     skipped: Annotated[list[str], operator.add]
     deferred: Annotated[list[str], operator.add]
@@ -1219,6 +1222,8 @@ def build_project_graph(
         wanted = state.get("next_milestone")
         if isinstance(wanted, str) and wanted:
             payload["milestone"] = wanted
+        if state.get("milestone_documents"):
+            payload["documents"] = list(state["milestone_documents"])
         await _call(new_milestone_graph(), payload, runtime)
         # The next milestone starts a fresh queue: nothing of this milestone's run carries over.
         return Command(
@@ -1226,6 +1231,7 @@ def build_project_graph(
             update={
                 "status": "",
                 "next_milestone": False,
+                "milestone_documents": [],
                 "from_phase": "",
                 "to_phase": "",
                 "only_phase": "",

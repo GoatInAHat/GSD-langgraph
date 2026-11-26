@@ -140,22 +140,36 @@ async def test_a_run_with_auto_never_offers_the_next_milestone(tmp_path: Path) -
     assert script.asked == []
 
 
+async def next_roadmap(state: Any, runtime: Any, n: int) -> None:
+    roadmap = kit.ROADMAP.replace("v1.0 Demo", "v2.0 Next").replace(
+        "- [ ] **Phase 1: Foundation** - base\n- [ ] **Phase 2: Auth** - login",
+        "- [ ] **Phase 3: Billing** - pay",
+    )
+    roadmap = roadmap.replace("### Phase 1: Foundation", "### Phase 3: Billing").split("### Phase 2: Auth")[0]
+    await kit.write(runtime, ".planning/ROADMAP.md", roadmap + "\n")
+
+
 async def test_the_next_milestone_is_started_when_given_and_its_phases_run(tmp_path: Path) -> None:
     calls = kit.Calls()
-
-    async def next_roadmap(state: Any, runtime: Any, n: int) -> None:
-        roadmap = kit.ROADMAP.replace("v1.0 Demo", "v2.0 Next").replace(
-            "- [ ] **Phase 1: Foundation** - base\n- [ ] **Phase 2: Auth** - login",
-            "- [ ] **Phase 3: Billing** - pay",
-        )
-        roadmap = roadmap.replace("### Phase 1: Foundation", "### Phase 3: Billing").split(
-            "### Phase 2: Auth"
-        )[0]
-        await kit.write(runtime, ".planning/ROADMAP.md", roadmap + "\n")
-
     out, _, _ = await run(tmp_path, flow(calls, new_milestone=next_roadmap), {}, next_milestone="v2")
     assert calls.of("new_milestone") == [{"milestone": "v2", "auto": False}]
     assert out["completed"] == ["1", "2", "3"]
+
+
+async def test_the_next_milestone_is_given_its_own_documents_and_auto(tmp_path: Path) -> None:
+    calls = kit.Calls()
+    out, script, _ = await run(
+        tmp_path,
+        flow(calls, new_milestone=next_roadmap),
+        {},
+        documents=["docs/brief.md"],
+        auto=True,
+        next_milestone=True,
+        milestone_documents=["docs/v2.md", "Billing by invoice"],
+    )
+    assert calls.of("new_milestone") == [{"auto": True, "documents": ["docs/v2.md", "Billing by invoice"]}]
+    assert out["completed"] == ["1", "2", "3"]
+    assert script.asked == []
 
 
 # -- the filters ----------------------------------------------------------------------------------

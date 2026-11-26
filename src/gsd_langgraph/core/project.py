@@ -351,11 +351,17 @@ class ProjectState(StageState, total=False):
 
 
 class NewMilestoneInput(TypedDict, total=False):
-    """Input of :func:`build_new_milestone_graph`: an optional milestone name, ``reset_phase_numbers`` and ``auto`` (selects all matching seeds)."""
+    """Input of :func:`build_new_milestone_graph`.
+
+    An optional milestone name, ``reset_phase_numbers``, ``auto`` (selects all matching seeds) and
+    ``documents`` (workspace paths or the text itself): the milestone's goals, which become
+    ``.planning/MILESTONE-CONTEXT.md``, the file from which upstream's step 2 takes them.
+    """
 
     milestone: str
     reset_phase_numbers: bool
     auto: bool
+    documents: list[str]
 
 
 class OnboardInput(TypedDict, total=False):
@@ -1068,10 +1074,10 @@ def _is_milestone(state: Mapping[str, Any]) -> bool:
     return bool(state.get("goals"))
 
 
-async def _idea_text(ws: Workspace, state: Mapping[str, Any]) -> str:
-    """The idea: the given text, or the documents (workspace paths are read; anything else is taken as the text itself)."""
+async def _document_texts(ws: Workspace, documents: Sequence[str]) -> list[str]:
+    """The text of each document: a workspace path is read; anything else is taken as the text itself."""
     parts: list[str] = []
-    for doc in state.get("documents") or []:
+    for doc in documents:
         text: str | None = None
         if "\n" not in doc and len(doc) < 512:
             try:
@@ -1079,6 +1085,12 @@ async def _idea_text(ws: Workspace, state: Mapping[str, Any]) -> str:
             except (OSError, WorkspaceError):
                 text = None
         parts.append(text if text is not None else doc)
+    return parts
+
+
+async def _idea_text(ws: Workspace, state: Mapping[str, Any]) -> str:
+    """The idea: the given text, or the documents (workspace paths are read; anything else is taken as the text itself)."""
+    parts = await _document_texts(ws, state.get("documents") or [])
     if state.get("idea"):
         parts.insert(0, state["idea"])
     return "\n\n".join(parts)
@@ -2044,8 +2056,28 @@ def _milestone_block(goals: Mapping[str, Any]) -> str:
     return f"Milestone {goals.get('version', '')}: {goals.get('name', '')}\n\n**Goal:** {goals.get('goal', '')}\n\n**Target features:**\n{features}"
 
 
+MILESTONE_CONTEXT_PATH = f"{PLANNING}/MILESTONE-CONTEXT.md"
+
+
+async def _write_milestone_context(ws: Workspace, documents: Sequence[str]) -> None:
+    """Put the documents in MILESTONE-CONTEXT.md, after what the file already holds (once: a re-run adds nothing)."""
+    text = "\n\n".join(t.strip() for t in await _document_texts(ws, documents) if t.strip())
+    if not text:
+        return
+    existing = await ws.read_text(MILESTONE_CONTEXT_PATH) if await ws.exists(MILESTONE_CONTEXT_PATH) else ""
+    if text in existing:
+        return
+    await ws.write_text(
+        MILESTONE_CONTEXT_PATH, f"{existing.rstrip()}\n\n{text}\n" if existing.strip() else f"{text}\n"
+    )
+
+
 async def new_milestone_setup(state: ProjectState, runtime: Runtime[GSDContext]) -> dict[str, Any]:
-    """Step 1 of new-milestone: the project must exist; arguments are the typed input of the factory."""
+    """Step 1 of new-milestone: the project must exist; arguments are the typed input of the factory.
+
+    ``documents`` are written to MILESTONE-CONTEXT.md, which step 1 checks for and step 2 takes the
+    milestone's goals from (step 6 consumes it).
+    """
     ctx = runtime.context
     base = {
         "auto": bool(state.get("auto")),
@@ -2060,6 +2092,7 @@ async def new_milestone_setup(state: ProjectState, runtime: Runtime[GSDContext])
             "status": "blocked",
             "blocked": BlockedInfo(point="setup", message=_glue(ctx, "no_project")),
         }
+    await _write_milestone_context(ctx.workspace, state.get("documents") or [])
     return base
 
 
@@ -2148,8 +2181,8 @@ async def new_milestone_cleanup(state: ProjectState, runtime: Runtime[GSDContext
     ctx = runtime.context
     ws = ctx.workspace
     goals = state["goals"]
-    if await ws.exists(f"{PLANNING}/MILESTONE-CONTEXT.md"):
-        await ws.remove(f"{PLANNING}/MILESTONE-CONTEXT.md")
+    if await ws.exists(MILESTONE_CONTEXT_PATH):
+        await ws.remove(MILESTONE_CONTEXT_PATH)
     argv = ["phases.clear", "--confirm"]
     if state.get("outgoing"):
         argv += ["--archive-version", state["outgoing"]]
@@ -2195,7 +2228,7 @@ def build_new_milestone_graph(
 ) -> Any:
     """The graph of ``new-milestone``: the new-project sequence for the next version of an existing project.
 
-    Input ``{milestone?, reset_phase_numbers?, auto?}``; output ``{project_path, roadmap_path, phases, status}``.
+    Input ``{milestone?, reset_phase_numbers?, auto?, documents?}``; output ``{project_path, roadmap_path, phases, status}``.
     The goals role asks what to build next and confirms the milestone; an agent updates PROJECT.md; STATE.md
     is switched and the previous phases are archived (``gsd-tools``); then research (optional, new features only),
     requirements, and the roadmap, which continues the phase numbers unless ``reset_phase_numbers`` is set.
