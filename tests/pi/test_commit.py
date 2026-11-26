@@ -118,7 +118,13 @@ async def test_a_refused_commit_retries_the_task_twice_then_stops(tmp_path: Path
         rows = apply_ops(rows, out["rows"])
         assert rows.counters[f"git_commit_retries:{UNIT.unit_id}"] == attempt
         assert rows.tasks["M001/S01/T01"].status == "pending"
-        assert "lint failed" in rows.meta["retry/verification/M001/S01/T01"]
+        retry = rows.meta["retry/verification/M001/S01/T01"]
+        assert retry["attempt"] == attempt
+        assert retry["failureContext"].startswith(
+            "Git commit failed after task verification. The commit hook rejected the staged task changes; "
+            "fix the reported issue and complete the task again so GSD can retry the commit.\n\n"
+        )
+        assert "lint failed" in retry["failureContext"]
     out = await commit_unit({"unit": UNIT, "rows": rows}, runtime)
     stop = out["unit_outcome"]["stop"]
     assert stop["reason"].startswith("Git commit failed after 2 remediation attempts:")

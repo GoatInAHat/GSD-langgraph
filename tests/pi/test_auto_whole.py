@@ -249,6 +249,14 @@ async def test_verification_gate_failure_re_dispatches_the_task_with_its_output(
     assert run.output["stopped_reason"] == "All milestones complete."
     executor = ctx.models.for_role("pi:execute-task")
     retry_prompt = str(executor.calls[2][1].content)
-    assert "The orchestrator has assembled these inputs for you:" in retry_prompt
-    assert "### Verification Failure" in retry_prompt and "VERIFICATION FAILED" in retry_prompt
-    assert "`test -f hello.txt` exited 1" in retry_prompt
+    assert retry_prompt.startswith(
+        "**VERIFICATION FAILED — AUTO-FIX ATTEMPT 1**\n\nThe verification gate ran after your previous attempt "
+        "and found failures. Fix these issues before completing the task. If the failing check itself is defective"
+    )
+    assert "call `gsd_task_complete` with `blockerDiscovered: true`" in retry_prompt
+    assert (
+        "\n\n## Verification Failures\n\n### ❌ `test -f hello.txt` (exit code 1)\n```stdout\n"
+        in retry_prompt
+    )
+    assert "\n```\n\n---\n\n" in retry_prompt
+    assert "The orchestrator has assembled these inputs for you:" not in retry_prompt

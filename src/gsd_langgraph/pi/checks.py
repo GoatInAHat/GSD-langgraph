@@ -9,8 +9,9 @@
   verify commands that the gate can run); failures go back to the planner with the findings, at
   most 2 times.
 * :func:`verification_gate`: after a task, its verify command and the configured
-  ``verification_commands`` run in the workspace; a failure re-dispatches the task with the
-  output (``verification_auto_fix``, at most ``verification_max_retries``, default 2).
+  ``verification_commands`` run in the workspace; a failure re-dispatches the task with
+  ``formatFailureContext`` of the failed checks (``verification_auto_fix``, at most
+  ``verification_max_retries``, default 2).
 * :func:`post_execution_checks`: relative imports in the files a task produced resolve
   (blocking); a file listed in ``expectedOutput`` that does not exist is a warning.
 
@@ -27,7 +28,9 @@ from dataclasses import dataclass, field
 
 from gsd_langgraph.config import PiConfig
 from gsd_langgraph.pi.gates import OWNER_UNITS, pending_gates
+from gsd_langgraph.pi.literals import lit
 from gsd_langgraph.pi.state import PiRows, UnitRequest
+from gsd_langgraph.prompts.registry import PromptRegistry
 from gsd_langgraph.workspace.protocol import Workspace
 
 MAX_ARTIFACT_RETRIES = 3
@@ -211,8 +214,14 @@ class CommandOutcome:
 
     command: str
     exit_code: int
-    output: str
+    stdout: str = ""
+    stderr: str = ""
     timed_out: bool = False
+
+    @property
+    def failed(self) -> bool:
+        """The command exited non-zero or timed out."""
+        return self.exit_code != 0 or self.timed_out
 
 
 async def verification_gate(
@@ -234,25 +243,74 @@ async def verification_gate(
     outcomes = []
     for command in commands:
         result = await workspace.run(command, timeout=timeout)
-        tail = (result.stdout + ("\n" + result.stderr if result.stderr else ""))[-3000:]
-        outcomes.append(CommandOutcome(command, result.exit_code, tail, result.timed_out))
+        outcomes.append(
+            CommandOutcome(command, result.exit_code, result.stdout, result.stderr, result.timed_out)
+        )
     return outcomes
 
 
-def verification_failure_context(outcomes: Sequence[CommandOutcome]) -> str:
-    """The failure text handed to the re-dispatched task."""
-    failed = [o for o in outcomes if o.exit_code != 0 or o.timed_out]
-    lines = ["VERIFICATION FAILED", ""]
-    for o in failed:
-        lines += [
-            f"- `{o.command}` exited {o.exit_code}{' (timed out)' if o.timed_out else ''}",
-            "",
-            "```",
-            o.output.strip(),
-            "```",
-            "",
+MAX_FAILURE_OUTPUT_PER_CHECK = 2_000
+MAX_FAILURE_CONTEXT_CHARS = 10_000
+
+
+def format_failure_context(prompts: PromptRegistry, outcomes: Sequence[CommandOutcome]) -> str:
+    """``formatFailureContext`` (``verification-gate.ts:473``): each failed check with its stderr, else its stdout."""
+    failures = [o for o in outcomes if o.failed]
+    if not failures:
+        return ""
+    blocks: list[str] = []
+    for check in failures:
+        has_stderr = bool(check.stderr.strip())
+        label = lit(prompts, "verification.stderr") if has_stderr else lit(prompts, "verification.stdout")
+        output = check.stderr if has_stderr else check.stdout
+        if len(output) > MAX_FAILURE_OUTPUT_PER_CHECK:
+            output = output[:MAX_FAILURE_OUTPUT_PER_CHECK] + lit(prompts, "verification.output_truncated")
+        blocks.append(lit(prompts, "verification.failure", check.command, check.exit_code, label, output))
+    body = "\n\n".join(blocks)
+    header = lit(prompts, "verification.heading")
+    if len(header) + len(body) > MAX_FAILURE_CONTEXT_CHARS:
+        body = body[: MAX_FAILURE_CONTEXT_CHARS - len(header)] + lit(
+            prompts, "verification.remaining_truncated"
+        )
+    return header + body
+
+
+def post_execution_failure_summary(prompts: PromptRegistry, report: CheckReport) -> str:
+    """``postExecFailureSummary`` (``auto-verification.ts:1232``): the first blocking post-execution finding."""
+    first = next((f for f in report.findings if f.blocking), None)
+    return lit(prompts, "verification.post_exec", first.check, first.task, first.message) if first else ""
+
+
+def pre_execution_retry_context(
+    prompts: PromptRegistry, unit_type: str, unit_id: str, report: CheckReport
+) -> str:
+    """``formatPreExecutionRetryContext`` (``auto-post-unit.ts:279``) over the blocking findings of a failed check run."""
+    checks = [f for f in report.findings if f.blocking]
+    count = len(checks)
+    verdict = lit(
+        prompts, "pre_exec.verdict", "fail", count, "" if count == 1 else lit(prompts, "pre_exec.plural")
+    )
+
+    def finding(f: Finding) -> str:
+        category = f.check.strip() or lit(prompts, "pre_exec.unknown_category")
+        target = f.task.strip() or lit(prompts, "pre_exec.unknown_target")
+        message = f.message.splitlines()[0].strip() if f.message.strip() else ""
+        return lit(
+            prompts, "pre_exec.finding", category, target, message or lit(prompts, "pre_exec.no_details")
+        )
+
+    findings = (
+        "\n".join(lit(prompts, "pre_exec.finding_item", finding(f)) for f in checks)
+        if checks
+        else lit(prompts, "pre_exec.no_findings")
+    )
+    return "\n".join(
+        [
+            lit(prompts, "pre_exec.failed", unit_type, unit_id, verdict),
+            lit(prompts, "pre_exec.findings"),
+            findings,
         ]
-    return "\n".join(lines).rstrip()
+    )
 
 
 _JS_IMPORT = re.compile(
@@ -333,9 +391,11 @@ __all__ = [
     "CheckReport",
     "CommandOutcome",
     "Finding",
+    "format_failure_context",
     "post_execution_checks",
+    "post_execution_failure_summary",
     "pre_execution_checks",
-    "verification_failure_context",
+    "pre_execution_retry_context",
     "verification_gate",
     "verify_unit_artifacts",
 ]

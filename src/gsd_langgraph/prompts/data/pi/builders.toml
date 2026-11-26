@@ -174,6 +174,14 @@ source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2677"
 text = "Do not commit planning artifacts — .gsd/ is managed externally."
 source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1836"
 
+["commit.remediation.1"]
+text = "Git commit failed after task verification. The commit hook rejected the staged task changes; "
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:1557"
+
+["commit.remediation.2"]
+text = "fix the reported issue and complete the task again so GSD can retry the commit.\\n\\n"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:1558"
+
 ["commit.slice"]
 text = "- Slice: ${slice}"
 source = "gsd-pi/src/resources/extensions/gsd/git-service.ts:239"
@@ -878,6 +886,46 @@ source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2280"
 text = "Broader project context is available if roadmap planning needs it. Read only the source that answers the planning question:"
 source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2278"
 
+["pre_exec.failed"]
+text = "Pre-execution checks failed after ${input.unitType} ${input.unitId}: ${input.verdictExcerpt}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:290"
+
+["pre_exec.finding"]
+text = "[${category}] ${target}: ${message}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:254"
+
+["pre_exec.finding_item"]
+text = "- ${formatPreExecutionFinding(check)}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:287"
+
+["pre_exec.findings"]
+text = "Findings:"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:291"
+
+["pre_exec.no_details"]
+text = "No details provided"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:253"
+
+["pre_exec.no_findings"]
+text = "- No specific findings captured"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:288"
+
+["pre_exec.plural"]
+text = "s"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:3006"
+
+["pre_exec.unknown_category"]
+text = "unknown category"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:251"
+
+["pre_exec.unknown_target"]
+text = "unknown target"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:252"
+
+["pre_exec.verdict"]
+text = "status=${result.status}; ${blockingCount} blocking issue${blockingCount === 1 ? \"\" : \"s\"} detected"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:3006"
+
 ["prefs.always"]
 text = "- Always use these skills when relevant:"
 source = "gsd-pi/src/resources/extensions/gsd/preferences.ts:1130"
@@ -1149,6 +1197,30 @@ source = "gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:273"
 ["resume.source"]
 text = "Source: Work Checkpoint of ${scopeEntity(checkpoint)} saved ${checkpoint.createdAt} (${checkpoint.kind})"
 source = "gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:270"
+
+["retry.defective_verify.1"]
+text = " If the failing check itself is defective (a nonexistent path or target, or an incorrect Verify command),"
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:62"
+
+["retry.defective_verify.2"]
+text = " and cannot be fixed within this task, do not record it only as a deviation or change code to satisfy the"
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:63"
+
+["retry.defective_verify.3"]
+text = " defective check. This unit cannot edit Verify: call `gsd_task_complete` with `blockerDiscovered: true` and"
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:64"
+
+["retry.defective_verify.4"]
+text = " name the defective Verify command so the blocker can be surfaced for replanning instead of retried."
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:65"
+
+["retry.truncated"]
+text = "\\n\\n[...failure context truncated]"
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:298"
+
+["retry.verification_failed"]
+text = "**VERIFICATION FAILED — AUTO-FIX ATTEMPT ${retryCtx.attempt}**\\n\\nThe verification gate ran after your previous attempt and found failures. Fix these issues before completing the task.${unitType === \"execute-task\" ? DEFECTIVE_VERIFY_GUIDANCE : \"\"}\\n\\n${capped}\\n\\n---\\n\\n${finalPrompt}"
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:300"
 
 ["rework.command"]
 text = "  - \\`${command}\\`"
@@ -1782,6 +1854,34 @@ source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3730"
 text = "validation evidence needs product/domain context that is not present in the roadmap or slice artifacts"
 source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3722"
 
+["verification.failure"]
+text = "### ❌ \\`${check.command}\\` (exit code ${check.exitCode})\\n\\`\\`\\`${outputLabel}\\n${output}\\n\\`\\`\\`"
+source = "gsd-pi/src/resources/extensions/gsd/verification-gate.ts:488"
+
+["verification.heading"]
+text = "## Verification Failures\\n\\n"
+source = "gsd-pi/src/resources/extensions/gsd/verification-gate.ts:493"
+
+["verification.output_truncated"]
+text = "\\n…[truncated]"
+source = "gsd-pi/src/resources/extensions/gsd/verification-gate.ts:484"
+
+["verification.post_exec"]
+text = "[${firstBlockingFailure.category}] ${firstBlockingFailure.target}: ${firstBlockingFailure.message}"
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts:1233"
+
+["verification.remaining_truncated"]
+text = "\\n\\n…[remaining failures truncated]"
+source = "gsd-pi/src/resources/extensions/gsd/verification-gate.ts:498"
+
+["verification.stderr"]
+text = "stderr"
+source = "gsd-pi/src/resources/extensions/gsd/verification-gate.ts:481"
+
+["verification.stdout"]
+text = "stdout"
+source = "gsd-pi/src/resources/extensions/gsd/verification-gate.ts:481"
+
 ["vision.ask"]
 text = "What are we building?"
 source = "gsd-pi/src/resources/extensions/gsd/vision-ask.ts:11"
@@ -1809,3 +1909,19 @@ source = "gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts:29"
 ["workflow.truncated_text"]
 text = "The full workflow protocol remains available at the source path above. Read it only if this excerpt lacks a rule required for the dispatched task."
 source = "gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts:30"
+
+["zero_tool.exhausted"]
+text = "${unitType} ${unitId} completed with 0 tool calls — context exhaustion, pausing auto-mode after ${MAX_ZERO_TOOL_RETRIES} retry."
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:946"
+
+["zero_tool.retry"]
+text = "${unitType} ${unitId} completed with 0 tool calls — context exhaustion, will retry (attempt ${attempt}/${MAX_ZERO_TOOL_RETRIES})"
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:953"
+
+["zero_tool.serialization_drift"]
+text = "${unitType} ${unitId} completed with 0 tool calls - provider serialization drift: model emitted pseudo-tool-call text. Snippet: ${pseudoToolCallSnippet}"
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:892"
+
+["zero_tool.snippet"]
+text = "${compact.slice(0, ZERO_TOOL_PSEUDO_TOOL_CALL_SNIPPET_CHARS - 3)}..."
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:78"

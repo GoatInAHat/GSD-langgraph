@@ -3,19 +3,11 @@
 
 [inputs_intro]
 text = "The orchestrator has assembled these inputs for you:"
-reason = "introduces the labelled blocks the graph adds to a unit's or a child's prompt (design 3.6, glue code G): the reviewers' reports of validate-milestone, the project files of a project-research scout, the findings of a failed check sent back to a unit"
+reason = "introduces the labelled blocks the graph adds to a unit's or a child's prompt (design 3.6, glue code G): the reviewers' reports of validate-milestone and the project files of a project-research scout"
 
 [reviewer_report_label]
 text = "Reviewer {{letter}} — {{title}}"
 reason = "the label of one reviewer's report in the synthesis prompt; the titles are upstream's (validate-milestone.md:61-68)"
-
-[check_findings_label]
-text = "Pre-execution Check Findings"
-reason = "the label of the pre-execution findings sent back to the planner on a stored retry (upstream passes them through its dispatch row, whose rendering is harness code)"
-
-[verification_failure_label]
-text = "Verification Failure"
-reason = "the label of the verification-gate output sent back to execute-task on a retry; the block itself begins with upstream's marker VERIFICATION FAILED (complete-milestone.md:39)"
 
 [project_file_label]
 text = "{{name}}"

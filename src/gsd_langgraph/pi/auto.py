@@ -35,6 +35,7 @@ dispatch, skip: derive, stop: ask → derive | END, complete: END}``
 from __future__ import annotations
 
 import contextlib
+import re
 from collections.abc import Mapping
 from typing import Any
 
@@ -52,9 +53,11 @@ from gsd_langgraph.pi.checks import (
     DEFAULT_VERIFICATION_RETRIES,
     MAX_ARTIFACT_RETRIES,
     MAX_PRE_EXECUTION_RETRIES,
+    format_failure_context,
     post_execution_checks,
+    post_execution_failure_summary,
     pre_execution_checks,
-    verification_failure_context,
+    pre_execution_retry_context,
     verification_gate,
     verify_unit_artifacts,
 )
@@ -244,6 +247,9 @@ async def post_unit(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any
         return _stop(
             str(outcome.get("stop_reason") or "conversation stopped"), "pi.blocked", state.get("position")
         )
+    zero_tool = _zero_tool_guard(runtime, unit, rows, outcome, state.get("position"))
+    if zero_tool is not None:
+        return zero_tool
     if unit.unit_type == "rewrite-docs":
         ops += [patch("overrides", o.id, resolved=True) for o in rows.overrides.values() if not o.resolved]
     if unit.unit_type == "research-project":
@@ -267,6 +273,9 @@ async def post_unit(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any
         )
     if rows.counters.get(retry_key):
         ops.append(add(retry_key, -rows.counters[retry_key]))
+    zero_key = f"zero_tool_retries:{unit.unit_id}"
+    if rows.counters.get(zero_key):
+        ops.append(add(zero_key, -rows.counters[zero_key]))
     if unit.unit_type in ("plan-slice", "refine-slice") and sid:
         report = await pre_execution_checks(rows, mid, sid, ws)
         key = f"pre_exec_retries:{mid}/{sid}"
@@ -282,7 +291,15 @@ async def post_unit(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any
             ops += [
                 add(key),
                 set_meta(f"retry/plan/{mid}/{sid}", unit.unit_type),
-                set_meta(f"retry/plan-findings/{mid}/{sid}", report.render()),
+                set_meta(
+                    f"retry/plan-findings/{mid}/{sid}",
+                    {
+                        "failureContext": pre_execution_retry_context(
+                            ctx.prompts, unit.unit_type, unit.unit_id, report
+                        ),
+                        "attempt": attempts,
+                    },
+                ),
             ]
         else:
             ops += [
@@ -291,12 +308,17 @@ async def post_unit(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any
             ]
     if unit.unit_type == "execute-task" and tid:
         task = rows.tasks.get(f"{mid}/{sid}/{tid}")
+        if task is not None and task.done and task.blocker_discovered:
+            ops += [
+                set_meta(f"retry/execute-task/{mid}/{sid}", None),
+                set_meta(f"retry/verification/{mid}/{sid}/{tid}", None),
+            ]
         if task is not None and task.done and not task.blocker_discovered:
             outcomes = await verification_gate(
                 rows, mid, sid, tid, ws, config, timeout=ctx.limits.command_timeout
             )
             post = await post_execution_checks(rows, mid, sid, tid, ws)
-            failed = [o for o in outcomes if o.exit_code != 0 or o.timed_out]
+            failed = [o for o in outcomes if o.failed]
             if failed or not post.passed:
                 key = f"verification_retries:{mid}/{sid}/{tid}"
                 attempts = rows.counters.get(key, 0) + 1
@@ -305,8 +327,8 @@ async def post_unit(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any
                     if config.verification_max_retries is not None
                     else DEFAULT_VERIFICATION_RETRIES
                 )
-                context = verification_failure_context(failed) + (
-                    ("\n\n" + post.render()) if not post.passed else ""
+                context = post_execution_failure_summary(ctx.prompts, post) or format_failure_context(
+                    ctx.prompts, failed
                 )
                 if config.verification_auto_fix is not False and attempts <= limit:
                     ops += [
@@ -315,7 +337,10 @@ async def post_unit(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any
                             "tasks", f"{mid}/{sid}/{tid}", status="pending", summary=None, full_summary_md=""
                         ),
                         set_meta(f"retry/execute-task/{mid}/{sid}", tid),
-                        set_meta(f"retry/verification/{mid}/{sid}/{tid}", context),
+                        set_meta(
+                            f"retry/verification/{mid}/{sid}/{tid}",
+                            {"failureContext": context, "attempt": attempts},
+                        ),
                     ]
                     after = apply_ops(rows, ops)
                     await write_projection(ws, rows, after, prompts=ctx.prompts)
@@ -500,6 +525,55 @@ async def _changed_paths(ws: Any) -> list[str]:
     return out
 
 
+MAX_ZERO_TOOL_RETRIES = 1
+"""``MAX_ZERO_TOOL_RETRIES`` (``auto/unit-phase.ts:168``): a unit that ends with no tool call is sent again once."""
+ZERO_TOOL_PSEUDO_TOOL_CALL_RE = re.compile(
+    r"<arg_key>[\s\S]*?</arg_key>\s*<arg_value>[\s\S]*?</arg_value>[\s\S]*?</tool_call>", re.IGNORECASE
+)
+ZERO_TOOL_PSEUDO_TOOL_CALL_SNIPPET_CHARS = 200
+
+
+def _zero_tool_guard(
+    runtime: Runtime[GSDContext],
+    unit: UnitRequest,
+    rows: PiRows,
+    outcome: Mapping[str, Any],
+    position: Any,
+) -> Command[Any] | None:
+    """The zero tool-call guard of ``runUnitPhase`` (``auto/unit-phase.ts:869-968``) for a unit that ran an agent.
+
+    A pseudo tool call left in the last text stops the loop (provider serialization drift); otherwise the
+    unit is sent again in a fresh context once, then the loop stops.
+    """
+    from gsd_langgraph.core.nodes import emit
+    from gsd_langgraph.pi.literals import lit
+
+    if outcome.get("tool_calls") != 0:
+        return None
+    prompts = runtime.context.prompts
+    text = str(outcome.get("text") or "")
+    if ZERO_TOOL_PSEUDO_TOOL_CALL_RE.search(text):
+        compact = re.sub(r"\s+", " ", text.strip())
+        snippet = (
+            compact
+            if len(compact) <= ZERO_TOOL_PSEUDO_TOOL_CALL_SNIPPET_CHARS
+            else lit(prompts, "zero_tool.snippet", compact[: ZERO_TOOL_PSEUDO_TOOL_CALL_SNIPPET_CHARS - 3])
+        )
+        reason = lit(prompts, "zero_tool.serialization_drift", unit.unit_type, unit.unit_id, snippet)
+        return _stop(reason, "pi.blocked", position)
+    key = f"zero_tool_retries:{unit.unit_id}"
+    attempt = rows.counters.get(key, 0) + 1
+    if attempt > MAX_ZERO_TOOL_RETRIES:
+        reason = lit(prompts, "zero_tool.exhausted", unit.unit_type, unit.unit_id, MAX_ZERO_TOOL_RETRIES)
+        stop = _stop(reason, "pi.blocked", position)
+        return Command(
+            goto=stop.goto, update={**dict(stop.update or {}), "rows": [add(key, -rows.counters[key])]}
+        )
+    message = lit(prompts, "zero_tool.retry", unit.unit_type, unit.unit_id, attempt, MAX_ZERO_TOOL_RETRIES)
+    emit(runtime, "zero_tool_retry", stage="pi", message=message, unit=unit.unit_id)
+    return Command(goto=_node(unit.unit_type), update={"rows": [add(key)], "unit_outcome": {}})
+
+
 async def commit_unit(state: PiState, runtime: Runtime[GSDContext]) -> dict[str, Any]:
     """``autoCommitUnit`` with the bounded commit-hook remediation (module docstring)."""
     from gsd_langgraph.core.nodes import emit
@@ -542,7 +616,15 @@ async def commit_unit(state: PiState, runtime: Runtime[GSDContext]) -> dict[str,
             add(key),
             patch("tasks", f"{mid}/{sid}/{tid}", status="pending", summary=None, full_summary_md=""),
             set_meta(f"retry/execute-task/{mid}/{sid}", tid),
-            set_meta(f"retry/verification/{mid}/{sid}/{tid}", str(error)),
+            set_meta(
+                f"retry/verification/{mid}/{sid}/{tid}",
+                {
+                    "failureContext": lit(ctx.prompts, "commit.remediation.1")
+                    + lit(ctx.prompts, "commit.remediation.2")
+                    + str(error),
+                    "attempt": attempts,
+                },
+            ),
         ]
         await write_projection(ws, rows, apply_ops(rows, ops), prompts=ctx.prompts)
         return {"rows": ops}

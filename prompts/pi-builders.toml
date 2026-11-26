@@ -39,6 +39,18 @@ title = "The new-project discussion of gsd-pi"
 text = "buildDiscussPrompt gets upstream's preamble ('New project, milestone M001. ...' for a project without milestones, 'New milestone M00N.' otherwise). A vision the caller passes in the input is sent as the person's first message of the conversation, the answer to the prompt's opening question, in place of being typed by a person. Lost: nothing."
 
 
+[[adaptation]]
+title = "gsd-pi retry of a unit with a failure context"
+text = "A unit sent back with a stored failure context gets upstream's retry prompt (runUnitPhase): the VERIFICATION FAILED — AUTO-FIX ATTEMPT header, DEFECTIVE_VERIFY_GUIDANCE for execute-task, the context capped at MAX_RECOVERY_CHARS, the separator, then the unit prompt. The context is upstream's text: formatFailureContext of the failed checks of the verification gate, postExecFailureSummary of the first blocking post-execution finding, formatPreExecutionRetryContext for the planner and the git-commit remediation text. The findings in the last two are the port's own checks (pre-execution-checks.ts and post-execution-checks.ts are not carried), so the planner's context has no Evidence line (the port writes no PRE-EXEC-VERIFY.json) and never the unsafe-Verify guidance (the port's checks do not issue that rejection). Not carried: the crash-recovery briefing and the RETRY diagnostic of a re-dispatched unit, since the port has no crash briefing or deep diagnostic (each unit is a fresh agent run; an artifact retry re-dispatches the unit without a prefix)."
+
+[[adaptation]]
+title = "gsd-pi unit that ends with no tool call"
+text = "A unit that ran an agent and ended without a tool call goes through upstream's zero tool-call guard: a pseudo tool call left in its text (<arg_key>/<arg_value>/</tool_call>) stops the loop with the serialization-drift reason; otherwise the unit is sent again once in a fresh context, then the loop stops. Before that, within the turn, the package's LeakedToolCallRetry asks the model again when a turn is a tool call left as text. Not carried: the provider-error branch (a provider error raises in the port and the model-call retry retries it; an error text returned as content falls to the retry branch) and the exemption of a user-driven unit awaiting input (conversation units report no tool-call count and are not guarded)."
+
+[[adaptation]]
+title = "gsd-pi task that reports a blocker"
+text = "A task completed with blockerDiscovered is not verified; its stored verification or commit retry is cleared and the next dispatch is replan-slice. Upstream at the pinned commit pauses auto-mode with the blocker (describeBlockerPause) and dispatches replan-slice when the person resumes. Lost: the pause before replanning."
+
 # --- generated x1 entries below ---
 
 [[x1]]
@@ -4121,3 +4133,264 @@ end_line = 125
 parts = ["## Chat-mode discussions", "", "This project runs discussions in plain chat (`discussion.question_mode: chat`).", "Ask your questions as numbered plain-text messages and end the turn; the user answers in the normal chat.", "Do NOT call `ask_user_questions` for these interviews — the tool stays available for other flows, but the user has asked for plain-chat discussions.", "The depth-verification gate still applies on the plain-text path: before writing the final artifact, ask for explicit confirmation in plain text and wait for it. No response, ambiguity, or a non-confirmation means re-ask — never write without it."]
 join = "\n"
 reason = "text that the prompt builder writes around a carried unit prompt"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "retry.defective_verify.1"
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts"
+line = 62
+end_line = 62
+parts = [" If the failing check itself is defective (a nonexistent path or target, or an incorrect Verify command),"]
+reason = "the guidance an execute-task retry after a failed verification gate carries"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "retry.defective_verify.2"
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts"
+line = 63
+end_line = 63
+parts = [" and cannot be fixed within this task, do not record it only as a deviation or change code to satisfy the"]
+reason = "the guidance an execute-task retry after a failed verification gate carries"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "retry.defective_verify.3"
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts"
+line = 64
+end_line = 64
+parts = [" defective check. This unit cannot edit Verify: call `gsd_task_complete` with `blockerDiscovered: true` and"]
+reason = "the guidance an execute-task retry after a failed verification gate carries"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "retry.defective_verify.4"
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts"
+line = 65
+end_line = 65
+parts = [" name the defective Verify command so the blocker can be surfaced for replanning instead of retried."]
+reason = "the guidance an execute-task retry after a failed verification gate carries"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "retry.truncated"
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts"
+line = 298
+end_line = 298
+parts = ["\\n\\n[...failure context truncated]"]
+reason = "the note that ends a retry's failure context cut at MAX_RECOVERY_CHARS"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "retry.verification_failed"
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts"
+line = 300
+end_line = 300
+parts = ["**VERIFICATION FAILED — AUTO-FIX ATTEMPT ${retryCtx.attempt}**\\n\\nThe verification gate ran after your previous attempt and found failures. Fix these issues before completing the task.${unitType === \"execute-task\" ? DEFECTIVE_VERIFY_GUIDANCE : \"\"}\\n\\n${capped}\\n\\n---\\n\\n${finalPrompt}"]
+reason = "the block that opens the prompt of a unit sent back with a failure context"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "verification.failure"
+source = "gsd-pi/src/resources/extensions/gsd/verification-gate.ts"
+line = 488
+end_line = 488
+parts = ["### ❌ \\`${check.command}\\` (exit code ${check.exitCode})\\n\\`\\`\\`${outputLabel}\\n${output}\\n\\`\\`\\`"]
+reason = "one failed check of the verification gate in the retry's failure context"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "verification.stderr"
+source = "gsd-pi/src/resources/extensions/gsd/verification-gate.ts"
+line = 481
+end_line = 481
+parts = ["stderr"]
+reason = "the label of a failed check's output when it wrote to stderr"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "verification.stdout"
+source = "gsd-pi/src/resources/extensions/gsd/verification-gate.ts"
+line = 481
+end_line = 481
+parts = ["stdout"]
+reason = "the label of a failed check's output when it wrote nothing to stderr"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "verification.output_truncated"
+source = "gsd-pi/src/resources/extensions/gsd/verification-gate.ts"
+line = 484
+end_line = 484
+parts = ["\\n…[truncated]"]
+reason = "the note that ends a failed check's output cut at 2000 characters"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "verification.heading"
+source = "gsd-pi/src/resources/extensions/gsd/verification-gate.ts"
+line = 493
+end_line = 493
+parts = ["## Verification Failures\\n\\n"]
+reason = "the heading of the verification gate's failure context"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "verification.remaining_truncated"
+source = "gsd-pi/src/resources/extensions/gsd/verification-gate.ts"
+line = 498
+end_line = 498
+parts = ["\\n\\n…[remaining failures truncated]"]
+reason = "the note that ends a failure context cut at 10000 characters"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "verification.post_exec"
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts"
+line = 1233
+end_line = 1233
+parts = ["[${firstBlockingFailure.category}] ${firstBlockingFailure.target}: ${firstBlockingFailure.message}"]
+reason = "the failure context of a blocking post-execution check"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "pre_exec.unknown_category"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts"
+line = 251
+end_line = 251
+parts = ["unknown category"]
+reason = "a pre-execution finding without a category"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "pre_exec.unknown_target"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts"
+line = 252
+end_line = 252
+parts = ["unknown target"]
+reason = "a pre-execution finding without a target"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "pre_exec.no_details"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts"
+line = 253
+end_line = 253
+parts = ["No details provided"]
+reason = "a pre-execution finding without a message"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "pre_exec.finding"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts"
+line = 254
+end_line = 254
+parts = ["[${category}] ${target}: ${message}"]
+reason = "one pre-execution finding in the planner's retry context"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "pre_exec.finding_item"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts"
+line = 287
+end_line = 287
+parts = ["- ${formatPreExecutionFinding(check)}"]
+reason = "one pre-execution finding in the planner's retry context"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "pre_exec.no_findings"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts"
+line = 288
+end_line = 288
+parts = ["- No specific findings captured"]
+reason = "the planner's retry context when no finding was captured"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "pre_exec.failed"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts"
+line = 290
+end_line = 290
+parts = ["Pre-execution checks failed after ${input.unitType} ${input.unitId}: ${input.verdictExcerpt}"]
+reason = "the first line of the planner's retry context after failed pre-execution checks"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "pre_exec.findings"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts"
+line = 291
+end_line = 291
+parts = ["Findings:"]
+reason = "the second line of the planner's retry context after failed pre-execution checks"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "pre_exec.verdict"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts"
+line = 3006
+end_line = 3006
+parts = ["status=${result.status}; ${blockingCount} blocking issue${blockingCount === 1 ? \"\" : \"s\"} detected"]
+reason = "the verdict excerpt of failed pre-execution checks"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "pre_exec.plural"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts"
+line = 3006
+end_line = 3006
+parts = ["s"]
+reason = "the verdict excerpt of failed pre-execution checks"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "commit.remediation.1"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts"
+line = 1557
+end_line = 1557
+parts = ["Git commit failed after task verification. The commit hook rejected the staged task changes; "]
+reason = "the failure context of a task sent back after its commit hook refused the commit"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "commit.remediation.2"
+source = "gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts"
+line = 1558
+end_line = 1558
+parts = ["fix the reported issue and complete the task again so GSD can retry the commit.\\n\\n"]
+reason = "the failure context of a task sent back after its commit hook refused the commit"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "zero_tool.snippet"
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts"
+line = 78
+end_line = 78
+parts = ["${compact.slice(0, ZERO_TOOL_PSEUDO_TOOL_CALL_SNIPPET_CHARS - 3)}..."]
+reason = "a snippet of a pseudo tool call cut at 200 characters"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "zero_tool.serialization_drift"
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts"
+line = 892
+end_line = 892
+parts = ["${unitType} ${unitId} completed with 0 tool calls - provider serialization drift: model emitted pseudo-tool-call text. Snippet: ${pseudoToolCallSnippet}"]
+reason = "why the loop stops when a unit ends with no tool call and a pseudo tool call in its text"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "zero_tool.exhausted"
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts"
+line = 946
+end_line = 946
+parts = ["${unitType} ${unitId} completed with 0 tool calls — context exhaustion, pausing auto-mode after ${MAX_ZERO_TOOL_RETRIES} retry."]
+reason = "why the loop stops when a unit ends with no tool call a second time"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "zero_tool.retry"
+source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts"
+line = 953
+end_line = 953
+parts = ["${unitType} ${unitId} completed with 0 tool calls — context exhaustion, will retry (attempt ${attempt}/${MAX_ZERO_TOOL_RETRIES})"]
+reason = "the event of a unit sent again after it ended with no tool call"

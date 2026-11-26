@@ -30,7 +30,7 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal, TypedDict, get_args
 
-from langchain_core.messages import BaseMessage, HumanMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.runtime import Runtime
@@ -43,6 +43,7 @@ from gsd_langgraph.core.state import AnsweredQuestion
 from gsd_langgraph.pi import paths
 from gsd_langgraph.pi.agent import FILE_TOOLS, unit_catalog, unit_system_prompt
 from gsd_langgraph.pi.checks import verify_unit_artifacts
+from gsd_langgraph.pi.literals import lit
 from gsd_langgraph.pi.prompts import (
     PromptInputs,
     apply_language_directive,
@@ -68,6 +69,7 @@ from gsd_langgraph.pi.state import (
     set_meta,
 )
 from gsd_langgraph.pi.tools import ToolScope, call_tool, gsd_tools
+from gsd_langgraph.prompts.registry import PromptRegistry
 from gsd_langgraph.workspace.protocol import Workspace
 
 PiUnit = Literal[
@@ -306,17 +308,31 @@ async def _language(runtime: Runtime[GSDContext]) -> str | None:
     return config.language or runtime.context.language
 
 
-def _retry_prefix(runtime: Runtime[GSDContext], unit: UnitRequest) -> str:
-    """Findings of a failed check handed back to the unit on its retry (glue-labelled)."""
-    blocks = []
-    if unit.params.get("findings"):
-        blocks.append((_glue(runtime.context, "check_findings_label"), str(unit.params["findings"])))
-    if unit.params.get("verification_failure"):
-        blocks.append(
-            (_glue(runtime.context, "verification_failure_label"), str(unit.params["verification_failure"]))
-        )
-    text = assembled(runtime.context, blocks)
-    return f"{text}\n\n" if text else ""
+MAX_RECOVERY_CHARS = 50_000
+"""``MAX_RECOVERY_CHARS`` (``auto/types.ts:24``): the cap of a retry's failure context."""
+
+
+def retry_prompt(prompts: PromptRegistry, unit: UnitRequest, prompt: str) -> str:
+    """The prompt of a unit sent back with a stored failure context (``auto/unit-phase.ts:288-301``).
+
+    ``unit.params["retry"]`` holds ``failureContext`` and ``attempt``, as upstream's
+    ``pendingVerificationRetry`` does; without it the prompt is unchanged.
+    """
+    retry = unit.params.get("retry")
+    if not isinstance(retry, Mapping) or not retry.get("failureContext"):
+        return prompt
+    context = str(retry["failureContext"])
+    capped = (
+        context[:MAX_RECOVERY_CHARS] + lit(prompts, "retry.truncated")
+        if len(context) > MAX_RECOVERY_CHARS
+        else context
+    )
+    guidance = (
+        "".join(lit(prompts, f"retry.defective_verify.{n}") for n in range(1, 5))
+        if unit.unit_type == "execute-task"
+        else ""
+    )
+    return lit(prompts, "retry.verification_failed", retry.get("attempt", 1), guidance, capped, prompt)
 
 
 async def _agent(
@@ -331,8 +347,8 @@ async def _agent(
     model_role: str | None = None,
     file_tools: Sequence[str] = (*FILE_TOOLS, "subagent"),
     unit: UnitRequest | None = None,
-) -> tuple[list[RowOp], str, Any]:
-    """Run one agent for a unit or a child; returns its row operations, its last text and a limit."""
+) -> tuple[list[RowOp], str, Any, int]:
+    """Run one agent for a unit or a child; returns its row operations, its last text, a limit and its tool-call count."""
     ctx = runtime.context
     rows: PiRows = state.get("rows") or PiRows()
     unit = unit or state.get("unit")
@@ -378,7 +394,8 @@ async def _agent(
         catalog=catalog,
         name=name,
     )
-    return ops_from_messages(run.messages), last_ai_text(run.messages), run.limit
+    tool_calls = sum(len(m.tool_calls) for m in run.messages if isinstance(m, AIMessage))
+    return ops_from_messages(run.messages), last_ai_text(run.messages), run.limit, tool_calls
 
 
 def _outcome(unit: UnitRequest, text: str, limit: Any = None, **extra: Any) -> dict[str, Any]:
@@ -438,9 +455,11 @@ def _agent_unit(unit_type: str) -> Any:
             )
         else:
             prompt = await build_prompt(inp, await _language(runtime))
-        prompt = _retry_prefix(runtime, unit) + prompt
-        ops, text, limit = await _agent(state, runtime, unit_type=unit_type, prompt=prompt, workspace=ws)
-        return {"rows": ops, "unit_outcome": _outcome(unit, text, limit)}
+        prompt = retry_prompt(runtime.context.prompts, unit, prompt)
+        ops, text, limit, calls = await _agent(
+            state, runtime, unit_type=unit_type, prompt=prompt, workspace=ws
+        )
+        return {"rows": ops, "unit_outcome": _outcome(unit, text, limit, tool_calls=calls)}
 
     run.__name__ = f"run_{unit_type.replace('-', '_')}"
     return run
@@ -628,7 +647,7 @@ async def gate_child_node(state: PiState, runtime: Runtime[GSDContext]) -> dict[
     prompt = apply_language_directive(
         gate_child_prompt(inp, gid), await _language(runtime), runtime.context.prompts
     )
-    ops, _text, _limit = await _agent(
+    ops, _text, _limit, _calls = await _agent(
         state,
         runtime,
         unit_type="gate-evaluate",
@@ -656,7 +675,7 @@ async def research_child(state: PiState, runtime: Runtime[GSDContext]) -> dict[s
     )
     inp = await _inputs(state, runtime, ctx.workspace, unit)
     prompt = await build_prompt(inp, await _language(runtime))
-    ops, _text, _limit = await _agent(
+    ops, _text, _limit, _calls = await _agent(
         state,
         runtime,
         unit_type="research-slice",
@@ -728,7 +747,7 @@ async def reactive_child(state: PiState, runtime: Runtime[GSDContext]) -> dict[s
     )
     inp = await _inputs(state, runtime, ws, unit)
     prompt = await build_prompt(inp, await _language(runtime))
-    ops, _text, _limit = await _agent(
+    ops, _text, _limit, _calls = await _agent(
         state,
         runtime,
         unit_type="execute-task",
@@ -901,7 +920,7 @@ async def reviewer_child(state: PiState, runtime: Runtime[GSDContext]) -> dict[s
     prompt = apply_language_directive(
         f"{reviewer_prompt(inp, letter)}\n\n{evidence}", await _language(runtime), ctx.prompts
     )
-    _ops, text, _limit = await _agent(
+    _ops, text, _limit, _calls = await _agent(
         state,
         runtime,
         unit_type="validate-milestone",
@@ -941,11 +960,11 @@ async def validation_synthesis(state: PiState, runtime: Runtime[GSDContext]) -> 
     prompt = apply_language_directive(
         await build_validate_milestone(inp, reports), await _language(runtime), runtime.context.prompts
     )
-    prompt = _retry_prefix(runtime, unit) + prompt
-    ops, text, limit = await _agent(
+    prompt = retry_prompt(ctx.prompts, unit, prompt)
+    ops, text, limit, calls = await _agent(
         state, runtime, unit_type="validate-milestone", prompt=prompt, workspace=ctx.workspace
     )
-    return {"rows": ops, "unit_outcome": _outcome(unit, text, limit)}
+    return {"rows": ops, "unit_outcome": _outcome(unit, text, limit, tool_calls=calls)}
 
 
 def _fanout_graph(

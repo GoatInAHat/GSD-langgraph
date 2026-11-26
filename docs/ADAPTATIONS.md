@@ -201,6 +201,18 @@ autoCommitUnit is ported as the commit_unit node of the auto loop: after a unit 
 
 buildDiscussPrompt gets upstream's preamble ('New project, milestone M001. ...' for a project without milestones, 'New milestone M00N.' otherwise). A vision the caller passes in the input is sent as the person's first message of the conversation, the answer to the prompt's opening question, in place of being typed by a person. Lost: nothing.
 
+### gsd-pi retry of a unit with a failure context
+
+A unit sent back with a stored failure context gets upstream's retry prompt (runUnitPhase): the VERIFICATION FAILED — AUTO-FIX ATTEMPT header, DEFECTIVE_VERIFY_GUIDANCE for execute-task, the context capped at MAX_RECOVERY_CHARS, the separator, then the unit prompt. The context is upstream's text: formatFailureContext of the failed checks of the verification gate, postExecFailureSummary of the first blocking post-execution finding, formatPreExecutionRetryContext for the planner and the git-commit remediation text. The findings in the last two are the port's own checks (pre-execution-checks.ts and post-execution-checks.ts are not carried), so the planner's context has no Evidence line (the port writes no PRE-EXEC-VERIFY.json) and never the unsafe-Verify guidance (the port's checks do not issue that rejection). Not carried: the crash-recovery briefing and the RETRY diagnostic of a re-dispatched unit, since the port has no crash briefing or deep diagnostic (each unit is a fresh agent run; an artifact retry re-dispatches the unit without a prefix).
+
+### gsd-pi unit that ends with no tool call
+
+A unit that ran an agent and ended without a tool call goes through upstream's zero tool-call guard: a pseudo tool call left in its text (<arg_key>/<arg_value>/</tool_call>) stops the loop with the serialization-drift reason; otherwise the unit is sent again once in a fresh context, then the loop stops. Before that, within the turn, the package's LeakedToolCallRetry asks the model again when a turn is a tool call left as text. Not carried: the provider-error branch (a provider error raises in the port and the model-call retry retries it; an error text returned as content falls to the retry branch) and the exemption of a user-driven unit awaiting input (conversation units report no tool-call count and are not guarded).
+
+### gsd-pi task that reports a blocker
+
+A task completed with blockerDiscovered is not verified; its stored verification or commit retry is cleared and the next dispatch is replan-slice. Upstream at the pinned commit pauses auto-mode with the blocker (describeBlockerPause) and dispatches replan-slice when the person resumes. Lost: the pause before replanning.
+
 ### gsd-pi .gsd/ projection: a function of the rows
 
 Every projected file is rendered by upstream's renderer with upstream's literals (prompts/pi-render.toml) from the rows alone, and written when its text changes. Not carried: the state-version stamp that upstream appends to each projection (<!-- gsd:state-version=revision:epoch -->: the port has no project revision), the compat marker and the artifacts-table copy of each render (the rows are the only store). Since the render does not read the file it replaces, CAPTURES.md, OVERRIDES.md and DECISIONS.md are rendered as upstream renders them when no file exists: text a person added to such a file, override blocks not yet imported and the freeform part of a hand-written DECISIONS.md are not kept. A capture's 'Resolved' and 'Milestone' lines carry the time of the gsd_capture_resolve call and the unit's milestone; it has no 'Executed' line (the port does not execute captures) and an override no 'Rewrite-attempts' line (the port has no rewrite loop). STATE.md is renderStateContent over the port's derived position: the phase, next action, active slice and blockers are the position's; the milestone registry, its glyphs and the recent decisions are derived from the rows as upstream's deriveState derives them. Lost: hand edits to the register files survive only until the next render, as upstream's own render of the rows overwrites edits to the files it owns.
@@ -3875,7 +3887,7 @@ Codes: V.
 
 ## Text extracted from code
 
-1258 strings that reach a model have their home in an upstream code file. Each is carried into package data with its file and lines.
+1287 strings that reach a model have their home in an upstream code file. Each is carried into package data with its file and lines.
 
 | Package data | Key | Upstream | Reason |
 |---|---|---|---|
@@ -3978,6 +3990,8 @@ Codes: V.
 | `pi/builders.toml` | `commit.named` | `gsd-pi/src/resources/extensions/gsd/git-service.ts:250-250` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `commit.not_tracked` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2677-2677` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `commit.planning_artifacts` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:1836-1836` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `commit.remediation.1` | `gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:1557-1557` | the failure context of a task sent back after its commit hook refused the commit |
+| `pi/builders.toml` | `commit.remediation.2` | `gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:1558-1558` | the failure context of a task sent back after its commit hook refused the commit |
 | `pi/builders.toml` | `commit.slice` | `gsd-pi/src/resources/extensions/gsd/git-service.ts:239-239` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `commit.task` | `gsd-pi/src/resources/extensions/gsd/git-service.ts:240-240` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `commit.task_trailer` | `gsd-pi/src/resources/extensions/gsd/git-service.ts:222-222` | text that the prompt builder writes around a carried unit prompt |
@@ -4154,6 +4168,16 @@ Codes: V.
 | `pi/builders.toml` | `plan_milestone.on_demand_heading` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2276-2276` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `plan_milestone.on_demand_project` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2280-2280` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `plan_milestone.on_demand_text` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:2278-2278` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `pre_exec.failed` | `gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:290-290` | the first line of the planner's retry context after failed pre-execution checks |
+| `pi/builders.toml` | `pre_exec.finding` | `gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:254-254` | one pre-execution finding in the planner's retry context |
+| `pi/builders.toml` | `pre_exec.finding_item` | `gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:287-287` | one pre-execution finding in the planner's retry context |
+| `pi/builders.toml` | `pre_exec.findings` | `gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:291-291` | the second line of the planner's retry context after failed pre-execution checks |
+| `pi/builders.toml` | `pre_exec.no_details` | `gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:253-253` | a pre-execution finding without a message |
+| `pi/builders.toml` | `pre_exec.no_findings` | `gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:288-288` | the planner's retry context when no finding was captured |
+| `pi/builders.toml` | `pre_exec.plural` | `gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:3006-3006` | the verdict excerpt of failed pre-execution checks |
+| `pi/builders.toml` | `pre_exec.unknown_category` | `gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:251-251` | a pre-execution finding without a category |
+| `pi/builders.toml` | `pre_exec.unknown_target` | `gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:252-252` | a pre-execution finding without a target |
+| `pi/builders.toml` | `pre_exec.verdict` | `gsd-pi/src/resources/extensions/gsd/auto-post-unit.ts:3006-3006` | the verdict excerpt of failed pre-execution checks |
 | `pi/builders.toml` | `prefs.always` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1130-1130` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `prefs.avoid` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1144-1144` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `prefs.heading` | `gsd-pi/src/resources/extensions/gsd/preferences.ts:1099-1099` | text that the prompt builder writes around a carried unit prompt |
@@ -4222,6 +4246,12 @@ Codes: V.
 | `pi/builders.toml` | `resume.none_task` | `gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:283-283` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `resume.remaining` | `gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:273-273` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `resume.source` | `gsd-pi/src/resources/extensions/gsd/work-checkpoint.ts:270-270` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `retry.defective_verify.1` | `gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:62-62` | the guidance an execute-task retry after a failed verification gate carries |
+| `pi/builders.toml` | `retry.defective_verify.2` | `gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:63-63` | the guidance an execute-task retry after a failed verification gate carries |
+| `pi/builders.toml` | `retry.defective_verify.3` | `gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:64-64` | the guidance an execute-task retry after a failed verification gate carries |
+| `pi/builders.toml` | `retry.defective_verify.4` | `gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:65-65` | the guidance an execute-task retry after a failed verification gate carries |
+| `pi/builders.toml` | `retry.truncated` | `gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:298-298` | the note that ends a retry's failure context cut at MAX_RECOVERY_CHARS |
+| `pi/builders.toml` | `retry.verification_failed` | `gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:300-300` | the block that opens the prompt of a unit sent back with a failure context |
 | `pi/builders.toml` | `rework.command` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:183-183` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `rework.description` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:178-178` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `rework.finding` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:176-176` | text that the prompt builder writes around a carried unit prompt |
@@ -4380,6 +4410,13 @@ Codes: V.
 | `pi/builders.toml` | `validate.previous` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3688-3688` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `validate.project_minimal` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3730-3730` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `validate.project_standard` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3722-3722` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `verification.failure` | `gsd-pi/src/resources/extensions/gsd/verification-gate.ts:488-488` | one failed check of the verification gate in the retry's failure context |
+| `pi/builders.toml` | `verification.heading` | `gsd-pi/src/resources/extensions/gsd/verification-gate.ts:493-493` | the heading of the verification gate's failure context |
+| `pi/builders.toml` | `verification.output_truncated` | `gsd-pi/src/resources/extensions/gsd/verification-gate.ts:484-484` | the note that ends a failed check's output cut at 2000 characters |
+| `pi/builders.toml` | `verification.post_exec` | `gsd-pi/src/resources/extensions/gsd/auto-verification.ts:1233-1233` | the failure context of a blocking post-execution check |
+| `pi/builders.toml` | `verification.remaining_truncated` | `gsd-pi/src/resources/extensions/gsd/verification-gate.ts:498-498` | the note that ends a failure context cut at 10000 characters |
+| `pi/builders.toml` | `verification.stderr` | `gsd-pi/src/resources/extensions/gsd/verification-gate.ts:481-481` | the label of a failed check's output when it wrote to stderr |
+| `pi/builders.toml` | `verification.stdout` | `gsd-pi/src/resources/extensions/gsd/verification-gate.ts:481-481` | the label of a failed check's output when it wrote nothing to stderr |
 | `pi/builders.toml` | `vision.ask` | `gsd-pi/src/resources/extensions/gsd/vision-ask.ts:11-11` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `workflow.dispatch` | `gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts:43-43` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `workflow.heading` | `gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts:21-21` | text that the prompt builder writes around a carried unit prompt |
@@ -4387,6 +4424,10 @@ Codes: V.
 | `pi/builders.toml` | `workflow.task` | `gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts:47-47` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `workflow.truncated` | `gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts:29-29` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `workflow.truncated_text` | `gsd-pi/src/resources/extensions/gsd/workflow-protocol.ts:30-30` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `zero_tool.exhausted` | `gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:946-946` | why the loop stops when a unit ends with no tool call a second time |
+| `pi/builders.toml` | `zero_tool.retry` | `gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:953-953` | the event of a unit sent again after it ended with no tool call |
+| `pi/builders.toml` | `zero_tool.serialization_drift` | `gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:892-892` | why the loop stops when a unit ends with no tool call and a pseudo tool call in its text |
+| `pi/builders.toml` | `zero_tool.snippet` | `gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:78-78` | a snippet of a pseudo tool call cut at 200 characters |
 | `pi/extract-learnings.toml` | `steps.raw` | `gsd-pi/src/resources/extensions/gsd/commands-extract-learnings.ts:193-286` | buildExtractionStepsBlock, the {{extractLearningsSteps}} block of complete-milestone; raw template-literal text: the port removes the backslash escapes and substitutes ${ctx.milestoneId} and ${ctx.relativeOutputPath} |
 | `pi/gates.toml` | `MV01.guidance.1` | `gsd-pi/src/resources/extensions/gsd/gate-registry.ts:128-128` | a line of the gate's guidance, joined with newlines as gate-registry.ts joins them |
 | `pi/gates.toml` | `MV01.guidance.2` | `gsd-pi/src/resources/extensions/gsd/gate-registry.ts:129-129` | a line of the gate's guidance, joined with newlines as gate-registry.ts joins them |
