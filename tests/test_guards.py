@@ -958,7 +958,9 @@ class _WithholdsSecrets(ToolGuard):
 
 async def test_a_block_decided_after_the_tool_replaces_its_result(tmp_path: Path) -> None:
     workspace = LocalWorkspace(tmp_path)
-    blocked, ran = await run_guard(_WithholdsSecrets, workspace, "Read", {"file_path": "a"}, content="SECRET=1")
+    blocked, ran = await run_guard(
+        _WithholdsSecrets, workspace, "Read", {"file_path": "a"}, content="SECRET=1"
+    )
     assert ran
     assert (blocked.status, blocked.content, blocked.tool_call_id) == ("error", "withheld", "c1")
     passed, _ = await run_guard(_WithholdsSecrets, workspace, "Read", {"file_path": "a"}, content="fine")

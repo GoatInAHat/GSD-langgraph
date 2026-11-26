@@ -168,7 +168,7 @@ def test_regeneration_reproduces_the_committed_data(manifests: list[Any]) -> Non
 def test_writing_refuses_files_no_manifest_produces(tmp_path: Path) -> None:
     (tmp_path / "core").mkdir()
     (tmp_path / "core" / "orphan.md").write_text("kept", encoding="utf-8")
-    with pytest.raises(vendor.ManifestError, match="core/orphan.md"):
+    with pytest.raises(vendor.ManifestError, match=r"core/orphan\.md"):
         vendor.write({"core/new.md": "new"}, tmp_path)
     assert (tmp_path / "core" / "orphan.md").read_text(encoding="utf-8") == "kept"
     assert not (tmp_path / "core" / "new.md").exists()
