@@ -157,7 +157,6 @@ async def commit_repair(ctx: DispatchContext) -> Decision | None:
     if not retry:
         return None
     tid = str(retry)
-    failure = ctx.rows.meta.get(f"retry/verification/{ctx.mid}/{sid}/{tid}") or ""
     return _unit(
         "execute-task",
         ctx,
@@ -165,7 +164,7 @@ async def commit_repair(ctx: DispatchContext) -> Decision | None:
         slice_=sid,
         task=tid,
         rule="commit-repair",
-        verification_failure=failure,
+        retry=ctx.rows.meta.get(f"retry/verification/{ctx.mid}/{sid}/{tid}") or {},
     )
 
 
@@ -444,7 +443,7 @@ async def stored_planning_retry(ctx: DispatchContext) -> Decision | None:
         f"{ctx.mid}/{sid}",
         slice_=sid,
         rule="stored-plan-retry",
-        findings=ctx.rows.meta.get(f"retry/plan-findings/{ctx.mid}/{sid}", ""),
+        retry=ctx.rows.meta.get(f"retry/plan-findings/{ctx.mid}/{sid}") or {},
     )
 
 
