@@ -10,6 +10,19 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: gsd
+          POSTGRES_PASSWORD: gsd
+          POSTGRES_DB: gsd
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gsd" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      GSD_TEST_POSTGRES_URL: postgresql://gsd:gsd@localhost:5432/gsd
     strategy:
       fail-fast: false
       matrix:
@@ -26,7 +39,7 @@ jobs:
       - run: uv run python tools/fetch_upstream.py --check
       - run: uv run python tools/vendor_prompts.py --check
       - run: uv run python tools/generate_adaptations.py --check
-      - run: uv run pytest -q
+      - run: uv run pytest -q -rs
 
   build:
     runs-on: ubuntu-latest
