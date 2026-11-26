@@ -176,7 +176,7 @@ class PlanReviewState(StageState, PlanReviewInput, total=False):  # type: ignore
     info: PhaseInfo
     status: Status
     cycle: int
-    prev_unresolved: float
+    prev_unresolved: int | None
     lane_results: Annotated[dict[str, LaneResult], merge_dicts]
     lane: str
     summary: Any
@@ -277,7 +277,7 @@ async def init_node(state: PlanReviewState, runtime: Runtime[GSDContext]) -> Com
         "reviewers": reviewers,
         "max_cycles": max_cycles,
         "cycle": 0,
-        "prev_unresolved": float("inf"),
+        "prev_unresolved": None,
         "reviews_path": _reviews_path(info),
     }
     if plans:
@@ -724,8 +724,8 @@ async def evaluate(state: PlanReviewState, runtime: Runtime[GSDContext]) -> Comm
         stage=STAGE,
         message=f"◆ Cycle {cycle}/{state.get('max_cycles')} — {high} HIGH, {actionable} actionable non-HIGH review concerns, {conflicts} open plan-revision conflicts found",
     )
-    prev = float(state.get("prev_unresolved", float("inf")))
-    if unresolved >= prev:
+    prev = state.get("prev_unresolved")
+    if prev is not None and unresolved >= prev:
         emit(
             runtime,
             "stall",
@@ -744,7 +744,7 @@ async def evaluate(state: PlanReviewState, runtime: Runtime[GSDContext]) -> Comm
             )
             return Command(goto="blocked", update={**counts, **_blocked("evaluate", message)})
         return Command(goto="max_cycles", update=counts)
-    return Command(goto="replan", update={**counts, "prev_unresolved": float(unresolved)})
+    return Command(goto="replan", update={**counts, "prev_unresolved": unresolved})
 
 
 async def max_cycles(state: PlanReviewState, runtime: Runtime[GSDContext]) -> Command[Any]:

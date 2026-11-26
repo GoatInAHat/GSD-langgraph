@@ -426,7 +426,7 @@ class PlanState(StageState, PlanInput, total=False):  # type: ignore[misc]  # ph
     checker: Any
     revision: Any
     iteration: int
-    prev_issue_count: float
+    prev_issue_count: int | None
     stall_reentries: int
     conflicts: int
     last_conflict_property: str | None
@@ -734,7 +734,7 @@ async def init_node(state: PlanState, runtime: Runtime[GSDContext]) -> Command[A
                 number=info.number, padded=info.padded, name=info.name, slug=info.slug, dir=info.dir
             ),
             "iteration": 0,
-            "prev_issue_count": float("inf"),
+            "prev_issue_count": None,
             "stall_reentries": 0,
             "conflicts": 0,
             "last_conflict_property": None,
@@ -1824,7 +1824,7 @@ async def wave_join(state: PlanState, runtime: Runtime[GSDContext]) -> Command[A
 
 # --- planner return (§9) ------------------------------------------------------------------------
 def _accepted_planning() -> dict[str, Any]:
-    return {"iteration": 1, "prev_issue_count": float("inf"), "planner": PlanningComplete()}
+    return {"iteration": 1, "prev_issue_count": None, "planner": PlanningComplete()}
 
 
 async def planner_route(state: PlanState, runtime: Runtime[GSDContext]) -> Command[Any]:
@@ -1842,9 +1842,7 @@ async def planner_route(state: PlanState, runtime: Runtime[GSDContext]) -> Comma
             message=f"## PLANNING COMPLETE — {len(plans)} plan(s)",
         )
         skip = state.get("skip_verify") or not _cfg_bool(config, "workflow.plan_check", True)
-        return Command(
-            goto="bounce" if skip else "probes", update={"iteration": 1, "prev_issue_count": float("inf")}
-        )
+        return Command(goto="bounce" if skip else "probes", update={"iteration": 1, "prev_issue_count": None})
     if isinstance(result, PhaseSplitRecommended):
         return Command(goto="phase_split")
     if isinstance(result, SourceAuditGaps):
@@ -2139,8 +2137,8 @@ async def revision_router(state: PlanState, runtime: Runtime[GSDContext]) -> Com
         phase=info.number,
         message=f"Revision iteration {iteration}/{MAX_CHECKER_RUNS} -- {len(result.blockers)} blockers, {len(result.warnings)} warnings",
     )
-    prev = float(state.get("prev_issue_count", float("inf")))
-    if count >= prev:
+    prev = state.get("prev_issue_count")
+    if prev is not None and count >= prev:
         emit(
             runtime,
             "stall",
@@ -2154,7 +2152,7 @@ async def revision_router(state: PlanState, runtime: Runtime[GSDContext]) -> Com
     tp = _tp_applies(result, _cfg_bool(config, "features.thinking_partner", False))
     return Command(
         goto="thinking_partner" if tp else "revise",
-        update={"prev_issue_count": float(count), "issues": list(result.issues)},
+        update={"prev_issue_count": count, "issues": list(result.issues)},
     )
 
 
@@ -2207,7 +2205,7 @@ async def stall(state: PlanState, runtime: Runtime[GSDContext]) -> Command[Any]:
             "stall_reentries": int(state.get("stall_reentries") or 0) + 1,
             "guidance": [_person_line(question, answer)],
             "iteration": 0,
-            "prev_issue_count": float("inf"),
+            "prev_issue_count": None,
         },
     )
 
@@ -2249,7 +2247,7 @@ async def max_iterations(state: PlanState, runtime: Runtime[GSDContext]) -> Comm
             "answers": recorded,
             "guidance": [_person_line(question, answer)],
             "iteration": 0,
-            "prev_issue_count": float("inf"),
+            "prev_issue_count": None,
             "conflicts": 0,
             "last_conflict_property": None,
         },

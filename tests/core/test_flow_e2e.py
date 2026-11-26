@@ -12,6 +12,7 @@ done twice.
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 from collections.abc import Callable, Mapping
@@ -449,11 +450,25 @@ def assert_completed(out: Mapping[str, Any], root: Path) -> None:
     assert "v1.0" in git(root, "tag")
 
 
+class JsonStrictSaver(InMemorySaver):
+    """Refuses what Postgres refuses: metadata, and inline primitive channel values, that are not strict JSON."""
+
+    def put(self, config: Any, checkpoint: Any, metadata: Any, new_versions: Any) -> Any:
+        inline = {
+            k: v
+            for k, v in checkpoint["channel_values"].items()
+            if v is None or isinstance(v, str | int | float | bool)
+        }
+        json.dumps(inline, allow_nan=False)
+        json.dumps(metadata, allow_nan=False, default=str)
+        return super().put(config, checkpoint, metadata, new_versions)
+
+
 async def test_the_whole_flow_runs_from_an_idea_to_a_completed_milestone_on_the_real_stages(
     tmp_path: Path,
 ) -> None:
     ctx = context(tmp_path)
-    graph = build_project_graph(checkpointer=InMemorySaver(serde=serializer()))
+    graph = build_project_graph(checkpointer=JsonStrictSaver(serde=serializer()))
     run = await run_until_interrupt(graph, {"idea": IDEA}, ctx, answer)
     assert_completed(run.output, tmp_path / "app")
     assert calls(ctx) == EXPECTED_CALLS
