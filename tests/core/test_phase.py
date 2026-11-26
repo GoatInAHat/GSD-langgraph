@@ -14,6 +14,7 @@ from typing import Any
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
+from gsd_langgraph.context import GSDContext
 from gsd_langgraph.core.flow import PhaseOverrides, build_phase_graph
 from gsd_langgraph.hooks import HookRegistry, Step
 from gsd_langgraph.testing import make_context, run_until_interrupt
@@ -512,3 +513,65 @@ async def test_a_blocking_verdict_gate_after_verification_leads_into_gap_closure
     assert calls.of("plan")[1]["mode"] == "gaps"
     assert after_verify[1]["status"] == "passed"
     assert out["outcome"] == "passed"
+
+
+# -- the blocker's text reaches the retried step --------------------------------------------------
+def agent_stage(name: str, point: str, into: str, calls: Any, effect: Any) -> Any:
+    """A stub stage with the shape of a real one: its loop point, then one agent of the role ``into``."""
+    from langgraph.graph import END, START, StateGraph
+
+    from gsd_langgraph.agents import AgentSpec, add_agent_node
+    from gsd_langgraph.core.nodes import add_hook_point, agent_node
+    from gsd_langgraph.core.state import StageState
+
+    class State(kit.StubState, StageState, total=False):
+        result: Any
+
+    spec = AgentSpec(role="core/agents/gsd-toy", model_role=f"toy:{name}", into=into)
+    builder: Any = StateGraph(State, context_schema=GSDContext, input_schema=kit.StubState)
+    add_hook_point(builder, point, stage=name, source=START, next_node="agent", blocked_node=None)
+    add_agent_node(builder, "agent", agent_node(spec, lambda state, runtime: f"Run {name}."))
+    builder.add_node("effect", kit.stage(name, calls, effect))
+    builder.add_edge("agent", "effect")
+    builder.add_edge("effect", END)
+    return builder.compile(name=f"agent_stub_{name}")
+
+
+async def test_the_text_of_fix_and_retry_reaches_the_retried_steps_roles_for_that_retry_only(
+    tmp_path: Path,
+) -> None:
+    from gsd_langgraph.interaction import Answer, StaticPolicy
+    from gsd_langgraph.testing import says
+
+    calls = kit.Calls()
+
+    def plan_second_time(state: Any, runtime: Any, n: int) -> Any:
+        return kit.plan_effect(state, runtime, n) if n >= 2 else None
+
+    overrides = PhaseOverrides(
+        discuss=kit.stage("discuss", calls, kit.discuss_effect),
+        plan=agent_stage("plan", "plan:pre", "planner", calls, plan_second_time),
+        execute=agent_stage("execute", "execute:pre", "executor", calls, kit.executor(["passed"])),
+        code_review=kit.stage("code_review", calls),
+        transition=kit.stage("transition", calls),
+    )
+    fix = "Write the plan under the phase directory; the last attempt wrote none."
+    policy = StaticPolicy({BLOCKER: Answer(choice="Fix and retry", text=fix)})
+    ws = kit.project(tmp_path / "p")
+    turns = {"toy:plan": [says("planned")] * 3, "toy:execute": [says("done")] * 2}
+    ctx = make_context(ws, turns, hooks=HookRegistry.empty(), policy=policy)
+    graph = build_phase_graph(checkpointer=InMemorySaver(), overrides=overrides)
+    first = await run_until_interrupt(graph, {"phase": "1"}, ctx, {})
+    second = await run_until_interrupt(graph, {"phase": "2"}, ctx, {})
+
+    def systems(role: str) -> list[str]:
+        return [str(call[0].content) for call in ctx.models.roles[role].calls]
+
+    assert first.output["outcome"] == "passed" and second.output["outcome"] == "passed"
+    assert calls.names == [
+        *("discuss", "plan", "plan", "execute", "transition"),
+        *("discuss", "plan", "execute", "transition"),
+    ]
+    plans, executes = systems("toy:plan"), systems("toy:execute")
+    assert [fix in s for s in plans] == [False, True, False]  # phase 1, its retry, phase 2
+    assert [fix in s for s in executes] == [False, False]  # the step after the retry, and phase 2

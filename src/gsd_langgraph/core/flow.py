@@ -7,7 +7,8 @@ Two graphs implement upstream's ``/gsd:autonomous`` (``gsd-core/workflows/autono
   convergence) -> plans check -> execute with ``--no-transition`` (3c) -> code review and fix (3c.5) ->
   the post-execution routing on the verification status (3d) -> transition -> UI review (3d.5).
   Every failure goes to the **blocker** (step 6): Fix and retry (at most 3 failed retries of one step,
-  then ``needs_human``), Skip this phase, or Stop autonomous mode.
+  then ``needs_human``), Skip this phase, or Stop autonomous mode.  The text of a "Fix and retry"
+  answer is contributed to the roles of the retried step, for that retry only (:func:`fix_text_hooks`).
 * :func:`build_project_graph` is the whole flow: entry (new project or onboard when there is no project),
   discovery of the incomplete phases with the ``from`` / ``to`` / ``only`` filters (step 2), the
   phase loop that re-reads the roadmap after each phase (step 4), and the milestone lifecycle (step 5):
@@ -37,7 +38,7 @@ from langgraph.types import Command
 from gsd_langgraph.context import GSDContext
 from gsd_langgraph.core.nodes import DEFAULT_CODE_RETRY, emit, phase_number, replaceable
 from gsd_langgraph.core.state import PhaseRef, StageState, merge_dicts
-from gsd_langgraph.hooks import HookInput, HookRegistry, Step, run_point
+from gsd_langgraph.hooks import LOOP_HOST_CONTRACT, Contribution, HookInput, HookRegistry, Step, run_point
 from gsd_langgraph.interaction import Question, ask, record
 from gsd_langgraph.planning import PlanningTree, analyze_roadmap
 from gsd_langgraph.planning.frontmatter import extract_frontmatter, splice_frontmatter_field
@@ -97,6 +98,46 @@ _RETRY_TARGET: Mapping[str, str] = {
     "gap_plan": "gap_plan",
     "gap_execute": "gap_execute",
 }
+
+
+# The step of upstream's loop host contract that each retry target belongs to (``ui_contract`` runs
+# ``plan:pre`` hooks, so it is part of the plan step and leaves the blocker's text to ``plan``).
+_RETRY_STEP: Mapping[str, str] = {
+    "discuss": "discuss",
+    "plan": "plan",
+    "gap_plan": "plan",
+    "execute": "execute",
+    "gap_execute": "execute",
+}
+
+FIX_TEXT_HOOK = "core.flow.blocker.fix"
+"""The name of the contributions that carry the text of a "Fix and retry" answer into the retried step."""
+
+
+def fix_text_hooks(hooks: HookRegistry, step: str, text: str) -> HookRegistry:
+    """``hooks`` with ``text`` contributed to every role of ``step`` (upstream's loop host contract).
+
+    The contributions are registered at the step's first point (``discuss:pre``, ``plan:pre``,
+    ``execute:pre``), into each of the step's ``agentRoles``; the execute step's verifier, which
+    the verify graph runs after ``verify:post``, receives it there.
+    """
+    contract = next(c for c in LOOP_HOST_CONTRACT if c["step"] == step)
+    point = contract["points"][0]
+    for role in contract["agentRoles"]:
+        hooks = hooks.register(point, Contribution(name=FIX_TEXT_HOOK, into=role, text=text))
+    if step == "execute":
+        hooks = hooks.register("verify:post", Contribution(name=FIX_TEXT_HOOK, into="verifier", text=text))
+    return hooks
+
+
+def _retried(state: Mapping[str, Any], runtime: Runtime[GSDContext], node: str) -> Runtime[GSDContext]:
+    """The runtime of a retried step: the blocker's text, when there is one, contributed to its roles."""
+    text = str(state.get("fix_text") or "").strip()
+    step = _RETRY_STEP.get(node)
+    if not text or step is None:
+        return runtime
+    ctx = runtime.context
+    return runtime.override(context=ctx.evolve(hooks=fix_text_hooks(ctx.hooks, step, text)))
 
 
 # -- messages -------------------------------------------------------------------------------------
@@ -238,6 +279,8 @@ class PhaseState(StageState, total=False):
     max_cycles: int
     retries: Annotated[dict[str, int], merge_dicts]
     """Failed "Fix and retry" attempts, per step."""
+    fix_text: str
+    """The text of the last "Fix and retry" answer, for the retried step only."""
     step: str
     """The step that failed, to which "Fix and retry" returns."""
     plan_status: str
@@ -364,6 +407,7 @@ def build_phase_graph(
             "step": "",
             "problem": "",
             "blocked": None,
+            "fix_text": "",
         }
 
     async def discuss(state: PhaseState, runtime: Runtime[GSDContext]) -> dict[str, Any]:
@@ -376,8 +420,12 @@ def build_phase_graph(
         # The ``smart`` flag is autonomous's own discuss (single pass); ``--interactive`` runs the standard
         # discuss inline.  Both honour workflow.skip_discuss, which autonomous checks before either.
         flags: list[str] = [] if state.get("interactive") else ["smart"]
-        await _call(discuss_graph(), {"phase": ref, "flags": flags, "skip_configured": True}, runtime)
-        return {"phase": await resolve_phase(tree, ref), "step": "discuss"}
+        await _call(
+            discuss_graph(),
+            {"phase": ref, "flags": flags, "skip_configured": True},
+            _retried(state, runtime, "discuss"),
+        )
+        return {"phase": await resolve_phase(tree, ref), "step": "discuss", "fix_text": ""}
 
     async def check_context(state: PhaseState, runtime: Runtime[GSDContext]) -> Command[Any]:
         ref = await resolve_phase(_tree(runtime), state.get("phase"))
@@ -412,6 +460,7 @@ def build_phase_graph(
 
     async def plan(state: PhaseState, runtime: Runtime[GSDContext]) -> dict[str, Any]:
         ref = await resolve_phase(_tree(runtime), state.get("phase"))
+        runtime = _retried(state, runtime, "plan")
         if state.get("converge"):
             # --converge never falls back to plain planning: silently changing the plan-review contract is
             # the outcome upstream's converge-fail-fast step says must never happen.
@@ -426,7 +475,7 @@ def build_phase_graph(
             )
         else:
             out = await _call(plan_graph(), {"phase": ref}, runtime)
-        return {"step": "plan", "plan_status": str(out.get("status") or "").lower()}
+        return {"step": "plan", "plan_status": str(out.get("status") or "").lower(), "fix_text": ""}
 
     async def check_plans(state: PhaseState, runtime: Runtime[GSDContext]) -> Command[Any]:
         tree = _tree(runtime)
@@ -443,8 +492,8 @@ def build_phase_graph(
 
     async def execute(state: PhaseState, runtime: Runtime[GSDContext]) -> dict[str, Any]:
         ref = await resolve_phase(_tree(runtime), state.get("phase"))
-        await _call(execute_graph(), {"phase": ref, "transition": False}, runtime)
-        return {"step": "execute"}
+        await _call(execute_graph(), {"phase": ref, "transition": False}, _retried(state, runtime, "execute"))
+        return {"step": "execute", "fix_text": ""}
 
     async def review_fix_node(state: PhaseState, runtime: Runtime[GSDContext]) -> dict[str, Any]:
         """3c.5: review through the active ``execute:post`` code-review step hooks, then fix and auto when it finds anything."""
@@ -567,18 +616,23 @@ def build_phase_graph(
     async def gap_plan(state: PhaseState, runtime: Runtime[GSDContext]) -> Command[Any]:
         tree = _tree(runtime)
         ref = await resolve_phase(tree, state.get("phase"))
-        await _call(plan_graph(), {"phase": ref, "mode": "gaps"}, runtime)
+        await _call(plan_graph(), {"phase": ref, "mode": "gaps"}, _retried(state, runtime, "gap_plan"))
         info = await find_phase(tree, ref.number)
         if not info.plans:
             return _block(
-                "gap_plan", f"Gap closure planning for phase {ref.number} did not produce plans.", gap_round=1
+                "gap_plan",
+                f"Gap closure planning for phase {ref.number} did not produce plans.",
+                gap_round=1,
+                fix_text="",
             )
-        return Command(goto="gap_execute", update={"step": "gap_plan", "gap_round": 1})
+        return Command(goto="gap_execute", update={"step": "gap_plan", "gap_round": 1, "fix_text": ""})
 
     async def gap_execute(state: PhaseState, runtime: Runtime[GSDContext]) -> dict[str, Any]:
         ref = await resolve_phase(_tree(runtime), state.get("phase"))
-        await _call(execute_graph(), {"phase": ref, "transition": False}, runtime)
-        return {"step": "gap_execute", "gap_round": 1}
+        await _call(
+            execute_graph(), {"phase": ref, "transition": False}, _retried(state, runtime, "gap_execute")
+        )
+        return {"step": "gap_execute", "gap_round": 1, "fix_text": ""}
 
     async def ask_gaps_persist(state: PhaseState, runtime: Runtime[GSDContext]) -> Command[Any]:
         ref = await resolve_phase(_tree(runtime), state.get("phase"))
@@ -668,6 +722,7 @@ def build_phase_graph(
                     "retries": {step: retries.get(step, 0) + 1},
                     "problem": "",
                     "blocked": None,
+                    "fix_text": (answer.text or "").strip(),
                 },
             )
         if answer.chose(SKIP_PHASE):
@@ -1372,6 +1427,7 @@ __all__ = [
     "CONTINUE_WITHOUT_FIXING",
     "CONTINUE_WITHOUT_VALIDATION",
     "FIX_AND_RETRY",
+    "FIX_TEXT_HOOK",
     "FOUND_ISSUES",
     "MAX_FIX_ATTEMPTS",
     "RUN_GAP_CLOSURE",
@@ -1389,6 +1445,7 @@ __all__ = [
     "PhaseState",
     "build_phase_graph",
     "build_project_graph",
+    "fix_text_hooks",
     "human_items",
     "resolve_phase",
     "state_blockers",

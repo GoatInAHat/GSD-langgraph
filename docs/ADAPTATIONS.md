@@ -33,6 +33,10 @@ The prompts of this package are adapted from [gsd-core](https://github.com/open-
 
 The verify stage hosts a point of the package's own, verify:verdict, after it reads the verifier's report; upstream has no point there. A blocking verdict appends its gaps to the report's frontmatter gaps in the verifier's gap schema (gsd-verifier.md step 10) and sets the status to gaps_found, so the owner's gap route of autonomous.md step 3d runs. Reason: a caller that owns acceptance (its own test runs and checks) needs its verdict to reach upstream's repair route, and a blocking gate at verify:post ends the stage before the verifier, where a retry repeats it unchanged. Lost: nothing; with no hook at the point the stage is upstream's.
 
+### The text of Fix and retry
+
+An answer to the blocker of autonomous.md step 6 that chooses Fix and retry may carry a text. The driver contributes it, verbatim, to the agentRoles of the retried step in upstream's loop host contract (at discuss:pre, plan:pre or execute:pre, and to the verifier at verify:post), for that one retry. Reason: upstream's Fix and retry assumes a person who fixes the cause before the step runs again; where a policy answers, nobody does, and the retried step would repeat unchanged. Lost: nothing; an answer without a text retries as upstream does.
+
 ### Slash commands and the installer
 
 Slash commands become graph factories and package data, and the installer is not carried. Reason: there is no runtime to install into. Lost: the command menu. Carried prompts still name commands (/gsd:execute-phase 3) in text addressed to the person, and they are kept verbatim; the README maps each command to its factory.

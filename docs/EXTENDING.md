@@ -56,6 +56,20 @@ policy is recorded with `by="policy"`. On a resume the resume value is authorita
 differently the second time is never used, so answers are stable across replay. A call with several questions asks the
 policy for each and interrupts once, with the policy's answers as `proposed`.
 
+The blocker of the phase driver (`core.flow.blocker`) offers Fix and retry, Skip this phase and Stop. Where no person
+fixes anything, an answer can carry the fix: `Answer(choice="Fix and retry", text=...)` contributes the text, verbatim,
+to the roles of the step the driver returns to (the roles of upstream's loop host contract for discuss, plan or
+execute, and the verifier of execute), for that retry only; the next step and the next phase do not see it.
+
+```python
+async def decide(question, *, state, workspace):
+    if question.id == "core.flow.blocker" and question.data["attempt"] < 2:
+        return Answer(
+            choice="Fix and retry", text=f"The previous attempt failed: {question.data['description']}"
+        )
+    return None
+```
+
 ## The idea and the requirements from documents
 
 `build_new_project_graph` and `build_project_graph` take `documents` (workspace paths, or the text itself) and `auto=True`.

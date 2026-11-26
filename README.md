@@ -174,7 +174,8 @@ human-verify checkpoint, and so on), then the policy, then one `interrupt` for w
 with `by="policy"`; on a resume the resume value is authoritative, so an answer is stable across replay. With a store
 (`compile(store=...)`) the policy is consulted once per interrupt: its answers are kept in the store until the resume
 value is read. Without one the policy is consulted again on the replay, so it should then be cheap and give the same
-answers.
+answers. An answer to `core.flow.blocker` that chooses "Fix and retry" with a `text` gives that text to the roles of
+the retried step, for that retry only.
 
 Resume with `Command(resume=value)` for one pending question, or `Command(resume={interrupt_id: value})` for several.
 A value is an answer dict (`{"choice": label}` or `{"text": words}`), a label or words as a plain string, or a list of
