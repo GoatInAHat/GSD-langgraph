@@ -1,0 +1,525 @@
+# Prompt files of the discuss, spec and MVP stages of the gsd-core edition (module gsd_langgraph.core.discuss).
+#
+# Each [[file]] carries one upstream file; every [[file.change]] is a declared change with a code and its
+# reason.  Codes: K1 (a command is the entry text of its stage: $ARGUMENTS becomes the stage's typed input,
+# paths that the runtime resolved are made explicit), R1 (runtime-specific passage), S1 (an orchestration span
+# that a node of the graph performs), T1 (an orchestrator-filled placeholder becomes a renderer placeholder).
+# Edit the entries, then run `python tools/vendor_prompts.py` (and `--check` to verify).
+#
+# Decisions that depart from the design (section 3.11, graphs 4 and 5), each following the upstream text:
+#
+# * The spawns of gsd-assumptions-analyzer (discuss-phase-assumptions.md, deep_codebase_analysis) and of
+#   gsd-advisor-researcher (modes/advisor.md, advisor_research) stay in the carried text as the discussion
+#   role's own `Agent` calls.  Their prompts are composed by the model from what its earlier steps produced
+#   (`{prior_decisions_summary}`, `{codebase_context_summary}`, the selected gray areas), so a graph node placed
+#   before the discussion could not fill them, and a node placed after the person's selection would split one
+#   conversation in two.  Only what the harness decided is changed: the `model=` parameter (the ModelRegistry
+#   decides), the shell-built agent-skills block (the Skill tool and the skills catalogue do that) and the
+#   Codex notes.  No S2 extraction is made for them.
+# * The discussion keeps writing DISCUSSION-LOG.md itself (git_commit step, first half); the commit and the
+#   STATE.md session record, which upstream runs after the discuss:post hooks, are nodes of the graph, so that
+#   the hooks run before the commit as upstream orders them.
+# * discuss-phase-power.md needs no cut: the file questions of power mode are answered through the
+#   conversation (its wait loop), as upstream has it.
+# * The mid-discussion checkpoint file is not carried (omitted.toml): the graph checkpoint resumes a
+#   conversation exactly, so the instructions to write, read and delete DISCUSS-CHECKPOINT.json are cut.
+
+# --------------------------------------------------------------------------------------------------------
+# commands: the entry text of each stage
+# --------------------------------------------------------------------------------------------------------
+
+[[file]]
+source = "gsd-core/commands/gsd/discuss-phase.md"
+target = "core/commands/discuss-phase.md"
+codes = ["K1", "R1", "S1"]
+notes = "The frontmatter's allowed-tools is the tool list of the discussion role (core.discuss reads it). The workflow is the role's system prompt, so the command carries no instruction to read it."
+
+[[file.change]]
+code = "K1"
+reason = "$ARGUMENTS is replaced by the stage's typed input rendered as text (the phase and its flags)"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "workflow files are loaded on demand by the runtime; the discussion role carries the workflow and the active mode texts as its system prompt"
+cut = { from_line = 36, to_line = 40 }
+node = "gsd_langgraph.core.discuss:resolve_mode"
+
+[[file.change]]
+code = "R1"
+reason = "the note names a runtime's own question tool (VS Code Copilot); the role has AskUserQuestion"
+cut = { from_line = 41, to_line = 44 }
+
+[[file.change]]
+code = "S1"
+reason = "mode routing: the graph resolves the flags and workflow.discuss_mode and gives the role the workflow of its mode; the --assumptions listing (list-phase-assumptions) is not a step of the flow and is not carried"
+cut = { from_line = 51, to_line = 72 }
+node = "gsd_langgraph.core.discuss:resolve_mode"
+
+[[file]]
+source = "gsd-core/commands/gsd/spec-phase.md"
+target = "core/commands/spec-phase.md"
+codes = ["K1", "R1", "S1"]
+notes = "The frontmatter's allowed-tools is the tool list of the spec role. The workflow is the role's system prompt, so the command neither includes it nor tells the role to read it; the SPEC template stays included."
+
+[[file.change]]
+code = "K1"
+reason = "$ARGUMENTS is replaced by the stage's typed input rendered as text (the phase and its flags)"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the workflow is the system prompt of the spec role and is not included a second time"
+cut = { from_line = 36, to_line = 36 }
+node = "gsd_langgraph.core.discuss:build_spec_graph"
+
+[[file.change]]
+code = "R1"
+reason = "the note names a runtime's own question tool (VS Code Copilot); the role has AskUserQuestion"
+cut = { from_line = 40, to_line = 43 }
+
+[[file.change]]
+code = "S1"
+reason = "the instruction to read the workflow file first cannot apply: the workflow is already the role's system prompt"
+cut = { from_line = 56, to_line = 57 }
+node = "gsd_langgraph.core.discuss:build_spec_graph"
+
+[[file]]
+source = "gsd-core/commands/gsd/mvp-phase.md"
+target = "core/commands/mvp-phase.md"
+codes = ["K1", "R1", "S1"]
+notes = "The frontmatter's allowed-tools is the tool list of the MVP role. The workflow is the role's system prompt, so the command does not include it; the two references stay included."
+
+[[file.change]]
+code = "K1"
+reason = "$ARGUMENTS is replaced by the stage's typed input rendered as text (the phase and its flags)"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the workflow is the system prompt of the MVP role and is not included a second time"
+cut = { from_line = 32, to_line = 32 }
+node = "gsd_langgraph.core.discuss:build_mvp_graph"
+
+[[file.change]]
+code = "R1"
+reason = "the note names a runtime's own question tool (VS Code Copilot); the role has AskUserQuestion"
+cut = { from_line = 37, to_line = 40 }
+
+# --------------------------------------------------------------------------------------------------------
+# discuss-phase.md and its modes and templates
+# --------------------------------------------------------------------------------------------------------
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/discuss-phase.md"
+target = "core/workflows/discuss-phase.md"
+codes = ["S1", "K1"]
+notes = "System prompt of the standard discussion role. The mode texts under discuss-phase/modes are appended to it by core.discuss in the order of the routing table and the overlay stacking rule. The facts of the init step (INIT) are given in the first message."
+
+[[file.change]]
+code = "S1"
+reason = "progressive disclosure: the mode bodies are not read lazily by the model; core.discuss resolves the flags (power wins over auto; overlays analyze, batch, text; text and batch no-ops under auto; all is not an advance trigger) and appends the texts of the active modes"
+cut = { from_line = 20, to_line = 41 }
+node = "gsd_langgraph.core.discuss:resolve_mode"
+
+[[file.change]]
+code = "S1"
+reason = "the shell block that finds gsd-tools, reads the arguments and runs `init phase-op` and `agent-skills`: the launcher is the console script on the workspace's PATH, the arguments are the typed input, the init facts are computed by core.discuss.phase_facts and given to the role as INIT, and project skills come through the Skill tool"
+cut = { from_line = 117, to_line = 127 }
+node = "gsd_langgraph.core.discuss:phase_facts"
+
+[[file.change]]
+code = "S1"
+reason = "mode dispatch: advisor detection by file existence and the lazy reads of the mode files are done by core.discuss.resolve_mode, which appends the active mode texts to the role's prompt"
+cut = { from_line = 139, to_line = 160 }
+node = "gsd_langgraph.core.discuss:resolve_mode"
+
+[[file.change]]
+code = "S1"
+reason = "the interrupted-discussion checkpoint file: the graph checkpoint resumes the conversation exactly where it stopped (checkpoint.json is not carried)"
+cut = { from_line = 215, to_line = 225 }
+node = "gsd_langgraph.core.discuss:build_discuss_graph"
+
+[[file.change]]
+code = "S1"
+reason = "the discuss:pre hooks are run by a node of the graph before the conversation, and what they contribute is given to the role"
+cut = { from_line = 296, to_line = 302 }
+node = "gsd_langgraph.core.discuss:build_discuss_graph"
+
+[[file.change]]
+code = "S1"
+reason = "the incremental checkpoint file: replaced by the graph checkpoint"
+cut = { from_line = 379, to_line = 379 }
+node = "gsd_langgraph.core.discuss:build_discuss_graph"
+
+[[file.change]]
+code = "K1"
+reason = "the template path is made explicit as the installer path that the Read tool serves from package data"
+find = "Read(workflows/discuss-phase/templates/context.md)"
+replace = "Read(~/.claude/gsd-core/workflows/discuss-phase/templates/context.md)"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the discuss:post hooks are run by a node of the graph after the conversation and before the commit"
+cut = { from_line = 415, to_line = 421 }
+node = "gsd_langgraph.core.discuss:build_discuss_graph"
+
+[[file.change]]
+code = "K1"
+reason = "the template path is made explicit as the installer path that the Read tool serves from package data"
+find = "Read(workflows/discuss-phase/templates/discussion-log.md)"
+replace = "Read(~/.claude/gsd-core/workflows/discuss-phase/templates/discussion-log.md)"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "checkpoint clean-up and the commit of CONTEXT.md and DISCUSSION-LOG.md: the commit runs after the discuss:post hooks, through GitWorkspace.commit when commit_docs holds (core.discuss.commit_context)"
+cut = { from_line = 464, to_line = 474 }
+node = "gsd_langgraph.core.discuss:commit_context"
+
+[[file.change]]
+code = "S1"
+reason = "the STATE.md session record and its commit are done by a node of the graph after the commit of the context"
+cut = { from_line = 477, to_line = 488 }
+node = "gsd_langgraph.core.discuss:record_session"
+
+[[file.change]]
+code = "S1"
+reason = "auto-advance (flag syncing, banner, launching plan-phase through the Skill tool, handling its return): the discuss graph reports `advance` and the caller goes on to plan-phase; --all is not an advance trigger"
+cut = { from_line = 489, to_line = 496 }
+node = "gsd_langgraph.core.discuss:resolve_mode"
+
+[[file.change]]
+code = "S1"
+reason = "success criteria about the checkpoint file"
+cut = { from_line = 514, to_line = 516 }
+node = "gsd_langgraph.core.discuss:build_discuss_graph"
+
+[[file.change]]
+code = "S1"
+reason = "success criterion about lazy loading of the mode bodies, which core.discuss now appends"
+cut = { from_line = 519, to_line = 519 }
+node = "gsd_langgraph.core.discuss:resolve_mode"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/discuss-phase/modes/default.md"
+target = "core/workflows/discuss-phase/modes/default.md"
+codes = ["S1"]
+
+[[file.change]]
+code = "S1"
+reason = "the note on lazy loading: core.discuss appends this text when no other mode body applies"
+cut = { from_line = 5, to_line = 9 }
+node = "gsd_langgraph.core.discuss:resolve_mode"
+
+[[file.change]]
+code = "S1"
+reason = "the incremental checkpoint file: replaced by the graph checkpoint"
+cut = { from_line = 123, to_line = 135 }
+node = "gsd_langgraph.core.discuss:build_discuss_graph"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/discuss-phase/modes/auto.md"
+target = "core/workflows/discuss-phase/modes/auto.md"
+codes = ["S1"]
+
+[[file.change]]
+code = "S1"
+reason = "the note on lazy loading: core.discuss appends this text under --auto, and the auto-advance after the discussion is the graph's `advance` output"
+cut = { from_line = 5, to_line = 9 }
+node = "gsd_langgraph.core.discuss:resolve_mode"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/discuss-phase/modes/all.md"
+target = "core/workflows/discuss-phase/modes/all.md"
+codes = ["S1"]
+
+[[file.change]]
+code = "S1"
+reason = "the note on lazy loading: core.discuss appends this overlay under --all"
+cut = { from_line = 5, to_line = 7 }
+node = "gsd_langgraph.core.discuss:resolve_mode"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/discuss-phase/modes/analyze.md"
+target = "core/workflows/discuss-phase/modes/analyze.md"
+codes = ["S1"]
+
+[[file.change]]
+code = "S1"
+reason = "the note on lazy loading: core.discuss appends this overlay under --analyze"
+cut = { from_line = 5, to_line = 8 }
+node = "gsd_langgraph.core.discuss:resolve_mode"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/discuss-phase/modes/batch.md"
+target = "core/workflows/discuss-phase/modes/batch.md"
+codes = ["S1"]
+
+[[file.change]]
+code = "S1"
+reason = "the note on lazy loading: core.discuss appends this overlay under --batch"
+cut = { from_line = 5, to_line = 8 }
+node = "gsd_langgraph.core.discuss:resolve_mode"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/discuss-phase/modes/text.md"
+target = "core/workflows/discuss-phase/modes/text.md"
+codes = ["S1"]
+
+[[file.change]]
+code = "S1"
+reason = "the note on lazy loading: core.discuss appends this overlay under --text or workflow.text_mode, and does not give the role the AskUserQuestion tool"
+cut = { from_line = 5, to_line = 8 }
+node = "gsd_langgraph.core.discuss:resolve_mode"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/discuss-phase/modes/chain.md"
+target = "core/workflows/discuss-phase/modes/chain.md"
+codes = ["S1"]
+
+[[file.change]]
+code = "S1"
+reason = "the note on lazy loading and the auto_advance step (flag syncing in config, banner, launching plan-phase with the Skill tool, handling its return): the graph reports `advance` for --chain, --auto and workflow.auto_advance and the caller goes on to plan-phase; --all is not an advance trigger"
+cut = { from_line = 5, to_line = 8 }
+node = "gsd_langgraph.core.discuss:resolve_mode"
+
+[[file.change]]
+code = "S1"
+reason = "the auto_advance step, performed by the caller of the discuss graph on its `advance` output"
+cut = { from_line = 17, to_line = 101 }
+node = "gsd_langgraph.core.discuss:resolve_mode"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/discuss-phase/modes/power.md"
+target = "core/workflows/discuss-phase/modes/power.md"
+codes = ["S1"]
+
+[[file.change]]
+code = "S1"
+reason = "the note on lazy loading"
+cut = { from_line = 5, to_line = 9 }
+node = "gsd_langgraph.core.discuss:resolve_mode"
+
+[[file.change]]
+code = "S1"
+reason = "the dispatch to discuss-phase-power.md: that workflow is the system prompt of the power role"
+cut = { from_line = 10, to_line = 17 }
+node = "gsd_langgraph.core.discuss:resolve_mode"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/discuss-phase/modes/advisor.md"
+target = "core/workflows/discuss-phase/modes/advisor.md"
+codes = ["S1", "R1"]
+
+[[file.change]]
+code = "S1"
+reason = "the note on lazy loading: core.discuss appends this text when the advisor flag is given or USER-PROFILE.md exists"
+cut = { from_line = 5, to_line = 10 }
+node = "gsd_langgraph.core.discuss:resolve_mode"
+
+[[file.change]]
+code = "S1"
+reason = "the activation block (detect USER-PROFILE.md by file existence): done by core.discuss.resolve_mode before the role starts"
+cut = { from_line = 11, to_line = 24 }
+node = "gsd_langgraph.core.discuss:resolve_mode"
+
+[[file.change]]
+code = "R1"
+reason = "the advisor model is resolved by the ModelRegistry (role gsd-advisor-researcher), not by a shell verb"
+cut = { from_line = 40, to_line = 45 }
+node = "gsd_langgraph.models:ModelRegistry"
+
+[[file.change]]
+code = "R1"
+reason = "the model parameter of the Agent call: the ModelRegistry chooses the model of the child"
+find = "     model=\"{ADVISOR_MODEL}\",\n"
+replace = ""
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the shell-built agent-skills block of the child's prompt: project skills reach a child through the Skill tool and the skills catalogue (skills.build_catalog)"
+find = "with rationale.\n     ${AGENT_SKILLS_ADVISOR}\","
+replace = "with rationale.\","
+count = 1
+node = "gsd_langgraph.skills:build_catalog"
+
+[[file.change]]
+code = "R1"
+reason = "a note for the Codex runtime about not working while a background subagent runs; the Agent tool of this package returns when the child is finished"
+cut = { from_line = 113, to_line = 114 }
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/discuss-phase/templates/context.md"
+target = "core/workflows/discuss-phase/templates/context.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/discuss-phase/templates/discussion-log.md"
+target = "core/workflows/discuss-phase/templates/discussion-log.md"
+codes = ["V"]
+
+# --------------------------------------------------------------------------------------------------------
+# discuss-phase-assumptions.md, discuss-phase-power.md and the minimal context
+# --------------------------------------------------------------------------------------------------------
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/discuss-phase-assumptions.md"
+target = "core/workflows/discuss-phase-assumptions.md"
+codes = ["S1", "R1"]
+notes = "System prompt of the assumptions role (workflow.discuss_mode: assumptions). See the head of this file for why the analyzer spawn stays in the text."
+
+[[file.change]]
+code = "S1"
+reason = "the shell block that finds gsd-tools, reads the arguments, resolves the response language, runs `init discuss-phase-assumptions`, the agent skills and the analyzer model: the init facts are computed by core.discuss.phase_facts and given as INIT, the language is the context's, project skills come through the Skill tool, the model is the ModelRegistry's"
+cut = { from_line = 64, to_line = 80 }
+node = "gsd_langgraph.core.discuss:phase_facts"
+
+[[file.change]]
+code = "R1"
+reason = "notes on runtime-aware dispatch of subagent types and on omitting the model parameter on runtimes without tier aliases; neither exists here"
+cut = { from_line = 282, to_line = 289 }
+
+[[file.change]]
+code = "R1"
+reason = "the model parameter of the Agent call: the ModelRegistry chooses the model of the child"
+find = "model=\"{ANALYZER_MODEL}\", "
+replace = ""
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the shell-built agent-skills block of the child's prompt: project skills reach a child through the Skill tool and the skills catalogue (skills.build_catalog)"
+cut = { from_line = 328, to_line = 329 }
+node = "gsd_langgraph.skills:build_catalog"
+
+[[file.change]]
+code = "R1"
+reason = "a note for the Codex runtime about not working while a background subagent runs; the Agent tool of this package returns when the child is finished"
+cut = { from_line = 333, to_line = 334 }
+
+[[file.change]]
+code = "R1"
+reason = "a note for the Codex runtime about not working while a background subagent runs; the Agent tool of this package returns when the child is finished"
+cut = { from_line = 365, to_line = 366 }
+
+[[file.change]]
+code = "S1"
+reason = "the commit of CONTEXT.md and DISCUSSION-LOG.md and the STATE.md session record run after the discuss:post hooks, as nodes of the graph (core.discuss.commit_context and record_session)"
+cut = { from_line = 601, to_line = 626 }
+node = "gsd_langgraph.core.discuss:commit_context"
+
+[[file.change]]
+code = "S1"
+reason = "auto-advance (flag syncing, the auto-advance-dispatch step): the graph reports `advance` and the caller goes on to plan-phase"
+cut = { from_line = 669, to_line = 701 }
+node = "gsd_langgraph.core.discuss:resolve_mode"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/discuss-phase-power.md"
+target = "core/workflows/discuss-phase-power.md"
+codes = ["V"]
+notes = "System prompt of the power role. The design listed S1 and R1 for this file; no span of it needs either, since its wait loop is the conversation itself."
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/autonomous/templates/minimal-context.md"
+target = "core/workflows/autonomous/templates/minimal-context.md"
+codes = ["T1"]
+notes = "Rendered by core.discuss.write_minimal_context with phase_num, phase_name, date and goal."
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "{PHASE_NUM}"
+replace = "{{phase_num}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "{Phase Name}"
+replace = "{{phase_name}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "{date}"
+replace = "{{date}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "{goal from ROADMAP phase description}"
+replace = "{{goal}}"
+count = 1
+
+# --------------------------------------------------------------------------------------------------------
+# spec-phase.md and mvp-phase.md
+# --------------------------------------------------------------------------------------------------------
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/spec-phase.md"
+target = "core/workflows/spec-phase.md"
+codes = ["S1", "R1"]
+notes = "System prompt of the spec role. The compiled edge-probe engine is replaced by the edge_probe tool (planning.edge_probe)."
+
+[[file.change]]
+code = "S1"
+reason = "the shell block that finds gsd-tools and runs `init phase-op`: the init facts are computed by core.discuss.phase_facts and given as INIT"
+cut = { from_line = 58, to_line = 63 }
+node = "gsd_langgraph.core.discuss:phase_facts"
+
+[[file.change]]
+code = "S1"
+reason = "the shell that resolves and runs the compiled edge-probe.cjs engine over a temporary requirements file (with Node snippets that validate its input and output): the engine is planning.edge_probe, offered to the role as the edge_probe tool, which refuses an empty or placeholder array, fails closed on invalid shapes and returns the same coverage report. The comments of the shell block carry the rules, and they are kept in this paragraph."
+cut = { from_line = 221, to_line = 328 }
+node = "gsd_langgraph.core.discuss:edge_probe_tool"
+replace = """**Runtime coverage compute — call the `edge_probe` tool:**
+
+Pass it `requirements`: the Requirements gathered in THIS spec session, one object per requirement `{"id","text","text_en"?,"shapes"?}` — the `$REQS_JSON` array described above. Populate it from the SPEC's Requirements, and keep every `id` exactly as it appears in the SPEC. When `response_language` is set, ALSO add `text_en` (see above); `text` itself stays the SPEC's own requirement text. An empty array, or one that still holds a `<replace: …>` placeholder, is refused: never invoke the probe on an empty or invalid array, so that a forgotten substitution never yields a meaningful-looking but bogus coverage report.
+
+The tool returns the engine's coverage report `{ items[], coverage{} }`, which computes which categories apply per requirement. The engine FAILS CLOSED on an invalid authored shape or bad input: the call is refused with the reason. Fix the requirement(s) and call again; never proceed with empty coverage.
+
+Render the returned report into your visible context under `### Edge-probe coverage report (deterministic proposals — the FLOOR for the resolution loop below):` and end it with `### (end edge-probe coverage report)`. Its resolved/dismissed/unresolved rows (resolved items carry verification: explicit|backstop) are the deterministic FLOOR the resolution loop consumes and unions with its own classification. Floor, never ceiling: the classifier has a measured recall gap (ADR-857 §98 / ADR-550 D7b), so you still ADD any category the engine missed.
+
+Zero-applicable guard: `$APPLICABLE` is `coverage.applicable` and `$UNCLASSIFIED` is `coverage.unclassified` of the report. When `$APPLICABLE` is `0`, or `$UNCLASSIFIED = $APPLICABLE`, the engine proposed ZERO applicable edges across all requirements: far more likely a shape-classification miss (or malformed requirements) than a genuinely edge-free spec (the same fail-open shape as an invalid shape yielding applicable:0, #4656). Do NOT silently write an empty Edge Coverage section.
+"""
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/mvp-phase.md"
+target = "core/workflows/mvp-phase.md"
+codes = ["S1", "R1"]
+notes = "System prompt of the MVP role. The facts that its step 2 computed in shell (PHASE_FOUND, PHASE_NAME, PHASE_GOAL, PHASE_MODE, DISK_STATUS, STATUS, RESPONSE_LANGUAGE) are given in the first message. The write of step 5 and the verification of step 6 stay with the role; the graph checks the roadmap afterwards."
+
+[[file.change]]
+code = "R1"
+reason = "the note names a runtime's own question tool (VS Code Copilot); the role has AskUserQuestion"
+cut = { from_line = 12, to_line = 13 }
+
+[[file.change]]
+code = "S1"
+reason = "the argument is the typed input of the stage; the graph normalizes the phase number (padding) and the phase-argument-parsing reference is not carried"
+cut = { from_line = 32, to_line = 33 }
+node = "gsd_langgraph.core.discuss:phase_facts"
+
+[[file.change]]
+code = "S1"
+reason = "the shell block that finds gsd-tools and reads the language, the phase, the roadmap analysis and the disk status (the ADR-3180 rule that DISK_STATUS alone decides completion is kept by core.discuss.mvp_status): the values are given to the role as PHASE_FOUND, PHASE_NAME, PHASE_GOAL, PHASE_MODE, DISK_STATUS, STATUS and RESPONSE_LANGUAGE"
+cut = { from_line = 36, to_line = 60 }
+node = "gsd_langgraph.core.discuss:phase_facts"
+
+[[file.change]]
+code = "S1"
+reason = "delegation to plan-phase: the MVP graph reports the roadmap's mode and goal, and the caller runs plan-phase, which detects the **Mode:** mvp line"
+cut = { from_line = 203, to_line = 208 }
+node = "gsd_langgraph.core.discuss:build_mvp_graph"

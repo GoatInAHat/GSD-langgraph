@@ -1,0 +1,1536 @@
+# Manifest of the milestone lifecycle (transition, audit, completion, learnings, cleanup), ship and the quick paths
+# (quick, fast, quick-batch) of the gsd-core edition.  Generated once from the upstream files and edited by hand since:
+# edit the entries, then run `python tools/vendor_prompts.py` (and `--check` to verify).
+#
+# Decisions that depart from the design (section 4.2), each following the upstream text:
+#
+# * workflows/cleanup.md and complete-milestone/detail/elaboration.md are not carried (C): their steps are code (the cleanup
+#   nodes and core.milestone._acknowledge / _branches_apply) and the spine that pointed to the elaboration is cut.
+# * complete-milestone.md is carried as the system prompt of the reorganize role (the steps after the archive); the PROJECT.md
+#   review (steps/project-md-evolution-review.md) and the release map (steps/release-map.md) are roles of their own, because
+#   the review reads the phase summaries before the archive moves them, and the release map runs before and after it.
+# * quick/steps/worktree-pre-dispatch-commit.md is not carried (O-H): it serves Claude Code's isolation="worktree".
+# * quick-batch.md and four of its step files are not carried (C): the coordinator is code; the spawn prompts of the other
+#   step files are extracted.
+# * transition.md asks for confirmation before the phase is completed, as upstream orders it (the design placed it last).
+# * Only audit-milestone, extract-learnings and fast use their command as the role's first message; the other four commands are
+#   carried for a caller that hosts the stages in a slash-command harness.
+
+[[file]]
+source = "gsd-core/commands/gsd/audit-milestone.md"
+target = "core/commands/audit-milestone.md"
+codes = ["K1", "S1"]
+notes = "The first message of the stage's session-model role: its arguments are the typed input rendered as text. The workflow is the role's system prompt, so the command's include of it is cut."
+
+[[file.change]]
+code = "K1"
+reason = "$ARGUMENTS is replaced by the stage's typed input rendered as text"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the workflow is the system prompt of the audit role and is not included a second time"
+cut = { from_line = 25, to_line = 27 }
+node = "gsd_langgraph.core.milestone:_audit_spec"
+
+[[file]]
+source = "gsd-core/commands/gsd/extract-learnings.md"
+target = "core/commands/extract-learnings.md"
+codes = ["K1", "S1"]
+notes = "The first message of the stage's session-model role: its arguments are the typed input rendered as text. The workflow is the role's system prompt, so the command's include of it is cut."
+
+[[file.change]]
+code = "K1"
+reason = "$ARGUMENTS is replaced by the stage's typed input rendered as text"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the workflow is the system prompt of the learnings role and is not included a second time"
+cut = { from_line = 24, to_line = 26 }
+node = "gsd_langgraph.core.milestone:_learnings_spec"
+
+[[file]]
+source = "gsd-core/commands/gsd/fast.md"
+target = "core/commands/fast.md"
+codes = ["K1", "S1"]
+notes = "The first message of the stage's session-model role: its arguments are the typed input rendered as text. The workflow is the role's system prompt, so the command's include of it is cut."
+
+[[file.change]]
+code = "K1"
+reason = "$ARGUMENTS is replaced by the stage's typed input rendered as text"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the workflow is the system prompt of the fast role and is not included a second time"
+cut = { from_line = 29, to_line = 31 }
+node = "gsd_langgraph.core.quick:build_fast_graph"
+
+[[file]]
+source = "gsd-core/commands/gsd/complete-milestone.md"
+target = "core/commands/complete-milestone.md"
+codes = ["K1"]
+notes = "Entry text of the stage. The stage's factory takes these arguments as typed input, and its roles take the inputs the graph assembled, so no node renders this file: it stays in the registry as the upstream command, for a caller that hosts the stage in a slash-command harness (render it with 'arguments')."
+
+[[file.change]]
+code = "K1"
+reason = "$ARGUMENTS is replaced by the stage's typed input rendered as text"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+count = 1
+
+[[file]]
+source = "gsd-core/commands/gsd/ship.md"
+target = "core/commands/ship.md"
+codes = ["K1"]
+notes = "Entry text of the stage. The stage's factory takes these arguments as typed input, and its roles take the inputs the graph assembled, so no node renders this file: it stays in the registry as the upstream command, for a caller that hosts the stage in a slash-command harness (render it with 'arguments')."
+
+[[file.change]]
+code = "K1"
+reason = "$ARGUMENTS is replaced by the stage's typed input rendered as text"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+count = 1
+
+[[file]]
+source = "gsd-core/commands/gsd/quick.md"
+target = "core/commands/quick.md"
+codes = ["K1", "S1"]
+notes = "Entry text of the stage. The stage's factory takes these arguments as typed input, and its roles take the inputs the graph assembled, so no node renders this file: it stays in the registry as the upstream command, for a caller that hosts the stage in a slash-command harness (render it with 'arguments')."
+
+[[file.change]]
+code = "K1"
+reason = "$ARGUMENTS is replaced by the stage's typed input rendered as text"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the quick workflow is the graph's: its steps are nodes, and the spawn prompts are extracted from it"
+cut = { from_line = 47, to_line = 49 }
+node = "gsd_langgraph.core.quick:build_quick_graph"
+
+[[file.change]]
+code = "S1"
+reason = "the init bundle of a resumed quick task is assembled by the quick graph's init node (typed state), so the command does not load it with `query init.quick`, an orchestration-only verb"
+cut = { from_line = 155, to_line = 159 }
+node = "gsd_langgraph.core.quick:build_quick_graph"
+
+[[file]]
+source = "gsd-core/commands/gsd/quick-batch.md"
+target = "core/commands/quick-batch.md"
+codes = ["K1", "S1"]
+notes = "Entry text of the stage. The stage's factory takes these arguments as typed input, and its roles take the inputs the graph assembled, so no node renders this file: it stays in the registry as the upstream command, for a caller that hosts the stage in a slash-command harness (render it with 'arguments')."
+
+[[file.change]]
+code = "K1"
+reason = "$ARGUMENTS is replaced by the stage's typed input rendered as text"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the quick-batch workflow is the graph's: its steps are nodes, and the spawn prompts are extracted from its step files"
+cut = { from_line = 51, to_line = 53 }
+node = "gsd_langgraph.core.quick:build_quick_batch_graph"
+
+[[file.change]]
+code = "S1"
+reason = "argument validation is the batch graph's typed input: parse_task_list and the factory's input schema replace `quick-batch parse-args`, and --discuss/--full do not exist in that input; --resume is the input key `resume`; the span includes the note on where the workflow's preamble defines gsd_run"
+cut = { from_line = 63, to_line = 103 }
+node = "gsd_langgraph.core.quick:parse_task_list"
+
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/transition.md"
+target = "core/workflows/transition.md"
+codes = ["S1", "R2"]
+notes = "System prompt of the transition role: the model evolves PROJECT.md and reviews the accumulated context. The checks, the confirmation, the roadmap and state update, the handoff cleanup and the routing are nodes of the graph; the graduation scan is its own role (workflows/graduation.md)."
+
+[[file.change]]
+code = "S1"
+reason = "the response-language directive: PromptRegistry.system_prompt appends it, with the response_language line, when a language is set"
+cut = { from_line = 1, to_line = 1 }
+node = "gsd_langgraph.prompts.registry:PromptRegistry.system_prompt"
+
+[[file.change]]
+code = "S1"
+reason = "step post_completion_mode: the factory input post_completion says which of the two invocation modes applies, and the graph runs the steps of that mode"
+cut = { from_line = 41, to_line = 64 }
+node = "gsd_langgraph.core.milestone:build_transition_graph"
+
+[[file.change]]
+code = "S1"
+reason = "step verify_completion: the verification status (through its one owner, planning.verification), the plan summaries, the confirmation under yolo and gates.confirm_transition, and the safety rail for incomplete plans are the verify_completion and confirm nodes; the launcher snippet that defines gsd_run (line 107) is R2: gsd_run is a console script of the package"
+cut = { from_line = 80, to_line = 175 }
+node = "gsd_langgraph.core.milestone:_transition_question"
+
+[[file.change]]
+code = "S1"
+reason = "step cleanup_handoff: the cleanup_handoff node deletes the stale handoffs"
+cut = { from_line = 177, to_line = 187 }
+node = "gsd_langgraph.core.milestone:cleanup_handoff"
+
+[[file.change]]
+code = "S1"
+reason = "step update_roadmap_and_state: the update node runs planning.phase.complete"
+cut = { from_line = 189, to_line = 206 }
+node = "gsd_langgraph.core.milestone:update_roadmap_and_state"
+
+[[file.change]]
+code = "S1"
+reason = "step graduation_scan: the graduation role (workflows/graduation.md) runs as its own node, after this role"
+cut = { from_line = 303, to_line = 323 }
+node = "gsd_langgraph.core.milestone:_graduation_spec"
+
+[[file.change]]
+code = "S1"
+reason = "step offer_next_phase: the finish node derives the route (the next phase's discuss or plan, or the milestone's completion) from the phase.complete result; the workstream collision check is not carried (workstreams belong to the harness)"
+cut = { from_line = 427, to_line = 670 }
+node = "gsd_langgraph.core.milestone:_finish_transition"
+
+[[file.change]]
+code = "S1"
+reason = "partial_completion: the incomplete-plan choices are asked by the confirm node, and planning.phase.complete refuses a phase whose plans lack a SUMMARY"
+cut = { from_line = 678, to_line = 700 }
+node = "gsd_langgraph.core.milestone:_transition_question"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/graduation.md"
+target = "core/workflows/graduation.md"
+codes = ["R2"]
+notes = "System prompt of the graduation role, which asks the person through AskUserQuestion for each cluster. Only the launcher snippet is cut."
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools and defines gsd_run (every gsd_run call is kept and served by the package's gsd-tools)"
+cut = { from_line = 24, to_line = 24 }
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/audit-milestone.md"
+target = "core/workflows/audit-milestone.md"
+codes = ["S1", "R2"]
+notes = "System prompt of the audit role. The initialisation and the integration checker's spawn are nodes of the graph; the role reads the phase verifications, cross-references the three sources of each requirement, reads the integration report it is given and writes the audit."
+
+[[file.change]]
+code = "S1"
+reason = "the response-language directive: PromptRegistry.system_prompt appends it, with the response_language line, when a language is set"
+cut = { from_line = 1, to_line = 1 }
+node = "gsd_langgraph.prompts.registry:PromptRegistry.system_prompt"
+
+[[file.change]]
+code = "S1"
+reason = "the runtime's reading of the files named by the invoking command's execution_context; the registry expands the command's @-lines"
+cut = { from_line = 7, to_line = 9 }
+node = "gsd_langgraph.prompts.registry:PromptRegistry.expand_includes"
+
+[[file.change]]
+code = "S1"
+reason = "the list of valid subagent types: the graph spawns gsd-integration-checker as a node"
+cut = { from_line = 11, to_line = 14 }
+node = "gsd_langgraph.core.milestone:build_audit_milestone_graph"
+
+[[file.change]]
+code = "S1"
+reason = "step 0: the init bundle, the milestone's version and name, the agent-skills block and the model resolution are the aggregate node and the ModelRegistry; the launcher snippet (line 25) is R2"
+cut = { from_line = 18, to_line = 37 }
+node = "gsd_langgraph.core.milestone:_aggregate"
+
+[[file.change]]
+code = "S1"
+reason = "step 3: the integration node spawns gsd-integration-checker with the prompt extracted to audit-milestone/integration-checker.md; the banner is an event on the custom stream; the notes on model omission, runtime-aware dispatch and the Codex runtime concern the original harness"
+cut = { from_line = 71, to_line = 107 }
+node = "gsd_langgraph.core.milestone:build_audit_milestone_graph"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/audit-milestone.md"
+target = "core/workflows/audit-milestone/integration-checker.md"
+codes = ["S2", "T1"]
+extract = { from_line = 85, to_line = 101 }
+notes = "The spawn prompt of gsd-integration-checker (step 3), the human message of one agent run."
+
+[[file.change]]
+code = "R1"
+reason = "the note on runtime-aware dispatch, which concerns built-in-only runtimes"
+cut = { from_line = 96, to_line = 99 }
+
+[[file.change]]
+code = "S2"
+reason = "the prompt text of the Agent() call, without the call syntax"
+find = "  prompt=\"Check cross-phase integration and E2E flows."
+replace = "Check cross-phase integration and E2E flows."
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "Phases: {phase_dirs}"
+replace = "Phases: {{phase_dirs}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "Phase exports: {from SUMMARYs}"
+replace = "Phase exports: {{phase_exports}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "API routes: {routes created}"
+replace = "API routes: {{api_routes}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "{MILESTONE_REQ_IDS — list each REQ-ID with description and assigned phase}"
+replace = "{{milestone_req_ids}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder, and the end of the Agent() call's prompt string"
+find = "${AGENT_SKILLS_CHECKER}\","
+replace = "{{agent_skills_checker}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/complete-milestone.md"
+target = "core/workflows/complete-milestone.md"
+codes = ["S1", "R1", "R2", "K1"]
+notes = "System prompt of the reorganize role, which runs after the archive: ROADMAP.md, the safety commit, the removal of REQUIREMENTS.md, the retrospective and STATE.md. The artifact audit, the readiness checks, the PROJECT.md review, the archive, the branches, the tag and the final commit are nodes of the graph (the review and the release map are roles of their own)."
+
+[[file.change]]
+code = "S1"
+reason = "the compact-content gate: PromptRegistry chooses the compact or the full text before a role starts, and the elaboration it points to is performed by graph nodes"
+cut = { from_line = 40, to_line = 40 }
+node = "gsd_langgraph.context:GSDContext.compact"
+
+[[file.change]]
+code = "K1"
+reason = "the paths the runtime resolved are made explicit"
+find = "1. templates/milestone.md\n2. templates/milestone-archive.md"
+replace = "1. ~/.claude/gsd-core/templates/milestone.md\n2. ~/.claude/gsd-core/templates/milestone-archive.md"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "step pre_close_artifact_audit: the open_artifacts node runs the audit, asks Resolve / Acknowledge all / Cancel and, on Acknowledge, the acknowledge node writes the suppressions and the STATE.md rows; the launcher snippet (line 46) is R2"
+cut = { from_line = 42, to_line = 73 }
+node = "gsd_langgraph.core.milestone:_open_artifacts"
+
+[[file.change]]
+code = "S1"
+reason = "step verify_readiness: the readiness node and the questions that follow it (unverified phases, unchecked requirements, scope confirmation)"
+cut = { from_line = 75, to_line = 182 }
+node = "gsd_langgraph.core.milestone:_readiness"
+
+[[file.change]]
+code = "S1"
+reason = "step gather_stats: the phase, plan and task counts come from planning.milestone and are an event; the git range and the lines of code upstream printed are not computed"
+cut = { from_line = 184, to_line = 209 }
+node = "gsd_langgraph.core.milestone:_archive"
+
+[[file.change]]
+code = "S1"
+reason = "step extract_accomplishments: the accomplishments are extracted by planning.milestone (the one-liners of the SUMMARY files) and are in the archive result the role is given"
+cut = { from_line = 211, to_line = 237 }
+node = "gsd_langgraph.core.milestone:_archive"
+
+[[file.change]]
+code = "S1"
+reason = "the PROJECT.md review gate and its section note: the evolve node runs the review as a role of its own, before the archive, because the archive moves the phase summaries it reads (flat mode only; workstreams are not carried)"
+cut = { from_line = 247, to_line = 262 }
+node = "gsd_langgraph.core.milestone:_evolve_spec"
+
+[[file.change]]
+code = "S1"
+reason = "step archive_milestone: the quick-task question and the archive are nodes; milestone.complete is planning.milestone.complete_milestone. The release map (Part 1) is the release-map role, run before the archive"
+cut = { from_line = 266, to_line = 317 }
+node = "gsd_langgraph.core.milestone:_archive"
+
+[[file.change]]
+code = "S1"
+reason = "the init.complete-milestone bundle supplied the project's paths; they are fixed in a flat project"
+cut = { from_line = 335, to_line = 343 }
+node = "gsd_langgraph.core.milestone:_close_task"
+replace = "ROADMAP_PATH=.planning/ROADMAP.md\n"
+
+[[file.change]]
+code = "S1"
+reason = "the init.complete-milestone bundle supplied the project's paths; they are fixed in a flat project"
+cut = { from_line = 357, to_line = 365 }
+node = "gsd_langgraph.core.milestone:_close_task"
+replace = "ROADMAP_PATH=.planning/ROADMAP.md\n"
+
+[[file.change]]
+code = "S1"
+reason = "the init.complete-milestone bundle supplied the project's paths, and its section manifest whether PROJECT.md was reviewed (it always is, in a flat project); they are fixed here"
+cut = { from_line = 400, to_line = 415 }
+node = "gsd_langgraph.core.milestone:_close_task"
+replace = "STATE_PATH=.planning/STATE.md\nROADMAP_PATH=.planning/ROADMAP.md\nARCHIVE_DIR=.planning/milestones\nMILESTONES_PATH=.planning/MILESTONES.md\nPROJECT_PATH=.planning/PROJECT.md\n"
+
+[[file.change]]
+code = "R1"
+reason = "workstreams are a feature of the harness and are not carried"
+cut = { from_line = 421, to_line = 421 }
+
+[[file.change]]
+code = "S1"
+reason = "the init.complete-milestone bundle supplied the project's paths; they are fixed in a flat project"
+cut = { from_line = 426, to_line = 434 }
+node = "gsd_langgraph.core.milestone:_close_task"
+replace = "REQUIREMENTS_PATH=.planning/REQUIREMENTS.md\n"
+
+[[file.change]]
+code = "S1"
+reason = "step handle_branches: the branches nodes ask Squash merge / Merge with history / Delete without merging / Keep branches and run the git commands of the elaboration's section 2"
+cut = { from_line = 523, to_line = 534 }
+node = "gsd_langgraph.core.milestone:_branches_apply"
+
+[[file.change]]
+code = "S1"
+reason = "the git-tag section: the tag node creates the annotated tag (git.create_tag; skipped when the tag exists or tagging is per repository) and asks whether to push it"
+cut = { from_line = 536, to_line = 538 }
+node = "gsd_langgraph.core.milestone:_tag"
+
+[[file.change]]
+code = "S1"
+reason = "step push_release_tags: Part 2 of the release map is the release_map_after node"
+cut = { from_line = 540, to_line = 544 }
+node = "gsd_langgraph.core.milestone:build_complete_milestone_graph"
+
+[[file.change]]
+code = "S1"
+reason = "step git_commit_milestone: the commit node commits the removal of REQUIREMENTS.md and removes the release-map working directory"
+cut = { from_line = 546, to_line = 558 }
+node = "gsd_langgraph.core.milestone:_commit_milestone"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/complete-milestone/steps/project-md-evolution-review.md"
+target = "core/workflows/complete-milestone/steps/project-md-evolution-review.md"
+codes = ["V"]
+notes = "System prompt of the evolve role (the PROJECT.md review at milestone completion), carried unchanged."
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/complete-milestone/steps/release-map.md"
+target = "core/workflows/complete-milestone/steps/release-map.md"
+codes = ["R2", "S1", "T1"]
+notes = "System prompt of the release-map role (only with git.repo_tagging per_repo and sub_repos). The role runs Part 1 before the archive and Part 2 after it; its working directory is inside the workspace, because the file tools are confined to it."
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that defines gsd_run"
+cut = { from_line = 27, to_line = 27 }
+
+[[file.change]]
+code = "T1"
+reason = "the working directory is inside the workspace: the file tools are confined to its root"
+find = "\"${TMPDIR:-/tmp}/gsd-release-map-v[X.Y]\""
+replace = "\".planning/.release-map-v[X.Y]\""
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the map is archived with the milestone by the archive node, which copies it into .planning/milestones/"
+cut = { from_line = 56, to_line = 56 }
+node = "gsd_langgraph.core.milestone:_archive"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/extract-learnings.md"
+target = "core/workflows/extract-learnings.md"
+codes = ["S1", "R2"]
+notes = "System prompt of the learnings role. The initialisation is the load node; its values reach the role as labelled inputs under the variable names the text uses."
+
+[[file.change]]
+code = "S1"
+reason = "the response-language directive: PromptRegistry.system_prompt appends it, with the response_language line, when a language is set"
+cut = { from_line = 1, to_line = 1 }
+node = "gsd_langgraph.prompts.registry:PromptRegistry.system_prompt"
+
+[[file.change]]
+code = "S1"
+reason = "the runtime's reading of the files named by the invoking command's execution_context; the registry expands the command's @-lines"
+cut = { from_line = 7, to_line = 9 }
+node = "gsd_langgraph.prompts.registry:PromptRegistry.expand_includes"
+
+[[file.change]]
+code = "S1"
+reason = "step initialize: init.phase-op (the phase, its directory, padded number and name) and the error when the phase is missing are the load node; the launcher snippet (line 25) is R2"
+cut = { from_line = 17, to_line = 35 }
+node = "gsd_langgraph.core.milestone:_learnings_facts"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/ship.md"
+target = "core/workflows/ship.md"
+codes = ["S1", "R2"]
+notes = "System prompt of the pr_body role: it writes the title and body of the pull request. The preflight checks, the push, the pull request, the review and the tracking are nodes of the graph."
+
+[[file.change]]
+code = "S1"
+reason = "the loop-host declaration (points, agent roles, consumed artifacts): the graph declares ship:pre and ship:post as hook points"
+cut = { from_line = 1, to_line = 7 }
+node = "gsd_langgraph.core.ship:build_ship_graph"
+
+[[file.change]]
+code = "S1"
+reason = "the runtime's reading of the files named by the invoking command's execution_context; the registry expands the command's @-lines"
+cut = { from_line = 12, to_line = 14 }
+node = "gsd_langgraph.prompts.registry:PromptRegistry.expand_includes"
+
+[[file.change]]
+code = "S1"
+reason = "the list of valid subagent types: the only one is the MemPalace curator, which is not carried"
+cut = { from_line = 16, to_line = 19 }
+node = "gsd_langgraph.core.ship:build_ship_graph"
+
+[[file.change]]
+code = "S1"
+reason = "step initialize: init.phase-op, the response language, the branching configuration and the base branch are the init node; the launcher snippet (line 31) is R2"
+cut = { from_line = 23, to_line = 54 }
+node = "gsd_langgraph.core.ship:init_ship"
+
+[[file.change]]
+code = "S1"
+reason = "step preflight_checks: verification, completion record, clean tree, branch, remote and the capability gates and steps at ship:pre are the preflight node and the ship:pre hook point"
+cut = { from_line = 56, to_line = 205 }
+node = "gsd_langgraph.core.ship:preflight"
+
+[[file.change]]
+code = "S1"
+reason = "step push_branch: ShipWorkspace.push"
+cut = { from_line = 207, to_line = 220 }
+node = "gsd_langgraph.core.ship:push_and_open"
+
+[[file.change]]
+code = "S1"
+reason = "step create_pr: ShipWorkspace.open_pull_request"
+cut = { from_line = 377, to_line = 396 }
+node = "gsd_langgraph.core.ship:push_and_open"
+
+[[file.change]]
+code = "S1"
+reason = "step optional_review: the external review command (workflow.code_review_command) is run by the external_review node and the review question is asked by the review node"
+cut = { from_line = 398, to_line = 489 }
+node = "gsd_langgraph.core.ship:external_review"
+
+[[file.change]]
+code = "S1"
+reason = "step track_shipping: the track node writes the activity line, commits and pushes it"
+cut = { from_line = 491, to_line = 541 }
+node = "gsd_langgraph.core.ship:track_shipping"
+
+[[file.change]]
+code = "S1"
+reason = "step ship_post_capability_dispatch: the ship:post hook point"
+cut = { from_line = 543, to_line = 591 }
+node = "gsd_langgraph.core.ship:build_ship_graph"
+
+[[file.change]]
+code = "S1"
+reason = "the report, the next steps and the success criteria concern the steps the graph performs"
+cut = { from_line = 593, to_line = 631 }
+node = "gsd_langgraph.core.ship:finish_ship"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/ship.md"
+target = "core/workflows/ship/review-prompt.md"
+codes = ["S2", "T1"]
+extract = { from_line = 424, to_line = 424 }
+notes = "The prompt that step optional_review pipes to workflow.code_review_command. Upstream built it in a shell string whose \\n sequences echo does not expand; the port writes real line breaks."
+
+[[file.change]]
+code = "S2"
+reason = "the shell assignment around the prompt text"
+find = "   REVIEW_PROMPT=\""
+replace = ""
+count = 1
+
+[[file.change]]
+code = "S2"
+reason = "the end of the shell string"
+find = "] }\"\n"
+replace = "] }\n"
+count = 1
+
+[[file.change]]
+code = "S2"
+reason = "a line break written as an escape in the shell string"
+find = "\\n"
+replace = "\n"
+count = 11
+
+[[file.change]]
+code = "S2"
+reason = "a quote escaped for the shell string"
+find = "\\\""
+replace = "\""
+count = 34
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${DIFF_STATS}"
+replace = "{{diff_stats}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${STATE_STATUS}"
+replace = "{{state_status}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${DIFF}"
+replace = "{{diff}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/fast.md"
+target = "core/workflows/fast.md"
+codes = ["S1", "R2"]
+notes = "System prompt of the fast role, which does the whole task inline."
+
+[[file.change]]
+code = "S1"
+reason = "the response-language directive: PromptRegistry.system_prompt appends it, with the response_language line, when a language is set"
+cut = { from_line = 1, to_line = 1 }
+node = "gsd_langgraph.prompts.registry:PromptRegistry.system_prompt"
+
+[[file.change]]
+code = "S1"
+reason = "step parse_task: the task is the factory's input; when it is empty the graph asks upstream's question (core/questions/lifecycle.toml)"
+cut = { from_line = 15, to_line = 24 }
+node = "gsd_langgraph.core.quick:build_fast_graph"
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that defines gsd_run"
+cut = { from_line = 60, to_line = 60 }
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/quick.md"
+target = "core/workflows/quick/planner.md"
+codes = ["S2", "T1"]
+extract = { from_line = 317, to_line = 352 }
+notes = "The spawn prompt of gsd-planner in quick mode (step 5)."
+
+[[file.change]]
+code = "T1"
+reason = "a JavaScript conditional becomes a renderer conditional"
+find = "${VALIDATE_MODE ? 'quick-full' : 'quick'}"
+replace = "{{#if validate_mode}}quick-full{{else}}quick{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a JavaScript conditional becomes a renderer conditional"
+find = "${DISCUSS_MODE ? '- ' + QUICK_DIR + '/' + quick_id + '-CONTEXT.md (User decisions — locked, do not revisit)' : ''}"
+replace = "{{#if discuss_mode}}- {{quick_dir}}/{{quick_id}}-CONTEXT.md (User decisions — locked, do not revisit){{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a JavaScript conditional becomes a renderer conditional"
+find = "${RESEARCH_MODE ? '- ' + QUICK_DIR + '/' + quick_id + '-RESEARCH.md (Research findings — use to inform implementation choices)' : ''}"
+replace = "{{#if research_mode}}- {{quick_dir}}/{{quick_id}}-RESEARCH.md (Research findings — use to inform implementation choices){{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${AGENT_SKILLS_PLANNER}"
+replace = "{{agent_skills_planner}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the contributions of the plan:pre hook point into the planner are assembled by the graph (core.nodes.hook_point) and injected here"
+find = "{For each active entry in `PLAN_PRE_HOOKS_JSON` where `kind == \"contribution\"` and `into == \"planner\"` (in array order): inject the entry's `fragment.inline` verbatim here, plus its resolved `configValues` when the entry carries them. If no active planner contributions exist, omit this block entirely.}"
+replace = "{{contributions}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a JavaScript conditional becomes a renderer conditional"
+find = "${RESEARCH_MODE ? '- Research findings are available — use them to inform library/pattern choices' : '- No research phase'}"
+replace = "{{#if research_mode}}- Research findings are available — use them to inform library/pattern choices{{else}}- No research phase{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a JavaScript conditional becomes a renderer conditional"
+find = "${VALIDATE_MODE ? '- Target ~40% context usage (structured for verification)' : '- Target ~30% context usage (simple, focused)'}"
+replace = "{{#if validate_mode}}- Target ~40% context usage (structured for verification){{else}}- Target ~30% context usage (simple, focused){{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a JavaScript conditional becomes a renderer conditional"
+find = "${VALIDATE_MODE ? '- MUST generate `must_haves` in plan frontmatter (truths, artifacts, key_links)' : ''}"
+replace = "{{#if validate_mode}}- MUST generate `must_haves` in plan frontmatter (truths, artifacts, key_links){{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a JavaScript conditional becomes a renderer conditional"
+find = "${VALIDATE_MODE ? '- Each task MUST have `files`, `action`, `verify`, `done` fields' : ''}"
+replace = "{{#if validate_mode}}- Each task MUST have `files`, `action`, `verify`, `done` fields{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${DESCRIPTION}"
+replace = "{{description}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${QUICK_DIR}"
+replace = "{{quick_dir}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${quick_id}"
+replace = "{{quick_id}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${STATE_PATH}"
+replace = "{{state_path}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/quick.md"
+target = "core/workflows/quick/executor.md"
+codes = ["S2", "T1", "R1"]
+extract = { from_line = 438, to_line = 533 }
+notes = "The spawn prompt of gsd-executor (step 6), sequential variant: the harness-worktree branch belongs to Claude Code's isolation=\"worktree\" and is cut; isolation of an executor is the WorkspaceFactory's."
+
+[[file.change]]
+code = "R1"
+reason = "the branch for a Claude Code harness worktree (isolation=\"worktree\"): the worktree branch check, the materialisation of the plan from the shared object store"
+cut = { from_line = 440, to_line = 474 }
+
+[[file.change]]
+code = "R1"
+reason = "the end of the template conditional whose harness branch is cut"
+cut = { from_line = 478, to_line = 478 }
+
+[[file.change]]
+code = "R1"
+reason = "the worktree path guard is a hook of the original harness; the tool guards of the package are core.guards"
+cut = { from_line = 531, to_line = 531 }
+
+[[file.change]]
+code = "S2"
+reason = "the prompt lives in a JavaScript template literal; its escapes are removed"
+find = "\\`"
+replace = "`"
+count = 12
+
+[[file.change]]
+code = "S2"
+reason = "the prompt lives in a JavaScript template literal; its escapes are removed"
+find = "\\\""
+replace = "\""
+count = 22
+
+[[file.change]]
+code = "S2"
+reason = "the prompt lives in a JavaScript template literal; its escapes are removed"
+find = "\\$"
+replace = "$"
+count = 14
+
+[[file.change]]
+code = "T1"
+reason = "a JavaScript conditional becomes a renderer conditional"
+find = "${DISCUSS_MODE ? '- ' + QUICK_DIR + '/' + quick_id + '-CONTEXT.md (User decisions — locked, do not revisit)' : ''}"
+replace = "{{#if discuss_mode}}- {{quick_dir}}/{{quick_id}}-CONTEXT.md (User decisions — locked, do not revisit){{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a JavaScript conditional becomes a renderer conditional"
+find = "${RESEARCH_MODE ? '- ' + QUICK_DIR + '/' + quick_id + '-RESEARCH.md (Research findings — use to inform implementation choices)' : ''}"
+replace = "{{#if research_mode}}- {{quick_dir}}/{{quick_id}}-RESEARCH.md (Research findings — use to inform implementation choices){{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${AGENT_SKILLS_EXECUTOR}"
+replace = "{{agent_skills_executor}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${SUBMODULE_PATHS}"
+replace = "{{submodule_paths}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "the executor runs in the workspace it was given, so the directory is the task directory"
+find = "${ISOLATION === \"harness-worktree\" ? QUICK_DIR_REL : QUICK_DIR}"
+replace = "{{quick_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${QUICK_DIR}"
+replace = "{{quick_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${quick_id}"
+replace = "{{quick_id}}"
+count = 3
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${STATE_PATH}"
+replace = "{{state_path}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/quick.md"
+target = "core/workflows/quick/reviewer.md"
+codes = ["S2", "T1"]
+extract = { from_line = 617, to_line = 620 }
+notes = "The spawn prompt of gsd-code-reviewer in quick mode (step 6.25)."
+
+[[file.change]]
+code = "S2"
+reason = "the prompt text of the Agent() call, without the call syntax"
+find = "  prompt=\"Review these files"
+replace = "Review these files"
+count = 1
+
+[[file.change]]
+code = "S2"
+reason = "the end of the Agent() call's prompt string"
+find = "  Depth: quick\","
+replace = "  Depth: quick"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${CHANGED_FILES}"
+replace = "{{changed_files}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${QUICK_DIR}"
+replace = "{{quick_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${quick_id}"
+replace = "{{quick_id}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/quick/steps/discussion-phase.md"
+target = "core/workflows/quick/steps/discussion-phase.md"
+codes = ["S1"]
+notes = "System prompt of the discussion role of a quick task (--discuss): a conversation with the person. Placeholders stay as upstream wrote them; the role's first message gives their values."
+
+[[file.change]]
+code = "S1"
+reason = "the banner is an event on the custom stream"
+cut = { from_line = 5, to_line = 10 }
+node = "gsd_langgraph.core.quick:build_quick_graph"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/quick/steps/research-phase.md"
+target = "core/workflows/quick/steps/research-phase.md"
+codes = ["S2", "T1"]
+extract = { from_line = 25, to_line = 56 }
+notes = "The spawn prompt of gsd-phase-researcher for a quick task (step 4.75)."
+
+[[file.change]]
+code = "T1"
+reason = "a JavaScript conditional becomes a renderer conditional"
+find = "${DISCUSS_MODE ? '- ' + QUICK_DIR + '/' + quick_id + '-CONTEXT.md (User decisions — research should align with these. #3894: when workflow.research_before_questions is enabled research runs BEFORE discussion, so this file will not exist yet — read it only if present)' : ''}"
+replace = "{{#if discuss_mode}}- {{quick_dir}}/{{quick_id}}-CONTEXT.md (User decisions — research should align with these. #3894: when workflow.research_before_questions is enabled research runs BEFORE discussion, so this file will not exist yet — read it only if present){{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${AGENT_SKILLS_RESEARCHER}"
+replace = "{{agent_skills_researcher}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${DESCRIPTION}"
+replace = "{{description}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${QUICK_DIR}"
+replace = "{{quick_dir}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${quick_id}"
+replace = "{{quick_id}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${STATE_PATH}"
+replace = "{{state_path}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${PROJECT_PATH}"
+replace = "{{project_path}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/quick/steps/plan-checker-loop.md"
+target = "core/workflows/quick/steps/checker.md"
+codes = ["S2", "T1"]
+extract = { from_line = 28, to_line = 69 }
+notes = "The prompt of gsd-plan-checker for a quick plan (step 5.5)."
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${AGENT_SKILLS_CHECKER}"
+replace = "{{agent_skills_checker}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the probe's JSON"
+find = "{VERIFY_PATHS}"
+replace = "{{verify_paths}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a JavaScript conditional becomes a renderer conditional"
+find = "${DISCUSS_MODE ? '- Context compliance: Does the plan honor locked decisions from CONTEXT.md?' : '- Skip: context compliance (no CONTEXT.md)'}"
+replace = "{{#if discuss_mode}}- Context compliance: Does the plan honor locked decisions from CONTEXT.md?{{else}}- Skip: context compliance (no CONTEXT.md){{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${DESCRIPTION}"
+replace = "{{description}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${QUICK_DIR}"
+replace = "{{quick_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${quick_id}"
+replace = "{{quick_id}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/quick/steps/plan-checker-loop.md"
+target = "core/workflows/quick/steps/revision.md"
+codes = ["S2", "T1"]
+extract = { from_line = 101, to_line = 129 }
+notes = "The revision prompt for the planner in the quick plan-checker loop (step 5.5)."
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${AGENT_SKILLS_PLANNER}"
+replace = "{{agent_skills_planner}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the contributions of the plan:pre hook point into the planner are assembled by the graph and injected here"
+find = "{For each active entry in `PLAN_PRE_HOOKS_JSON` where `kind == \"contribution\"` and `into == \"planner\"` (in array order): inject the entry's `fragment.inline` verbatim here, plus its resolved `configValues` when the entry carries them. If no active planner contributions exist, omit this block entirely.}"
+replace = "{{contributions}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the checker's issues"
+find = "${structured_issues_from_checker}"
+replace = "{{issues}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a JavaScript conditional becomes a renderer conditional"
+find = "${DISCUSS_MODE ? 'locked decisions in ' + quick_id + '-CONTEXT.md, ' : ''}"
+replace = "{{#if discuss_mode}}locked decisions in {{quick_id}}-CONTEXT.md, {{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${QUICK_DIR}"
+replace = "{{quick_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${quick_id}"
+replace = "{{quick_id}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/quick/steps/quick-verification.md"
+target = "core/workflows/quick/steps/verifier.md"
+codes = ["S2", "T1"]
+extract = { from_line = 14, to_line = 24 }
+notes = "The spawn prompt of gsd-verifier for a quick task (step 6.5)."
+
+[[file.change]]
+code = "S2"
+reason = "the prompt text of the Agent() call, without the call syntax"
+find = "  prompt=\"Verify quick task goal achievement."
+replace = "Verify quick task goal achievement."
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${AGENT_SKILLS_VERIFIER}"
+replace = "{{agent_skills_verifier}}"
+count = 1
+
+[[file.change]]
+code = "S2"
+reason = "the end of the Agent() call's prompt string"
+find = "VERIFICATION.md at ${QUICK_DIR}/${quick_id}-VERIFICATION.md.\","
+replace = "VERIFICATION.md at ${QUICK_DIR}/${quick_id}-VERIFICATION.md."
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${DESCRIPTION}"
+replace = "{{description}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${QUICK_DIR}"
+replace = "{{quick_dir}}"
+count = 3
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${quick_id}"
+replace = "{{quick_id}}"
+count = 2
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/quick-batch/steps/planner-wave.md"
+target = "core/workflows/quick-batch/steps/planner.md"
+codes = ["S2", "T1"]
+extract = { from_line = 63, to_line = 117 }
+notes = "The spawn prompt of gsd-planner for one item of a batch (step 4)."
+
+[[file.change]]
+code = "S2"
+reason = "the prompt sits in an indented list item of the workflow; its indentation is removed"
+find = "   <security_context>"
+replace = "<security_context>"
+count = 1
+
+[[file.change]]
+code = "S2"
+reason = "the prompt sits in an indented list item of the workflow; its indentation is removed"
+find = "\n   "
+replace = "\n"
+count = 45
+
+[[file.change]]
+code = "T1"
+reason = "a JavaScript conditional becomes a renderer conditional"
+find = "${RESEARCH_MODE ? '- ' + item_dir + '/' + quick_id + '-RESEARCH.md (Research findings, if present)' : ''}"
+replace = "{{#if research_mode}}- {{item_dir}}/{{quick_id}}-RESEARCH.md (Research findings, if present){{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a JavaScript conditional becomes a renderer conditional"
+find = "${VALIDATE_MODE ? '- MUST also generate `must_haves` frontmatter (truths, artifacts, key_links)' : ''}"
+replace = "{{#if validate_mode}}- MUST also generate `must_haves` frontmatter (truths, artifacts, key_links){{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the contributions of the plan:pre hook point into the planner are assembled by the graph and injected here"
+find = "{For each active entry in `PLAN_PRE_HOOKS_JSON` where `kind == \\\"contribution\\\"` and `into == \\\"planner\\\"` (in array order): inject the entry's `fragment.inline` verbatim here, plus its resolved `configValues` when the entry carries them. If none, omit this block.}"
+replace = "{{contributions}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${AGENT_SKILLS_PLANNER}"
+replace = "{{agent_skills_planner}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${TASK_CATALOG_TABLE}"
+replace = "{{task_catalog}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${description}"
+replace = "{{description}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${item_dir}"
+replace = "{{item_dir}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${quick_id}"
+replace = "{{quick_id}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${STATE_PATH}"
+replace = "{{state_path}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/quick-batch/steps/research-phase.md"
+target = "core/workflows/quick-batch/steps/researcher.md"
+codes = ["S2", "T1"]
+extract = { from_line = 41, to_line = 79 }
+notes = "The spawn prompt of gsd-phase-researcher for one item of a batch (step 3)."
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${AGENT_SKILLS_RESEARCHER}"
+replace = "{{agent_skills_researcher}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${description}"
+replace = "{{description}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${ITEM_DIR}"
+replace = "{{item_dir}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${quick_id}"
+replace = "{{quick_id}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${STATE_PATH}"
+replace = "{{state_path}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${PROJECT_PATH}"
+replace = "{{project_path}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/quick-batch/steps/plan-checker-loop.md"
+target = "core/workflows/quick-batch/steps/checker.md"
+codes = ["S2", "T1"]
+extract = { from_line = 22, to_line = 61 }
+notes = "The prompt of gsd-plan-checker for one item of a batch (step 4.5)."
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${item_dir}"
+replace = "{{item_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${quick_id}"
+replace = "{{quick_id}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${description}"
+replace = "{{description}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${AGENT_SKILLS_CHECKER}"
+replace = "{{agent_skills_checker}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/quick-batch/steps/plan-checker-loop.md"
+target = "core/workflows/quick-batch/steps/revision.md"
+codes = ["S2", "T1"]
+extract = { from_line = 84, to_line = 108 }
+notes = "The revision prompt for the planner in the batch plan-checker loop (step 4.5)."
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${item_dir}"
+replace = "{{item_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${quick_id}"
+replace = "{{quick_id}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${AGENT_SKILLS_PLANNER}"
+replace = "{{agent_skills_planner}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the checker's issues"
+find = "${structured_issues_from_checker}"
+replace = "{{issues}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/quick-batch/steps/worktree-dispatch.md"
+target = "core/workflows/quick-batch/steps/executor.md"
+codes = ["S2", "T1"]
+extract = { from_line = 99, to_line = 120 }
+notes = "The spawn prompt of gsd-executor for one item of a batch (step 6). Its submodule guard is the one of the quick executor prompt, which the upstream text refers to; it is inserted from quick.md lines 492 to 522."
+
+[[file.change]]
+code = "S2"
+reason = "the line refers to the submodule guard of the quick executor prompt; the guard body is inserted in its place from quick.md lines 492 to 522, with the escapes of that JavaScript template literal removed and its placeholder rendered"
+cut = { from_line = 110, to_line = 110 }
+replace = "   SUBMODULE_PATHS for this project: {{submodule_paths}}\n\n   If SUBMODULE_PATHS is non-empty, you MUST run this fail-loud guard immediately\n   before EVERY git commit you create during this quick task (after `git add`,\n   before `git commit`). Quick mode does not have a pre-declared files_modified\n   list, so the guard runs at commit time:\n\n   ```bash\n   SUBMODULE_PATHS=\"{{submodule_paths}}\"\n   if [ -n \"$SUBMODULE_PATHS\" ]; then\n     STAGED=$(git diff --cached --name-only)\n     for sm_raw in $SUBMODULE_PATHS; do\n       sm=\"${sm_raw#./}\"\n       sm=\"${sm%/}\"\n       [ -z \"$sm\" ] && continue\n       for f_raw in $STAGED; do\n         f=\"${f_raw#./}\"\n         f=\"${f%/}\"\n         case \"$f\" in\n           \"$sm\"|\"$sm\"/*)\n             echo \"ABORT: staged path $f_raw falls inside submodule $sm — worktree-isolated commits cannot safely span submodule boundaries. Re-run with workflow.use_worktrees=false.\" >&2\n             exit 1 ;;\n         esac\n       done\n     done\n   fi\n   ```\n\n   If the guard aborts, do NOT attempt the commit, do NOT remove the staged files,\n   and do NOT continue subsequent tasks. Surface the abort message in your\n   SUMMARY.md and stop — the user must rerun with worktrees disabled.\n"
+
+[[file.change]]
+code = "S2"
+reason = "the prompt sits in an indented list item of the workflow; its indentation is removed"
+find = "   Execute quick-batch item"
+replace = "Execute quick-batch item"
+count = 1
+
+[[file.change]]
+code = "S2"
+reason = "the prompt sits in an indented list item of the workflow; its indentation is removed"
+find = "\n   "
+replace = "\n"
+count = 44
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${ITEM_DIR}"
+replace = "{{item_dir}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${quick_id}"
+replace = "{{quick_id}}"
+count = 3
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${STATE_PATH}"
+replace = "{{state_path}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${AGENT_SKILLS_EXECUTOR}"
+replace = "{{agent_skills_executor}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${BATCH_ID}"
+replace = "{{batch_id}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/quick-batch/steps/verification-wave.md"
+target = "core/workflows/quick-batch/steps/verifier.md"
+codes = ["S2", "T1"]
+extract = { from_line = 16, to_line = 38 }
+notes = "The spawn prompt of gsd-verifier for one item of a batch (step 8)."
+
+[[file.change]]
+code = "S2"
+reason = "the prompt text of the Agent() call, without the call syntax"
+find = "  prompt=\"<security_context>"
+replace = "<security_context>"
+count = 1
+
+[[file.change]]
+code = "S2"
+reason = "the end of the Agent() call's prompt string"
+find = "VERIFICATION.md at ${ITEM_DIR}/${quick_id}-VERIFICATION.md.\","
+replace = "VERIFICATION.md at ${ITEM_DIR}/${quick_id}-VERIFICATION.md."
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${ITEM_DIR}"
+replace = "{{item_dir}}"
+count = 3
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${quick_id}"
+replace = "{{quick_id}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${description}"
+replace = "{{description}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder"
+find = "${AGENT_SKILLS_VERIFIER}"
+replace = "{{agent_skills_verifier}}"
+count = 1
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/complete-milestone/detail/elaboration.md"
+code = "C"
+reason = "section 1 (the acknowledge branch) is core.milestone._acknowledge and section 2 (handle_branches) is core.milestone._branches_apply: both are code, and the spine that pointed to the elaboration is cut"
+module = "gsd_langgraph.core.milestone"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/cleanup.md"
+code = "C"
+reason = "the cleanup stage is code: the dry run, the two questions (core/questions/lifecycle.toml, with their source lines), the moves, the pruning of stale branches and the commit are core.milestone.cleanup_plan and the cleanup nodes of the completion graph"
+module = "gsd_langgraph.core.milestone"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/quick/steps/worktree-pre-dispatch-commit.md"
+code = "O-H"
+reason = "commits the plan and its context before a Claude Code harness worktree is created (isolation=\"worktree\"), so that the worktree inherits them; the executor of the package runs in the workspace it is given, and isolation is the WorkspaceFactory's"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/quick-batch.md"
+code = "C"
+reason = "the batch coordinator is core.quick.build_quick_batch_graph: arguments are typed input (parse_task_list), the batch manifest is quick.BatchManifest, concurrency, waves, spawn backpressure and merge order are code; its spawn prompts are extracted from the step files"
+module = "gsd_langgraph.core.quick"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/quick-batch/steps/batch-init.md"
+code = "C"
+reason = "creating the batch: parse_task_list and create_batch"
+module = "gsd_langgraph.core.quick"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/quick-batch/steps/completion.md"
+code = "C"
+reason = "completing the items, the STATE.md rows, the final commit and the report: the complete node"
+module = "gsd_langgraph.core.quick"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/quick-batch/steps/merge-wave.md"
+code = "C"
+reason = "the deterministic merge: the merge node (WorkspaceFactory.integrate in the wave's order, a conflicting item failed with its isolation kept)"
+module = "gsd_langgraph.core.quick"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/quick-batch/steps/resume-mode.md"
+code = "C"
+reason = "resuming a batch: load_batch"
+module = "gsd_langgraph.core.quick"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/transition.md"
+from_line = 41
+to_line = 64
+via = "gsd_langgraph.core.milestone:build_transition_graph"
+reason = "post-completion mode"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/transition.md"
+from_line = 427
+to_line = 670
+via = "gsd_langgraph.core.milestone:_finish_transition"
+reason = "routing text of offer_next_phase"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/audit-milestone.md"
+from_line = 71
+to_line = 107
+via = "gsd_langgraph.core.milestone:build_audit_milestone_graph"
+reason = "the spawn"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/complete-milestone.md"
+from_line = 42
+to_line = 237
+via = "gsd_langgraph.core.milestone:_open_artifacts"
+reason = "steps of the graph"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/ship.md"
+from_line = 56
+to_line = 205
+via = "gsd_langgraph.core.ship:preflight"
+reason = "preflight"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/ship.md"
+from_line = 398
+to_line = 489
+via = "gsd_langgraph.core.ship:external_review"
+reason = "the external review command and the review question"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/quick.md"
+from_line = 1
+to_line = 316
+via = "gsd_langgraph.core.quick:quick_init"
+reason = "steps 1 to 5: arguments, init, branching, directory, ordering of research and discussion, capability gate"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/quick.md"
+from_line = 353
+to_line = 437
+via = "gsd_langgraph.core.quick:build_quick_graph"
+reason = "step 5 (return handling) and the start of step 6: the isolation and base-check logic is the WorkspaceFactory"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/quick.md"
+from_line = 534
+to_line = 616
+via = "gsd_langgraph.core.quick:build_quick_graph"
+reason = "step 6 (after the executor) and 6.25 (scope of the review)"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/quick.md"
+from_line = 621
+to_line = 793
+via = "gsd_langgraph.core.quick:build_quick_graph"
+reason = "step 6.5 (the verification step), 7 (STATE.md) and 8 (commit) are nodes"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/quick/steps/plan-checker-loop.md"
+from_line = 1
+to_line = 27
+via = "gsd_langgraph.core.quick:quick_check"
+reason = "banner, the probe and its exit codes (planning.probes)"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/quick/steps/plan-checker-loop.md"
+from_line = 70
+to_line = 100
+via = "gsd_langgraph.core.quick:quick_check"
+reason = "the handling of the checker's return"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/quick/steps/plan-checker-loop.md"
+from_line = 130
+to_line = 171
+via = "gsd_langgraph.core.quick:quick_check"
+reason = "the revision loop, the conflict handling and the iteration cap: nodes and questions"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/quick/steps/quick-verification.md"
+from_line = 25
+to_line = 65
+via = "gsd_langgraph.core.quick:quick_verify"
+reason = "the status routing and its two recovery questions"

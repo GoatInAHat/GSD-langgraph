@@ -1,0 +1,1327 @@
+# Shared prompt files of the gsd-core edition: agents, references, templates, contexts, capabilities.
+# Each [[file]] carries one upstream file; every [[file.change]] is a declared change
+# with a code (R1 runtime-specific passage, R2 launcher of gsd-tools) and its reason.  Files without a
+# change are verbatim copies (codes V, or A1 for an agent definition whose frontmatter the registry reads).
+# Edit the entries, then run `python tools/vendor_prompts.py` (and `--check` to verify).
+
+[[file]]
+source = "gsd-core/agents/gsd-advisor-researcher.compact.md"
+target = "core/agents/gsd-advisor-researcher.compact.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-advisor-researcher.md"
+target = "core/agents/gsd-advisor-researcher.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-ai-researcher.compact.md"
+target = "core/agents/gsd-ai-researcher.compact.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-ai-researcher.md"
+target = "core/agents/gsd-ai-researcher.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-assumptions-analyzer.compact.md"
+target = "core/agents/gsd-assumptions-analyzer.compact.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-assumptions-analyzer.md"
+target = "core/agents/gsd-assumptions-analyzer.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-code-fixer.compact.md"
+target = "core/agents/gsd-code-fixer.compact.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace, so no probe is needed; every gsd_run call below it is kept"
+cut = { from_line = 290, to_line = 290 }
+
+[[file]]
+source = "gsd-core/agents/gsd-code-fixer.md"
+target = "core/agents/gsd-code-fixer.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace, so no probe is needed; every gsd_run call below it is kept"
+cut = { from_line = 541, to_line = 541 }
+
+[[file]]
+source = "gsd-core/agents/gsd-code-reviewer.compact.md"
+target = "core/agents/gsd-code-reviewer.compact.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace, so no probe is needed; every gsd_run call below it is kept"
+cut = { from_line = 95, to_line = 95 }
+
+[[file]]
+source = "gsd-core/agents/gsd-code-reviewer.md"
+target = "core/agents/gsd-code-reviewer.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace, so no probe is needed; every gsd_run call below it is kept"
+cut = { from_line = 146, to_line = 146 }
+
+[[file]]
+source = "gsd-core/agents/gsd-codebase-mapper.compact.md"
+target = "core/agents/gsd-codebase-mapper.compact.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-codebase-mapper.md"
+target = "core/agents/gsd-codebase-mapper.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-debug-session-manager.compact.md"
+target = "core/agents/gsd-debug-session-manager.compact.md"
+codes = ["A1", "R2", "R1"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace, so no probe is needed; every gsd_run call below it is kept"
+cut = { from_line = 122, to_line = 122 }
+
+[[file.change]]
+code = "R1"
+reason = "the Claude Code rule that the Agent call must carry run_in_background=false because that harness backgrounds subagents by default (#4395, #2196); the Agent tool of this package runs the child to its end and returns its result, so the flag does not exist and the paragraphs that explain it have no subject"
+cut = { from_line = 100, to_line = 113 }
+
+[[file.change]]
+code = "R1"
+reason = "the run_in_background argument of the Agent call (see the cut paragraphs); the comma of the line before it goes with it"
+find = "  description=\"Debug {slug}\",\n  run_in_background=false\n)"
+replace = "  description=\"Debug {slug}\"\n)"
+count = 1
+
+[[file.change]]
+code = "R1"
+reason = "the mention of run_in_background in the rule against spawning the debugger through Bash; the rule itself stays"
+find = ", with or without\n`run_in_background`, starts a detached"
+replace = " starts a detached"
+count = 1
+
+[[file.change]]
+code = "R2"
+reason = "the statement that the launcher preamble is established once here, whose launcher line is cut"
+find = " (canonical `gsd_run` preamble — established once here, the single definition this agent carries)"
+replace = ""
+count = 1
+
+[[file.change]]
+code = "R2"
+reason = "the statement that the launcher preamble is established once in Step 2, whose launcher line is cut"
+find = " The `gsd_run` preamble is established once in Step 2."
+replace = ""
+count = 1
+
+[[file]]
+source = "gsd-core/agents/gsd-debug-session-manager.md"
+target = "core/agents/gsd-debug-session-manager.md"
+codes = ["A1", "R2", "R1"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace, so no probe is needed; every gsd_run call below it is kept"
+cut = { from_line = 128, to_line = 128 }
+
+[[file.change]]
+code = "R1"
+reason = "the Claude Code rule that the Agent call must carry run_in_background=false because that harness backgrounds subagents by default (#4395, #2196); the Agent tool of this package runs the child to its end and returns its result, so the flag does not exist and the paragraphs that explain it have no subject"
+cut = { from_line = 106, to_line = 119 }
+
+[[file.change]]
+code = "R1"
+reason = "the run_in_background argument of the Agent call (see the cut paragraphs); the comma of the line before it goes with it"
+find = "  description=\"Debug {slug}\",\n  run_in_background=false\n)"
+replace = "  description=\"Debug {slug}\"\n)"
+count = 1
+
+[[file.change]]
+code = "R1"
+reason = "the mention of run_in_background in the rule against spawning the debugger through Bash; the rule itself stays"
+find = ", with or without\n`run_in_background`, starts a detached"
+replace = " starts a detached"
+count = 1
+
+[[file.change]]
+code = "R2"
+reason = "the statement that the launcher preamble is established once in Step 2, whose launcher line is cut"
+find = " The canonical `gsd_run` preamble is\n   established once in Step 2 and is the single definition this agent carries (repo\n   invariant: exactly one preamble per agent file, before its first call):"
+replace = ""
+count = 1
+
+[[file]]
+source = "gsd-core/agents/gsd-debugger.md"
+target = "core/agents/gsd-debugger.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace, so no probe is needed; every gsd_run call below it is kept"
+cut = { from_line = 961, to_line = 961 }
+
+[[file]]
+source = "gsd-core/agents/gsd-domain-researcher.compact.md"
+target = "core/agents/gsd-domain-researcher.compact.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-domain-researcher.md"
+target = "core/agents/gsd-domain-researcher.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-eval-auditor.compact.md"
+target = "core/agents/gsd-eval-auditor.compact.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace, so no probe is needed; every gsd_run call below it is kept"
+cut = { from_line = 86, to_line = 86 }
+
+[[file]]
+source = "gsd-core/agents/gsd-eval-auditor.md"
+target = "core/agents/gsd-eval-auditor.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace, so no probe is needed; every gsd_run call below it is kept"
+cut = { from_line = 117, to_line = 117 }
+
+[[file]]
+source = "gsd-core/agents/gsd-eval-planner.compact.md"
+target = "core/agents/gsd-eval-planner.compact.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-eval-planner.md"
+target = "core/agents/gsd-eval-planner.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-executor.md"
+target = "core/agents/gsd-executor.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the @-include of references/gsd-run-resolver.md, which holds the launcher snippet; that file is not carried (gsd_run is a console script of this package, planning.cli)"
+cut = { from_line = 79, to_line = 80 }
+
+[[file]]
+source = "gsd-core/agents/gsd-framework-selector.compact.md"
+target = "core/agents/gsd-framework-selector.compact.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-framework-selector.md"
+target = "core/agents/gsd-framework-selector.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-integration-checker.compact.md"
+target = "core/agents/gsd-integration-checker.compact.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-integration-checker.md"
+target = "core/agents/gsd-integration-checker.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-intel-updater.compact.md"
+target = "core/agents/gsd-intel-updater.compact.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace, so no probe is needed; every gsd_run call below it is kept"
+cut = { from_line = 147, to_line = 147 }
+
+[[file]]
+source = "gsd-core/agents/gsd-intel-updater.md"
+target = "core/agents/gsd-intel-updater.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace, so no probe is needed; every gsd_run call below it is kept"
+cut = { from_line = 215, to_line = 215 }
+
+[[file]]
+source = "gsd-core/agents/gsd-nyquist-auditor.compact.md"
+target = "core/agents/gsd-nyquist-auditor.compact.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-nyquist-auditor.md"
+target = "core/agents/gsd-nyquist-auditor.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-pattern-mapper.compact.md"
+target = "core/agents/gsd-pattern-mapper.compact.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-pattern-mapper.md"
+target = "core/agents/gsd-pattern-mapper.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-phase-researcher.md"
+target = "core/agents/gsd-phase-researcher.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace, so no probe is needed; every gsd_run call below it is kept"
+cut = { from_line = 121, to_line = 121 }
+
+[[file]]
+source = "gsd-core/agents/gsd-plan-checker.md"
+target = "core/agents/gsd-plan-checker.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the @-include of references/gsd-run-resolver.md, which holds the launcher snippet; that file is not carried (gsd_run is a console script of this package, planning.cli)"
+cut = { from_line = 729, to_line = 729 }
+
+[[file]]
+source = "gsd-core/agents/gsd-planner.md"
+target = "core/agents/gsd-planner.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the @-include of references/gsd-run-resolver.md, which holds the launcher snippet; that file is not carried (gsd_run is a console script of this package, planning.cli)"
+cut = { from_line = 571, to_line = 572 }
+
+[[file]]
+source = "gsd-core/agents/gsd-project-researcher.compact.md"
+target = "core/agents/gsd-project-researcher.compact.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace, so no probe is needed; every gsd_run call below it is kept"
+cut = { from_line = 82, to_line = 82 }
+
+[[file]]
+source = "gsd-core/agents/gsd-project-researcher.md"
+target = "core/agents/gsd-project-researcher.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace, so no probe is needed; every gsd_run call below it is kept"
+cut = { from_line = 83, to_line = 83 }
+
+[[file]]
+source = "gsd-core/agents/gsd-research-synthesizer.compact.md"
+target = "core/agents/gsd-research-synthesizer.compact.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace, so no probe is needed; every gsd_run call below it is kept"
+cut = { from_line = 117, to_line = 117 }
+
+[[file]]
+source = "gsd-core/agents/gsd-research-synthesizer.md"
+target = "core/agents/gsd-research-synthesizer.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace, so no probe is needed; every gsd_run call below it is kept"
+cut = { from_line = 158, to_line = 158 }
+
+[[file]]
+source = "gsd-core/agents/gsd-roadmapper.compact.md"
+target = "core/agents/gsd-roadmapper.compact.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-roadmapper.md"
+target = "core/agents/gsd-roadmapper.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-security-auditor.compact.md"
+target = "core/agents/gsd-security-auditor.compact.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-security-auditor.md"
+target = "core/agents/gsd-security-auditor.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-ui-auditor.compact.md"
+target = "core/agents/gsd-ui-auditor.compact.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-ui-auditor.md"
+target = "core/agents/gsd-ui-auditor.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-ui-checker.compact.md"
+target = "core/agents/gsd-ui-checker.compact.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-ui-checker.md"
+target = "core/agents/gsd-ui-checker.md"
+codes = ["A1"]
+
+[[file]]
+source = "gsd-core/agents/gsd-ui-researcher.compact.md"
+target = "core/agents/gsd-ui-researcher.compact.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace, so no probe is needed; every gsd_run call below it is kept"
+cut = { from_line = 191, to_line = 191 }
+
+[[file]]
+source = "gsd-core/agents/gsd-ui-researcher.md"
+target = "core/agents/gsd-ui-researcher.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace, so no probe is needed; every gsd_run call below it is kept"
+cut = { from_line = 357, to_line = 357 }
+
+[[file]]
+source = "gsd-core/agents/gsd-verifier.md"
+target = "core/agents/gsd-verifier.md"
+codes = ["A1", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the section 'Resolver Bootstrap (Every Mode)': its one job is to have every Bash snippet begin with the launcher snippet and to forbid searching the filesystem for gsd-tools.cjs; it ends in the @-include of references/gsd-run-resolver.md. gsd_run is a console script of this package, so the section has no subject"
+cut = { from_line = 83, to_line = 88 }
+
+[[file]]
+source = "gsd-core/gsd-core/references/agent-skills-bootstrap.md"
+target = "core/references/agent-skills-bootstrap.md"
+codes = ["V", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher lines of the example (the paste instruction and the reference to gsd-run-resolver.md, and the comment numbering that goes with them); the query line stays"
+cut = { from_line = 33, to_line = 35 }
+
+[[file.change]]
+code = "R2"
+reason = "the instruction to put the query in the same bash call as the launcher; there is no launcher to put it with"
+find = ", in the **same bash call** as the launcher so `gsd_run` is\n   defined when it runs."
+replace = "."
+count = 1
+
+[[file.change]]
+code = "R2"
+reason = "the instruction to supply the launcher because an agent file may not define gsd_run; gsd_run is always on the PATH here"
+find = "Not every agent file defines `gsd_run`, so supply it as above rather than assuming\n   your init did. "
+replace = ""
+count = 1
+
+[[file.change]]
+code = "R2"
+reason = "the launcher no longer exists, so it cannot be missing"
+find = "a missing launcher or a failed query"
+replace = "a failed query"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/references/ai-evals.md"
+target = "core/references/ai-evals.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/ai-frameworks.md"
+target = "core/references/ai-frameworks.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/api-coverage.md"
+target = "core/references/api-coverage.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/artifact-types.md"
+target = "core/references/artifact-types.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/autonomous-smart-discuss.md"
+target = "core/references/autonomous-smart-discuss.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/autonomous-ui-design-contract.md"
+target = "core/references/autonomous-ui-design-contract.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/checkpoints.md"
+target = "core/references/checkpoints.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/cicd-review-patterns.md"
+target = "core/references/cicd-review-patterns.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/common-bug-patterns.md"
+target = "core/references/common-bug-patterns.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/context-budget.md"
+target = "core/references/context-budget.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/debugger-bug-taxonomy.md"
+target = "core/references/debugger-bug-taxonomy.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/debugger-fix-acceptance.md"
+target = "core/references/debugger-fix-acceptance.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/debugger-philosophy.md"
+target = "core/references/debugger-philosophy.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/debugger-prevention.md"
+target = "core/references/debugger-prevention.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/debugger-rca-branching.md"
+target = "core/references/debugger-rca-branching.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/debugger-repro-hardening.md"
+target = "core/references/debugger-repro-hardening.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/debugger-sbfl.md"
+target = "core/references/debugger-sbfl.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/debugger-semantic-recall.md"
+target = "core/references/debugger-semantic-recall.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/debugger-techniques.md"
+target = "core/references/debugger-techniques.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/domain-probes.md"
+target = "core/references/domain-probes.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/edge-probe-fixtures/01-round-half-even/expected-coverage.json"
+target = "core/references/edge-probe-fixtures/01-round-half-even/expected-coverage.json"
+codes = ["V"]
+notes = "the design puts this fixture under tests/fixtures/upstream/, which the generator cannot write; it is carried beside the references it tests"
+
+[[file]]
+source = "gsd-core/gsd-core/references/edge-probe-fixtures/01-round-half-even/requirements.json"
+target = "core/references/edge-probe-fixtures/01-round-half-even/requirements.json"
+codes = ["V"]
+notes = "the design puts this fixture under tests/fixtures/upstream/, which the generator cannot write; it is carried beside the references it tests"
+
+[[file]]
+source = "gsd-core/gsd-core/references/edge-probe-fixtures/02-merge-intervals/expected-coverage.json"
+target = "core/references/edge-probe-fixtures/02-merge-intervals/expected-coverage.json"
+codes = ["V"]
+notes = "the design puts this fixture under tests/fixtures/upstream/, which the generator cannot write; it is carried beside the references it tests"
+
+[[file]]
+source = "gsd-core/gsd-core/references/edge-probe-fixtures/02-merge-intervals/requirements.json"
+target = "core/references/edge-probe-fixtures/02-merge-intervals/requirements.json"
+codes = ["V"]
+notes = "the design puts this fixture under tests/fixtures/upstream/, which the generator cannot write; it is carried beside the references it tests"
+
+[[file]]
+source = "gsd-core/gsd-core/references/edge-probe-fixtures/03-truncate-graphemes/expected-coverage.json"
+target = "core/references/edge-probe-fixtures/03-truncate-graphemes/expected-coverage.json"
+codes = ["V"]
+notes = "the design puts this fixture under tests/fixtures/upstream/, which the generator cannot write; it is carried beside the references it tests"
+
+[[file]]
+source = "gsd-core/gsd-core/references/edge-probe-fixtures/03-truncate-graphemes/requirements.json"
+target = "core/references/edge-probe-fixtures/03-truncate-graphemes/requirements.json"
+codes = ["V"]
+notes = "the design puts this fixture under tests/fixtures/upstream/, which the generator cannot write; it is carried beside the references it tests"
+
+[[file]]
+source = "gsd-core/gsd-core/references/edge-probe-fixtures/04-money-rounding/expected-coverage.json"
+target = "core/references/edge-probe-fixtures/04-money-rounding/expected-coverage.json"
+codes = ["V"]
+notes = "the design puts this fixture under tests/fixtures/upstream/, which the generator cannot write; it is carried beside the references it tests"
+
+[[file]]
+source = "gsd-core/gsd-core/references/edge-probe-fixtures/04-money-rounding/requirements.json"
+target = "core/references/edge-probe-fixtures/04-money-rounding/requirements.json"
+codes = ["V"]
+notes = "the design puts this fixture under tests/fixtures/upstream/, which the generator cannot write; it is carried beside the references it tests"
+
+[[file]]
+source = "gsd-core/gsd-core/references/edge-probe-fixtures/05-list-dedupe/expected-coverage.json"
+target = "core/references/edge-probe-fixtures/05-list-dedupe/expected-coverage.json"
+codes = ["V"]
+notes = "the design puts this fixture under tests/fixtures/upstream/, which the generator cannot write; it is carried beside the references it tests"
+
+[[file]]
+source = "gsd-core/gsd-core/references/edge-probe-fixtures/05-list-dedupe/requirements.json"
+target = "core/references/edge-probe-fixtures/05-list-dedupe/requirements.json"
+codes = ["V"]
+notes = "the design puts this fixture under tests/fixtures/upstream/, which the generator cannot write; it is carried beside the references it tests"
+
+[[file]]
+source = "gsd-core/gsd-core/references/edge-probe-fixtures/06-resolved-mixed/expected-coverage.json"
+target = "core/references/edge-probe-fixtures/06-resolved-mixed/expected-coverage.json"
+codes = ["V"]
+notes = "the design puts this fixture under tests/fixtures/upstream/, which the generator cannot write; it is carried beside the references it tests"
+
+[[file]]
+source = "gsd-core/gsd-core/references/edge-probe-fixtures/06-resolved-mixed/requirements.json"
+target = "core/references/edge-probe-fixtures/06-resolved-mixed/requirements.json"
+codes = ["V"]
+notes = "the design puts this fixture under tests/fixtures/upstream/, which the generator cannot write; it is carried beside the references it tests"
+
+[[file]]
+source = "gsd-core/gsd-core/references/edge-probe-fixtures/06-resolved-mixed/resolutions.json"
+target = "core/references/edge-probe-fixtures/06-resolved-mixed/resolutions.json"
+codes = ["V"]
+notes = "the design puts this fixture under tests/fixtures/upstream/, which the generator cannot write; it is carried beside the references it tests"
+
+[[file]]
+source = "gsd-core/gsd-core/references/edge-probe.md"
+target = "core/references/edge-probe.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/execute-mvp-tdd.md"
+target = "core/references/execute-mvp-tdd.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/execute-phase-response-language.md"
+target = "core/references/execute-phase-response-language.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/executor-examples.md"
+target = "core/references/executor-examples.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/failing-direction.md"
+target = "core/references/failing-direction.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/few-shot-examples/plan-checker.md"
+target = "core/references/few-shot-examples/plan-checker.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/few-shot-examples/verifier.md"
+target = "core/references/few-shot-examples/verifier.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/gate-prompts.md"
+target = "core/references/gate-prompts.md"
+codes = ["V", "R1"]
+
+[[file.change]]
+code = "R1"
+reason = "the pointer to references/ui-brand.md, the banners and spawn indicators of the original terminal UI, which is not carried (progress goes to the stream writer); the format of a checkpoint that follows the pointer is kept"
+find = "**For checkpoint format details, see `gsd-core/references/ui-brand.md`** -- a checkpoint is"
+replace = "A checkpoint is"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/references/gates.md"
+target = "core/references/gates.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/git-integration.md"
+target = "core/references/git-integration.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/git-planning-commit.md"
+target = "core/references/git-planning-commit.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/honest-verifier.md"
+target = "core/references/honest-verifier.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/ios-scaffold.md"
+target = "core/references/ios-scaffold.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/mandatory-initial-read.md"
+target = "core/references/mandatory-initial-read.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/mvp-concepts.md"
+target = "core/references/mvp-concepts.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/necessity-review.md"
+target = "core/references/necessity-review.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/nyquist-compliance.md"
+target = "core/references/nyquist-compliance.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/phase-id-convention.md"
+target = "core/references/phase-id-convention.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/plan-checker-examples.md"
+target = "core/references/plan-checker-examples.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/planner-antipatterns.md"
+target = "core/references/planner-antipatterns.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/planner-chunked.md"
+target = "core/references/planner-chunked.md"
+codes = ["V", "R1"]
+
+[[file.change]]
+code = "R1"
+reason = "the Claude Code instruction to issue several Task calls in one message with run_in_background=true; the graph runs the per-plan planners of a wave in parallel through Send when planning.chunked_parallel is true"
+find = "(`run_in_background=true` on each, issued\nin one message) "
+replace = ""
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/references/planner-coupling.md"
+target = "core/references/planner-coupling.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/planner-failing-direction.md"
+target = "core/references/planner-failing-direction.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/planner-gap-closure.md"
+target = "core/references/planner-gap-closure.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/planner-guidance.md"
+target = "core/references/planner-guidance.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/planner-human-verify-mode.md"
+target = "core/references/planner-human-verify-mode.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/planner-interface-context.md"
+target = "core/references/planner-interface-context.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/planner-load-graph-context.md"
+target = "core/references/planner-load-graph-context.md"
+codes = ["V", "R2"]
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace, so no probe is needed; every gsd_run call below it is kept"
+cut = { from_line = 10, to_line = 10 }
+
+[[file]]
+source = "gsd-core/gsd-core/references/planner-mvp-mode.md"
+target = "core/references/planner-mvp-mode.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/planner-preconditions.md"
+target = "core/references/planner-preconditions.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/planner-quick-batch.md"
+target = "core/references/planner-quick-batch.md"
+codes = ["S1"]
+notes = "The coordinating workflow that this reference names is not carried (its steps are core.quick.build_quick_batch_graph), so its path is replaced by the graph that recomputes the waves."
+
+[[file.change]]
+code = "S1"
+reason = "the coordinating workflow quick-batch.md is graph code (prompts/core-lifecycle.toml omits it as C); the path a planner could try to read is replaced by the name of the graph that recomputes each item's wave"
+find = "(`gsd-core/workflows/quick-batch.md`)"
+replace = "(`gsd_langgraph.core.quick.build_quick_batch_graph`)"
+count = 1
+node = "gsd_langgraph.core.quick:build_quick_batch_graph"
+
+[[file]]
+source = "gsd-core/gsd-core/references/planner-reversibility.md"
+target = "core/references/planner-reversibility.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/planner-reviews.md"
+target = "core/references/planner-reviews.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/planner-revision.md"
+target = "core/references/planner-revision.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/planner-source-audit.md"
+target = "core/references/planner-source-audit.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/planner-verify-command-grounding.md"
+target = "core/references/planner-verify-command-grounding.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/prohibition-probe-fixtures/01-streak-reminder/expected.json"
+target = "core/references/prohibition-probe-fixtures/01-streak-reminder/expected.json"
+codes = ["V"]
+notes = "the design puts this fixture under tests/fixtures/upstream/, which the generator cannot write; it is carried beside the references it tests"
+
+[[file]]
+source = "gsd-core/gsd-core/references/prohibition-probe-fixtures/02-clean-utility/expected.json"
+target = "core/references/prohibition-probe-fixtures/02-clean-utility/expected.json"
+codes = ["V"]
+notes = "the design puts this fixture under tests/fixtures/upstream/, which the generator cannot write; it is carried beside the references it tests"
+
+[[file]]
+source = "gsd-core/gsd-core/references/prohibition-probe-fixtures/03-multi-prohibition/expected.json"
+target = "core/references/prohibition-probe-fixtures/03-multi-prohibition/expected.json"
+codes = ["V"]
+notes = "the design puts this fixture under tests/fixtures/upstream/, which the generator cannot write; it is carried beside the references it tests"
+
+[[file]]
+source = "gsd-core/gsd-core/references/prohibition-probe.md"
+target = "core/references/prohibition-probe.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/project-skills-discovery.md"
+target = "core/references/project-skills-discovery.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/questioning.md"
+target = "core/references/questioning.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/research-documentation-lookup.md"
+target = "core/references/research-documentation-lookup.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/research-philosophy.md"
+target = "core/references/research-philosophy.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/research-verification-protocol.md"
+target = "core/references/research-verification-protocol.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/response-language-directive.md"
+target = "core/references/response-language-directive.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/reviewer-instances.md"
+target = "core/references/reviewer-instances.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/scout-codebase.md"
+target = "core/references/scout-codebase.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/security-asvs-levels.md"
+target = "core/references/security-asvs-levels.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/skeleton-template.md"
+target = "core/references/skeleton-template.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/specless-probe-fallback.md"
+target = "core/references/specless-probe-fallback.md"
+codes = ["S1"]
+notes = "The gate (§0) and the edge probe (§A) are run by the plan graph in code (core.plan.specless_probe over planning.edge_probe); their shell blocks located node libraries of an install (spec-section.cjs, edge-probe.cjs) that the package does not have. The prose of every section, and §B and §C that the planner performs, are kept."
+
+[[file.change]]
+code = "S1"
+reason = "§0's shell block (toggle read, spec-section.cjs section-absence check, visible skip) is performed by the plan graph's specless_probe node, which passes SPECLESS_FALLBACK_DISABLED and the absence flags to the planner prompt"
+cut = { from_line = 18, to_line = 58 }
+node = "gsd_langgraph.core.plan:specless_probe"
+
+[[file.change]]
+code = "S1"
+reason = "§A's shell block (requirements JSON, edge-probe.cjs invocation and its shape checks) is performed by the plan graph's specless_probe node through gsd_langgraph.planning.edge_probe, which yields the {COVERAGE} report given to the planner"
+cut = { from_line = 66, to_line = 120 }
+node = "gsd_langgraph.core.plan:specless_probe"
+
+[[file]]
+source = "gsd-core/gsd-core/references/spidr-splitting.md"
+target = "core/references/spidr-splitting.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/tdd.md"
+target = "core/references/tdd.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/thinking-models-debug.md"
+target = "core/references/thinking-models-debug.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/thinking-models-execution.md"
+target = "core/references/thinking-models-execution.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/thinking-models-planning.md"
+target = "core/references/thinking-models-planning.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/thinking-models-research.md"
+target = "core/references/thinking-models-research.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/thinking-models-verification.md"
+target = "core/references/thinking-models-verification.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/thinking-partner.md"
+target = "core/references/thinking-partner.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/ui-consideration-probe.md"
+target = "core/references/ui-consideration-probe.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/universal-anti-patterns.md"
+target = "core/references/universal-anti-patterns.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/untrusted-input-boundary.md"
+target = "core/references/untrusted-input-boundary.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/user-story-template.md"
+target = "core/references/user-story-template.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/verification-overrides.md"
+target = "core/references/verification-overrides.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/verification-patterns.md"
+target = "core/references/verification-patterns.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/verifier-evidence-gate.md"
+target = "core/references/verifier-evidence-gate.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/verifier-phase-gates.md"
+target = "core/references/verifier-phase-gates.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/verifier-wiring-patterns.md"
+target = "core/references/verifier-wiring-patterns.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/verify-command-path-resolvability.md"
+target = "core/references/verify-command-path-resolvability.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/verify-mvp-mode.md"
+target = "core/references/verify-mvp-mode.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/worktree-branch-check.md"
+target = "core/references/worktree-branch-check.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/references/worktree-path-safety.md"
+target = "core/references/worktree-path-safety.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/AI-SPEC.md"
+target = "core/templates/AI-SPEC.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/DEBUG.md"
+target = "core/templates/DEBUG.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/SECURITY.md"
+target = "core/templates/SECURITY.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/UAT.md"
+target = "core/templates/UAT.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/UI-SPEC.md"
+target = "core/templates/UI-SPEC.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/VALIDATION.md"
+target = "core/templates/VALIDATION.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/codebase/architecture.md"
+target = "core/templates/codebase/architecture.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/codebase/stack.md"
+target = "core/templates/codebase/stack.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/config.json"
+target = "core/templates/config.json"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/context.md"
+target = "core/templates/context.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/discussion-log.md"
+target = "core/templates/discussion-log.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/milestone-archive.md"
+target = "core/templates/milestone-archive.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/milestone.md"
+target = "core/templates/milestone.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/phase-prompt.md"
+target = "core/templates/phase-prompt.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/planner-subagent-prompt.md"
+target = "core/templates/planner-subagent-prompt.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/project.md"
+target = "core/templates/project.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/requirements.md"
+target = "core/templates/requirements.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/research-project/ARCHITECTURE.md"
+target = "core/templates/research-project/ARCHITECTURE.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/research-project/FEATURES.md"
+target = "core/templates/research-project/FEATURES.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/research-project/PITFALLS.md"
+target = "core/templates/research-project/PITFALLS.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/research-project/STACK.md"
+target = "core/templates/research-project/STACK.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/research-project/SUMMARY.md"
+target = "core/templates/research-project/SUMMARY.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/research.md"
+target = "core/templates/research.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/retrospective.md"
+target = "core/templates/retrospective.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/roadmap.md"
+target = "core/templates/roadmap.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/spec.md"
+target = "core/templates/spec.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/state.md"
+target = "core/templates/state.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/summary-complex.md"
+target = "core/templates/summary-complex.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/summary-minimal.md"
+target = "core/templates/summary-minimal.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/summary-standard.md"
+target = "core/templates/summary-standard.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/summary.compact.md"
+target = "core/templates/summary.compact.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/summary.md"
+target = "core/templates/summary.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/user-setup.compact.md"
+target = "core/templates/user-setup.compact.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/user-setup.md"
+target = "core/templates/user-setup.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/templates/verification-report.md"
+target = "core/templates/verification-report.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/contexts/dev.md"
+target = "core/contexts/dev.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/contexts/research.md"
+target = "core/contexts/research.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/gsd-core/contexts/review.md"
+target = "core/contexts/review.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/ai-integration/capability.json"
+target = "core/capabilities/ai-integration/capability.json"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/ai-integration/fragments/api-coverage-plan-pre.md"
+target = "core/capabilities/ai-integration/fragments/api-coverage-plan-pre.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/assumption-delta/capability.json"
+target = "core/capabilities/assumption-delta/capability.json"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/assumption-delta/fragments/plan-pre.md"
+target = "core/capabilities/assumption-delta/fragments/plan-pre.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/broken-windows/capability.json"
+target = "core/capabilities/broken-windows/capability.json"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/code-review/capability.json"
+target = "core/capabilities/code-review/capability.json"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/drift/capability.json"
+target = "core/capabilities/drift/capability.json"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/gap-analysis/capability.json"
+target = "core/capabilities/gap-analysis/capability.json"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/intel/capability.json"
+target = "core/capabilities/intel/capability.json"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/nyquist/capability.json"
+target = "core/capabilities/nyquist/capability.json"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/pattern-mapper/capability.json"
+target = "core/capabilities/pattern-mapper/capability.json"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/pattern-mapper/fragments/plan-pre.md"
+target = "core/capabilities/pattern-mapper/fragments/plan-pre.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/refactor-trigger/capability.json"
+target = "core/capabilities/refactor-trigger/capability.json"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/research/capability.json"
+target = "core/capabilities/research/capability.json"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/research/fragments/plan-pre.md"
+target = "core/capabilities/research/fragments/plan-pre.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/schema-gate/capability.json"
+target = "core/capabilities/schema-gate/capability.json"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/schema-gate/fragments/plan-pre.md"
+target = "core/capabilities/schema-gate/fragments/plan-pre.md"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/security/capability.json"
+target = "core/capabilities/security/capability.json"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/tdd/capability.json"
+target = "core/capabilities/tdd/capability.json"
+codes = ["V"]
+
+[[file]]
+source = "gsd-core/capabilities/ui/capability.json"
+target = "core/capabilities/ui/capability.json"
+codes = ["V"]

@@ -1,0 +1,1612 @@
+# Vendoring manifest of the autonomous driver: the whole flow and the phase loop.
+#
+# The driver's text is not carried as a prompt: gsd-core/workflows/autonomous.md is the program of a
+# session model that discovers phases, dispatches skills and asks the person, and its steps are the
+# graphs of gsd_langgraph.core.flow (the file is claimed as C in omitted.toml, with the five convergence
+# step files).  What is carried is the slash command that starts it, as the entry text of the stage; the
+# questions the driver asks are hand-written data in core/questions/flow.toml and its notices in
+# glue/flow.toml, each with its upstream source line.
+#
+# Entry routing of the front doors (gsd-core/workflows/smart-entry.md and next.md): both are launchers for
+# a person.  They detect the situation, show a menu and dispatch one command; the whole flow detects the
+# situation itself (route_entry and next, in core.flow) and has no menu.  They are claimed as C in
+# omitted.toml with this reason.
+
+[[file]]
+source = "gsd-core/commands/gsd/autonomous.md"
+target = "core/commands/autonomous.md"
+codes = ["K1", "S1"]
+notes = "Entry text of the autonomous stage. Its arguments are the typed input of build_project_graph (from_phase, to_phase, only_phase, interactive, converge, reviewers, max_cycles); the frontmatter's allowed-tools are the tools of the session that runs the workflow and are not read by the graph."
+
+[[file.change]]
+code = "K1"
+reason = "$ARGUMENTS is replaced by the stage's typed input rendered as text (the flags of the run)"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the workflow and the UI brand file are loaded on demand by the runtime; the workflow is the graphs of core.flow, and the brand file (banners and symbols for a terminal) is not carried because progress is emitted as events"
+cut = { from_line = 34, to_line = 38 }
+node = "gsd_langgraph.core.flow:build_project_graph"
+
+[[file.change]]
+code = "S1"
+reason = "the init commands are the work of the graph's nodes (roadmap analysis, phase discovery); the carried text no longer names a command that the session would run"
+cut = { from_line = 50, to_line = 51 }
+node = "gsd_langgraph.core.flow:build_project_graph"
+replace = "</context>\n"
+
+# ---------------------------------------------------------------------------------------------
+# Upstream files that no other manifest claims and that no step of the flow reads.
+# ---------------------------------------------------------------------------------------------
+
+[[omit]]
+path = "gsd-core/src/active-workstream-store.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/adapter-declarative.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/adapter-imperative.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/adr-parser.cts"
+code = "C"
+reason = "its logic is code: ADR ingestion"
+module = "gsd_langgraph.planning.adr"
+
+[[omit]]
+path = "gsd-core/src/agent-command-router.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/agent-install-check.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/api-coverage.cts"
+code = "C"
+reason = "its logic is code: the API-coverage detector and the coverage matrix (detect_api_integration, parse/validate/render_coverage_matrix)"
+module = "gsd_langgraph.planning.api_coverage"
+
+[[omit]]
+path = "gsd-core/src/args-terminator.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/artifacts.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/assumption-delta.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/audit-command-router.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/audit.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/broken-windows.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/capability-activation.cts"
+code = "C"
+reason = "its logic is code: capability activation and the loop points"
+module = "gsd_langgraph.capabilities"
+
+[[omit]]
+path = "gsd-core/src/capability-consent.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/capability-ledger.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/capability-lifecycle.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/capability-loader.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/capability-lock.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/capability-source.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/capability-state.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/capability-trust.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/capability-writer.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/check-auto-mode.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/check-command-router.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/cjs-command-router-adapter.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/claude-orchestration-command-router.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/claude-orchestration.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/cli-exit.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/cli-skew-check.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/cli-surface.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/clock.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/clusters.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/codex-agent-toml.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/command-aliases.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/command-arg-projection.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/command-roster.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/command-routing-hub.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/commands.cts"
+code = "C"
+reason = "its logic is code: the build and test commands of the post-merge gate"
+module = "gsd_langgraph.planning.commands"
+
+[[omit]]
+path = "gsd-core/src/commonjs-marker.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/complexity-trigger.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/config-file-read.cts"
+code = "C"
+reason = "its logic is code: GSDConfig: the config keys, their defaults and their loading"
+module = "gsd_langgraph.config"
+
+[[omit]]
+path = "gsd-core/src/config-loader.cts"
+code = "C"
+reason = "its logic is code: GSDConfig: the config keys, their defaults and their loading"
+module = "gsd_langgraph.config"
+
+[[omit]]
+path = "gsd-core/src/config-schema.cts"
+code = "C"
+reason = "its logic is code: GSDConfig: the config keys, their defaults and their loading"
+module = "gsd_langgraph.config"
+
+[[omit]]
+path = "gsd-core/src/config-types.cts"
+code = "C"
+reason = "its logic is code: GSDConfig: the config keys, their defaults and their loading"
+module = "gsd_langgraph.config"
+
+[[omit]]
+path = "gsd-core/src/config.cts"
+code = "C"
+reason = "its logic is code: GSDConfig: the config keys, their defaults and their loading"
+module = "gsd_langgraph.config"
+
+[[omit]]
+path = "gsd-core/src/configuration.cts"
+code = "C"
+reason = "its logic is code: GSDConfig: the config keys, their defaults and their loading"
+module = "gsd_langgraph.config"
+
+[[omit]]
+path = "gsd-core/src/context-composer.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/context-predicates.cts"
+code = "C"
+reason = "its logic is code: declarative gate predicates"
+module = "gsd_langgraph.planning.predicates"
+
+[[omit]]
+path = "gsd-core/src/context-utilization.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/core-utils.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/coverage.cts"
+code = "C"
+reason = "its logic is code: requirements, API and gap coverage"
+module = "gsd_langgraph.planning.coverage"
+
+[[omit]]
+path = "gsd-core/src/criterion-baseline.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/criterion-replay.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/decision-coverage-support.cts"
+code = "C"
+reason = "its logic is code: CONTEXT decisions and the decision coverage rules"
+module = "gsd_langgraph.planning.decisions"
+
+[[omit]]
+path = "gsd-core/src/decisions.cts"
+code = "C"
+reason = "its logic is code: CONTEXT decisions and the decision coverage rules"
+module = "gsd_langgraph.planning.decisions"
+
+[[omit]]
+path = "gsd-core/src/docs.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/drift.cts"
+code = "C"
+reason = "its logic is code: the drift gates"
+module = "gsd_langgraph.planning.drift"
+
+[[omit]]
+path = "gsd-core/src/edge-probe.cts"
+code = "C"
+reason = "its logic is code: the edge probe"
+module = "gsd_langgraph.planning.edge_probe"
+
+[[omit]]
+path = "gsd-core/src/embedding-adapter.cts"
+code = "O-X"
+reason = "needs an external tool or service that the package does not have (graphify, an embedding or research provider, an external job, the intel store); the carried text takes its documented absent-tool branch, which the shim answers"
+
+[[omit]]
+path = "gsd-core/src/estimate-cli.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/eval-command-router.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/eval.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/exit-code-registry.d.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/external-descriptor-trust.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/external-job.cts"
+code = "O-X"
+reason = "needs an external tool or service that the package does not have (graphify, an embedding or research provider, an external job, the intel store); the carried text takes its documented absent-tool branch, which the shim answers"
+
+[[omit]]
+path = "gsd-core/src/fallow-runner.cts"
+code = "O-X"
+reason = "needs an external tool or service that the package does not have (graphify, an embedding or research provider, an external job, the intel store); the carried text takes its documented absent-tool branch, which the shim answers"
+
+[[omit]]
+path = "gsd-core/src/federated-config.cts"
+code = "C"
+reason = "its logic is code: GSDConfig: the config keys, their defaults and their loading"
+module = "gsd_langgraph.config"
+
+[[omit]]
+path = "gsd-core/src/file-overlap-partitioner.cts"
+code = "C"
+reason = "its logic is code: the plan document, the phase scan, waves and overlap detection"
+module = "gsd_langgraph.planning.plans"
+
+[[omit]]
+path = "gsd-core/src/frontmatter-fence.cts"
+code = "C"
+reason = "its logic is code: the frontmatter reader (the fence, the YAML contract) and the splice writer"
+module = "gsd_langgraph.planning.frontmatter"
+
+[[omit]]
+path = "gsd-core/src/frontmatter-splice.cts"
+code = "C"
+reason = "its logic is code: the frontmatter reader (the fence, the YAML contract) and the splice writer"
+module = "gsd_langgraph.planning.frontmatter"
+
+[[omit]]
+path = "gsd-core/src/frontmatter.cts"
+code = "C"
+reason = "its logic is code: the frontmatter reader (the fence, the YAML contract) and the splice writer"
+module = "gsd_langgraph.planning.frontmatter"
+
+[[omit]]
+path = "gsd-core/src/gap-checker.cts"
+code = "C"
+reason = "its logic is code: requirements, API and gap coverage"
+module = "gsd_langgraph.planning.coverage"
+
+[[omit]]
+path = "gsd-core/src/gate-api-coverage-verify-pre.cts"
+code = "C"
+reason = "its logic is code: the api-coverage.verify-pre gate (check_api_coverage, read_phase_scope)"
+module = "gsd_langgraph.planning.api_coverage"
+
+[[omit]]
+path = "gsd-core/src/gate-args.cts"
+code = "C"
+reason = "its logic is code: the deterministic gates as GateVerdict values"
+module = "gsd_langgraph.planning.gates"
+
+[[omit]]
+path = "gsd-core/src/gate-codebase-drift.cts"
+code = "C"
+reason = "its logic is code: the drift gates"
+module = "gsd_langgraph.planning.drift"
+
+[[omit]]
+path = "gsd-core/src/gate-config.cts"
+code = "C"
+reason = "its logic is code: the deterministic gates as GateVerdict values"
+module = "gsd_langgraph.planning.gates"
+
+[[omit]]
+path = "gsd-core/src/gate-context-drift.cts"
+code = "C"
+reason = "its logic is code: the drift gates"
+module = "gsd_langgraph.planning.drift"
+
+[[omit]]
+path = "gsd-core/src/gate-decision-coverage-plan.cts"
+code = "C"
+reason = "its logic is code: CONTEXT decisions and the decision coverage rules"
+module = "gsd_langgraph.planning.decisions"
+
+[[omit]]
+path = "gsd-core/src/gate-decision-coverage-verify.cts"
+code = "C"
+reason = "its logic is code: CONTEXT decisions and the decision coverage rules"
+module = "gsd_langgraph.planning.decisions"
+
+[[omit]]
+path = "gsd-core/src/gate-evaluation-scope.cts"
+code = "C"
+reason = "its logic is code: the deterministic gates as GateVerdict values"
+module = "gsd_langgraph.planning.gates"
+
+[[omit]]
+path = "gsd-core/src/gate-evidence.cts"
+code = "C"
+reason = "its logic is code: the deterministic gates as GateVerdict values"
+module = "gsd_langgraph.planning.gates"
+
+[[omit]]
+path = "gsd-core/src/gate-exit.cts"
+code = "C"
+reason = "its logic is code: the deterministic gates as GateVerdict values"
+module = "gsd_langgraph.planning.gates"
+
+[[omit]]
+path = "gsd-core/src/gate-gap-analysis-plan-post.cts"
+code = "C"
+reason = "its logic is code: requirements, API and gap coverage"
+module = "gsd_langgraph.planning.coverage"
+
+[[omit]]
+path = "gsd-core/src/gate-phase-context.cts"
+code = "C"
+reason = "its logic is code: the deterministic gates as GateVerdict values"
+module = "gsd_langgraph.planning.gates"
+
+[[omit]]
+path = "gsd-core/src/gate-predicate-evaluator.cts"
+code = "C"
+reason = "its logic is code: declarative gate predicates"
+module = "gsd_langgraph.planning.predicates"
+
+[[omit]]
+path = "gsd-core/src/gate-predicate.cts"
+code = "C"
+reason = "its logic is code: declarative gate predicates"
+module = "gsd_langgraph.planning.predicates"
+
+[[omit]]
+path = "gsd-core/src/gate-prohibition-enforcement.cts"
+code = "C"
+reason = "its logic is code: the prohibition probe and its enforcement gate"
+module = "gsd_langgraph.planning.prohibition"
+
+[[omit]]
+path = "gsd-core/src/gate-schema-drift.cts"
+code = "C"
+reason = "its logic is code: the deterministic gates as GateVerdict values"
+module = "gsd_langgraph.planning.gates"
+
+[[omit]]
+path = "gsd-core/src/gate-tdd-red-evidence.cts"
+code = "C"
+reason = "its logic is code: RED evidence of TDD plans"
+module = "gsd_langgraph.planning.tdd"
+
+[[omit]]
+path = "gsd-core/src/gate-tdd-review-checkpoint.cts"
+code = "C"
+reason = "its logic is code: the deterministic gates as GateVerdict values"
+module = "gsd_langgraph.planning.gates"
+
+[[omit]]
+path = "gsd-core/src/gate-ui-plan.cts"
+code = "C"
+reason = "its logic is code: the deterministic gates as GateVerdict values"
+module = "gsd_langgraph.planning.gates"
+
+[[omit]]
+path = "gsd-core/src/gate-ui-safety.cts"
+code = "C"
+reason = "its logic is code: the deterministic gates as GateVerdict values"
+module = "gsd_langgraph.planning.gates"
+
+[[omit]]
+path = "gsd-core/src/gate-verdict.cts"
+code = "C"
+reason = "its logic is code: the deterministic gates as GateVerdict values"
+module = "gsd_langgraph.planning.gates"
+
+[[omit]]
+path = "gsd-core/src/gate-verify-command-paths.cts"
+code = "C"
+reason = "its logic is code: the verify-command path and failing-direction probes"
+module = "gsd_langgraph.planning.probes"
+
+[[omit]]
+path = "gsd-core/src/gate-verify-failure-directions.cts"
+code = "C"
+reason = "its logic is code: the verify-command path and failing-direction probes"
+module = "gsd_langgraph.planning.probes"
+
+[[omit]]
+path = "gsd-core/src/git-base-branch.cts"
+code = "C"
+reason = "its logic is code: git access through the Workspace protocol"
+module = "gsd_langgraph.workspace"
+
+[[omit]]
+path = "gsd-core/src/git-info-exclude.cts"
+code = "C"
+reason = "its logic is code: git access through the Workspace protocol"
+module = "gsd_langgraph.workspace"
+
+[[omit]]
+path = "gsd-core/src/graphify-command-router.cts"
+code = "O-X"
+reason = "needs an external tool or service that the package does not have (graphify, an embedding or research provider, an external job, the intel store); the carried text takes its documented absent-tool branch, which the shim answers"
+
+[[omit]]
+path = "gsd-core/src/graphify.cts"
+code = "O-X"
+reason = "needs an external tool or service that the package does not have (graphify, an embedding or research provider, an external job, the intel store); the carried text takes its documented absent-tool branch, which the shim answers"
+
+[[omit]]
+path = "gsd-core/src/gsd-tool-dir.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/gsd2-import.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/handshake-serialized.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/health-diagnostic-types.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/health-diagnostic.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/hook-bus.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/host-integration-sdk.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/host-integration.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/host-runtime-detection.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/init-command-router.cts"
+code = "C"
+reason = "its logic is code: the init bundles, performed by the stage nodes and answered by the shim as the verb inventory decides"
+module = "gsd_langgraph.planning.cli.v_init"
+
+[[omit]]
+path = "gsd-core/src/init.cts"
+code = "C"
+reason = "its logic is code: the init bundles, performed by the stage nodes and answered by the shim as the verb inventory decides"
+module = "gsd_langgraph.planning.cli.v_init"
+
+[[omit]]
+path = "gsd-core/src/install-effort-resolver.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/install-engine.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/install-fs-adapter.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/install-manifest-record.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/install-model-override-resolver.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/install-profiles.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/install-scope.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/install-shadow-report.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/installed-surface-resolver.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/installer-migration-authoring.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/installer-migration-report.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/installer-migrations.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/intel-command-router.cts"
+code = "O-X"
+reason = "needs an external tool or service that the package does not have (graphify, an embedding or research provider, an external job, the intel store); the carried text takes its documented absent-tool branch, which the shim answers"
+
+[[omit]]
+path = "gsd-core/src/intel.cts"
+code = "O-X"
+reason = "needs an external tool or service that the package does not have (graphify, an embedding or research provider, an external job, the intel store); the carried text takes its documented absent-tool branch, which the shim answers"
+
+[[omit]]
+path = "gsd-core/src/io.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/jsonc-edit.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/learnings.cts"
+code = "C"
+reason = "its logic is code: the learnings copy"
+module = "gsd_langgraph.planning.learnings"
+
+[[omit]]
+path = "gsd-core/src/loop-resolver.cts"
+code = "C"
+reason = "its logic is code: capability activation and the loop points"
+module = "gsd_langgraph.capabilities"
+
+[[omit]]
+path = "gsd-core/src/markdown-line-diff.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/markdown-sectionizer.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/markdown-table.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/mcp-catalog.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/mcp-server.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/milestone-lock.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/milestone-release-map.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/milestone-release-tags.cts"
+code = "C"
+reason = "its logic is code: milestone complete: the archive"
+module = "gsd_langgraph.planning.milestone"
+
+[[omit]]
+path = "gsd-core/src/milestone.cts"
+code = "C"
+reason = "its logic is code: milestone complete: the archive"
+module = "gsd_langgraph.planning.milestone"
+
+[[omit]]
+path = "gsd-core/src/model-adapter.cts"
+code = "C"
+reason = "its logic is code: ModelRegistry: the role and phase-type routing"
+module = "gsd_langgraph.models"
+
+[[omit]]
+path = "gsd-core/src/model-catalog.cts"
+code = "C"
+reason = "its logic is code: ModelRegistry: the role and phase-type routing"
+module = "gsd_langgraph.models"
+
+[[omit]]
+path = "gsd-core/src/model-profiles.cts"
+code = "C"
+reason = "its logic is code: ModelRegistry: the role and phase-type routing"
+module = "gsd_langgraph.models"
+
+[[omit]]
+path = "gsd-core/src/model-resolver.cts"
+code = "C"
+reason = "its logic is code: ModelRegistry: the role and phase-type routing"
+module = "gsd_langgraph.models"
+
+[[omit]]
+path = "gsd-core/src/normalize-test-command.cts"
+code = "C"
+reason = "its logic is code: the build and test commands of the post-merge gate"
+module = "gsd_langgraph.planning.commands"
+
+[[omit]]
+path = "gsd-core/src/onboard-projection.cts"
+code = "C"
+reason = "its logic is code: the init bundles, performed by the stage nodes and answered by the shim as the verb inventory decides"
+module = "gsd_langgraph.planning.cli.v_init"
+
+[[omit]]
+path = "gsd-core/src/opencode-mcp-entry.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/opencode-version.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/package-identity.d.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/package-legitimacy.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/pattern.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/phase-command-router.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/phase-entry-grammar.cts"
+code = "C"
+reason = "its logic is code: phase ids: padding, ordering, directory tokens, decimal insertion"
+module = "gsd_langgraph.planning.phase_id"
+
+[[omit]]
+path = "gsd-core/src/phase-estimation.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/phase-id-card.cts"
+code = "C"
+reason = "its logic is code: phase ids: padding, ordering, directory tokens, decimal insertion"
+module = "gsd_langgraph.planning.phase_id"
+
+[[omit]]
+path = "gsd-core/src/phase-id-display.cts"
+code = "C"
+reason = "its logic is code: phase ids: padding, ordering, directory tokens, decimal insertion"
+module = "gsd_langgraph.planning.phase_id"
+
+[[omit]]
+path = "gsd-core/src/phase-id.cts"
+code = "C"
+reason = "its logic is code: phase ids: padding, ordering, directory tokens, decimal insertion"
+module = "gsd_langgraph.planning.phase_id"
+
+[[omit]]
+path = "gsd-core/src/phase-lifecycle.cts"
+code = "C"
+reason = "its logic is code: finding a phase, decimal insertion and the completion transaction"
+module = "gsd_langgraph.planning.phase"
+
+[[omit]]
+path = "gsd-core/src/phase-locator.cts"
+code = "C"
+reason = "its logic is code: finding a phase, decimal insertion and the completion transaction"
+module = "gsd_langgraph.planning.phase"
+
+[[omit]]
+path = "gsd-core/src/phase-status.cts"
+code = "C"
+reason = "its logic is code: the phase status ladder and its projections"
+module = "gsd_langgraph.planning.status"
+
+[[omit]]
+path = "gsd-core/src/phase.cts"
+code = "C"
+reason = "its logic is code: finding a phase, decimal insertion and the completion transaction"
+module = "gsd_langgraph.planning.phase"
+
+[[omit]]
+path = "gsd-core/src/phases-command-router.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/plan-dependency-graph.cts"
+code = "C"
+reason = "its logic is code: the plan document, the phase scan, waves and overlap detection"
+module = "gsd_langgraph.planning.plans"
+
+[[omit]]
+path = "gsd-core/src/plan-document.cts"
+code = "C"
+reason = "its logic is code: the plan document, the phase scan, waves and overlap detection"
+module = "gsd_langgraph.planning.plans"
+
+[[omit]]
+path = "gsd-core/src/plan-drift-guard.cts"
+code = "C"
+reason = "its logic is code: the drift gates"
+module = "gsd_langgraph.planning.drift"
+
+[[omit]]
+path = "gsd-core/src/plan-scan.cts"
+code = "C"
+reason = "its logic is code: the plan document, the phase scan, waves and overlap detection"
+module = "gsd_langgraph.planning.plans"
+
+[[omit]]
+path = "gsd-core/src/planning-command-router.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/planning-document.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/planning-inspect.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/planning-scope.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/planning-snapshot.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/planning-workspace.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/pr-branch-patterns.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/pristine-baseline.cts"
+code = "C"
+reason = "its logic is code: git access through the Workspace protocol"
+module = "gsd_langgraph.workspace"
+
+[[omit]]
+path = "gsd-core/src/probe-core.cts"
+code = "C"
+reason = "its logic is code: the verify-command path and failing-direction probes"
+module = "gsd_langgraph.planning.probes"
+
+[[omit]]
+path = "gsd-core/src/profile-pipeline.cts"
+code = "O-X"
+reason = "needs an external tool or service that the package does not have (graphify, an embedding or research provider, an external job, the intel store); the carried text takes its documented absent-tool branch, which the shim answers"
+
+[[omit]]
+path = "gsd-core/src/prohibition-enforcement.cts"
+code = "C"
+reason = "its logic is code: the prohibition probe and its enforcement gate"
+module = "gsd_langgraph.planning.prohibition"
+
+[[omit]]
+path = "gsd-core/src/project-context.cts"
+code = "C"
+reason = "its logic is code: the init bundles, performed by the stage nodes and answered by the shim as the verb inventory decides"
+module = "gsd_langgraph.planning.cli.v_init"
+
+[[omit]]
+path = "gsd-core/src/project-root.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/prompt-budget.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/quick-batch-command-router.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/quick-batch-dispatch.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/quick-batch.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/read-only-git-env.cts"
+code = "C"
+reason = "its logic is code: git access through the Workspace protocol"
+module = "gsd_langgraph.workspace"
+
+[[omit]]
+path = "gsd-core/src/real-home-guard.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/refactor-trigger-command-router.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/report-parser.cts"
+code = "C"
+reason = "its logic is code: test-report parsing"
+module = "gsd_langgraph.planning.report_parser"
+
+[[omit]]
+path = "gsd-core/src/research-provider.cts"
+code = "O-X"
+reason = "needs an external tool or service that the package does not have (graphify, an embedding or research provider, an external job, the intel store); the carried text takes its documented absent-tool branch, which the shim answers"
+
+[[omit]]
+path = "gsd-core/src/research-store.cts"
+code = "O-X"
+reason = "needs an external tool or service that the package does not have (graphify, an embedding or research provider, an external job, the intel store); the carried text takes its documented absent-tool branch, which the shim answers"
+
+[[omit]]
+path = "gsd-core/src/resolution.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/retired-artifact-cleanup.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/review-lane-descriptor.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/review-lane-invocation.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/review-lane-runner.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/review-reviewer-selection.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/reviewer-step-dispatch.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/roadmap-command-router.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/roadmap-parser.cts"
+code = "C"
+reason = "its logic is code: ROADMAP parsing, the progress table and roadmap analysis"
+module = "gsd_langgraph.planning.roadmap"
+
+[[omit]]
+path = "gsd-core/src/roadmap-progress.cts"
+code = "C"
+reason = "its logic is code: ROADMAP parsing, the progress table and roadmap analysis"
+module = "gsd_langgraph.planning.roadmap"
+
+[[omit]]
+path = "gsd-core/src/roadmap-upgrade.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/roadmap.cts"
+code = "C"
+reason = "its logic is code: ROADMAP parsing, the progress table and roadmap analysis"
+module = "gsd_langgraph.planning.roadmap"
+
+[[omit]]
+path = "gsd-core/src/runtime-artifact-conversion.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/runtime-artifact-install-plan.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/runtime-artifact-layout.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/runtime-config-adapter-registry.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/runtime-homes.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/runtime-hooks-surface.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/runtime-identity.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/runtime-name-policy.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/runtime-slash.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/schema-detect.cts"
+code = "O-X"
+reason = "needs an external tool or service that the package does not have (graphify, an embedding or research provider, an external job, the intel store); the carried text takes its documented absent-tool branch, which the shim answers"
+
+[[omit]]
+path = "gsd-core/src/secrets.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/section-manifest.cts"
+code = "C"
+reason = "its logic is code: capability activation and the loop points"
+module = "gsd_langgraph.capabilities"
+
+[[omit]]
+path = "gsd-core/src/security.cts"
+code = "C"
+reason = "its logic is code: tokenizeShellLike, the tokenizer of shell command lines that the guards use (guards.git_cmd.tokenize)"
+module = "gsd_langgraph.guards.git_cmd"
+
+[[omit]]
+path = "gsd-core/src/semver-compare.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/shell-command-projection.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/smart-entry.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/spec-section.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/state-command-router.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/state-contract.cts"
+code = "C"
+reason = "its logic is code: STATE.md fields, transitions and its Deferred Verification and Needs Human sections"
+module = "gsd_langgraph.planning.state"
+
+[[omit]]
+path = "gsd-core/src/state-document.cts"
+code = "C"
+reason = "its logic is code: STATE.md fields, transitions and its Deferred Verification and Needs Human sections"
+module = "gsd_langgraph.planning.state"
+
+[[omit]]
+path = "gsd-core/src/state-io.cts"
+code = "C"
+reason = "its logic is code: STATE.md fields, transitions and its Deferred Verification and Needs Human sections"
+module = "gsd_langgraph.planning.state"
+
+[[omit]]
+path = "gsd-core/src/state-md-schema.cts"
+code = "C"
+reason = "its logic is code: STATE.md fields, transitions and its Deferred Verification and Needs Human sections"
+module = "gsd_langgraph.planning.state"
+
+[[omit]]
+path = "gsd-core/src/state-transition.cts"
+code = "C"
+reason = "its logic is code: STATE.md fields, transitions and its Deferred Verification and Needs Human sections"
+module = "gsd_langgraph.planning.state"
+
+[[omit]]
+path = "gsd-core/src/state.cts"
+code = "C"
+reason = "its logic is code: STATE.md fields, transitions and its Deferred Verification and Needs Human sections"
+module = "gsd_langgraph.planning.state"
+
+[[omit]]
+path = "gsd-core/src/surface.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/task-command-router.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/task-content-resolution.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/tdd-red-evidence.cts"
+code = "C"
+reason = "its logic is code: RED evidence of TDD plans"
+module = "gsd_langgraph.planning.tdd"
+
+[[omit]]
+path = "gsd-core/src/tdd-test-files.cts"
+code = "C"
+reason = "its logic is code: RED evidence of TDD plans"
+module = "gsd_langgraph.planning.tdd"
+
+[[omit]]
+path = "gsd-core/src/teams-status.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/template.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/text-lines.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/token-scanner.cts"
+code = "C"
+reason = "its logic is code: tokenizeShellLike, the tokenizer of shell command lines that the guards use (guards.git_cmd.tokenize)"
+module = "gsd_langgraph.guards.git_cmd"
+
+[[omit]]
+path = "gsd-core/src/uat-predicate.cts"
+code = "C"
+reason = "its logic is code: UAT files: parse, merge and never reset"
+module = "gsd_langgraph.planning.uat"
+
+[[omit]]
+path = "gsd-core/src/uat.cts"
+code = "C"
+reason = "its logic is code: UAT files: parse, merge and never reset (planning.uat); the checkpoint frame, render-checkpoint and complete-session of the UAT stage are core.uat"
+module = "gsd_langgraph.planning.uat"
+
+[[omit]]
+path = "gsd-core/src/ui-frontend-evidence.cts"
+code = "C"
+reason = "its logic is code: the deterministic gates as GateVerdict values"
+module = "gsd_langgraph.planning.gates"
+
+[[omit]]
+path = "gsd-core/src/ui-safety-gate.cts"
+code = "C"
+reason = "its logic is code: the deterministic gates as GateVerdict values"
+module = "gsd_langgraph.planning.gates"
+
+[[omit]]
+path = "gsd-core/src/undo-commit-selection.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/unusable-input.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/update-context.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/user-artifact-staging.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/validate-command-router.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/validate.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/verification-command-router.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/verification.cts"
+code = "C"
+reason = "its logic is code: VERIFICATION reports and the closed status set"
+module = "gsd_langgraph.planning.verification"
+
+[[omit]]
+path = "gsd-core/src/verify-command-grounding.cts"
+code = "C"
+reason = "its logic is code: the verify-command path and failing-direction probes"
+module = "gsd_langgraph.planning.probes"
+
+[[omit]]
+path = "gsd-core/src/verify-command-router.cts"
+code = "C"
+reason = "its logic is code: the command line surface of gsd-tools: argument handling, routing and exit codes"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/src/verify.cts"
+code = "C"
+reason = "its logic is code: verify summary, artifacts and key-links"
+module = "gsd_langgraph.planning.summary"
+
+[[omit]]
+path = "gsd-core/src/workflow-fragments.cts"
+code = "O-H"
+reason = "belongs to the original harness: the installer, the runtime adapters, the multi-runtime bootstrap or the host integration (section 5, items 1 and 24)"
+
+[[omit]]
+path = "gsd-core/src/workstream-inventory-builder.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/workstream-inventory.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/workstream-name-policy.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/workstream.cts"
+code = "O-P"
+reason = "a module of the gsd-tools command surface that no step of the flow uses: the verbs that the carried text calls are decided one by one in planning/cli/VERBS.toml and served by planning.cli, and this module's other behaviour is a command a person starts (section 5, item 17)"
+
+[[omit]]
+path = "gsd-core/src/worktree-base-ref.cts"
+code = "C"
+reason = "its logic is code: git access through the Workspace protocol"
+module = "gsd_langgraph.workspace"
+
+[[omit]]
+path = "gsd-core/src/worktree-safety.cts"
+code = "C"
+reason = "its logic is code: git access through the Workspace protocol"
+module = "gsd_langgraph.workspace"
+
+[[omit]]
+path = "gsd-core/src/write-set.cts"
+code = "C"
+reason = "its logic is code: the plan document, the phase scan, waves and overlap detection"
+module = "gsd_langgraph.planning.plans"
+
+[[omit]]
+path = "gsd-core/gsd-core/bin/gsd-tools.cjs"
+code = "C"
+reason = "the launcher of the CLI; the command line is gsd_langgraph.planning.cli, reached as gsd-tools and gsd_run"
+module = "gsd_langgraph.planning.cli"
+
+[[omit]]
+path = "gsd-core/LICENSE"
+code = "O-D"
+reason = "the licence text of gsd-core, kept verbatim under upstream/ and reproduced in NOTICE"
+
+[[omit]]
+path = "gsd-pi/LICENSE"
+code = "O-D"
+reason = "the licence text of gsd-pi, kept verbatim under upstream/ and reproduced in NOTICE"
+
+
+# ---------------------------------------------------------------------------------------------
+# Adaptations of the flow.  Each entry states what changes, why, and what is lost.
+# docs/ADAPTATIONS.md is generated from these entries and from every manifest (tools/generate_adaptations.py).
+# ---------------------------------------------------------------------------------------------
+
+[[adaptation]]
+title = "Slash commands and the installer"
+text = "Slash commands become graph factories and package data, and the installer is not carried. Reason: there is no runtime to install into. Lost: the command menu. Carried prompts still name commands (/gsd:execute-phase 3) in text addressed to the person, and they are kept verbatim; the README maps each command to its factory."
+
+[[adaptation]]
+title = "Background agents, stall watching, completion reconciliation, quota waits, Windows hang recovery"
+text = "The passages of plan-phase, execute-phase, completion-reconciliation, executor-progress-policy and stall-detection-helpers that watch a background agent are replaced by node timeouts, retry middleware inside each agent for transient model and tool errors, model-call and tool-call limits, and the caller's checkpointer. Lost: the 'stalled, keep waiting' choice. A timed-out agent node reaches the same branch as an empty return (look at the files on disk, then ask Accept / Retry / Stop), which upstream already defines."
+
+[[adaptation]]
+title = "Context guard"
+text = "The context guard of execute-phase and the context-monitor hook (estimate the session's context use and pause the run at 70 per cent) are replaced by summarisation middleware inside each agent and by a fresh context for every agent run; the orchestrator holds no conversation. Lost: the automatic pause, which nothing needs, since no node accumulates context."
+
+[[adaptation]]
+title = "Text mode"
+text = "Text mode (--text, workflow.text_mode: numbered lists for runtimes without a question tool) is kept as upstream's overlay. With it the ask tool is not bound and questions go to the person as plain-text turns through the conversation loop. Lost: nothing."
+
+[[adaptation]]
+title = "External reviewer CLIs"
+text = "The external reviewer commands of /gsd:review and plan-review-convergence (gemini, codex, claude, opencode, qwen, cursor) become reviewer lanes that are chat models named in the model registry. With none named, the lanes use the default model in separate contexts and are labelled as upstream labels simulated reviewers. Lost: nothing a caller cannot supply."
+
+[[adaptation]]
+title = "Cross-AI execution and ultraplan"
+text = "Cross-AI execution of marked plans (workflow.cross_ai_execution, cross_ai_command) is kept: the command runs through Workspace.run with the prompt on standard input, as upstream requires. Ultraplan (a cloud planning service) is not carried."
+
+[[adaptation]]
+title = "Parallel isolation"
+text = "Parallel isolation is a WorkspaceFactory in place of runtime worktree primitives, manifests and cleanup commands. Lost: the upstream wave manifest file. GitWorktreeFactory performs the same merge in plan order and reports a conflict through an interrupt. Upstream's agent_hint routing is kept, with the hint resolved through GSDContext.executors in place of the runtime's agent directory; an unmapped hint falls back to gsd-executor, as upstream's resolve-agent does."
+
+[[adaptation]]
+title = "gsd-pi's database"
+text = "gsd-pi's SQLite database becomes typed state rows in the graph state, checkpointed by the caller's checkpointer, and the .gsd/ markdown that upstream renders from the database is rendered from those rows. Lost: SQL access by other tools, the doctor and heal commands, migration from .planning/. The projection heal of a missing slice PLAN stays, as a re-render from the rows."
+
+[[adaptation]]
+title = "Model routing by complexity and provider escalation"
+text = "Model routing by complexity and provider escalation (gsd-pi's auto-model-selection, gsd-core's model-resolver, dynamic_routing) becomes the ModelRegistry (role, phase type, fallbacks through model-fallback middleware). Lost: the automatic choice of a tier by a classifier; a caller who wants it adds LangChain's router middleware or supplies fallbacks."
+
+[[adaptation]]
+title = "Ad-hoc multi-child delegation"
+text = "The parallel and chain modes of gsd-pi's subagent tool, which a model uses at its discretion, run their children one after another inside the tool. Fixed fan-outs are Send. Lost: the concurrency of an ad-hoc parallel delegation."
+
+[[adaptation]]
+title = "Conversation turns"
+text = "A plain-text turn of a conversational role is relayed to the person as a free-text question. gsd-pi's completion detection matches the ready phrase in the model's prose with upstream's regular expression and its empty-turn nudge matches upstream's commit-intent expression. These are the only places where the package matches model prose; they are upstream's own guards, they only trigger upstream's corrective messages and never a routing decision on their own, and completion itself is decided by the check of the artefacts."
+
+[[adaptation]]
+title = "Banners, heartbeats, Next Up blocks and offer-next menus"
+text = "Progress is emitted on the custom stream as events, and the next stage is decided by the graph. Lost: the terminal look."
+
+[[adaptation]]
+title = "Git operations"
+text = "Branch per phase, commits of planning files, tag, push and pull request go through the optional GitWorkspace and ShipWorkspace; without them the step reports that it was skipped. Agents commit as upstream tells them to; history on the base branch is the factory's integrate. The closeout preflight of gsd-pi and the sub-repo routing of commit-to-subrepo go through GitWorkspace."
+
+[[adaptation]]
+title = "Global learnings"
+text = "Global learnings (features.global_learnings, the copy to ~/.gsd/knowledge/) go to the caller's store under the namespace (gsd, learnings) and are skipped without a store. The package writes nothing outside the workspace."
+
+[[adaptation]]
+title = "Added bounds"
+text = "Where upstream leaves a loop unbounded the package adds a bound and ends it with upstream's own escalation question: roadmap revisions 3; gap-closure rounds outside autonomous mode 2 (upstream names the missing bound as a known gap in verifier-evidence-gate.md); gsd-pi remediation rounds of milestone validation 2; whole-flow iterations 500 (gsd-pi's liveness cap, applied to both editions); model calls and tool calls per agent run (60 and 200; upstream relies on the session's own budget). The debug session's resume bound (two unchanged next_action, three resumes) is upstream's own."
+
+[[adaptation]]
+title = "Captures, overrides and steering of gsd-pi"
+text = "/gsd capture and /gsd steer become state inputs that a caller adds between runs (captures, overrides), which the carried triage-captures and rewrite-docs units process as upstream does."
+
+[[adaptation]]
+title = "Commands not carried"
+text = "Todos, seeds, notes, backlog, threads, workspaces, workstreams, pause and resume, progress, next, manager, stats, settings, update, health, forensics, undo, pr-branch, inbox, import, ingest-docs, docs-update, profile-user, explore, spike, sketch, do, edit and remove phase, list assumptions, audit-uat, audit-fix, milestone-summary and scan. None is a step of the flow; each is a command a person starts around it or a function of the harness. Lost: those commands. Each can be added as a graph on the same core, and its prompt files are kept under upstream/. The derived position of a project, which progress reports, is available as planning.analyze_roadmap and pi.derive_position."
+
+[[adaptation]]
+title = "Capabilities not carried"
+text = "Live-DOM UAT (needs a browser), MemPalace and graphify (external tools), CodeRabbit (an external service), external jobs and Claude orchestration (harness), the profile pipeline and the audit command family (commands a person starts), and the 22 runtime adapter manifests. A caller can attach each at its loop point. The planner's graph-context step is carried and takes its upstream 'no graph' branch."
+
+[[adaptation]]
+title = "Agents not carried"
+text = "The four documentation agents, the DOM verifier, the MemPalace curator and the user profiler (their commands or capabilities are not carried). Advisor mode of discuss, which upstream turns on when USER-PROFILE.md exists, is also reachable by the advisor flag, because the profiler that writes that file is not carried."
+
+[[adaptation]]
+title = "gsd-pi auxiliary command prompts and workflow templates"
+text = "The auxiliary command prompts of gsd-pi are not carried: each is the prompt of a /gsd command that a person starts, and no unit of the auto loop dispatches it. Where the gsd-core edition carries the same stage, it carries gsd-core's own full workflow. Lost with debug-diagnose and debug-session-manager, which add rules of their own to the gsd-core debug flow: the blocker and recovery boundary (do not clear or approve a blocker resolution or repair workflow state to bypass an authority fence; read gsd-blocker-recovery first), the memory_query lookup before investigating and the capture_thought gotcha after a root cause, the TDD-gate and specialist-review contexts that commands-debug.ts injects, and the DATA_START / DATA_END fence around a person's checkpoint answer. gsd-pi's 25 workflow templates (custom mini-workflows) are not carried: they are a plugin feature of the harness outside the milestone flow."
+
+[[adaptation]]
+title = "Upstream defects met and how the package resolves them"
+text = "plan-phase section 9 sends CHECKPOINT REACHED to 'step 12', which has no continuation: the package answers the checkpoint and re-runs the planner with the answer (the agent contract's continuation). chunked-planning-mode.md refers to an example table that is not there: the column list is used. The README of gsd-core says 1.7.0 while the package is 1.20.1: the workflows are the authority. The skill manifest names gsd-browser, which the repository does not ship: the package, like upstream, warns and goes on. Each resolution is a declared change or a node."
+
+[[adaptation]]
+title = "Ordering kept even where upstream is unusual"
+text = "Research before the security, UI and pattern gates; the pattern mapper on the researcher's model; the stall check compares total counts only; INFO issues never trigger a revision; in autonomous mode, code review runs twice (inside execute's verify step, then again with fix at step 3c.5). The package does not change them."
+
+[[adaptation]]
+title = "Project instruction file"
+text = "Upstream writes the GSD workflow guidance into the file of the runtime in use (AGENTS.md for codex, opencode, kilo and kimi, .claude/CLAUDE.md for claude, GEMINI.md, .github/copilot-instructions.md). The package has no runtime and writes config.instruction_file, default AGENTS.md, or nothing when it is None."
+
+[[adaptation]]
+title = "Tool guards"
+text = "The hooks that the harness installs become tool middleware with the same matchers, decisions and messages. The agent-isolation, worktree-path and context-monitor hooks are not carried, because isolation, confinement and fresh contexts are the package's own design. A caller can add what is missing as wrap_tool_call middleware."
+
+[[adaptation]]
+title = "What resume guarantees"
+text = "No completed node and no completed Send task runs again. An agent interrupted by a question resumes at that question. An agent interrupted by a crash resumes after its last completed step and the step in flight runs again. Upstream had no resume of a half-finished agent at all (a crashed subagent was re-spawned or reconciled by hand), so nothing is lost."
+
+[[adaptation]]
+title = "Autonomous driver: no overlap of phases, no background dispatch"
+text = "Under --interactive, upstream dispatches plan and execute as background agents and overlaps the discussion of phase N+1 with phase N only where dispatch-should-flatten answers false (a runtime where a backgrounded agent can nest subagents); everywhere else it runs them inline and keeps the phases sequential. The phase graph is that inline, sequential form: --interactive runs the standard discuss inline in place of smart discuss, and plan and execute run as stages of the graph. Lost: the overlap on the one runtime that had it."
+
+[[adaptation]]
+title = "Autonomous driver: a run that starts with every phase complete goes to the lifecycle"
+text = "Upstream's discovery exits with 'All phases complete! Nothing left to do.' when no incomplete phase remains at the start, and runs the lifecycle only after finishing phases in the same run. The whole-flow graph goes to the lifecycle in both cases, so that a run resumed after the last phase still audits and completes the milestone; the audit, completion and cleanup are each idempotent in their own stage. With --only or --to the upstream messages are kept: 'Phase N is already complete. Nothing to do.' and 'All phases through N are already completed. Nothing to do.'."
+
+[[adaptation]]
+title = "Autonomous driver: deferred phases that remain stop the run"
+text = "When no runnable phase remains but phases with a deferred verification are still pending, upstream displays 'Autonomous run stopped with deferred verification phases still pending' and then proceeds to the lifecycle only if every non-deferred phase is complete, else to the blocker. The whole-flow graph ends the run there with the status deferred_pending and the same message: the lifecycle would audit and archive a milestone whose phases wait for the human verification that stopped autonomous mode."
+
+[[adaptation]]
+title = "Autonomous driver: the blocker"
+text = "The blocker keeps upstream's three options and its ceiling (#3210): after three failed Fix and retry attempts of one step the options are not offered again and the phase is needs_human, with a Needs Human row in STATE.md. A failure outside a phase (blockers listed in STATE.md, the audit, the completion) uses the same question without the option Skip this phase, because there is no phase to skip; its retry ceiling ends the run as needs_human without a STATE.md row. Phases that the person skips stay incomplete, so the milestone is not complete and the lifecycle does not run; the run ends with the status phases_complete."
+
+[[adaptation]]
+title = "Autonomous driver: a plan stage that refused"
+text = "Upstream checks only that the planning step left plans on disk. The phase graph also treats a plan stage that ended abandoned or blocked as a failed plan step, because plans left by an earlier run are not an answer to a refusal. Lost: nothing; a phase whose plan stage is unchanged behaves as upstream."
+
+[[adaptation]]
+title = "Autonomous driver: cleanup"
+text = "Upstream calls the cleanup command after complete-milestone, which shows its dry run and asks for approval. The complete-milestone stage performs that cleanup with the same approval; the whole-flow graph calls a separate cleanup stage only when a caller supplies one."
+
+[[adaptation]]
+title = "Autonomous driver: UI review"
+text = "Step 3d.5 re-dispatches the verify:post step hooks whose declared artefact is not yet in the phase directory (upstream's --after-fingerprint rule) and honours consumes. Only steps registered by capability manifests are dispatched; a step that a caller registered ran in the verify stage and is not run a second time."
+
+[[adaptation]]
+title = "Autonomous driver: the next milestone"
+text = "Upstream's driver ends at the lifecycle. The whole-flow graph then offers the next milestone (core.flow.next_milestone, not asked under auto) and, when the person accepts or a caller names one, runs the new-milestone stage and continues with its phases. Lost: nothing; with auto and no named milestone the run ends where upstream's does."
+
+[[adaptation]]
+title = "Entry routing of the front doors"
+text = "gsd-core/workflows/smart-entry.md and next.md are launchers for a person: they detect the situation, show a menu and dispatch one command. The whole-flow graph detects the situation itself (no project: new-project or onboard; no roadmap: stop with upstream's message; else the phase queue) and has no menu. The hard-stop gates of next.md (an unresolved .continue-here.md, an error state, unchecked verification failures) belong to that launcher and are not carried; the execute stage keeps its own gates (the blocking anti-patterns of a .continue-here.md, threat-ID uniqueness, safe resume). Route 0 of next.md (resume a phase whose plans lack summaries) is not a separate step: the roadmap analysis counts such a phase as incomplete, so the phase graph reaches it in order and its execute stage runs the plans that lack a summary."
+
+[[adaptation]]
+title = "Workspaces flag"
+text = "--ws (the active workstream) is not carried, with the workstream commands: a caller runs one flow per workspace."

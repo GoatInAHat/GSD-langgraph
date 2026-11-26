@@ -1,0 +1,607 @@
+# Prompt files of the execute stage: the workflows of execute-phase, execute-plan and node-repair, the
+# executor's spawn prompt pieces, the command entry.  Each [[file]] carries upstream text; each [[file.change]]
+# is a declared change with its code and reason.  Run `python tools/vendor_prompts.py` after an edit.
+
+
+[[file]]
+source = "gsd-core/commands/gsd/execute-phase.md"
+target = "core/commands/execute-phase.md"
+codes = ["K1", "S1", "R1"]
+
+[[file.change]]
+code = "K1"
+reason = "the $ARGUMENTS placeholder of a command is replaced by the stage's typed input rendered as text"
+find = "$ARGUMENTS"
+replace = "{{arguments}}"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the @-includes of the workflow and of the banner reference: the workflow is the graph (build_execute_graph); the text that a model reads of it (the executor's spawn prompt) is carried as detail/executor-prompt.md; the banners of ui-brand.md are not carried (progress goes to the custom stream)"
+cut = { from_line = 40, to_line = 43 }
+node = "gsd_langgraph.core.execute:build_execute_graph"
+
+[[file.change]]
+code = "R1"
+reason = "the note on the Copilot runtime's equivalent of AskUserQuestion: a runtime that is not the package's"
+cut = { from_line = 45, to_line = 47 }
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/execute-phase.md"
+target = "core/workflows/execute-phase.md"
+codes = ["S1", "S2", "R1", "R2"]
+notes = "The workflow is an instruction to a session model to orchestrate; in the port its steps are nodes of build_execute_graph (design D2). What is kept is the loop-host header, the purpose and the core principle. Every other line is cut with the node that performs it, or extracted: the executor's spawn prompt and its mode blocks to core/workflows/execute-phase/detail/*.md (S2), the questions the orchestrator asks to core/questions/execute.toml. The upstream checkpoint heartbeats, banners and report blocks are events on the custom stream (core.nodes.emit), not text a model reads."
+
+[[file.change]]
+code = "R1"
+reason = "runtime-specific passage: how the original harnesses (Claude Code, Copilot, Codex and others) spawn, background, wait for and reconcile subagents; in the port an executor is one agent run per node or Send task, and a run that ends without a result is routed to the disk check of the plan graph"
+cut = { from_line = 15, to_line = 41 }
+node = "gsd_langgraph.core.execute:run_executor"
+
+[[file.change]]
+code = "S1"
+reason = "the orchestrator's own required reading (STATE.md, agent-contracts, context-budget, gates) and the list of agent types it may dispatch: the graph reads the planning files with the planning library, the contracts are the result models of core.execute, and the roles are named in code"
+cut = { from_line = 42, to_line = 66 }
+node = "gsd_langgraph.core.execute:build_execute_graph"
+
+[[file.change]]
+code = "S1"
+reason = "the process wrapper and the Compact Content Gate paragraph: the gate selects between the spine and its elaboration for a session model; the registry serves compact variants by itself and the elaboration is carried whole as detail/elaboration.md"
+cut = { from_line = 67, to_line = 70 }
+node = "gsd_langgraph.core.execute:build_execute_graph"
+
+[[file.change]]
+code = "S1"
+reason = "parse_args: the stage's typed input (ExecuteInput: phase, wave, gaps_only, interactive, cross_ai, transition) replaces the argument string"
+cut = { from_line = 71, to_line = 82 }
+node = "gsd_langgraph.core.execute:ExecuteInput"
+
+[[file.change]]
+code = "S1"
+reason = "initialize: the init bundle (executor_model, commit_docs, parallelization, branching, phase and plan inventory, threat-ID count, section manifest), the model resolution, the response-language directive (a system-prompt line of the registry), the wave-failure handoff file (a state channel), the runtime and worktree configuration (GSDContext.workspaces: a WorkspaceFactory decides isolation, git submodule paths are intersected per plan in plan_uses_isolation), the context-window thinning of subagent prompts (assemble_execution_context), the Copilot sequential override, the ephemeral chain flag (the input mode), MVP_MODE and the render-hooks calls (hook points of the graph)"
+cut = { from_line = 83, to_line = 212 }
+node = "gsd_langgraph.core.execute:init_phase"
+
+[[file.change]]
+code = "S1"
+reason = "safe_resume_gate: the plan's commits are found by plan_commits, the three recovery options are the question core.execute.safe_resume"
+cut = { from_line = 213, to_line = 234 }
+node = "gsd_langgraph.core.execute:scan_gates"
+
+[[file.change]]
+code = "S1"
+reason = "the TDD gate: TDD applicability of a plan is resolved by plan_tdd_applicable (planning.tdd, fail closed); the task-scoped RED-commit check runs inside the executor, whose prompt carries references/tdd.md and references/execute-mvp-tdd.md"
+cut = { from_line = 235, to_line = 264 }
+node = "gsd_langgraph.core.execute:plan_tdd_applicable"
+
+[[file.change]]
+code = "S2"
+reason = "check_blocking_antipatterns: the mandatory check is extracted to detail/blocking-antipatterns.md (the text of the question core.execute.blocking_antipattern, asked by resolve_gate_questions)"
+cut = { from_line = 265, to_line = 288 }
+node = "gsd_langgraph.core.execute:resolve_gate_questions"
+
+[[file.change]]
+code = "S1"
+reason = "check_interactive_mode: the interactive nodes of the graph (interactive_pick, interactive_run); the menu is the question core.execute.interactive_plan"
+cut = { from_line = 289, to_line = 294 }
+node = "gsd_langgraph.core.execute:interactive_pick"
+
+[[file.change]]
+code = "S1"
+reason = "handle_branching: branching strategy, protected-branch warning and phase or milestone branch, performed through the workspace's git"
+cut = { from_line = 295, to_line = 332 }
+node = "gsd_langgraph.core.execute:plan_branching"
+
+[[file.change]]
+code = "S1"
+reason = "validate_phase: the phase and plan counts of the init"
+cut = { from_line = 333, to_line = 338 }
+node = "gsd_langgraph.core.execute:init_phase"
+
+[[file.change]]
+code = "S1"
+reason = "discover_and_group_plans: planning.plans.index_phase, the filters (summarized, blocked_by, not ready, gaps-only, wave), the wave safety check, the all-filtered decision tree (filter active, stuck on a halt, waiting on predecessors, resume at verification, verified but unmarked, owner's next_action) and the begin-phase write of STATE.md"
+cut = { from_line = 339, to_line = 435 }
+node = "gsd_langgraph.core.execute:discover_plans"
+
+[[file.change]]
+code = "S1"
+reason = "cross_ai_delegation: the nodes cross_ai_run and cross_ai_decide; the elaboration of its wording is carried as detail/elaboration.md"
+cut = { from_line = 436, to_line = 443 }
+node = "gsd_langgraph.core.execute:cross_ai_run"
+
+[[file.change]]
+code = "R1"
+reason = "the start of execute_waves and the orchestrator cwd-drift guard: a guard against a harness leaving the orchestrator's cwd inside an agent worktree; the graph never changes directory and passes workspaces by key (WorkspaceFactory.isolate)"
+cut = { from_line = 444, to_line = 520 }
+node = "gsd_langgraph.core.execute:start_wave"
+
+[[file.change]]
+code = "S1"
+reason = "the checkpoint heartbeats that keep a model stream warm (#2410): progress events on the custom stream (core.nodes.emit); no model streams between the nodes"
+cut = { from_line = 521, to_line = 541 }
+node = "gsd_langgraph.core.nodes:emit"
+
+[[file.change]]
+code = "S1"
+reason = "per-wave steps 1 and 2: the files_modified overlap check (planning.plans.wave_has_overlap) that makes a wave sequential, and the description of what is built"
+cut = { from_line = 542, to_line = 606 }
+node = "gsd_langgraph.core.execute:start_wave"
+
+[[file.change]]
+code = "S1"
+reason = "step 2.5: the per-plan worktree decision (a plan that touches a git submodule is not isolated)"
+cut = { from_line = 607, to_line = 614 }
+node = "gsd_langgraph.core.execute:plan_uses_isolation"
+
+[[file.change]]
+code = "S1"
+reason = "step 2.75: the execute:wave:pre hook point"
+cut = { from_line = 615, to_line = 625 }
+node = "gsd_langgraph.core.nodes:hook_point"
+
+[[file.change]]
+code = "S1"
+reason = "step 3 up to the Agent() call: the plan-start heartbeat, the plan_id substitution, the dispatch-isolation record, executor routing (route_executor), TDD applicability, and the worktree mode capture of EXPECTED_BASE and the wave manifest (worktree_branch_check_block, GitWorktreeFactory)"
+cut = { from_line = 626, to_line = 662 }
+node = "gsd_langgraph.core.execute:route_executor"
+
+[[file.change]]
+code = "R1"
+reason = "the isolation model of the harness-worktree path and the rule to dispatch Agent() calls one at a time with run_in_background (git worktree add racing on .git/config.lock): GitWorktreeFactory serialises its git calls with a lock and the Send tasks run concurrently"
+cut = { from_line = 663, to_line = 673 }
+node = "gsd_langgraph.core.execute:dispatch_wave"
+
+[[file.change]]
+code = "S2"
+reason = "the Agent() call and its prompt: the call is run_executor; the prompt is extracted to core/workflows/execute-phase/detail/executor-prompt.md, its parallel_execution block to detail/parallel-execution.md, its success_criteria to detail/success-criteria.md"
+cut = { from_line = 674, to_line = 763 }
+node = "gsd_langgraph.core.execute:run_executor"
+
+[[file.change]]
+code = "R1"
+reason = "worktree metadata recording of the harness (worktree.record-agent, the manifest), the worktree recovery policy pointer, the Codex rule to stop working while a subagent runs, and the orchestrator-managed worktree dispatch: the factory keys its worktrees and integrates by key"
+cut = { from_line = 764, to_line = 772 }
+node = "gsd_langgraph.core.execute:run_executor"
+
+[[file.change]]
+code = "S1"
+reason = "the sequential mode branch: plan_uses_isolation false or a shared workspace; the root pin is built by project_root_pin_block"
+cut = { from_line = 773, to_line = 778 }
+node = "gsd_langgraph.core.execute:plan_uses_isolation"
+
+[[file.change]]
+code = "S2"
+reason = "the sequential replacement blocks: the sequential_execution and project_root_pin blocks are extracted to detail/sequential-execution.md and the sequential success_criteria to detail/success-criteria-sequential.md"
+cut = { from_line = 779, to_line = 804 }
+node = "gsd_langgraph.core.execute:run_executor"
+
+[[file.change]]
+code = "R1"
+reason = "step 4: the wait for the agents, the completion reconciliation of abnormal ends and the stall surveillance: an agent node returns or raises and the checkpointer resumes it; a run that ends without a result is routed to the disk check of the plan graph (SUMMARY and commits, both, as completion-reconciliation.md requires)"
+cut = { from_line = 805, to_line = 832 }
+node = "gsd_langgraph.core.execute:check_plan"
+
+[[file.change]]
+code = "S1"
+reason = "step 5: the post-wave pre-commit hook run when workflow.worktree_skip_hooks is set, and its question"
+cut = { from_line = 833, to_line = 845 }
+node = "gsd_langgraph.core.execute:run_wave_hooks"
+
+[[file.change]]
+code = "S1"
+reason = "step 5.5: the worktree merge in plan order and the cleanup: WorkspaceFactory.integrate (idempotent, by key), a conflict is the question core.execute.integration"
+cut = { from_line = 846, to_line = 933 }
+node = "gsd_langgraph.core.execute:integrate_wave"
+
+[[file.change]]
+code = "S1"
+reason = "step 5.6: the post-merge build and test gate (planning.commands.post_merge_gate, timeouts 300 and 600 seconds)"
+cut = { from_line = 934, to_line = 946 }
+node = "gsd_langgraph.core.execute:run_post_merge_gate"
+
+[[file.change]]
+code = "S1"
+reason = "step 5.7: the tracking update (roadmap plan progress and its commit) only when the gate passed"
+cut = { from_line = 947, to_line = 978 }
+node = "gsd_langgraph.core.execute:track_wave"
+
+[[file.change]]
+code = "S1"
+reason = "step 5.75: the execute:wave:post hook point and its gates"
+cut = { from_line = 979, to_line = 996 }
+node = "gsd_langgraph.core.nodes:hook_point"
+
+[[file.change]]
+code = "S1"
+reason = "step 5.8: the post-merge failure report (the question core.execute.post_merge_failure, post_merge_decision) and what 'Fix now' asks (the role of fix_post_merge, whose task is carried as detail/post-merge-fix.md)"
+cut = { from_line = 997, to_line = 1035 }
+node = "gsd_langgraph.core.execute:post_merge_decision"
+
+[[file.change]]
+code = "S1"
+reason = "step 6: the spot-check of every SUMMARY (key files, the plan's commits on this branch, no Self-Check: FAILED) and the question core.execute.spot_check_failed"
+cut = { from_line = 1036, to_line = 1064 }
+node = "gsd_langgraph.core.execute:spot_check_wave"
+
+[[file.change]]
+code = "S1"
+reason = "step 7: classification of a failure (quota, handoff bug, unknown) and the recovery fragments: model retry and fallback middleware handle quota and transient errors inside the agent, a failed run is the question core.execute.plan_failed"
+cut = { from_line = 1065, to_line = 1088 }
+node = "gsd_langgraph.core.execute:resolve_plan_failure"
+
+[[file.change]]
+code = "S1"
+reason = "checkpoint_handling: the auto-mode rules (human-verify approved, decision auto-selected, human-action and blocking-human asked) are the rule of resolve_checkpoint, the presentation is the question core.execute.checkpoint, the continuation agent is run_continuation"
+cut = { from_line = 1089, to_line = 1132 }
+node = "gsd_langgraph.core.execute:resolve_checkpoint"
+
+[[file.change]]
+code = "S1"
+reason = "aggregate_results and the partial-wave section: the aggregate and the stop after a wave filter that leaves incomplete plans"
+cut = { from_line = 1133, to_line = 1163 }
+node = "gsd_langgraph.core.execute:aggregate_results"
+
+[[file.change]]
+code = "S1"
+reason = "verify_phase_goal: the call of build_verify_graph (verify_phase), which runs the shared verification step of verify-phase-goal.md in its order"
+cut = { from_line = 1164, to_line = 1182 }
+node = "gsd_langgraph.core.execute:verify_phase"
+
+[[file.change]]
+code = "S1"
+reason = "the human_needed branch: the human verification items are merged into NN-UAT.md, never reset (planning.uat.merge_human_items), by persist_human_items"
+cut = { from_line = 1183, to_line = 1268 }
+node = "gsd_langgraph.core.execute:persist_human_items"
+
+[[file.change]]
+code = "S1"
+reason = "the gaps_found branch: the requirement rows of the phase are reverted from Complete (planning.requirements.revert_phase_requirements) by revert_requirements; the gap closure itself is plan --gaps, execute --gaps-only and a new verification, run by the caller"
+cut = { from_line = 1269, to_line = 1293 }
+node = "gsd_langgraph.core.execute:revert_requirements"
+
+[[file.change]]
+code = "S1"
+reason = "the gap-closure-artifacts and regression-gate sections: evaluated inside the shared verification step (build_verify_graph)"
+cut = { from_line = 1294, to_line = 1304 }
+node = "gsd_langgraph.core.execute:verify_phase"
+
+[[file.change]]
+code = "S1"
+reason = "update_roadmap: planning.phase.complete_phase and the commit of the tracking files"
+cut = { from_line = 1305, to_line = 1335 }
+node = "gsd_langgraph.core.execute:complete_phase_node"
+
+[[file.change]]
+code = "S1"
+reason = "auto_copy_learnings: the global learnings copy when features.global_learnings is on; extraction and copy never block the phase"
+cut = { from_line = 1336, to_line = 1362 }
+node = "gsd_langgraph.core.execute:copy_learnings"
+
+[[file.change]]
+code = "S1"
+reason = "close_phase_todos: todos whose resolves_phase matches the phase are moved to the completed directory"
+cut = { from_line = 1363, to_line = 1396 }
+node = "gsd_langgraph.core.execute:close_phase_todos"
+
+[[file.change]]
+code = "S1"
+reason = "delegate_post_completion_to_transition and the end of the process: the call of build_transition_graph in post-completion mode, when the input transition holds"
+cut = { from_line = 1397, to_line = 1409 }
+node = "gsd_langgraph.core.execute:run_transition"
+
+[[file.change]]
+code = "R1"
+reason = "the context-efficiency statement for the orchestrating session model: the orchestrator holds no conversation in the port, and every agent run has a fresh context and the summarization middleware"
+cut = { from_line = 1410, to_line = 1418 }
+node = "gsd_langgraph.core.execute:build_execute_graph"
+
+[[file.change]]
+code = "S1"
+reason = "failure_handling: a failed plan or wave is the questions core.execute.plan_failed and core.execute.spot_check_failed, a quota error is retried by the middleware and, past its bound, resumed from the checkpoint"
+cut = { from_line = 1419, to_line = 1428 }
+node = "gsd_langgraph.core.execute:resolve_plan_failure"
+
+[[file.change]]
+code = "R1"
+reason = "resumption by re-running the command and rediscovering SUMMARY files: the checkpointer resumes the run, and discover_plans skips plans that have a SUMMARY on a re-run"
+cut = { from_line = 1429, to_line = 1433 }
+node = "gsd_langgraph.core.execute:discover_plans"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/execute-phase.md"
+target = "core/workflows/execute-phase/detail/executor-prompt.md"
+codes = ["S2", "T1"]
+extract = { from_line = 687, to_line = 760 }
+notes = "The prompt of the Agent() call of step 3, the human message of one executor run. The orchestrator-filled values are placeholders ({{...}}) that core.execute.render_executor_prompt fills; the note blocks that tell the orchestrator to embed a file are placeholders for what the code embeds (the worktree_branch_check block, the execution mode block, the execution context), as the notes say."
+
+[[file.change]]
+code = "S2"
+reason = "the prompt sits indented by seven spaces inside a fenced block of the workflow, as the argument of Agent(prompt=\"...\"); the executor received it without that indentation (first line)"
+find = "       <objective>"
+replace = "<objective>"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the note that tells the orchestrator to replace it with the worktree_branch_check block of references/worktree-branch-check.md, with {EXPECTED_BASE} substituted: the code embeds the block (worktree_branch_check_block) and leaves it out in the sequential mode, where the guard does not apply"
+cut = { from_line = 694, to_line = 697 }
+node = "gsd_langgraph.core.execute:worktree_branch_check_block"
+replace = "{{worktree_branch_check}}\n"
+
+[[file.change]]
+code = "T1"
+reason = "the parallel_execution block, which the sequential mode replaces by the sequential_execution and project_root_pin blocks: the block of the chosen mode is detail/parallel-execution.md or detail/sequential-execution.md"
+cut = { from_line = 699, to_line = 717 }
+node = "gsd_langgraph.core.execute:execution_mode_block"
+replace = "{{execution_mode}}\n"
+
+[[file.change]]
+code = "T1"
+reason = "the note that tells the orchestrator to replace it with the contents of the listed files, inlined verbatim in the listed order, with the executor-examples line dropped below a 200000-token context window (and tdd.md added for a TDD plan): assemble_execution_context"
+cut = { from_line = 720, to_line = 726 }
+node = "gsd_langgraph.core.execute:assemble_execution_context"
+replace = "{{execution_context}}\n"
+
+[[file.change]]
+code = "T1"
+reason = "the success_criteria block, which the sequential mode replaces: the block of the chosen mode is detail/success-criteria.md or detail/success-criteria-sequential.md"
+cut = { from_line = 755, to_line = 760 }
+node = "gsd_langgraph.core.execute:success_criteria_block"
+replace = "{{success_criteria}}\n"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled values"
+find = "Execute plan {plan_number} of phase {phase_number}-{phase_name}."
+replace = "Execute plan {{plan_number}} of phase {{phase_number}}-{{phase_name}}."
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled values"
+find = "[gsd:dispatch phase=\"{phase_number}\" plan=\"{plan_id}\"]"
+replace = "[gsd:dispatch phase=\"{{phase_number}}\" plan=\"{{plan_id}}\"]"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the repo-root derivation is replaced in the sequential mode by the pinned root (the rule of sequential-root-pin.md: a sequential executor must never re-derive its root from its own, possibly drifted, cwd); the isolated mode keeps upstream's expression"
+find = '\`PROJECT_ROOT=$(git rev-parse --show-toplevel 2>/dev/null)\`'
+replace = '`PROJECT_ROOT={{project_root_expr}}`'
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled path"
+find = "${PROJECT_ROOT}/{phase_dir}/{plan_file} (Plan)"
+replace = "${PROJECT_ROOT}/{{phase_dir}}/{{plan_file}} (Plan)"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the JS-like conditional of the 1M-class context enrichment becomes a conditional block"
+find = "${CONTEXT_WINDOW >= 500000 ? `\n"
+replace = "{{#if enriched_context}}\n"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled path inside the enrichment block"
+find = "${PROJECT_ROOT}/${phase_dir}/"
+replace = "${PROJECT_ROOT}/{{phase_dir}}/"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled path inside the enrichment block"
+find = "${PROJECT_ROOT}/${prior_wave_summaries}"
+replace = "${PROJECT_ROOT}/{{prior_wave_summaries}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "end of the enrichment conditional"
+find = "       ` : ''}"
+replace = "       {{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the project's instruction file is named by the configuration (config.instruction_file, AGENTS.md unless set), not fixed to the original harness's CLAUDE.md"
+find = "- ${PROJECT_ROOT}/CLAUDE.md (Project instructions, if exists"
+replace = "- ${PROJECT_ROOT}/{{instruction_file}} (Project instructions, if exists"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the project's instruction file is named by the configuration"
+find = "If CLAUDE.md or project instructions reference MCP tools"
+replace = "If {{instruction_file}} or project instructions reference MCP tools"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the AGENT_SKILLS block built from the agent_skills configuration (agent_skills_block)"
+find = "${AGENT_SKILLS}"
+replace = "{{agent_skills}}"
+count = 1
+
+[[file.change]]
+code = "S2"
+reason = "dedent: the prompt sits indented by seven spaces inside a fenced block of the workflow; the executor received it without that indentation"
+find = "\n       "
+replace = "\n"
+count = 30
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/execute-phase.md"
+target = "core/workflows/execute-phase/detail/parallel-execution.md"
+codes = ["S2"]
+extract = { from_line = 699, to_line = 717 }
+notes = "The parallel_execution block of the executor prompt (isolated mode, where the workspace factory runs plans of a wave concurrently or each in its own workspace)."
+
+[[file.change]]
+code = "S2"
+reason = "dedent (seven spaces inside the fenced block of the workflow)"
+find = "       <parallel_execution>"
+replace = "<parallel_execution>"
+count = 1
+
+[[file.change]]
+code = "S2"
+reason = "dedent (seven spaces inside the fenced block of the workflow)"
+find = "\n       "
+replace = "\n"
+count = 15
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/execute-phase.md"
+target = "core/workflows/execute-phase/detail/sequential-execution.md"
+codes = ["S2", "T1"]
+extract = { from_line = 782, to_line = 791 }
+notes = "The sequential_execution and project_root_pin blocks that replace the parallel_execution block when the plan runs in the shared workspace (the orchestrator's own working tree)."
+
+[[file.change]]
+code = "S2"
+reason = "dedent (seven spaces inside the fenced block of the workflow)"
+find = "       <sequential_execution>"
+replace = "<sequential_execution>"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the note tells the orchestrator to embed the bound step-0p guard of references/worktree-path-safety.md with {PINNED_ROOT} substituted: project_root_pin_block does"
+find = "{ORCHESTRATOR build-time embed: bound step-0p guard per sequential-root-pin.md — never this note}"
+replace = "{{project_root_pin}}"
+count = 1
+
+[[file.change]]
+code = "S2"
+reason = "dedent (seven spaces inside the fenced block of the workflow)"
+find = "\n       "
+replace = "\n"
+count = 8
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/execute-phase.md"
+target = "core/workflows/execute-phase/detail/success-criteria.md"
+codes = ["S2"]
+extract = { from_line = 755, to_line = 760 }
+notes = "The success_criteria block of the executor prompt in the isolated mode."
+
+[[file.change]]
+code = "S2"
+reason = "dedent (seven spaces inside the fenced block of the workflow)"
+find = "       <success_criteria>"
+replace = "<success_criteria>"
+count = 1
+
+[[file.change]]
+code = "S2"
+reason = "dedent (seven spaces inside the fenced block of the workflow)"
+find = "\n       "
+replace = "\n"
+count = 5
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/execute-phase.md"
+target = "core/workflows/execute-phase/detail/success-criteria-sequential.md"
+codes = ["S2"]
+extract = { from_line = 797, to_line = 803 }
+notes = "The success_criteria block of the executor prompt in the sequential mode (one agent writes at a time, so the executor updates STATE.md and ROADMAP.md itself)."
+
+[[file.change]]
+code = "S2"
+reason = "dedent (seven spaces inside the fenced block of the workflow)"
+find = "       <success_criteria>"
+replace = "<success_criteria>"
+count = 1
+
+[[file.change]]
+code = "S2"
+reason = "dedent (seven spaces inside the fenced block of the workflow)"
+find = "\n       "
+replace = "\n"
+count = 6
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/execute-phase.md"
+target = "core/workflows/execute-phase/detail/post-merge-fix.md"
+codes = ["S2"]
+extract = { from_line = 1027, to_line = 1029 }
+notes = "What 'Fix now' asks (step 5.8): the task of the role that fixes failures after a wave's merge. The inputs it works on (the failing output, the wave) are assembled by fix_post_merge under the glue line of glue/execute.toml."
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/execute-phase.md"
+target = "core/workflows/execute-phase/detail/checkpoint-continuation.md"
+codes = ["S2"]
+extract = { from_line = 1121, to_line = 1127 }
+notes = "The contract of the continuation agent's prompt (checkpoint_handling, standard flow step 6): the placeholders it is built from. run_continuation builds it from the completed tasks of the checkpoint return and the answer, under glue/execute.toml; the upstream says there is no separate template file."
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/execute-phase.md"
+target = "core/workflows/execute-phase/detail/blocking-antipatterns.md"
+codes = ["S2"]
+extract = { from_line = 267, to_line = 287 }
+notes = "The mandatory check of a .continue-here.md's blocking anti-patterns (check_blocking_antipatterns): the text of the question core.execute.blocking_antipattern."
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/execute-phase/detail/elaboration.md"
+target = "core/workflows/execute-phase/detail/elaboration.md"
+codes = ["S1", "R2"]
+notes = "The interactive-mode flow (§ 1; its menu is the question core.execute.interactive_plan) and the cross-AI delegation (§ 2; cross_ai_run and cross_ai_decide). Carried whole for provenance and as the reference of the code; no role is told to read it."
+
+[[file.change]]
+code = "S1"
+reason = "the paragraph that says when the elaboration is read (Compact Content Gate): the registry serves compact variants itself and the elaboration is carried in full"
+cut = { from_line = 3, to_line = 6 }
+node = "gsd_langgraph.core.execute:build_execute_graph"
+
+[[file.change]]
+code = "R2"
+reason = "the launcher snippet that locates gsd-tools across runtimes and defines gsd_run; gsd_run is the console script of this package (planning.cli) and is on the PATH of every workspace; every gsd_run call below it is kept"
+cut = { from_line = 71, to_line = 71 }
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/execute-plan.md"
+target = "core/workflows/execute-plan.md"
+codes = ["S1", "R1", "R2"]
+notes = "The procedure one executor follows; it is inlined into the executor's prompt as its execution context, as upstream does. Cut: the dispatch machinery of a main-context runner (pattern routing of one plan into subagents, agent tracking, segment subagents), which the execute_plan graph and the checkpoint continuation replace."
+
+[[file.change]]
+code = "R2"
+reason = "the @-include of references/gsd-run-resolver.md, which holds the launcher snippet; that file is not carried (gsd_run is a console script of this package, planning.cli)"
+cut = { from_line = 45, to_line = 46 }
+
+[[file.change]]
+code = "S1"
+reason = "parse_segments, init_agent_tracking and segment_execution: the routing of a plan to a subagent (patterns A, B and C by task count and checkpoints), the runtime isolation resolution, the harness agent-tracking files and the segment subagents of a main-context runner; the execute_plan graph runs one executor per plan, a checkpoint returns to the graph and a fresh continuation agent resumes (execute-phase's checkpoint handling), and the self-check of a finished plan is the executor's own self_check step and the graph's check_plan"
+cut = { from_line = 96, to_line = 204 }
+node = "gsd_langgraph.core.execute:build_execute_plan_graph"
+
+[[file.change]]
+code = "S1"
+reason = "the resolution of the compact variant of the USER-SETUP template is made by the registry, which serves the compact variant at the template's path when compact content is on"
+find = " — resolve per `~/.claude/gsd-core/references/compact-content-gate.md` §\"Streams 1b and 4\")"
+replace = ")"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the resolution of the compact variant of the SUMMARY template is made by the registry"
+find = " — same `compact-content-gate.md` resolution as the USER-SETUP template above"
+replace = ""
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/node-repair.md"
+target = "core/workflows/node-repair.md"
+codes = ["S2"]
+notes = "The repair operator the executor invokes inline on a failed task (execute-plan's verification_failure_gate); carried whole."
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/execute-phase/steps/sequential-root-pin.md"
+target = "core/workflows/execute-phase/steps/sequential-root-pin.md"
+codes = ["S2"]
+notes = "The rules for the sequential executor's root pin and wave serialization; carried whole as the reference of project_root_pin_block and of the sequential branch of dispatch_wave."

@@ -1,0 +1,3938 @@
+# Every inventoried upstream file that no manifest carries, with its code and reason.
+# Codes (design section 4.1): C (its logic is code in the named module), O-H (belongs to the
+# original harness or runtime), O-P (a command a person starts that no step of the flow reaches),
+# O-X (needs an external service or tool the package does not have), O-D (duplicate or variant).
+# A file listed here is claimed: tests/prompts/test_provenance.py fails if a file of
+# upstream/INVENTORY.tsv is claimed by no manifest, or by more than one.
+
+[[omit]]
+path = "gsd-core/gsd-core/bin/shared/config-defaults.manifest.json"
+code = "C"
+reason = "the canonical config defaults; ported as the defaults of GSDConfig"
+module = "gsd_langgraph.config"
+
+[[omit]]
+path = "gsd-core/gsd-core/bin/shared/model-catalog.json"
+code = "C"
+reason = "the agent to phase-type table; ported as PHASE_TYPES"
+module = "gsd_langgraph.models"
+
+[[omit]]
+path = "gsd-core/gsd-core/bin/lib/loop-host-contract.cjs"
+code = "C"
+reason = "the twelve loop points and their steps; ported as LoopPoint and LOOP_HOST_CONTRACT"
+module = "gsd_langgraph.hooks"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompt-loader.ts"
+code = "C"
+reason = "the strict placeholder check and literal substitution; ported as the renderer"
+module = "gsd_langgraph.prompts.render"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/skill-discovery.ts"
+code = "C"
+reason = "project skill directories and SKILL.md frontmatter; ported as skill discovery"
+module = "gsd_langgraph.skills"
+
+[[omit]]
+path = "gsd-pi/packages/pi-coding-agent/src/core/tools/read.ts"
+code = "C"
+reason = "the read tool: schema and description ported"
+module = "gsd_langgraph.tools.files"
+
+[[omit]]
+path = "gsd-pi/packages/pi-coding-agent/src/core/tools/write.ts"
+code = "C"
+reason = "the write tool: schema and description ported"
+module = "gsd_langgraph.tools.files"
+
+[[omit]]
+path = "gsd-pi/packages/pi-coding-agent/src/core/tools/edit.ts"
+code = "C"
+reason = "the edit tool: schema and description ported"
+module = "gsd_langgraph.tools.files"
+
+[[omit]]
+path = "gsd-pi/packages/pi-coding-agent/src/core/tools/find.ts"
+code = "C"
+reason = "the find tool: schema and description ported"
+module = "gsd_langgraph.tools.files"
+
+[[omit]]
+path = "gsd-pi/packages/pi-coding-agent/src/core/tools/grep.ts"
+code = "C"
+reason = "the grep tool: schema and description ported"
+module = "gsd_langgraph.tools.files"
+
+[[omit]]
+path = "gsd-pi/packages/pi-coding-agent/src/core/tools/ls.ts"
+code = "C"
+reason = "the ls tool: schema and description ported"
+module = "gsd_langgraph.tools.files"
+
+[[omit]]
+path = "gsd-pi/packages/pi-coding-agent/src/core/tools/bash.ts"
+code = "C"
+reason = "the bash tool: schema and description ported"
+module = "gsd_langgraph.tools.shell"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/ask-user-questions.ts"
+code = "C"
+reason = "the ask_user_questions tool: schema, description and answer format ported"
+module = "gsd_langgraph.tools.ask"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/shared/question-routing.ts"
+code = "C"
+reason = "formatForLLM, the answer payload of ask_user_questions; ported"
+module = "gsd_langgraph.tools.ask"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/subagent/index.ts"
+code = "C"
+reason = "the subagent tool: single, parallel and chain modes ported as child agent runs"
+module = "gsd_langgraph.tools.delegate"
+
+[[omit]]
+path = "gsd-core/agents/gsd-doc-classifier.compact.md"
+code = "O-P"
+reason = "`/gsd:ingest-docs` is a command a person starts; no step of the flow spawns this role"
+
+[[omit]]
+path = "gsd-core/agents/gsd-doc-classifier.md"
+code = "O-P"
+reason = "`/gsd:ingest-docs` is a command a person starts; no step of the flow spawns this role"
+
+[[omit]]
+path = "gsd-core/agents/gsd-doc-synthesizer.compact.md"
+code = "O-P"
+reason = "`/gsd:ingest-docs` only"
+
+[[omit]]
+path = "gsd-core/agents/gsd-doc-synthesizer.md"
+code = "O-P"
+reason = "`/gsd:ingest-docs` only"
+
+[[omit]]
+path = "gsd-core/agents/gsd-doc-verifier.compact.md"
+code = "O-P"
+reason = "`/gsd:docs-update` only"
+
+[[omit]]
+path = "gsd-core/agents/gsd-doc-verifier.md"
+code = "O-P"
+reason = "`/gsd:docs-update` only"
+
+[[omit]]
+path = "gsd-core/agents/gsd-doc-writer.compact.md"
+code = "O-P"
+reason = "`/gsd:docs-update` only"
+
+[[omit]]
+path = "gsd-core/agents/gsd-doc-writer.md"
+code = "O-P"
+reason = "`/gsd:docs-update` only"
+
+[[omit]]
+path = "gsd-core/agents/gsd-dom-verifier.compact.md"
+code = "O-X"
+reason = "live-DOM UAT needs a browser MCP server; the `execute:wave:post` hook point lets a caller attach it"
+
+[[omit]]
+path = "gsd-core/agents/gsd-dom-verifier.md"
+code = "O-X"
+reason = "live-DOM UAT needs a browser MCP server; the `execute:wave:post` hook point lets a caller attach it"
+
+[[omit]]
+path = "gsd-core/agents/gsd-mempalace-curator.compact.md"
+code = "O-X"
+reason = "MemPalace is an external memory service"
+
+[[omit]]
+path = "gsd-core/agents/gsd-mempalace-curator.md"
+code = "O-X"
+reason = "MemPalace is an external memory service"
+
+[[omit]]
+path = "gsd-core/agents/gsd-user-profiler.compact.md"
+code = "O-P"
+reason = "`/gsd:profile-user` only"
+
+[[omit]]
+path = "gsd-core/agents/gsd-user-profiler.md"
+code = "O-P"
+reason = "`/gsd:profile-user` only"
+
+[[omit]]
+path = "gsd-core/capabilities/antigravity/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/audit/capability.json"
+code = "O-P"
+reason = "command family of `/gsd:audit-*`"
+
+[[omit]]
+path = "gsd-core/capabilities/augment/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/claude-orchestration/capability.json"
+code = "O-H"
+reason = "a Claude-only workflow backend"
+
+[[omit]]
+path = "gsd-core/capabilities/claude-orchestration/docs/workflow-backend-dispatch.md"
+code = "O-H"
+reason = "a Claude-only workflow backend"
+
+[[omit]]
+path = "gsd-core/capabilities/claude-orchestration/fragments/plan-post.md"
+code = "O-H"
+reason = "a Claude-only workflow backend"
+
+[[omit]]
+path = "gsd-core/capabilities/claude/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/cline/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/codebuddy/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/coderabbit/capability.json"
+code = "O-X"
+reason = "an external review service; a caller adds it as a reviewer lane"
+
+[[omit]]
+path = "gsd-core/capabilities/codex/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/copilot/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/cursor/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/external-job/capability.json"
+code = "O-H"
+reason = "waits on harness async-job manifests; `interrupt` is the graph's way to wait"
+
+[[omit]]
+path = "gsd-core/capabilities/external-job/fragments/execute-wave-post.md"
+code = "O-H"
+reason = "waits on harness async-job manifests; `interrupt` is the graph's way to wait"
+
+[[omit]]
+path = "gsd-core/capabilities/external-job/fragments/plan-post.md"
+code = "O-H"
+reason = "waits on harness async-job manifests; `interrupt` is the graph's way to wait"
+
+[[omit]]
+path = "gsd-core/capabilities/graphify/capability.json"
+code = "O-X"
+reason = "external knowledge-graph tool"
+
+[[omit]]
+path = "gsd-core/capabilities/hermes/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/kilo/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/kimi-code/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/kimi/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/live-dom-uat/capability.json"
+code = "O-X"
+reason = "needs a live browser; hook point `execute:wave:post` is open to a caller"
+
+[[omit]]
+path = "gsd-core/capabilities/live-dom-uat/fragments/execute-wave-post.md"
+code = "O-X"
+reason = "needs a live browser; hook point `execute:wave:post` is open to a caller"
+
+[[omit]]
+path = "gsd-core/capabilities/llama-cpp/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/lm-studio/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/mempalace/capability.json"
+code = "O-X"
+reason = "external memory service"
+
+[[omit]]
+path = "gsd-core/capabilities/mempalace/fragments/capture-problems.md"
+code = "O-X"
+reason = "external memory service"
+
+[[omit]]
+path = "gsd-core/capabilities/mempalace/fragments/recall-discuss.md"
+code = "O-X"
+reason = "external memory service"
+
+[[omit]]
+path = "gsd-core/capabilities/ollama/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/opencode/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/pi/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/profile-pipeline/capability.json"
+code = "O-P"
+reason = "developer profiling"
+
+[[omit]]
+path = "gsd-core/capabilities/qwen/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/trae/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/vscode/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/windsurf/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/capabilities/zcode/capability.json"
+code = "O-H"
+reason = "runtime adapter manifest"
+
+[[omit]]
+path = "gsd-core/commands/gsd/audit-fix.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/audit-uat.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/capture.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/cleanup.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/config.md"
+code = "O-H"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/docs-update.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/explore.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/forensics.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/graphify.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/health.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/help.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/import.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/inbox.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/ingest-docs.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/manager.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/mempalace-capture.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/mempalace-recall.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/milestone-summary.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/next.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/ns-context.md"
+code = "O-H"
+reason = "namespace router of the slash-command menu"
+
+[[omit]]
+path = "gsd-core/commands/gsd/ns-ideate.md"
+code = "O-H"
+reason = "namespace router of the slash-command menu"
+
+[[omit]]
+path = "gsd-core/commands/gsd/ns-manage.md"
+code = "O-H"
+reason = "namespace router of the slash-command menu"
+
+[[omit]]
+path = "gsd-core/commands/gsd/ns-project.md"
+code = "O-H"
+reason = "namespace router of the slash-command menu"
+
+[[omit]]
+path = "gsd-core/commands/gsd/ns-review.md"
+code = "O-H"
+reason = "namespace router of the slash-command menu"
+
+[[omit]]
+path = "gsd-core/commands/gsd/ns-workflow.md"
+code = "O-H"
+reason = "namespace router of the slash-command menu"
+
+[[omit]]
+path = "gsd-core/commands/gsd/pause-work.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/phase.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/pr-branch.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/profile-user.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/progress.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/resume-work.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/review-backlog.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/settings.md"
+code = "O-H"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/sketch.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/spike.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/stats.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/surface.md"
+code = "O-H"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/thread.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/ultraplan-phase.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/undo.md"
+code = "O-P"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/update.md"
+code = "O-H"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/workspace.md"
+code = "O-H"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/commands/gsd/workstreams.md"
+code = "O-H"
+reason = "entry of a command that is not carried (see its workflow row)"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/agent-contracts.md"
+code = "C"
+reason = "read only by orchestrators; its marker strings are the `Literal` values of the result models in the stage modules (`core/plan.py`, `core/execute.py`, `core/verify.py`, `core/debug.py`, …)"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/compact-content-gate.md"
+code = "C"
+reason = "choosing compact or full text is `PromptRegistry(compact=...)`"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/continuation-format.md"
+code = "O-H"
+reason = "formatting of slash-command 'Next Up' blocks"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/decimal-phase-calculation.md"
+code = "C"
+reason = "`planning.phase_id`"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/dispatch-isolation-gate.md"
+code = "C"
+reason = "`WorkspaceFactory`"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/doc-conflict-engine.md"
+code = "O-P"
+reason = "ingest-docs only"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/execute-phase-between-wave-reset.md"
+code = "C"
+reason = "`core.execute` between-wave key-link check"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/execute-phase-context-guard.md"
+code = "O-H"
+reason = "guesses context percentage of the harness session; `Limits` and summarization middleware replace it"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/execute-phase-quota-recovery.md"
+code = "C"
+reason = "`ModelRetryMiddleware` on quota errors and `ModelFallbackMiddleware` with the registry's fallbacks"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/execute-phase-requirement-revert.md"
+code = "C"
+reason = "`planning.requirements.revert_phase`"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/execute-phase-wave-guard.md"
+code = "C"
+reason = "`GitWorktreeFactory` base re-check"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/gsd-run-resolver.md"
+code = "O-H"
+reason = "locating the gsd-tools CLI"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/loop-hook-dispatch.md"
+code = "C"
+reason = "`hooks.HookRegistry` dispatch rules"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/model-profile-resolution.md"
+code = "C"
+reason = "model choice is `ModelRegistry` (role and phase-type overrides)"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/model-profiles.md"
+code = "C"
+reason = "its agent-to-phase-type table is data in `models.PHASE_TYPES`; the profiles are the caller's model choice"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/offer-next.md"
+code = "C"
+reason = "next-stage routing of `core.flow`; the 'Next Up' menus are slash-command navigation"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/phase-argument-parsing.md"
+code = "C"
+reason = "typed factory inputs"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/planner-graphify-auto-update.md"
+code = "O-X"
+reason = "graphify"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/planning-config.md"
+code = "C"
+reason = "`config.GSDConfig` with the same keys and defaults"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/revision-loop.md"
+code = "C"
+reason = "`core.plan.revision` router implements its algorithm (planner side stays in planner-revision.md)"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/runtime-aware-dispatch.md"
+code = "O-H"
+reason = "agent-type resolution per runtime"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/sketch-interactivity.md"
+code = "O-P"
+reason = "sketch only"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/sketch-theme-system.md"
+code = "O-P"
+reason = "sketch only"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/sketch-tooling.md"
+code = "O-P"
+reason = "sketch only"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/sketch-variant-patterns.md"
+code = "O-P"
+reason = "sketch only"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/ui-brand.md"
+code = "O-H"
+reason = "banners and spawn indicators of the terminal UI; progress goes to the stream writer"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/user-profiling.md"
+code = "O-P"
+reason = "profile-user only"
+
+[[omit]]
+path = "gsd-core/gsd-core/references/workstream-flag.md"
+code = "O-H"
+reason = "workstreams of the harness"
+
+[[omit]]
+path = "gsd-core/gsd-core/templates/README.md"
+code = "O-H"
+reason = "index of the template directory"
+
+[[omit]]
+path = "gsd-core/gsd-core/templates/continue-here.md"
+code = "O-H"
+reason = "pause-work handoff; execute-phase still honours an existing `.continue-here.md` anti-pattern table (code)"
+
+[[omit]]
+path = "gsd-core/gsd-core/templates/copilot-instructions.md"
+code = "O-H"
+reason = "runtime instructions file"
+
+[[omit]]
+path = "gsd-core/gsd-core/templates/dev-preferences.md"
+code = "O-P"
+reason = "profile-user output"
+
+[[omit]]
+path = "gsd-core/gsd-core/templates/user-profile.md"
+code = "O-P"
+reason = "profile-user output"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/_runtime-launcher.snippet.sh"
+code = "O-H"
+reason = "launcher of the gsd-tools CLI across runtimes; the command shim replaces it"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/add-backlog.md"
+code = "O-P"
+reason = "backlog capture a person starts"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/add-phase.md"
+code = "C"
+reason = "roadmap mutation; `planning.roadmap.add_phase` (used by gap and split routes)"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/add-todo.md"
+code = "O-P"
+reason = "todo capture a person starts"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/analyze-dependencies.md"
+code = "O-P"
+reason = "feeds the manager dashboard"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/audit-fix.md"
+code = "O-P"
+reason = "fix loop over audit findings a person starts"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/audit-uat.md"
+code = "O-P"
+reason = "cross-milestone listing of open UAT items"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/autonomous.md"
+code = "C"
+reason = "the whole-flow driver; `core.flow` implements its steps 1-6 as graphs 18 and 19 (its question texts in `core/questions/flow.toml` with their source lines)"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/autonomous/steps/converge-banner.md"
+code = "C"
+reason = "convergence dispatch of the autonomous driver; `core.flow`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/autonomous/steps/converge-dispatch-bg.md"
+code = "C"
+reason = "convergence dispatch of the autonomous driver; `core.flow`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/autonomous/steps/converge-dispatch-inline.md"
+code = "C"
+reason = "convergence dispatch of the autonomous driver; `core.flow`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/autonomous/steps/converge-fail-fast.md"
+code = "C"
+reason = "convergence dispatch of the autonomous driver; `core.flow`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/autonomous/steps/converge-loop.md"
+code = "C"
+reason = "convergence dispatch of the autonomous driver; `core.flow`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/check-todos.md"
+code = "O-P"
+reason = "todo listing"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/code-review/steps/dispatch-fix.md"
+code = "C"
+reason = "routing to the fix graph"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/complete-milestone/steps/git-tag.md"
+code = "C"
+reason = "tag through `Workspace.run`; skipped when the caller's git policy refuses"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/discuss-phase-assumptions/steps/auto-advance-dispatch.md"
+code = "C"
+reason = "auto-advance edge of `core.flow`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/discuss-phase/templates/checkpoint.json"
+code = "C"
+reason = "mid-discussion checkpoint file; the graph checkpoint replaces it"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/do.md"
+code = "O-P"
+reason = "free-text router to commands"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/docs-update.md"
+code = "O-P"
+reason = "documentation pipeline a person starts"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/docs-update/detail/elaboration.md"
+code = "O-P"
+reason = "as docs-update.md"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/docs-update/steps/dispatch-monorepo-packages.md"
+code = "O-P"
+reason = "as docs-update.md"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/edit-phase.md"
+code = "O-P"
+reason = "manual roadmap editing"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/execute-phase/steps/codebase-drift-gate.md"
+code = "C"
+reason = "gate or routing step; code in `core.execute` / `core.verify`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/execute-phase/steps/completion-reconciliation.md"
+code = "O-H"
+reason = "reconciles abnormal ends of runtime sessions; a node either returns or raises, and the checkpointer resumes"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/execute-phase/steps/executor-isolation-dispatch.md"
+code = "O-H"
+reason = "runtime isolation primitives; `WorkspaceFactory.isolate` replaces them"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/execute-phase/steps/executor-progress-policy.md"
+code = "O-H"
+reason = "stall surveillance of background executors"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/execute-phase/steps/gap-closure-artifacts.md"
+code = "C"
+reason = "gate or routing step; code in `core.execute` / `core.verify`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/execute-phase/steps/partial-wave.md"
+code = "C"
+reason = "gate or routing step; code in `core.execute` / `core.verify`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/execute-phase/steps/per-plan-executor-routing.md"
+code = "C"
+reason = "executor routing by the plan's `agent_hint` through `GSDContext.executors` (`core.execute`, node `route_executor`); its checkpoint gate rule is the executor's own protocol, carried in `gsd-executor.md` and `references/checkpoints.md`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/execute-phase/steps/per-plan-worktree-gate.md"
+code = "C"
+reason = "`WorkspaceFactory` decision per plan"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/execute-phase/steps/post-merge-gate.md"
+code = "C"
+reason = "gate or routing step; code in `core.execute` / `core.verify`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/execute-phase/steps/protected-branch.md"
+code = "C"
+reason = "gate or routing step; code in `core.execute` / `core.verify`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/execute-phase/steps/ready-wave-gate.md"
+code = "C"
+reason = "gate or routing step; code in `core.execute` / `core.verify`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/execute-phase/steps/regression-gate-run.md"
+code = "C"
+reason = "gate or routing step; code in `core.execute` / `core.verify`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/execute-phase/steps/regression-gate.md"
+code = "C"
+reason = "gate or routing step; code in `core.execute` / `core.verify`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/execute-phase/steps/tdd-applicability-resolution.md"
+code = "C"
+reason = "gate or routing step; code in `core.execute` / `core.verify`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/execute-phase/steps/threat-id-gate.md"
+code = "C"
+reason = "gate or routing step; code in `core.execute` / `core.verify`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/execute-phase/steps/wave-post-gate-hooks.md"
+code = "C"
+reason = "gate or routing step; code in `core.execute` / `core.verify`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/execute-phase/steps/worktree-base-check.md"
+code = "C"
+reason = "base check moves into `GitWorktreeFactory`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/execute-phase/steps/worktree-recovery-policy.md"
+code = "C"
+reason = "`GitWorktreeFactory.integrate` failure path (interrupt)"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/explore.md"
+code = "O-P"
+reason = "Socratic ideation before a project"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/forensics.md"
+code = "O-P"
+reason = "post-mortem of the harness itself"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/health.md"
+code = "O-P"
+reason = "integrity check of .planning/; `planning.validate` covers the checks the graphs need"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/help.md"
+code = "O-P"
+reason = "help text of the slash commands"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/help/modes/brief.md"
+code = "O-P"
+reason = "help text of the slash commands"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/help/modes/default.md"
+code = "O-P"
+reason = "help text of the slash commands"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/help/modes/full.compact.md"
+code = "O-P"
+reason = "help text of the slash commands"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/help/modes/full.md"
+code = "O-P"
+reason = "help text of the slash commands"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/help/modes/topic.md"
+code = "O-P"
+reason = "help text of the slash commands"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/import.md"
+code = "O-P"
+reason = "imports foreign plans"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/inbox.md"
+code = "O-X"
+reason = "GitHub issue and PR triage through `gh`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/ingest-docs.md"
+code = "O-P"
+reason = "ingests outside documents; agents omitted with it"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/insert-phase.md"
+code = "C"
+reason = "roadmap mutation; `planning.roadmap.insert_phase` (plan-phase 9b split)"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/list-phase-assumptions.md"
+code = "O-P"
+reason = "read-only display of assumptions; assumptions mode of discuss carries the analysis"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/list-seeds.md"
+code = "O-P"
+reason = "seed listing"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/list-workspaces.md"
+code = "O-H"
+reason = "workspaces of the harness; the Workspace protocol replaces them"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/manager.md"
+code = "O-P"
+reason = "multi-phase dashboard; `core.flow` drives phases in order"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/milestone-summary.md"
+code = "O-P"
+reason = "onboarding summary of a finished milestone"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/new-milestone/steps/reset-phase-safety.md"
+code = "C"
+reason = "PROJECT.md milestone write and phase reset are code (`planning.project`)"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/new-project/steps/auto-mode-config.md"
+code = "C"
+reason = "auto-mode config questions become `interrupt` questions in `core.project.configure` (texts and options verbatim in `core/questions/project.toml`)"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/new-project/steps/auto-mode-detection.md"
+code = "C"
+reason = "detection of --auto; the factory input `auto`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/new-project/steps/codebase-map-offer.md"
+code = "C"
+reason = "offer to map an existing codebase; `interrupt` question with the upstream text"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/new-workspace.md"
+code = "O-H"
+reason = "workspaces of the harness"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/next.md"
+code = "C"
+reason = "state-aware routing; `core.flow` router derives the next stage from the planning files"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/note.md"
+code = "O-P"
+reason = "note capture"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/pause-work.md"
+code = "O-H"
+reason = "session handoff file; the caller's checkpointer resumes a thread"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/plan-phase/steps/auto-advance-check.md"
+code = "C"
+reason = "gate or routing step; code in `core.plan`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/plan-phase/steps/closed-phase-gate.md"
+code = "C"
+reason = "gate or routing step; code in `core.plan`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/plan-phase/steps/plan-pre-dispatch.md"
+code = "C"
+reason = "gate or routing step; code in `core.plan`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/plan-phase/steps/prd-express-gate.md"
+code = "C"
+reason = "gate or routing step; code in `core.plan`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/plan-phase/steps/research-only-early-exit.md"
+code = "C"
+reason = "gate or routing step; code in `core.plan`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/plan-phase/steps/research-only-modifiers.md"
+code = "C"
+reason = "gate or routing step; code in `core.plan`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/plan-phase/steps/reviews-prerequisite.md"
+code = "C"
+reason = "gate or routing step; code in `core.plan`"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/plan-phase/steps/stall-detection-helpers.md"
+code = "O-H"
+reason = "polling for lost completion notices of background agents; node timeouts and the checkpointer replace it"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/plan-phase/steps/windows-troubleshooting.md"
+code = "O-H"
+reason = "Windows stdio hang recovery"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/plant-seed.md"
+code = "O-P"
+reason = "seed capture"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/pr-branch.md"
+code = "O-P"
+reason = "filters .planning commits out of a PR branch; a person's packaging step"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/profile-user.md"
+code = "O-P"
+reason = "developer profiling"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/progress.md"
+code = "O-P"
+reason = "status report a person asks for; `planning.analyze_roadmap` returns the derived position it reports"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/progress/steps/forensic-audit.md"
+code = "O-P"
+reason = "status report"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/progress/steps/mvp-display.md"
+code = "O-P"
+reason = "status report"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/reapply-patches.md"
+code = "O-H"
+reason = "re-applies local patches after an update"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/remove-phase.md"
+code = "O-P"
+reason = "manual roadmap editing"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/remove-workspace.md"
+code = "O-H"
+reason = "workspaces of the harness"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/resume-project.md"
+code = "O-H"
+reason = "session resume; the checkpointer resumes a thread"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/scan.md"
+code = "O-D"
+reason = "focus-limited variant of map-codebase; `map_codebase(focus=...)` covers it"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/section-manifest.json"
+code = "C"
+reason = "which conditional sections apply; conditions are graph edges (`core/*` routers)"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/session-report.md"
+code = "O-P"
+reason = "session report"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/settings-advanced.md"
+code = "O-H"
+reason = "as settings.md"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/settings-integrations.md"
+code = "O-H"
+reason = "as settings.md"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/settings.md"
+code = "O-H"
+reason = "interactive editing of config.json; config is `GSDConfig` in the context"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/sketch-wrap-up.md"
+code = "O-P"
+reason = "as sketch.md"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/sketch.md"
+code = "O-P"
+reason = "throwaway HTML mockups"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/smart-entry.md"
+code = "C"
+reason = "state-aware front door; `core.flow` router"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/spike-wrap-up.md"
+code = "O-P"
+reason = "as spike.md"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/spike.md"
+code = "O-P"
+reason = "throwaway feasibility experiments"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/stats.md"
+code = "O-P"
+reason = "statistics report"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/sync-skills.md"
+code = "O-H"
+reason = "skill sync across runtimes"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/thread.md"
+code = "O-P"
+reason = "cross-session threads"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/transition/steps/workstream-collision-check.md"
+code = "O-H"
+reason = "workstreams of the harness"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/ultraplan-phase.md"
+code = "O-X"
+reason = "hands the plan to a cloud planning service and imports it"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/undo.md"
+code = "O-P"
+reason = "reverting phases by git; the caller's VCS and checkpoint history serve"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/update.md"
+code = "O-H"
+reason = "self-update of the installed package"
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/update/steps/channel-banner.md"
+code = "O-H"
+reason = "self-update"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-agent-isolation-guard.js"
+code = "O-H"
+reason = "guards the harness's `Agent()` dispatch into worktrees; isolation is `WorkspaceFactory.isolate` on a `Send`"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-check-update-worker.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-check-update.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-config-reload.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-context-monitor.js"
+code = "O-H"
+reason = "estimates the session's context; fresh agent contexts and `SummarizationMiddleware` replace it"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-cursor-post-tool.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-cursor-pre-tool.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-cursor-session-start.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-cursor-stop.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-cursor-subagent-start.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-cursor-subagent-stop.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-ensure-canonical-path.js"
+code = "C"
+reason = "path confinement of every `Workspace` and per-key isolation enforce what they guard"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-graphify-update.sh"
+code = "O-X"
+reason = "graphify"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-node-runner.sh"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-path-export.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-session-state.sh"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-statusline.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-update-banner.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-windsurf-pre-command.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-windsurf-pre-write.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/gsd-worktree-path-guard.js"
+code = "C"
+reason = "path confinement of every `Workspace` and per-key isolation enforce what they guard"
+
+[[omit]]
+path = "gsd-core/hooks/hooks.json"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/lib/cli-exit.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/lib/config-read.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/lib/cursor-workspace.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/lib/dispatch-identity.js"
+code = "O-H"
+reason = "guards the harness's `Agent()` dispatch into worktrees; isolation is `WorkspaceFactory.isolate` on a `Send`"
+
+[[omit]]
+path = "gsd-core/hooks/lib/exit-code-registry.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/lib/filename-classification.js"
+code = "C"
+reason = "its logic is code: the basename classification of the secret-read guard (final_extension, normalize_windows_basename, last_segment)"
+module = "gsd_langgraph.guards.secret_scan"
+
+[[omit]]
+path = "gsd-core/hooks/lib/git-cmd.js"
+code = "C"
+reason = "its logic is code: the git command-line recognition of the guards (tokenize, skip_to_subcommand, is_git_subcommand, resolve_commit_subject)"
+module = "gsd_langgraph.guards.git_cmd"
+
+[[omit]]
+path = "gsd-core/hooks/lib/git-head-tree.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/lib/git-probe.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/lib/gsd-graphify-rebuild.sh"
+code = "O-X"
+reason = "graphify"
+
+[[omit]]
+path = "gsd-core/hooks/lib/hook-exit.js"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/hooks/lib/isolation-deny-reason.js"
+code = "O-H"
+reason = "guards the harness's `Agent()` dispatch into worktrees; isolation is `WorkspaceFactory.isolate` on a `Send`"
+
+[[omit]]
+path = "gsd-core/hooks/lib/isolation-sentinel.js"
+code = "O-H"
+reason = "guards the harness's `Agent()` dispatch into worktrees; isolation is `WorkspaceFactory.isolate` on a `Send`"
+
+[[omit]]
+path = "gsd-core/hooks/managed-hooks-registry.cjs"
+code = "O-H"
+reason = "installation, update, status line and runtime plumbing of the hooks; the defaults of `hooks.json` are the defaults of `GuardSet.default()`"
+
+[[omit]]
+path = "gsd-core/skills/gsd-add-tests/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-ai-integration-phase/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-audit-fix/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-audit-milestone/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-audit-uat/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-autonomous/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-capture/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-cleanup/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-code-review/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-complete-milestone/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-config/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-debug/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-discuss-phase/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-docs-update/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-eval-review/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-execute-phase/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-explore/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-extract-learnings/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-fast/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-forensics/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-graphify/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-health/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-help/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-import/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-inbox/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-ingest-docs/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-manager/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-map-codebase/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-mempalace-capture/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-mempalace-recall/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-milestone-summary/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-mvp-phase/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-new-milestone/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-new-project/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-next/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-ns-context/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-ns-ideate/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-ns-manage/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-ns-project/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-ns-review/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-ns-workflow/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-onboard/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-pause-work/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-phase/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-plan-phase/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-plan-review-convergence/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-pr-branch/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-profile-user/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-progress/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-quick-batch/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-quick/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-resume-work/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-review-backlog/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-review/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-secure-phase/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-settings/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-ship/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-sketch/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-spec-phase/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-spike/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-stats/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-surface/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-thread/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-ui-phase/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-ui-review/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-ultraplan-phase/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-undo/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-update/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-validate-phase/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-verify-work/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-workspace/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-core/skills/gsd-workstreams/SKILL.md"
+code = "O-D"
+reason = "skill-form entries of the slash commands, the same text as `commands/gsd/<name>.md` with a different frontmatter (`name: gsd-plan-phase` for `gsd:plan-phase`, no `effort` or `requires`); the carried command files are the entries of the ported stages"
+
+[[omit]]
+path = "gsd-pi/src/resources/agents/debugger.md"
+code = "O-P"
+reason = "specialist persona no unit of the flow dispatches"
+
+[[omit]]
+path = "gsd-pi/src/resources/agents/doc-writer.md"
+code = "O-P"
+reason = "specialist persona no unit of the flow dispatches"
+
+[[omit]]
+path = "gsd-pi/src/resources/agents/git-ops.md"
+code = "O-P"
+reason = "specialist persona no unit of the flow dispatches"
+
+[[omit]]
+path = "gsd-pi/src/resources/agents/javascript-pro.md"
+code = "O-P"
+reason = "specialist persona no unit of the flow dispatches"
+
+[[omit]]
+path = "gsd-pi/src/resources/agents/refactorer.md"
+code = "O-P"
+reason = "specialist persona no unit of the flow dispatches"
+
+[[omit]]
+path = "gsd-pi/src/resources/agents/researcher.md"
+code = "O-P"
+reason = "specialist persona no unit of the flow dispatches"
+
+[[omit]]
+path = "gsd-pi/src/resources/agents/typescript-pro.md"
+code = "O-P"
+reason = "specialist persona no unit of the flow dispatches"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/add-tests.md"
+code = "O-P"
+reason = "`/gsd add-tests`, a short prose wrapper a person starts; no unit of the auto loop dispatches it; the gsd-core edition carries that stage's full workflow (`build_add_tests_graph`), not this text"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/ai-integration-phase.md"
+code = "O-P"
+reason = "`/gsd ai-integration-phase`, a short prose wrapper a person starts; no unit of the auto loop dispatches it; the gsd-core edition carries that stage's full workflow (`build_ai_integration_graph`), not this text"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/audit-fix.md"
+code = "O-P"
+reason = "`/gsd audit-fix`, a fix loop over audit findings a person starts; no unit of the auto loop dispatches it"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/audit-milestone.md"
+code = "O-P"
+reason = "`/gsd audit-milestone`, a short prose wrapper a person starts; no unit of the auto loop dispatches it; the gsd-core edition carries that stage's full workflow (`build_audit_milestone_graph`), not this text"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/audit-uat.md"
+code = "O-P"
+reason = "`/gsd audit-uat`, a cross-milestone listing of UAT items a person asks for"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/autonomous.md"
+code = "C"
+reason = "a shell around auto mode; `pi.auto` is the driver"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/code-review.md"
+code = "O-P"
+reason = "`/gsd code-review`, a short prose wrapper a person starts; no unit of the auto loop dispatches it; the gsd-core edition carries that stage's full workflow (`build_code_review_graph`), not this text"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/debug-diagnose.md"
+code = "O-P"
+reason = "the prompt of `/gsd debug --diagnose`, a command a person starts; no unit of the auto loop dispatches it. The gsd-core debug graph carries the method's debug flow; lost: its Blocker and Recovery Boundary, `memory_query` before and `capture_thought` after the investigation (section 5.20)"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/debug-session-manager.md"
+code = "O-P"
+reason = "the prompt of `/gsd debug`, a command a person starts; no unit of the auto loop dispatches it. The gsd-core debug graph carries the method's debug flow; lost: its Blocker and Recovery Boundary, the TDD-gate and specialist contexts, the `DATA_START … DATA_END` fence of a person's answer (section 5.20)"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/discuss-phase.md"
+code = "O-P"
+reason = "`/gsd discuss-phase`, a short prose wrapper a person starts; no unit of the auto loop dispatches it; the gsd-core edition carries that stage's full workflow (`build_discuss_graph`), not this text"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/docs-update.md"
+code = "O-P"
+reason = "`/gsd docs-update`, a documentation pipeline a person starts; its text lives mostly in the dispatcher code"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/doctor-heal.md"
+code = "O-H"
+reason = "repair of the harness database"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/execute-phase.md"
+code = "O-P"
+reason = "`/gsd execute-phase`, a short prose wrapper a person starts; no unit of the auto loop dispatches it; the gsd-core edition carries that stage's full workflow (`build_execute_graph`), not this text"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/explore.md"
+code = "O-P"
+reason = "`/gsd explore`, Socratic ideation a person starts before a milestone"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/forensics.md"
+code = "O-H"
+reason = "post-mortem of the harness"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/graphify.md"
+code = "O-X"
+reason = "`/gsd graphify`, a prose-defined knowledge graph that no unit reads"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/guided-resume-task.md"
+code = "O-H"
+reason = "resume of an interrupted unit; the checkpointer resumes the node"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/guided-workflow-preferences.md"
+code = "C"
+reason = "upstream runs this stage in-process with no agent (auto-dispatch.ts:836-853); `PiConfig` defaults"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/heal-skill.md"
+code = "O-H"
+reason = "not loaded by any code at the pinned commit"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/health.md"
+code = "O-H"
+reason = "`/gsd health`, integrity check of the harness's database and state"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/import.md"
+code = "O-P"
+reason = "`/gsd import`, ingest of foreign plans a person starts"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/inbox.md"
+code = "O-X"
+reason = "`/gsd inbox`, GitHub issue and PR triage through `gh`"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/ingest-docs.md"
+code = "O-P"
+reason = "`/gsd ingest-docs`, ingest of outside documents a person starts"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/manager.md"
+code = "O-P"
+reason = "`/gsd manager`, a multi-milestone dashboard a person opens"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/map-codebase.md"
+code = "O-P"
+reason = "`/gsd map-codebase`, a short prose wrapper a person starts; no unit of the auto loop dispatches it; the gsd-core edition carries that stage's full workflow (`build_map_codebase_graph`), not this text"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/milestone-summary.md"
+code = "O-P"
+reason = "`/gsd milestone-summary`, an onboarding summary a person asks for"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/mvp-phase.md"
+code = "O-P"
+reason = "`/gsd mvp-phase`, a short prose wrapper a person starts; no unit of the auto loop dispatches it; the gsd-core edition carries that stage's full workflow (`build_mvp_graph`), not this text"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/pause-work.md"
+code = "O-H"
+reason = "`/gsd pause-work`, a handoff of the harness session; the caller's checkpointer pauses and resumes a thread"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/phase.md"
+code = "O-P"
+reason = "`/gsd phase`, manual editing of the milestone queue"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/plan-phase.md"
+code = "O-P"
+reason = "`/gsd plan-phase`, a short prose wrapper a person starts; no unit of the auto loop dispatches it; the gsd-core edition carries that stage's full workflow (`build_plan_graph`), not this text"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/plan-review-convergence.md"
+code = "O-P"
+reason = "`/gsd plan-review-convergence`, a short prose wrapper a person starts; no unit of the auto loop dispatches it; the gsd-core edition carries that stage's full workflow (`build_plan_review_graph`), not this text"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/profile-user.md"
+code = "O-P"
+reason = "`/gsd profile-user`, developer profiling"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/progress.md"
+code = "O-P"
+reason = "`/gsd progress`, a status report; `pi.derive_position` returns what it reports"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/queue.md"
+code = "O-P"
+reason = "`/gsd queue` a person starts"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/quick-task.md"
+code = "O-P"
+reason = "`/gsd quick` outside the milestone; the gsd-core edition's quick graph serves"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/resume-work.md"
+code = "O-H"
+reason = "`/gsd resume-work`, re-entry of the harness session from a handoff; the checkpointer resumes a thread"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/rethink.md"
+code = "O-P"
+reason = "`/gsd rethink` a person starts"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/review-backlog.md"
+code = "O-P"
+reason = "`/gsd review-backlog`, backlog triage a person starts"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/review-migration.md"
+code = "O-H"
+reason = "audit of a migration of `.planning/` to `.gsd/`"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/review.md"
+code = "O-P"
+reason = "`/gsd review`, a short prose wrapper a person starts; no unit of the auto loop dispatches it; the gsd-core edition carries that stage's full workflow (`build_plan_review_graph`), not this text"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/scan.md"
+code = "O-P"
+reason = "`/gsd scan`, a focus-limited codebase scan a person starts; `build_map_codebase_graph(focus=...)` covers it in the gsd-core edition"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/secure-phase.md"
+code = "O-P"
+reason = "`/gsd secure-phase`, a short prose wrapper a person starts; no unit of the auto loop dispatches it; the gsd-core edition carries that stage's full workflow (`build_secure_graph`), not this text"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/settings.md"
+code = "O-H"
+reason = "`/gsd settings`, interactive editing of the harness's preferences; `PiConfig` is passed in the context"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/sketch.md"
+code = "O-P"
+reason = "`/gsd sketch`, throwaway HTML mockups"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/spec-phase.md"
+code = "O-P"
+reason = "`/gsd spec-phase`, a short prose wrapper a person starts; no unit of the auto loop dispatches it; the gsd-core edition carries that stage's full workflow (`build_spec_graph`), not this text"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/spike.md"
+code = "O-P"
+reason = "`/gsd spike`, throwaway feasibility experiments"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/stats.md"
+code = "O-P"
+reason = "`/gsd stats`, a statistics report"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/surface.md"
+code = "O-H"
+reason = "`/gsd surface`, the harness's command surface"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/thread.md"
+code = "O-P"
+reason = "`/gsd thread`, cross-session threads in the harness's memory store"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/ui-phase.md"
+code = "O-P"
+reason = "`/gsd ui-phase`, a short prose wrapper a person starts; no unit of the auto loop dispatches it; the gsd-core edition carries that stage's full workflow (`build_ui_graph`), not this text"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/ui-review.md"
+code = "O-P"
+reason = "`/gsd ui-review`, a short prose wrapper a person starts; no unit of the auto loop dispatches it; the gsd-core edition carries that stage's full workflow (`build_ui_review_graph`), not this text"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/ultraplan-phase.md"
+code = "O-X"
+reason = "`/gsd ultraplan-phase`, an extended-reasoning plan pass handed out and imported; no unit dispatches it"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/validate-phase.md"
+code = "O-P"
+reason = "`/gsd validate-phase`, a short prose wrapper a person starts; no unit of the auto loop dispatches it; the gsd-core edition carries that stage's full workflow (`build_validate_graph`), not this text"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/verify-work.md"
+code = "O-P"
+reason = "`/gsd verify-work`, a short prose wrapper a person starts; no unit of the auto loop dispatches it; the gsd-core edition carries that stage's full workflow (`build_uat_graph`), not this text"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/workflow-oneshot.md"
+code = "O-H"
+reason = "wrapper of the harness's custom workflow plugins"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/workflow-start.md"
+code = "O-H"
+reason = "wrapper of the harness's custom workflow plugins"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/workspace.md"
+code = "O-H"
+reason = "`/gsd workspace`, the harness's worktrees; `WorkspaceFactory` replaces them"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/workstreams.md"
+code = "O-H"
+reason = "`/gsd workstreams`, the harness's parallel workstreams"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/prompts/worktree-merge.md"
+code = "O-H"
+reason = "`/worktree merge` of the harness; `WorkspaceFactory.integrate`"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/skills/gsd-headless/SKILL.md"
+code = "O-H"
+reason = "teaches an outer agent to drive the harness headless and inject answers; `AnswerPolicy` is the library's way"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/skills/gsd-headless/references/answer-injection.md"
+code = "O-H"
+reason = "teaches an outer agent to drive the harness headless and inject answers; `AnswerPolicy` is the library's way"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/skills/gsd-headless/references/commands.md"
+code = "O-H"
+reason = "teaches an outer agent to drive the harness headless and inject answers; `AnswerPolicy` is the library's way"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/skills/gsd-headless/references/multi-session.md"
+code = "O-H"
+reason = "teaches an outer agent to drive the harness headless and inject answers; `AnswerPolicy` is the library's way"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/accessibility-audit.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/api-breaking-change.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/bugfix.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/changelog-gen.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/ci-bootstrap.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/dead-code.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/dep-upgrade.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/docs-sync.yaml"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/env-audit.yaml"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/full-project.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/hotfix.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/issue-triage.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/observability-setup.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/onboarding-check.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/performance-audit.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/pr-review.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/pr-triage.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/refactor.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/registry.json"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/release.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/rename-symbol.yaml"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/security-audit.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/small-feature.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/spike.md"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/workflow-templates/test-backfill.yaml"
+code = "O-H"
+reason = "custom workflow plugin of the gsd-pi harness, outside the milestone flow"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/agent-browser/SKILL.md"
+code = "O-X"
+reason = "drives a live browser, which the package does not have; a caller supplies browser tools and skills"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/agent-browser/references/authentication.md"
+code = "O-X"
+reason = "drives a live browser, which the package does not have; a caller supplies browser tools and skills"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/agent-browser/references/commands.md"
+code = "O-X"
+reason = "drives a live browser, which the package does not have; a caller supplies browser tools and skills"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/agent-browser/references/profiling.md"
+code = "O-X"
+reason = "drives a live browser, which the package does not have; a caller supplies browser tools and skills"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/agent-browser/references/proxy-support.md"
+code = "O-X"
+reason = "drives a live browser, which the package does not have; a caller supplies browser tools and skills"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/agent-browser/references/session-management.md"
+code = "O-X"
+reason = "drives a live browser, which the package does not have; a caller supplies browser tools and skills"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/agent-browser/references/snapshot-refs.md"
+code = "O-X"
+reason = "drives a live browser, which the package does not have; a caller supplies browser tools and skills"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/agent-browser/references/video-recording.md"
+code = "O-X"
+reason = "drives a live browser, which the package does not have; a caller supplies browser tools and skills"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/agent-browser/templates/authenticated-session.sh"
+code = "O-X"
+reason = "drives a live browser, which the package does not have; a caller supplies browser tools and skills"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/agent-browser/templates/capture-workflow.sh"
+code = "O-X"
+reason = "drives a live browser, which the package does not have; a caller supplies browser tools and skills"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/agent-browser/templates/form-automation.sh"
+code = "O-X"
+reason = "drives a live browser, which the package does not have; a caller supplies browser tools and skills"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/btw/SKILL.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/code-optimizer/SKILL.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/code-optimizer/references/algorithmic-complexity.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/code-optimizer/references/build-compilation.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/code-optimizer/references/bundle-dependencies.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/code-optimizer/references/caching-memoization.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/code-optimizer/references/concurrency-async.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/code-optimizer/references/config-infra.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/code-optimizer/references/data-structures.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/code-optimizer/references/database-queries.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/code-optimizer/references/dead-code-redundancy.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/code-optimizer/references/error-resilience.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/code-optimizer/references/io-network.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/code-optimizer/references/logging-observability.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/code-optimizer/references/memory-resources.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/code-optimizer/references/rendering-ui.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/code-optimizer/references/security-performance.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/core-web-vitals/SKILL.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/core-web-vitals/references/LCP.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/SKILL.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/references/compaction-session-control.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/references/custom-commands.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/references/custom-rendering.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/references/custom-tools.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/references/custom-ui.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/references/events-reference.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/references/extension-lifecycle.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/references/extensionapi-reference.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/references/extensioncontext-reference.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/references/key-rules-gotchas.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/references/mode-behavior.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/references/model-provider-management.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/references/packaging-distribution.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/references/remote-execution-overrides.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/references/state-management.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/references/system-prompt-modification.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/templates/extension-skeleton.ts"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/templates/stateful-tool-skeleton.ts"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/templates/templates.test.ts"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/workflows/add-capability.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/workflows/create-extension.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-gsd-extension/workflows/debug-extension.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-mcp-server/SKILL.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/SKILL.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/references/api-security.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/references/be-clear-and-direct.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/references/common-patterns.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/references/core-principles.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/references/executable-code.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/references/gsd-skill-ecosystem.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/references/iteration-and-testing.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/references/recommended-structure.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/references/skill-structure.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/references/use-xml-tags.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/references/using-scripts.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/references/using-templates.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/references/workflows-and-validation.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/templates/router-skill.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/templates/simple-skill.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/workflows/add-reference.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/workflows/add-script.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/workflows/add-template.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/workflows/add-workflow.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/workflows/audit-skill.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/workflows/create-new-skill.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/workflows/get-guidance.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/workflows/upgrade-to-router.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-skill/workflows/verify-skill.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-workflow/SKILL.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-workflow/references/feature-patterns.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-workflow/references/verification-policies.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-workflow/references/yaml-schema-v1.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-workflow/templates/blog-post-pipeline.yaml"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-workflow/templates/code-audit.yaml"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-workflow/templates/release-checklist.yaml"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-workflow/templates/workflow-definition.yaml"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-workflow/workflows/create-from-scratch.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/create-workflow/workflows/create-from-template.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/debug-like-expert/SKILL.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/debug-like-expert/references/debugging-mindset.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/debug-like-expert/references/hypothesis-testing.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/debug-like-expert/references/investigation-techniques.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/debug-like-expert/references/verification-patterns.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/debug-like-expert/references/when-to-research.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/dependency-upgrade/SKILL.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/frontend-design/SKILL.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/github-workflows/SKILL.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/github-workflows/references/gh/SKILL.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/github-workflows/references/gh/references/issue-stories.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/github-workflows/references/gh/references/labels.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/github-workflows/references/gh/references/milestones.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/github-workflows/references/gh/references/projects-v2.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/github-workflows/references/gh/scripts/experiment_cleanup.py"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/github-workflows/references/gh/scripts/github_project_setup.py"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/github-workflows/references/gh/tests/__init__.py"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/github-workflows/references/gh/tests/test_github_project_setup.py"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/make-interfaces-feel-better/SKILL.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/make-interfaces-feel-better/animations.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/make-interfaces-feel-better/performance.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/make-interfaces-feel-better/surfaces.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/make-interfaces-feel-better/typography.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/README.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/SKILL.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/metadata.json"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/_sections.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/_template.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/advanced-event-handler-refs.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/advanced-init-once.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/advanced-use-latest.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/async-api-routes.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/async-defer-await.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/async-dependencies.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/async-parallel.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/async-suspense-boundaries.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/bundle-barrel-imports.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/bundle-conditional.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/bundle-defer-third-party.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/bundle-dynamic-imports.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/bundle-preload.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/client-event-listeners.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/client-localstorage-schema.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/client-passive-event-listeners.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/client-swr-dedup.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/js-batch-dom-css.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/js-cache-function-results.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/js-cache-property-access.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/js-cache-storage.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/js-combine-iterations.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/js-early-exit.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/js-hoist-regexp.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/js-index-maps.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/js-length-check-first.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/js-min-max-loop.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/js-set-map-lookups.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/js-tosorted-immutable.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rendering-activity.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rendering-animate-svg-wrapper.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rendering-conditional-render.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rendering-content-visibility.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rendering-hoist-jsx.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rendering-hydration-no-flicker.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rendering-hydration-suppress-warning.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rendering-svg-precision.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rendering-usetransition-loading.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rerender-defer-reads.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rerender-dependencies.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rerender-derived-state-no-effect.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rerender-derived-state.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rerender-functional-setstate.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rerender-lazy-state-init.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rerender-memo-with-default-value.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rerender-memo.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rerender-move-effect-to-event.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rerender-simple-expression-in-memo.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rerender-transitions.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/rerender-use-ref-transient-values.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/server-after-nonblocking.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/server-auth-actions.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/server-cache-lru.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/server-cache-react.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/server-dedup-props.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/server-parallel-fetching.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/react-best-practices/rules/server-serialization.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/spike-wrap-up/SKILL.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/SKILL.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/_sections.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/_template.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/a11y-reduced-motion-check.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/a11y-toggle-setting.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/a11y-visual-equivalent.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/a11y-volume-control.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/appropriate-confirmations-only.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/appropriate-errors-warnings.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/appropriate-no-decorative.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/appropriate-no-high-frequency.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/appropriate-no-punishing.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/container-callback-ref.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/container-guard-initial-zero.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/container-no-excessive-use.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/container-overflow-hidden.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/container-transition-delay.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/container-two-div-pattern.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/container-use-resize-observer.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/context-cleanup-nodes.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/context-resume-suspended.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/context-reuse-single.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/design-filter-for-character.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/design-noise-for-percussion.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/design-oscillator-for-tonal.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/duration-max-300ms.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/duration-press-hover.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/duration-shorten-before-curve.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/duration-small-state.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/easing-entrance-ease-out.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/easing-exit-ease-in.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/easing-for-state-change.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/easing-linear-only-progress.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/easing-natural-decay.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/easing-no-linear-motion.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/easing-transition-ease-in-out.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/envelope-exponential-decay.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/envelope-no-zero-target.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/envelope-set-initial-value.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/exit-key-required.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/exit-matches-initial.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/exit-prop-required.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/exit-requires-wrapper.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/impl-default-subtle.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/impl-preload-audio.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/impl-reset-current-time.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/mode-pop-layout-for-lists.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/mode-sync-layout-conflict.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/mode-wait-doubles-duration.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/morphing-aria-hidden.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/morphing-consistent-viewbox.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/morphing-group-variants.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/morphing-jump-non-grouped.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/morphing-reduced-motion.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/morphing-spring-rotation.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/morphing-strokelinecap-round.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/morphing-three-lines.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/morphing-use-collapsed.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/native-backdrop-styling.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/native-placeholder-styling.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/native-selection-styling.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/nested-consistent-timing.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/nested-propagate-required.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/none-context-menu-entrance.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/none-high-frequency.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/none-keyboard-navigation.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/param-click-duration.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/param-filter-frequency-range.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/param-q-value-range.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/param-reasonable-gain.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/physics-active-state.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/physics-no-excessive-stagger.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/physics-spring-for-overshoot.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/physics-subtle-deformation.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/prefetch-hit-slop.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/prefetch-keyboard-tab.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/prefetch-not-everything.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/prefetch-touch-fallback.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/prefetch-trajectory-over-hover.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/prefetch-use-selectively.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/presence-disable-interactions.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/presence-hook-in-child.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/presence-safe-to-remove.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/pseudo-content-required.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/pseudo-first-line-styling.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/pseudo-hit-target-expansion.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/pseudo-marker-styling.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/pseudo-over-dom-node.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/pseudo-position-relative-parent.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/pseudo-z-index-layering.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/spring-for-gestures.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/spring-for-interruptible.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/spring-params-balanced.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/spring-preserves-velocity.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/staging-dim-background.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/staging-one-focal-point.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/staging-z-index-hierarchy.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/timing-consistent.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/timing-no-entrance-context-menu.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/timing-under-300ms.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/transition-name-cleanup.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/transition-name-required.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/transition-name-unique.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/transition-over-js-library.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/transition-style-pseudo-elements.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/type-antialiased-on-retina.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/type-disambiguation-stylistic-set.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/type-font-display-swap.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/type-justify-with-hyphens.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/type-letter-spacing-uppercase.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/type-no-font-synthesis.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/type-oldstyle-nums-for-prose.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/type-opentype-contextual-alternates.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/type-optical-sizing-auto.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/type-proper-fractions.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/type-slashed-zero.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/type-tabular-nums-for-data.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/type-text-wrap-balance-headings.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/type-text-wrap-pretty.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/type-underline-offset.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/type-variable-weight-continuous.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-aesthetic-usability.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-cognitive-load-reduce.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-common-region-boundaries.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-doherty-perceived-speed.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-doherty-under-400ms.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-fitts-hit-area.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-fitts-target-size.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-goal-gradient-progress.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-hicks-minimize-choices.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-jakobs-familiar-patterns.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-millers-chunking.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-pareto-prioritize-features.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-peak-end-finish-strong.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-postels-accept-messy-input.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-pragnanz-simplify.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-progressive-disclosure.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-proximity-grouping.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-serial-position.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-similarity-consistency.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-teslers-complexity.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-uniform-connectedness.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-von-restorff-emphasis.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/ux-zeigarnik-show-incomplete.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/visual-animate-shadow-pseudo.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/visual-border-alpha-colors.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/visual-button-shadow-anatomy.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/visual-concentric-radius.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/visual-consistent-spacing-scale.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/visual-layered-shadows.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/visual-no-pure-black-shadow.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/visual-shadow-direction.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/visual-shadow-matches-elevation.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/weight-duration-matches-action.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/userinterface-wiki/rules/weight-match-action.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/web-design-guidelines/SKILL.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/web-quality-audit/SKILL.md"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"
+
+[[omit]]
+path = "gsd-pi/src/resources/skills/web-quality-audit/scripts/analyze.sh"
+code = "O-P"
+reason = "general skills of the gsd-pi harness that no unit's manifest and no carried prompt names; they enter the catalogue only when installed by a person, which a caller does by passing them in `GSDContext.skills`"

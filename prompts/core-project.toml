@@ -1,0 +1,1190 @@
+# Manifest of project entry (new-project, onboard, map-codebase) and new-milestone.
+# [[file]] entries are applied by tools/vendor_prompts.py; [[coverage]] entries (read by tests/core/test_project.py)
+# record, for each upstream workflow file, the spans that no entry carries and the node of core/project.py that does
+# the work in code, so that every line of a file is carried, cut with a node, or accounted for.
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-project.md"
+target = "core/workflows/new-project.md"
+codes = ["S1", "R2"]
+extract = { from_line = 1, to_line = 300 }
+notes = "The questioning session role: the purpose, step 2b (prior spike and sketch findings), step 3 (deep questioning) and step 4 (write PROJECT.md), in upstream's order. Steps 5 to 9 are performed by graph nodes (see the coverage ledger of this manifest)."
+
+[[file.change]]
+code = "S1"
+reason = "the runtime's reading of the files named by the invoking command's execution_context; the registry expands the command's @-lines"
+cut = { from_line = 5, to_line = 7 }
+node = "gsd_langgraph.prompts.registry:PromptRegistry.expand_includes"
+
+[[file.change]]
+code = "S1"
+reason = "the list of valid subagent types: the graph spawns its three roles (gsd-project-researcher, gsd-research-synthesizer, gsd-roadmapper) as nodes, so the session model does not choose them"
+cut = { from_line = 8, to_line = 15 }
+node = "gsd_langgraph.core.project:build_new_project_graph"
+
+[[file.change]]
+code = "S1"
+reason = "auto-mode detection: the factory input `auto` and the idea document; the error text of a missing document is data of core/questions/project.toml"
+cut = { from_line = 16, to_line = 23 }
+node = "gsd_langgraph.core.project:setup"
+
+[[file.change]]
+code = "S1"
+reason = "the compact-content gate: PromptRegistry(compact=...) chooses the compact or the full text before a role starts"
+cut = { from_line = 24, to_line = 27 }
+node = "gsd_langgraph.context:GSDContext.compact"
+
+[[file.change]]
+code = "S1"
+reason = "step 1, setup: the init bundle, response-language handling, the agents-installed warning, runtime detection and the instruction file, the interrupted-bootstrap resume and git init are code of the setup node; the launcher snippet that defines gsd_run (line 37) is R2: gsd_run is the console script of this package"
+cut = { from_line = 28, to_line = 110 }
+node = "gsd_langgraph.core.project:setup"
+
+[[file.change]]
+code = "S1"
+reason = "step 2 and step 2a, the brownfield offer and the auto-mode configuration: questions of the map_offer and configure nodes (core/questions/project.toml)"
+cut = { from_line = 111, to_line = 124 }
+node = "gsd_langgraph.core.project:map_offer"
+
+[[file.change]]
+code = "S1"
+reason = "the commit of PROJECT.md: the commit_project node commits through GitWorkspace.commit and honours commit_docs"
+cut = { from_line = 295, to_line = 300 }
+node = "gsd_langgraph.core.project:commit_project"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-project.md"
+target = "core/workflows/new-project/requirements.md"
+codes = ["S1"]
+extract = { from_line = 790, to_line = 940 }
+notes = "The requirements session role: step 7 in full."
+
+[[file.change]]
+code = "S1"
+reason = "the model's own commit instruction: a code node commits through GitWorkspace.commit and honours commit_docs"
+cut = { from_line = 936, to_line = 940 }
+node = "gsd_langgraph.core.project:commit_requirements"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-project.md"
+target = "core/workflows/new-project/roadmapper-mode.md"
+codes = ["S2"]
+extract = { from_line = 967, to_line = 980 }
+notes = "The mode-aware emit rule of step 8, which the orchestrator passed on with PROJECT_MODE; it is appended to the roadmapper's task."
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-project.md"
+target = "core/workflows/new-project/roadmapper.md"
+codes = ["S2", "T1"]
+extract = { from_line = 988, to_line = 1011 }
+notes = "The spawn prompt of the roadmapper (the prompt of the Agent() call at new-project.md:987-1012)."
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{project_path}"
+replace = "{{project_path}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{requirements_path}"
+replace = "{{requirements_path}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{research_dir}"
+replace = "{{research_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{config_path}"
+replace = "{{config_path}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the agent-skills block that the orchestrator appended to the prompt (the output of `gsd_run query agent-skills <agent>`); the node fills it from the same query"
+find = "${AGENT_SKILLS_ROADMAPPER}"
+replace = "{{agent_skills_roadmapper}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-project.md"
+target = "core/workflows/new-project/roadmapper-revision.md"
+codes = ["S2", "T1"]
+extract = { from_line = 1087, to_line = 1099 }
+notes = "The spawn prompt of the roadmapper's revision (new-project.md:1086-1100)."
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "[user's notes]"
+replace = "{{feedback}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{roadmap_path}"
+replace = "{{roadmap_path}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the agent-skills block that the orchestrator appended to the prompt (the output of `gsd_run query agent-skills <agent>`); the node fills it from the same query"
+find = "${AGENT_SKILLS_ROADMAPPER}"
+replace = "{{agent_skills_roadmapper}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-project.md"
+target = "core/workflows/new-project/synthesizer.md"
+codes = ["S2", "T1"]
+extract = { from_line = 740, to_line = 757 }
+notes = "The spawn prompt of the research synthesizer (new-project.md:739-758)."
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{research_dir}"
+replace = "{{research_dir}}"
+count = 5
+
+[[file.change]]
+code = "T1"
+reason = "the agent-skills block that the orchestrator appended to the prompt (the output of `gsd_run query agent-skills <agent>`); the node fills it from the same query"
+find = "${AGENT_SKILLS_SYNTHESIZER}"
+replace = "{{agent_skills_synthesizer}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-project/detail/elaboration.md"
+target = "core/workflows/new-project/detail/elaboration.md"
+codes = ["V", "R1"]
+
+[[file.change]]
+code = "R1"
+reason = "the model-omission note (#2517) concerns the model= argument of an Agent() call on runtimes without tier aliases; the model of a role is chosen by ModelRegistry"
+cut = { from_line = 42, to_line = 45 }
+
+[[file.change]]
+code = "R1"
+reason = "the runtime-aware dispatch note (#2508) concerns resolving an agent type on a runtime with three built-in agents (kimi-code); the graph spawns its roles by name"
+cut = { from_line = 81, to_line = 84 }
+
+[[file.change]]
+code = "R1"
+reason = "the reference compact-content-gate.md is not carried: choosing the compact or the full text is PromptRegistry(compact=...)"
+find = " — see\n`gsd-core/references/compact-content-gate.md` for the check and resolution rule this\nspine defers to."
+replace = "."
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-project/detail/elaboration.md"
+target = "core/workflows/new-project/prior-findings.md"
+codes = ["S2", "T1"]
+extract = { from_line = 27, to_line = 33 }
+notes = "The banner of step 2b (elaboration section 1) between its code fences."
+
+[[file.change]]
+code = "T1"
+reason = "conditional line of the banner: {if X} becomes {{#if x}}, the path placeholder a renderer placeholder"
+find = "{if SPIKE_SKILL}  ✓ Spike findings skill: {path} —"
+replace = "{{#if spike_skill}}  ✓ Spike findings skill: {{spike_skill}} —"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "closes the conditional opened above"
+find = "validated patterns from experiments\n"
+replace = "validated patterns from experiments{{/if}}\n"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "conditional line of the banner"
+find = "{if SKETCH_SKILL}  ✓ Sketch findings skill: {path} —"
+replace = "{{#if sketch_skill}}  ✓ Sketch findings skill: {{sketch_skill}} —"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "closes the conditional opened above"
+find = "validated design decisions\n"
+replace = "validated design decisions{{/if}}\n"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "conditional line of the banner (HAS_SPIKES and no findings skill: the node computes raw_spikes)"
+find = "{if HAS_SPIKES && !SPIKE_SKILL}  ◆"
+replace = "{{#if raw_spikes}}  ◆"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "closes the conditional opened above"
+find = "`/gsd:spike --wrap-up` to package findings\n"
+replace = "`/gsd:spike --wrap-up` to package findings{{/if}}\n"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "conditional line of the banner (HAS_SKETCHES and no findings skill: the node computes raw_sketches)"
+find = "{if HAS_SKETCHES && !SKETCH_SKILL}  ◆"
+replace = "{{#if raw_sketches}}  ◆"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "closes the conditional opened above"
+find = "`/gsd:sketch --wrap-up` to package findings\n"
+replace = "`/gsd:sketch --wrap-up` to package findings{{/if}}\n"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-project/detail/elaboration.md"
+target = "core/workflows/new-project/lane-stack.md"
+codes = ["S2", "T1", "R1"]
+extract = { from_line = 47, to_line = 88 }
+
+[[file.change]]
+code = "R1"
+reason = "the runtime-aware dispatch note (#2508) concerns resolving an agent type on a runtime with three built-in agents (kimi-code); the graph spawns its roles by name"
+cut = { from_line = 81, to_line = 84 }
+
+[[file.change]]
+code = "S2"
+reason = "the Agent(...) call that carried this prompt is the harness's way to spawn a subagent: the graph spawns the agent, and this text is the human message of its run"
+find = "Agent(prompt=\"<research_type>"
+replace = "<research_type>"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned ([domain] is the domain of the project, derived by the brief node from PROJECT.md)"
+find = "[domain]"
+replace = "{{domain}}"
+count = 4
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned (greenfield when PROJECT.md lists no Validated requirement, else subsequent: upstream's own rule, new-project.md:714-717)"
+find = "[greenfield OR subsequent]"
+replace = "{{milestone_kind}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned ([target features] of a subsequent milestone)"
+find = "[target features]"
+replace = "{{target_features}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{project_path}"
+replace = "{{project_path}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{research_dir}"
+replace = "{{research_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the agent-skills block that the orchestrator appended to the prompt (the output of `gsd_run query agent-skills <agent>`); the node fills it from the same query"
+find = "${AGENT_SKILLS_RESEARCHER}"
+replace = "{{agent_skills_researcher}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-project/detail/elaboration.md"
+target = "core/workflows/new-project/lane-features.md"
+codes = ["S2", "T1"]
+extract = { from_line = 91, to_line = 128 }
+
+[[file.change]]
+code = "S2"
+reason = "the Agent(...) call that carried this prompt is the harness's way to spawn a subagent: the graph spawns the agent, and this text is the human message of its run"
+find = "Agent(prompt=\"<research_type>"
+replace = "<research_type>"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned ([domain] is the domain of the project, derived by the brief node from PROJECT.md)"
+find = "[domain]"
+replace = "{{domain}}"
+count = 3
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned (greenfield when PROJECT.md lists no Validated requirement, else subsequent: upstream's own rule, new-project.md:714-717)"
+find = "[greenfield OR subsequent]"
+replace = "{{milestone_kind}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned ([target features] of a subsequent milestone)"
+find = "[target features]"
+replace = "{{target_features}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{project_path}"
+replace = "{{project_path}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{research_dir}"
+replace = "{{research_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the agent-skills block that the orchestrator appended to the prompt (the output of `gsd_run query agent-skills <agent>`); the node fills it from the same query"
+find = "${AGENT_SKILLS_RESEARCHER}"
+replace = "{{agent_skills_researcher}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-project/detail/elaboration.md"
+target = "core/workflows/new-project/lane-architecture.md"
+codes = ["S2", "T1"]
+extract = { from_line = 131, to_line = 168 }
+
+[[file.change]]
+code = "S2"
+reason = "the Agent(...) call that carried this prompt is the harness's way to spawn a subagent: the graph spawns the agent, and this text is the human message of its run"
+find = "Agent(prompt=\"<research_type>"
+replace = "<research_type>"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned ([domain] is the domain of the project, derived by the brief node from PROJECT.md)"
+find = "[domain]"
+replace = "{{domain}}"
+count = 4
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned (greenfield when PROJECT.md lists no Validated requirement, else subsequent: upstream's own rule, new-project.md:714-717)"
+find = "[greenfield OR subsequent]"
+replace = "{{milestone_kind}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned ([target features] of a subsequent milestone)"
+find = "[target features]"
+replace = "{{target_features}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{project_path}"
+replace = "{{project_path}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{research_dir}"
+replace = "{{research_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the agent-skills block that the orchestrator appended to the prompt (the output of `gsd_run query agent-skills <agent>`); the node fills it from the same query"
+find = "${AGENT_SKILLS_RESEARCHER}"
+replace = "{{agent_skills_researcher}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-project/detail/elaboration.md"
+target = "core/workflows/new-project/lane-pitfalls.md"
+codes = ["S2", "T1"]
+extract = { from_line = 171, to_line = 208 }
+
+[[file.change]]
+code = "S2"
+reason = "the Agent(...) call that carried this prompt is the harness's way to spawn a subagent: the graph spawns the agent, and this text is the human message of its run"
+find = "Agent(prompt=\"<research_type>"
+replace = "<research_type>"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned ([domain] is the domain of the project, derived by the brief node from PROJECT.md)"
+find = "[domain]"
+replace = "{{domain}}"
+count = 4
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned (greenfield when PROJECT.md lists no Validated requirement, else subsequent: upstream's own rule, new-project.md:714-717)"
+find = "[greenfield OR subsequent]"
+replace = "{{milestone_kind}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned ([target features] of a subsequent milestone)"
+find = "[target features]"
+replace = "{{target_features}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{project_path}"
+replace = "{{project_path}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{research_dir}"
+replace = "{{research_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the agent-skills block that the orchestrator appended to the prompt (the output of `gsd_run query agent-skills <agent>`); the node fills it from the same query"
+find = "${AGENT_SKILLS_RESEARCHER}"
+replace = "{{agent_skills_researcher}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-milestone.md"
+target = "core/workflows/new-milestone.md"
+codes = ["S1"]
+extract = { from_line = 1, to_line = 169 }
+notes = "The milestone goals session role: steps 1 (reading the project files), 2 (goals), 2.5 (seeds), 3 (version) and 3.5 (confirmation)."
+
+[[file.change]]
+code = "S1"
+reason = "required reading, the list of subagent types and the process opening: the registry expands the command's @-lines, and the graph spawns its roles (gsd-project-researcher, gsd-research-synthesizer, gsd-roadmapper) as nodes"
+cut = { from_line = 7, to_line = 21 }
+node = "gsd_langgraph.core.project:build_new_milestone_graph"
+
+[[file.change]]
+code = "S1"
+reason = "step 1, argument parsing (--reset-phase-numbers, --ws, the milestone name), the early init call and the response-language rule: typed input of build_new_milestone_graph and GSDContext.response_language"
+cut = { from_line = 24, to_line = 66 }
+node = "gsd_langgraph.core.project:new_milestone_setup"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-milestone.md"
+target = "core/workflows/new-milestone/project-write-intro.md"
+codes = ["S2", "R1"]
+extract = { from_line = 171, to_line = 174 }
+notes = "Step 4's introduction; the role's task continues with the step file project-md-milestone-write.md (Part A), then Part B, as the session model read them."
+
+[[file.change]]
+code = "R1"
+reason = "the reference workstream-flag.md describes the workstreams of the original harness and is not carried; the sentence it supports (PROJECT.md is shared across workstreams) stays"
+find = " (`gsd-core/references/workstream-flag.md` marks it `# Shared` in the directory diagram)"
+replace = ""
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-milestone.md"
+target = "core/workflows/new-milestone/project-write-part-b.md"
+codes = ["S2"]
+extract = { from_line = 179, to_line = 198 }
+notes = "Step 4 Part B: the structural repair of ## Evolution."
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-milestone/steps/project-md-milestone-write.md"
+target = "core/workflows/new-milestone/steps/project-md-milestone-write.md"
+codes = ["V"]
+notes = "Part A of step 4. The design recorded this file as code (planning.project); it is text that the model reads and acts on (it edits PROJECT.md), so it is carried and the project_write node runs it as an agent."
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-milestone.md"
+target = "core/workflows/new-milestone/dimension-fields.md"
+codes = ["S2"]
+extract = { from_line = 413, to_line = 419 }
+notes = "The dimension-specific fields of the four researcher prompts; the lane node reads the table."
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-milestone.md"
+target = "core/workflows/new-milestone/lane.md"
+codes = ["S2", "T1", "R1"]
+extract = { from_line = 380, to_line = 407 }
+notes = "The common structure of the four researcher prompts of a milestone (new-milestone.md:379-408)."
+
+[[file.change]]
+code = "R1"
+reason = "the runtime-aware dispatch note (#2508) concerns resolving an agent type on a runtime with three built-in agents (kimi-code); the graph spawns its roles by name"
+cut = { from_line = 400, to_line = 403 }
+
+[[file.change]]
+code = "T1"
+reason = "the dimension of the lane (Stack, Features, Architecture or Pitfalls)"
+find = "{DIMENSION}"
+replace = "{{dimension}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "dimension-specific field, read from dimension-fields.md"
+find = "{EXISTING_CONTEXT}"
+replace = "{{existing_context}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "dimension-specific field, read from dimension-fields.md"
+find = "{QUESTION}"
+replace = "{{question}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "dimension-specific field, read from dimension-fields.md"
+find = "{CONSUMER}"
+replace = "{{consumer}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "dimension-specific field, read from dimension-fields.md"
+find = "{GATES}"
+replace = "{{gates}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "dimension-specific field, read from dimension-fields.md"
+find = "{FILE}"
+replace = "{{file}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "[new features]"
+replace = "{{new_features}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "[target features]"
+replace = "{{target_features}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{project_path}"
+replace = "{{project_path}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{research_dir}"
+replace = "{{research_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the agent-skills block that the orchestrator appended to the prompt (the output of `gsd_run query agent-skills <agent>`); the node fills it from the same query"
+find = "${AGENT_SKILLS_RESEARCHER}"
+replace = "{{agent_skills_researcher}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-milestone.md"
+target = "core/workflows/new-milestone/synthesizer.md"
+codes = ["S2", "T1"]
+extract = { from_line = 427, to_line = 440 }
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{research_dir}"
+replace = "{{research_dir}}"
+count = 5
+
+[[file.change]]
+code = "T1"
+reason = "the agent-skills block that the orchestrator appended to the prompt (the output of `gsd_run query agent-skills <agent>`); the node fills it from the same query"
+find = "${AGENT_SKILLS_SYNTHESIZER}"
+replace = "{{agent_skills_synthesizer}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-milestone.md"
+target = "core/workflows/new-milestone/roadmapper.md"
+codes = ["S2", "T1"]
+extract = { from_line = 555, to_line = 581 }
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{project_path}"
+replace = "{{project_path}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{requirements_path}"
+replace = "{{requirements_path}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{research_dir}"
+replace = "{{research_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{config_path}"
+replace = "{{config_path}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{milestones_path}"
+replace = "{{milestones_path}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the agent-skills block that the orchestrator appended to the prompt (the output of `gsd_run query agent-skills <agent>`); the node fills it from the same query"
+find = "${AGENT_SKILLS_ROADMAPPER}"
+replace = "{{agent_skills_roadmapper}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "v[X.Y]"
+replace = "{{milestone_version}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-milestone.md"
+target = "core/workflows/new-milestone/requirements.md"
+codes = ["S1"]
+extract = { from_line = 465, to_line = 539 }
+notes = "The requirements session role of a milestone: step 9."
+
+[[file.change]]
+code = "S1"
+reason = "the model's own commit instruction: a code node commits through GitWorkspace.commit and honours commit_docs"
+cut = { from_line = 531, to_line = 539 }
+node = "gsd_langgraph.core.project:commit_requirements"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/new-milestone.md"
+target = "core/workflows/new-milestone/link-todos.md"
+codes = ["S2"]
+extract = { from_line = 635, to_line = 683 }
+notes = "Step 10.5, run as an agent with the Read, Edit and Bash tools; it commits as upstream tells it to."
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/map-codebase.md"
+target = "core/workflows/map-codebase.md"
+codes = ["V", "R1"]
+notes = "Carried whole: the graph (build_map_codebase_graph) performs its steps; the four mapper prompts are also extracted as lane-*.md."
+
+[[file.change]]
+code = "R1"
+reason = "the runtime-aware dispatch note (#2508) concerns resolving an agent type on a runtime with three built-in agents (kimi-code); the graph spawns its roles by name; and the model-omission note (#2517) concerns the model= argument of an Agent() call on runtimes without tier aliases; the model of a role is chosen by ModelRegistry"
+cut = { from_line = 163, to_line = 170 }
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/map-codebase.md"
+target = "core/workflows/map-codebase/lane-tech.md"
+codes = ["S2", "T1"]
+extract = { from_line = 185, to_line = 199 }
+
+[[file.change]]
+code = "S2"
+reason = "the Agent(...) call that carried this prompt is the harness's way to spawn a subagent: the graph spawns the agent, and this text is the human message of its run (the prompt= argument)"
+find = "  prompt=\"Focus: tech"
+replace = "Focus: tech"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the date of the init bundle"
+find = "{date}"
+replace = "{{date}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{codebase_dir}"
+replace = "{{codebase_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the validated --paths scope, or (full repo) when there is none: the shell default of upstream's expression"
+find = "${PATH_SCOPE_HINT:-(full repo)}"
+replace = "{{path_scope_hint}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the agent-skills block that the orchestrator appended to the prompt (the output of `gsd_run query agent-skills <agent>`); the node fills it from the same query (and the closing quote of the prompt= argument)"
+find = "${AGENT_SKILLS_MAPPER}\""
+replace = "{{agent_skills_mapper}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/map-codebase.md"
+target = "core/workflows/map-codebase/lane-arch.md"
+codes = ["S2", "T1"]
+extract = { from_line = 211, to_line = 225 }
+
+[[file.change]]
+code = "S2"
+reason = "the Agent(...) call that carried this prompt is the harness's way to spawn a subagent: the graph spawns the agent, and this text is the human message of its run (the prompt= argument)"
+find = "  prompt=\"Focus: arch"
+replace = "Focus: arch"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the date of the init bundle"
+find = "{date}"
+replace = "{{date}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{codebase_dir}"
+replace = "{{codebase_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the validated --paths scope, or (full repo) when there is none: the shell default of upstream's expression"
+find = "${PATH_SCOPE_HINT:-(full repo)}"
+replace = "{{path_scope_hint}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the agent-skills block that the orchestrator appended to the prompt (the output of `gsd_run query agent-skills <agent>`); the node fills it from the same query (and the closing quote of the prompt= argument)"
+find = "${AGENT_SKILLS_MAPPER}\""
+replace = "{{agent_skills_mapper}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/map-codebase.md"
+target = "core/workflows/map-codebase/lane-quality.md"
+codes = ["S2", "T1"]
+extract = { from_line = 237, to_line = 251 }
+
+[[file.change]]
+code = "S2"
+reason = "the Agent(...) call that carried this prompt is the harness's way to spawn a subagent: the graph spawns the agent, and this text is the human message of its run (the prompt= argument)"
+find = "  prompt=\"Focus: quality"
+replace = "Focus: quality"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the date of the init bundle"
+find = "{date}"
+replace = "{{date}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{codebase_dir}"
+replace = "{{codebase_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the validated --paths scope, or (full repo) when there is none: the shell default of upstream's expression"
+find = "${PATH_SCOPE_HINT:-(full repo)}"
+replace = "{{path_scope_hint}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the agent-skills block that the orchestrator appended to the prompt (the output of `gsd_run query agent-skills <agent>`); the node fills it from the same query (and the closing quote of the prompt= argument)"
+find = "${AGENT_SKILLS_MAPPER}\""
+replace = "{{agent_skills_mapper}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/map-codebase.md"
+target = "core/workflows/map-codebase/lane-concerns.md"
+codes = ["S2", "T1"]
+extract = { from_line = 263, to_line = 276 }
+
+[[file.change]]
+code = "S2"
+reason = "the Agent(...) call that carried this prompt is the harness's way to spawn a subagent: the graph spawns the agent, and this text is the human message of its run (the prompt= argument)"
+find = "  prompt=\"Focus: concerns"
+replace = "Focus: concerns"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the date of the init bundle"
+find = "{date}"
+replace = "{{date}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder: the session model substituted it in upstream; the graph fills it before the agent is spawned"
+find = "{codebase_dir}"
+replace = "{{codebase_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the validated --paths scope, or (full repo) when there is none: the shell default of upstream's expression"
+find = "${PATH_SCOPE_HINT:-(full repo)}"
+replace = "{{path_scope_hint}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the agent-skills block that the orchestrator appended to the prompt (the output of `gsd_run query agent-skills <agent>`); the node fills it from the same query (and the closing quote of the prompt= argument)"
+find = "${AGENT_SKILLS_MAPPER}\""
+replace = "{{agent_skills_mapper}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/onboard.md"
+target = "core/workflows/onboard.md"
+codes = ["V", "R2"]
+notes = "Carried whole: the onboard graph derives the next action in code (the port of init onboard) and asks the questions of core/questions/project.toml."
+
+[[file.change]]
+code = "R2"
+reason = "the reference of the gsd_run resolver (the launcher that locates gsd-tools): gsd_run is the console script of this package"
+cut = { from_line = 6, to_line = 7 }
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/onboard.md"
+target = "core/workflows/onboard/summary.md"
+codes = ["S2", "T1"]
+extract = { from_line = 235, to_line = 253 }
+notes = "The onboarding summary template (between its code fences)."
+
+[[file.change]]
+code = "T1"
+reason = "JS-like conditional of the template becomes a renderer conditional"
+find = "{project_exists ? \"present\" : \"missing\"}"
+replace = "{{#if project_exists}}present{{else}}missing{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "JS-like conditional of the template becomes a renderer conditional"
+find = "{requirements_exists ? \"present\" : \"missing\"}"
+replace = "{{#if requirements_exists}}present{{else}}missing{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "JS-like conditional of the template becomes a renderer conditional"
+find = "{roadmap_exists ? \"present\" : \"missing\"}"
+replace = "{{#if roadmap_exists}}present{{else}}missing{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "JS-like conditional of the template becomes a renderer conditional"
+find = "{state_exists ? \"present\" : \"missing\"}"
+replace = "{{#if state_exists}}present{{else}}missing{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "JS-like conditional of the template becomes a renderer conditional"
+find = "{is_brownfield ? \"yes\" : \"no\"}"
+replace = "{{#if is_brownfield}}yes{{else}}no{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "JS-like conditional of the template becomes a renderer conditional"
+find = "{has_fast_codebase_map ? \"yes\" : \"no\"}"
+replace = "{{#if has_fast_codebase_map}}yes{{else}}no{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "value of the onboarding projection"
+find = "{map_readiness}"
+replace = "{{map_readiness}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "value of the onboarding projection"
+find = "{codebase_map_summary_status}"
+replace = "{{codebase_map_summary_status}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the count is 0 when there are no candidates: the node supplies the number"
+find = "{has_docs_candidates ? doc_candidate_count : 0}"
+replace = "{{doc_candidate_count}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the handoff command of the projection"
+find = "{handoff_commands.manager}"
+replace = "{{manager_command}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/onboard.md"
+target = "core/workflows/onboard/final-status.md"
+codes = ["S2", "T1"]
+extract = { from_line = 269, to_line = 277 }
+notes = "The final status block of onboard (between its code fences)."
+
+[[file.change]]
+code = "T1"
+reason = "JS-like conditional of the template becomes a renderer conditional"
+find = "{project_exists ? \"present\" : \"missing\"}"
+replace = "{{#if project_exists}}present{{else}}missing{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "JS-like conditional of the template becomes a renderer conditional"
+find = "{requirements_exists ? \"present\" : \"missing\"}"
+replace = "{{#if requirements_exists}}present{{else}}missing{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "JS-like conditional of the template becomes a renderer conditional"
+find = "{roadmap_exists ? \"present\" : \"missing\"}"
+replace = "{{#if roadmap_exists}}present{{else}}missing{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "JS-like conditional of the template becomes a renderer conditional"
+find = "{state_exists ? \"present\" : \"missing\"}"
+replace = "{{#if state_exists}}present{{else}}missing{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "value of the onboarding projection"
+find = "{codebase_map_final_status}"
+replace = "{{codebase_map_final_status}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the handoff command of the projection"
+find = "{handoff_commands.manager}"
+replace = "{{manager_command}}"
+count = 1
+
+[[file]]
+source = "gsd-core/commands/gsd/new-project.md"
+target = "core/commands/new-project.md"
+codes = ["K1"]
+
+[[file.change]]
+code = "K1"
+reason = "the <arguments> block and its explanation: slash-command arguments do not exist; the stage's typed input is given to the role as the first message of its run"
+cut = { from_line = 15, to_line = 18 }
+
+[[file.change]]
+code = "R1"
+reason = "the Copilot runtime note about vscode_askquestions: no such runtime"
+cut = { from_line = 19, to_line = 22 }
+
+[[file.change]]
+code = "R1"
+reason = "the reference ui-brand.md (banners and spawn indicators of the terminal UI) is not carried: progress goes to the custom stream"
+cut = { from_line = 45, to_line = 45 }
+
+[[file.change]]
+code = "S1"
+reason = "the process instruction (execute end to end): the graph runs the steps after the questioning role"
+cut = { from_line = 49, to_line = 53 }
+node = "gsd_langgraph.core.project:build_new_project_graph"
+
+[[file]]
+source = "gsd-core/commands/gsd/new-milestone.md"
+target = "core/commands/new-milestone.md"
+codes = ["K1"]
+
+[[file.change]]
+code = "K1"
+reason = "the <arguments> block and its explanation: slash-command arguments do not exist; the stage's typed input is given to the role as the first message of its run"
+cut = { from_line = 15, to_line = 18 }
+
+[[file.change]]
+code = "R1"
+reason = "the reference ui-brand.md (banners and spawn indicators of the terminal UI) is not carried: progress goes to the custom stream"
+cut = { from_line = 37, to_line = 37 }
+
+[[file.change]]
+code = "S1"
+reason = "the process instruction (execute end to end): the graph runs the steps after the goals role"
+cut = { from_line = 47, to_line = 51 }
+node = "gsd_langgraph.core.project:build_new_milestone_graph"
+
+[[file]]
+source = "gsd-core/commands/gsd/map-codebase.md"
+target = "core/commands/map-codebase.md"
+codes = ["K1"]
+
+[[file.change]]
+code = "K1"
+reason = "the <arguments> block and its explanation: slash-command arguments do not exist; the stage's typed input is given to the role as the first message of its run"
+cut = { from_line = 15, to_line = 18 }
+
+[[file.change]]
+code = "K1"
+reason = "the parsing of the first argument token (--fast reads the scan workflow, --query the intel workflow, anything else is the focus area): the typed input of build_map_codebase_graph (focus, paths); the scan workflow is not carried (focus-limited variant covered by `focus`)"
+cut = { from_line = 40, to_line = 44 }
+node = "gsd_langgraph.core.project:build_map_codebase_graph"
+
+[[file]]
+source = "gsd-core/commands/gsd/onboard.md"
+target = "core/commands/onboard.md"
+codes = ["K1"]
+
+[[file.change]]
+code = "K1"
+reason = "the <arguments> block and its explanation: slash-command arguments do not exist; the stage's typed input is given to the role as the first message of its run"
+cut = { from_line = 16, to_line = 19 }
+
+[[file.change]]
+code = "R1"
+reason = "the Copilot runtime note about vscode_askquestions: no such runtime"
+cut = { from_line = 20, to_line = 23 }
+
+[[file.change]]
+code = "R1"
+reason = "the reference ui-brand.md (banners and spawn indicators of the terminal UI) is not carried: progress goes to the custom stream"
+cut = { from_line = 37, to_line = 37 }
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/new-project.md"
+from_line = 301
+to_line = 693
+via = "gsd_langgraph.core.project:configure"
+reason = "step 5 (workflow preferences), 5.1 (sub-repo detection), 5.5 and 6 (research decision, the four lanes and the synthesizer, the #222 self-heal): the configure, sub_repos, research_decision, lanes and synthesize nodes; the question texts are in core/questions/project.toml, the lane and synthesizer prompts are extracted above"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/new-project.md"
+from_line = 694
+to_line = 789
+via = "gsd_langgraph.core.project:research_decision"
+reason = "step 6 (research decision, banners) and the start of step 7: the research_decision and lanes nodes; the requirements role carries step 7 from its first heading"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/new-project.md"
+from_line = 941
+to_line = 966
+via = "gsd_langgraph.core.project:structure_mode"
+reason = "step 7.5 (project structure mode) and the opening of step 8: the structure_mode node asks the question of core/questions/project.toml"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/new-project.md"
+from_line = 981
+to_line = 987
+via = "gsd_langgraph.core.project:roadmap"
+reason = "the orchestrator's instruction to pass PROJECT_MODE and the Agent() call opening: the roadmap node"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/new-project.md"
+from_line = 1012
+to_line = 1086
+via = "gsd_langgraph.core.project:roadmap"
+reason = "the return handling of the roadmapper (BLOCKED, CREATED, the presentation and the approval question): the roadmap, approve and revise nodes; the question is in core/questions/project.toml"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/new-project.md"
+from_line = 1100
+to_line = 1247
+via = "gsd_langgraph.core.project:instruction_file"
+reason = "the end of step 8 (instruction file, commit), step 9 (done, auto-advance and next-up blocks) and the output and success criteria: the instruction_file, commit_roadmap and finish nodes; progress goes to the custom stream, and what follows is the caller's choice (design 5.12)"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/new-milestone.md"
+from_line = 170
+to_line = 170
+via = "gsd_langgraph.core.project:build_new_milestone_graph"
+reason = "blank line between steps 3.5 and 4"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/new-milestone.md"
+from_line = 175
+to_line = 178
+via = "gsd_langgraph.core.project:project_write"
+reason = "the section marker that reads the step file: the project_write node puts the step file's text in the role's task"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/new-milestone.md"
+from_line = 199
+to_line = 464
+via = "gsd_langgraph.core.project:new_milestone_state"
+reason = "step 5 (STATE.md milestone switch), step 6 (cleanup and commit), step 7 (load context, reset-phase safety), step 8 (research decision, the four lanes, the synthesizer and the #222 self-heal) and the start of step 9: the state_switch, cleanup, research_decision, lanes and synthesize nodes; the dimension table and the common lane prompt are extracted above"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/new-milestone.md"
+from_line = 540
+to_line = 554
+via = "gsd_langgraph.core.project:roadmap"
+reason = "the opening of step 10 (banner, starting phase number) and the Agent() call: the roadmap node"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/new-milestone.md"
+from_line = 582
+to_line = 634
+via = "gsd_langgraph.core.project:roadmap"
+reason = "the return handling of the roadmapper, the approval question and the roadmap commit: the roadmap, approve and revise nodes"
+
+[[coverage]]
+source = "gsd-core/gsd-core/workflows/new-milestone.md"
+from_line = 684
+to_line = 732
+via = "gsd_langgraph.core.project:finish"
+reason = "step 11 (done) and the success criteria: the finish node; progress goes to the custom stream"

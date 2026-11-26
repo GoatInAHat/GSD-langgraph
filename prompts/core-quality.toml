@@ -1,0 +1,3378 @@
+# Manifest of WP-G: code review and the capability graphs of the gsd-core edition
+# (modules gsd_langgraph.core.review and gsd_langgraph.core.capabilities.*).
+#
+# Each [[file]] carries one upstream file or one span of it; every [[file.change]] is a declared change with a
+# code and its reason.  Codes: K1 (a command is the entry text of its stage: $ARGUMENTS becomes the stage's typed
+# input), R1 (runtime-specific passage), S1 (an orchestration span that a node of the graph performs), S2 (a span
+# carried as the prompt of one role or one spawn), T1 (an orchestrator-filled placeholder becomes a renderer
+# placeholder).  This file is generated from the declarations of the work package and may be edited by hand; run
+# `python tools/vendor_prompts.py` to write the data and `--check` to verify it.
+#
+# Decisions that depart from the design, each following the upstream text:
+#
+# * The workflows of these stages are programs in prose for a session model; their shell is code of the nodes
+#   named in the cuts.  The prose that states each rule is kept in the stage's main file, so that every line of an
+#   upstream file is carried, cut with the node that performs it, or extracted.  What a model reads is extracted:
+#   the spawn prompts (S2), and the spans that the session model performed itself between two spawns (the
+#   discovery and the writing of SECURITY.md and VALIDATION.md, the UI-consideration probe, the Playwright
+#   verification of the UI review, the whole add-tests workflow).
+# * code-review/steps/structural-pre-pass.md is a shell recipe with no instruction to a model: it is claimed as
+#   code of core.review.structural_pre_pass (the design listed it as carried).
+# * execute-phase/steps/code-review-disposition.md is two scripts (shell and node): both are Python in
+#   core.review (record_disposition, report_review_counts); the prose that says what the ledger is for is kept.
+# * ai-integration-phase.md: step 7 and step 8 write disjoint sections of one file and upstream says they must
+#   run one after the other (#3096: a confirmed 40 % race on parallel dispatch), so the researchers are not a
+#   Send fan-out as the design's graph 14 has it; the graph runs them in sequence.
+# * The shell recipes of external reviewer lanes (`review-lane`) are not carried: a lane is a ReviewLane that the
+#   caller supplies, and its evidence reaches the reviewer in the block of external-evidence.md.
+
+[[file]]
+source = "gsd-core/commands/gsd/code-review.md"
+target = "core/commands/code-review.md"
+codes = [
+    "K1",
+    "S1",
+]
+notes = "The reviewer-lane flags of the original are the factory's `lanes` (section 5, item 5); the lane roster and its CLI are not carried."
+
+[[file.change]]
+code = "S1"
+reason = "the reviewer-lane flags are the `lanes` argument of the factory: an external reviewer CLI is a lane supplied by the caller (no `review-lane` verb exists in the port)"
+node = "gsd_langgraph.core.review:run_lane"
+
+[file.change.cut]
+from_line = 34
+to_line = 34
+
+[[file.change]]
+code = "S1"
+reason = "the stage's orchestrating workflow is graph code: its model-facing spans are carried as the prompts of the roles the graph runs, so the command does not include it"
+node = "gsd_langgraph.core.review:build_code_review_graph"
+
+[file.change.cut]
+from_line = 40
+to_line = 40
+
+[[file.change]]
+code = "S1"
+reason = "the context files are resolved by the stage's init node (core.review.review_init) and handed to the agent in its required reading"
+node = "gsd_langgraph.core.review:review_init"
+
+[file.change.cut]
+from_line = 50
+to_line = 50
+
+[[file.change]]
+code = "S1"
+reason = "reviewer lanes outside a phase: `gsd_run review-lane dispatch-step` is a verb of the external reviewer roster, which a caller supplies as ReviewLane objects"
+node = "gsd_langgraph.core.review:run_lane"
+
+[file.change.cut]
+from_line = 52
+to_line = 58
+
+[[file.change]]
+code = "K1"
+reason = "$ARGUMENTS is replaced by the stage's typed input rendered as text"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+count = 1
+
+[[file]]
+source = "gsd-core/commands/gsd/secure-phase.md"
+target = "core/commands/secure-phase.md"
+codes = [
+    "K1",
+    "S1",
+]
+
+[[file.change]]
+code = "S1"
+reason = "the stage's orchestrating workflow is graph code: its model-facing spans are carried as the prompts of the roles the graph runs, so the command does not include it"
+node = "gsd_langgraph.core.capabilities.security:build_secure_graph"
+
+[file.change.cut]
+from_line = 31
+to_line = 31
+
+[[file.change]]
+code = "K1"
+reason = "$ARGUMENTS is replaced by the stage's typed input rendered as text"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+count = 1
+
+[[file]]
+source = "gsd-core/commands/gsd/validate-phase.md"
+target = "core/commands/validate-phase.md"
+codes = [
+    "K1",
+    "S1",
+]
+
+[[file.change]]
+code = "S1"
+reason = "the stage's orchestrating workflow is graph code: its model-facing spans are carried as the prompts of the roles the graph runs, so the command does not include it"
+node = "gsd_langgraph.core.capabilities.nyquist:build_validate_graph"
+
+[file.change.cut]
+from_line = 31
+to_line = 31
+
+[[file.change]]
+code = "K1"
+reason = "$ARGUMENTS is replaced by the stage's typed input rendered as text"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+count = 1
+
+[[file]]
+source = "gsd-core/commands/gsd/add-tests.md"
+target = "core/commands/add-tests.md"
+codes = [
+    "K1",
+    "S1",
+]
+
+[[file.change]]
+code = "S1"
+reason = "the stage's orchestrating workflow is graph code: its model-facing spans are carried as the prompts of the roles the graph runs, so the command does not include it"
+node = "gsd_langgraph.core.capabilities.nyquist:build_add_tests_graph"
+
+[file.change.cut]
+from_line = 34
+to_line = 34
+
+[[file.change]]
+code = "K1"
+reason = "$ARGUMENTS is replaced by the stage's typed input rendered as text"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+count = 1
+
+[[file]]
+source = "gsd-core/commands/gsd/ui-phase.md"
+target = "core/commands/ui-phase.md"
+codes = [
+    "K1",
+    "S1",
+]
+
+[[file.change]]
+code = "S1"
+reason = "the stage's orchestrating workflow is graph code: its model-facing spans are carried as the prompts of the roles the graph runs, so the command does not include it"
+node = "gsd_langgraph.core.capabilities.ui:build_ui_graph"
+
+[file.change.cut]
+from_line = 29
+to_line = 29
+
+[[file.change]]
+code = "R1"
+reason = "the UI brand reference styles banners and boxes of a terminal (ui-brand.md is not carried): progress is emitted as events on the custom stream"
+node = "gsd_langgraph.core.capabilities.ui:present_status"
+
+[file.change.cut]
+from_line = 30
+to_line = 30
+
+[[file.change]]
+code = "K1"
+reason = "$ARGUMENTS is replaced by the stage's typed input rendered as text"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+count = 1
+
+[[file]]
+source = "gsd-core/commands/gsd/ui-review.md"
+target = "core/commands/ui-review.md"
+codes = [
+    "K1",
+    "S1",
+]
+
+[[file.change]]
+code = "S1"
+reason = "the stage's orchestrating workflow is graph code: its model-facing spans are carried as the prompts of the roles the graph runs, so the command does not include it"
+node = "gsd_langgraph.core.capabilities.ui:build_ui_review_graph"
+
+[file.change.cut]
+from_line = 27
+to_line = 27
+
+[[file.change]]
+code = "R1"
+reason = "the UI brand reference styles banners and boxes of a terminal (ui-brand.md is not carried): progress is emitted as events on the custom stream"
+node = "gsd_langgraph.core.capabilities.ui:present_score"
+
+[file.change.cut]
+from_line = 28
+to_line = 28
+
+[[file.change]]
+code = "K1"
+reason = "$ARGUMENTS is replaced by the stage's typed input rendered as text"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+count = 1
+
+[[file]]
+source = "gsd-core/commands/gsd/ai-integration-phase.md"
+target = "core/commands/ai-integration-phase.md"
+codes = [
+    "K1",
+    "S1",
+]
+
+[[file.change]]
+code = "S1"
+reason = "the stage's orchestrating workflow is graph code: its model-facing spans are carried as the prompts of the roles the graph runs, so the command does not include it"
+node = "gsd_langgraph.core.capabilities.ai_integration:build_ai_integration_graph"
+
+[file.change.cut]
+from_line = 30
+to_line = 30
+
+[[file.change]]
+code = "K1"
+reason = "$ARGUMENTS is replaced by the stage's typed input rendered as text"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+count = 1
+
+[[file]]
+source = "gsd-core/commands/gsd/eval-review.md"
+target = "core/commands/eval-review.md"
+codes = [
+    "K1",
+    "S1",
+]
+
+[[file.change]]
+code = "S1"
+reason = "the stage's orchestrating workflow is graph code: its model-facing spans are carried as the prompts of the roles the graph runs, so the command does not include it"
+node = "gsd_langgraph.core.capabilities.ai_integration:build_eval_review_graph"
+
+[file.change.cut]
+from_line = 27
+to_line = 27
+
+[[file.change]]
+code = "K1"
+reason = "$ARGUMENTS is replaced by the stage's typed input rendered as text"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/code-review.md"
+target = "core/workflows/code-review.md"
+codes = [
+    "S1",
+    "S2",
+    "R1",
+    "R2",
+]
+notes = "The orchestration of /gsd:code-review. Its shell is the nodes of core.review (initialize, check_config_gate, compute_file_scope, resolve_depth, check_empty_scope, structural_pre_pass, dispatch_reviewer_lanes, spawn_reviewer, commit_review, dispatch_fix, present_results); the prose that states each rule is kept here as the text the nodes cite. The spawn prompt of the reviewer and the blocks it embeds are extracted below."
+
+[[file.change]]
+code = "S1"
+reason = "the response-language directive: PromptRegistry.system_prompt appends it, with `response_language: <language>`, when the context sets a language"
+node = "gsd_langgraph.prompts.registry:PromptRegistry.system_prompt"
+
+[file.change.cut]
+from_line = 1
+to_line = 2
+
+[[file.change]]
+code = "S1"
+reason = "the runtime's reading of the files named by the invoking command's execution_context: the registry expands the command's @-lines"
+node = "gsd_langgraph.prompts.registry:PromptRegistry.expand_includes"
+
+[file.change.cut]
+from_line = 7
+to_line = 10
+
+[[file.change]]
+code = "S1"
+reason = "the list of valid subagent types: the graph spawns its roles as nodes, so the session model does not choose them"
+node = "gsd_langgraph.core.review:build_code_review_graph"
+
+[file.change.cut]
+from_line = 11
+to_line = 15
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:review_init"
+
+[file.change.cut]
+from_line = 21
+to_line = 73
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:review_init"
+
+[file.change.cut]
+from_line = 78
+to_line = 85
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.review:review_init"
+
+[file.change.cut]
+from_line = 89
+to_line = 91
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:review_init"
+
+[file.change.cut]
+from_line = 96
+to_line = 100
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:review_init"
+
+[file.change.cut]
+from_line = 106
+to_line = 108
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.review:review_init"
+
+[file.change.cut]
+from_line = 111
+to_line = 113
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:compute_scope"
+
+[file.change.cut]
+from_line = 125
+to_line = 132
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:compute_scope"
+
+[file.change.cut]
+from_line = 137
+to_line = 173
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:compute_scope"
+
+[file.change.cut]
+from_line = 180
+to_line = 260
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:compute_scope"
+
+[file.change.cut]
+from_line = 282
+to_line = 359
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:compute_scope"
+
+[file.change.cut]
+from_line = 364
+to_line = 373
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:compute_scope"
+
+[file.change.cut]
+from_line = 376
+to_line = 391
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:compute_scope"
+
+[file.change.cut]
+from_line = 394
+to_line = 412
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:compute_scope"
+
+[file.change.cut]
+from_line = 415
+to_line = 421
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:compute_scope"
+
+[file.change.cut]
+from_line = 426
+to_line = 441
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:resolve_depth"
+
+[file.change.cut]
+from_line = 447
+to_line = 484
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:resolve_depth"
+
+[file.change.cut]
+from_line = 488
+to_line = 566
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:check_empty_scope"
+
+[file.change.cut]
+from_line = 573
+to_line = 583
+
+[[file.change]]
+code = "S1"
+reason = "the section-manifest wrapper of the structural pre-pass and its instruction to read the step file: the node runs the pre-pass when a fallow analyzer is configured, and the step file is code of the node"
+node = "gsd_langgraph.core.review:structural_pre_pass"
+
+[file.change.cut]
+from_line = 599
+to_line = 601
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:structural_pre_pass"
+
+[file.change.cut]
+from_line = 604
+to_line = 606
+
+[[file.change]]
+code = "S1"
+reason = "the capability-layer opt-in of the reviewer lanes (the supportsReviewerLanes trait of the manifest): a lane runs when the caller supplied it and the input names it"
+node = "gsd_langgraph.core.review:dispatch_lanes"
+
+[file.change.cut]
+from_line = 616
+to_line = 618
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:dispatch_lanes"
+
+[file.change.cut]
+from_line = 627
+to_line = 733
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:spawn_reviewer"
+
+[file.change.cut]
+from_line = 741
+to_line = 743
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:spawn_reviewer"
+
+[file.change.cut]
+from_line = 754
+to_line = 759
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:spawn_reviewer"
+
+[file.change.cut]
+from_line = 762
+to_line = 767
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:spawn_reviewer"
+
+[file.change.cut]
+from_line = 770
+to_line = 804
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:spawn_reviewer"
+
+[file.change.cut]
+from_line = 810
+to_line = 817
+
+[[file.change]]
+code = "R1"
+reason = "runtime-specific dispatch note (a model parameter and a built-in agent type of another runtime): the ModelRegistry chooses the model of a role and the graph names its roles"
+
+[file.change.cut]
+from_line = 823
+to_line = 830
+
+[[file.change]]
+code = "S2"
+reason = "the spawn prompt of the reviewer (lines 833-854) is carried as core/workflows/code-review/reviewer.md"
+node = "gsd_langgraph.core.review:spawn_reviewer"
+
+[file.change.cut]
+from_line = 831
+to_line = 855
+
+[[file.change]]
+code = "R1"
+reason = "a note for the Codex runtime about not working while a background subagent runs; the agent runner of this package returns when the child is finished"
+
+[file.change.cut]
+from_line = 857
+to_line = 858
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.review:spawn_reviewer"
+
+[file.change.cut]
+from_line = 862
+to_line = 866
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:commit_review"
+
+[file.change.cut]
+from_line = 874
+to_line = 907
+
+[[file.change]]
+code = "S1"
+reason = "the section-manifest wrapper of the fix dispatch and its instruction to read the step file: the edge after commit_review goes to the fix nodes when the fix flag holds (code-review/steps/dispatch-fix.md is claimed as code)"
+node = "gsd_langgraph.core.review:dispatch_fix"
+
+[file.change.cut]
+from_line = 910
+to_line = 912
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:present_review"
+
+[file.change.cut]
+from_line = 919
+to_line = 937
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.review:present_review"
+
+[file.change.cut]
+from_line = 941
+to_line = 961
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.review:present_review"
+
+[file.change.cut]
+from_line = 964
+to_line = 968
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.review:present_review"
+
+[file.change.cut]
+from_line = 971
+to_line = 979
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:present_review"
+
+[file.change.cut]
+from_line = 982
+to_line = 985
+
+[[file.change]]
+code = "R1"
+reason = "a note on the shells of Windows and macOS for the bash this workflow ran; the port has no shell script to run"
+
+[file.change.cut]
+from_line = 994
+to_line = 1011
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/code-review.md"
+target = "core/workflows/code-review/reviewer.md"
+codes = [
+    "S2",
+    "T1",
+]
+notes = "The spawn prompt of gsd-code-reviewer (code-review.md:832-855, the prompt of the Agent() call). The agent-skills block is cut (skills come through the Skill tool); the contribution block is filled by core.review.spawn_reviewer."
+
+[file.extract]
+from_line = 833
+to_line = 854
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${FILES_TO_READ}"
+replace = "{{files_to_read}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${STRUCTURAL_FINDINGS_BLOCK}"
+replace = "{{structural_findings_block}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${EXTERNAL_EVIDENCE_BLOCK}"
+replace = "{{external_evidence_block}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${REVIEW_DEPTH}"
+replace = "{{review_depth}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${PHASE_DIR}"
+replace = "{{phase_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${REVIEW_PATH}"
+replace = "{{review_path}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${CONFIG_FILES}"
+replace = "{{config_files}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a shell conditional (`${VAR:+text}`) becomes a renderer conditional"
+find = "${DIFF_BASE:+diff_base: ${DIFF_BASE}}"
+replace = "{{#if diff_base}}diff_base: {{diff_base}}{{/if}}"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the shell-built agent-skills block of the child's prompt: project skills reach a child through the Skill tool and the skills catalogue (skills.build_catalog)"
+find = "${AGENT_SKILLS_REVIEWER}\n"
+replace = ""
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder; the closing quote and parenthesis belong to the Agent() call that this extraction leaves out"
+find = "${REVIEWER_CONTRIBUTIONS}\")"
+replace = "{{reviewer_contributions}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/code-review.md"
+target = "core/workflows/code-review/external-evidence.md"
+codes = [
+    "S2",
+    "T1",
+]
+notes = "The block that carries the external reviewer lanes' evidence into the reviewer's prompt (code-review.md:730): a printf of the shell, whose format string is the text the reviewer reads."
+
+[file.extract]
+from_line = 730
+to_line = 730
+
+[[file.change]]
+code = "T1"
+reason = "the shell assignment around the printf format string is left out: the node renders the string"
+find = "    EXTERNAL_EVIDENCE_BLOCK=$(printf '"
+replace = ""
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "printf's escape for a newline becomes a newline"
+find = "\\n"
+replace = "\n"
+count = 4
+
+[[file.change]]
+code = "T1"
+reason = "printf's %s becomes a renderer placeholder"
+find = "%s"
+replace = "{{evidence_list}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the printf's closing quote and its argument"
+find = "' \"$EVIDENCE_LIST\")\n"
+replace = ""
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/code-review.md"
+target = "core/workflows/code-review/structural-findings.md"
+codes = [
+    "S2",
+    "T1",
+]
+notes = "The block that carries the structural pre-pass report into the reviewer's prompt (code-review.md:799)."
+
+[file.extract]
+from_line = 799
+to_line = 799
+
+[[file.change]]
+code = "T1"
+reason = "the shell assignment around the printf format string is left out: the node renders the string"
+find = "    STRUCTURAL_FINDINGS_BLOCK=$(printf '"
+replace = ""
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "printf's escape for a newline becomes a newline"
+find = "\\n"
+replace = "\n"
+count = 3
+
+[[file.change]]
+code = "T1"
+reason = "printf's %s becomes a renderer placeholder"
+find = "%s"
+replace = "{{findings}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "the printf's closing quote and its argument"
+find = "' \"$SAFE_FALLOW_JSON\")\n"
+replace = ""
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/code-review-fix.md"
+target = "core/workflows/code-review-fix.md"
+codes = [
+    "S1",
+    "S2",
+    "R1",
+    "R2",
+]
+notes = "The orchestration of /gsd:code-review --fix. Its shell is the nodes of core.review (initialize, check_config_gate, check_review_exists, check_review_status, spawn_fixer, auto_iteration_loop, commit_fix_report, record_disposition, cleanup_iteration_backups, present_results); the prose that states each rule is kept as the text the nodes cite. The three spawn prompts are extracted below."
+
+[[file.change]]
+code = "S1"
+reason = "the response-language directive: PromptRegistry.system_prompt appends it, with `response_language: <language>`, when the context sets a language"
+node = "gsd_langgraph.prompts.registry:PromptRegistry.system_prompt"
+
+[file.change.cut]
+from_line = 1
+to_line = 2
+
+[[file.change]]
+code = "S1"
+reason = "the runtime's reading of the files named by the invoking command's execution_context: the registry expands the command's @-lines"
+node = "gsd_langgraph.prompts.registry:PromptRegistry.expand_includes"
+
+[file.change.cut]
+from_line = 7
+to_line = 10
+
+[[file.change]]
+code = "S1"
+reason = "the list of valid subagent types: the graph spawns its roles as nodes, so the session model does not choose them"
+node = "gsd_langgraph.core.review:build_code_review_graph"
+
+[file.change.cut]
+from_line = 11
+to_line = 15
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:review_init"
+
+[file.change.cut]
+from_line = 21
+to_line = 37
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:review_init"
+
+[file.change.cut]
+from_line = 42
+to_line = 49
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.review:review_init"
+
+[file.change.cut]
+from_line = 53
+to_line = 55
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:review_init"
+
+[file.change.cut]
+from_line = 61
+to_line = 68
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:review_init"
+
+[file.change.cut]
+from_line = 72
+to_line = 78
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:review_init"
+
+[file.change.cut]
+from_line = 82
+to_line = 85
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:review_init"
+
+[file.change.cut]
+from_line = 91
+to_line = 93
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.review:review_init"
+
+[file.change.cut]
+from_line = 96
+to_line = 98
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:check_review_exists"
+
+[file.change.cut]
+from_line = 109
+to_line = 114
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:check_review_status"
+
+[file.change.cut]
+from_line = 122
+to_line = 134
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.review:check_review_status"
+
+[file.change.cut]
+from_line = 137
+to_line = 139
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.review:check_review_status"
+
+[file.change.cut]
+from_line = 143
+to_line = 145
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:check_review_status"
+
+[file.change.cut]
+from_line = 149
+to_line = 160
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:check_review_status"
+
+[file.change.cut]
+from_line = 164
+to_line = 190
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:spawn_fixer"
+
+[file.change.cut]
+from_line = 198
+to_line = 202
+
+[[file.change]]
+code = "R1"
+reason = "runtime-specific dispatch note (a model parameter and a built-in agent type of another runtime): the ModelRegistry chooses the model of a role and the graph names its roles"
+
+[file.change.cut]
+from_line = 206
+to_line = 213
+
+[[file.change]]
+code = "S2"
+reason = "the first fixer's spawn prompt (lines 215-230) is carried as core/workflows/code-review-fix/fixer.md"
+node = "gsd_langgraph.core.review:spawn_fixer"
+
+[file.change.cut]
+from_line = 214
+to_line = 231
+
+[[file.change]]
+code = "R1"
+reason = "a note for the Codex runtime about not working while a background subagent runs; the agent runner of this package returns when the child is finished"
+
+[file.change.cut]
+from_line = 233
+to_line = 233
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.review:spawn_fixer"
+
+[file.change.cut]
+from_line = 238
+to_line = 240
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.review:spawn_fixer"
+
+[file.change.cut]
+from_line = 247
+to_line = 250
+
+[[file.change]]
+code = "S1"
+reason = "the iteration loop of --auto: bounded at three fix passes, it re-reviews, stops when the review is clean, when the fixer's report has no finding in scope, or when a fixer leaves no report; the loop is the edges of the graph, and its two spawn prompts are extracted as core/workflows/code-review-fix/re-reviewer.md and fixer-iteration.md"
+node = "gsd_langgraph.core.review:auto_iteration_loop"
+
+[file.change.cut]
+from_line = 258
+to_line = 427
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:commit_fix_report"
+
+[file.change.cut]
+from_line = 439
+to_line = 477
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:cleanup_iteration_backups"
+
+[file.change.cut]
+from_line = 528
+to_line = 547
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:present_fix"
+
+[file.change.cut]
+from_line = 555
+to_line = 572
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:present_fix"
+
+[file.change.cut]
+from_line = 576
+to_line = 592
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:present_fix"
+
+[file.change.cut]
+from_line = 596
+to_line = 615
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:present_fix"
+
+[file.change.cut]
+from_line = 618
+to_line = 637
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:present_fix"
+
+[file.change.cut]
+from_line = 640
+to_line = 652
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.review:present_fix"
+
+[file.change.cut]
+from_line = 654
+to_line = 656
+
+[[file.change]]
+code = "R1"
+reason = "a note on the shells of Windows and macOS for the bash this workflow ran; the port has no shell script to run"
+
+[file.change.cut]
+from_line = 661
+to_line = 663
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/code-review-fix.md"
+target = "core/workflows/code-review-fix/fixer.md"
+codes = [
+    "S2",
+    "T1",
+]
+notes = "The spawn prompt of the first gsd-code-fixer pass (code-review-fix.md:215-230); iteration is 1 as upstream writes it."
+
+[file.extract]
+from_line = 216
+to_line = 230
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${REVIEW_PATH}"
+replace = "{{review_path}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${PHASE_DIR}"
+replace = "{{phase_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${PADDED_PHASE}"
+replace = "{{padded_phase}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${FIX_SCOPE}"
+replace = "{{fix_scope}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${FIX_REPORT_PATH}"
+replace = "{{fix_report_path}}"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the shell-built agent-skills block of the child's prompt: project skills reach a child through the Skill tool and the skills catalogue (skills.build_catalog)"
+find = "${AGENT_SKILLS_FIXER}\")"
+replace = ""
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/code-review-fix.md"
+target = "core/workflows/code-review-fix/re-reviewer.md"
+codes = [
+    "S2",
+    "T1",
+]
+notes = "The spawn prompt of the re-review of the --auto loop (code-review-fix.md:328-338)."
+
+[file.extract]
+from_line = 329
+to_line = 338
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${REVIEW_PATH}"
+replace = "{{review_path}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${PHASE_DIR}"
+replace = "{{phase_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${REVIEW_DEPTH}"
+replace = "{{review_depth}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${FILES_CONFIG}"
+replace = "{{files_config}}"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the shell-built agent-skills block of the child's prompt: project skills reach a child through the Skill tool and the skills catalogue (skills.build_catalog)"
+find = "${AGENT_SKILLS_REVIEWER}\")"
+replace = ""
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/code-review-fix.md"
+target = "core/workflows/code-review-fix/fixer-iteration.md"
+codes = [
+    "S2",
+    "T1",
+]
+notes = "The spawn prompt of a fixer pass inside the --auto loop (code-review-fix.md:364-379)."
+
+[file.extract]
+from_line = 365
+to_line = 379
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${REVIEW_PATH}"
+replace = "{{review_path}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${PHASE_DIR}"
+replace = "{{phase_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${PADDED_PHASE}"
+replace = "{{padded_phase}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${FIX_SCOPE}"
+replace = "{{fix_scope}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${FIX_REPORT_PATH}"
+replace = "{{fix_report_path}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${ITERATION}"
+replace = "{{iteration}}"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the shell-built agent-skills block of the child's prompt: project skills reach a child through the Skill tool and the skills catalogue (skills.build_catalog)"
+find = "${AGENT_SKILLS_FIXER}\")"
+replace = ""
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/execute-phase/steps/code-review-disposition.md"
+target = "core/workflows/execute-phase/steps/code-review-disposition.md"
+codes = [
+    "S1",
+    "R2",
+]
+notes = "The step is a shell script and a node script that the session model ran; it contains no instruction to a model beyond 'display that block's stdout verbatim'. Both scripts are ported to Python in core.review (record_disposition and report_review_counts), with their messages and the ledger's format unchanged; the prose that says what the ledger is for is kept."
+
+[[file.change]]
+code = "S1"
+reason = "block 1 of the step: the phase-number validator, the frontmatter reads and the report of the severity counts, ported as core.review.report_review_counts"
+node = "gsd_langgraph.core.review:report_review_counts"
+
+[file.change.cut]
+from_line = 24
+to_line = 270
+
+[[file.change]]
+code = "S1"
+reason = "block 2 of the step and the notes that document its node script: the disposition ledger (rows by finding id, severity precedence, carried rows, reconciliation with REVIEW-FIX.md), ported as core.review.record_disposition"
+node = "gsd_langgraph.core.review:record_disposition"
+
+[file.change.cut]
+from_line = 287
+to_line = 1019
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/secure-phase.md"
+target = "core/workflows/secure-phase.md"
+codes = [
+    "S1",
+    "S2",
+    "R1",
+    "R2",
+]
+notes = "The orchestration of /gsd:secure-phase: initialize, detect the input state, discovery, the short-circuit rules, the threat plan, the auditor, the write of SECURITY.md, the enforcing gate, the commit and the routing. Nodes of core.capabilities.security; the discovery span, the auditor's prompt and the write span are carried as the prompts of the roles that run them."
+
+[[file.change]]
+code = "S1"
+reason = "the runtime's reading of the files named by the invoking command's execution_context: the registry expands the command's @-lines"
+node = "gsd_langgraph.prompts.registry:PromptRegistry.expand_includes"
+
+[file.change.cut]
+from_line = 5
+to_line = 7
+
+[[file.change]]
+code = "S1"
+reason = "the list of valid subagent types: the graph spawns its roles as nodes, so the session model does not choose them"
+node = "gsd_langgraph.core.capabilities.security:build_secure_graph"
+
+[file.change.cut]
+from_line = 9
+to_line = 12
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.security:secure_init"
+
+[file.change.cut]
+from_line = 18
+to_line = 30
+
+[[file.change]]
+code = "S1"
+reason = "the response-language directive: PromptRegistry.system_prompt appends it, with `response_language: <language>`, when the context sets a language"
+node = "gsd_langgraph.prompts.registry:PromptRegistry.system_prompt"
+
+[file.change.cut]
+from_line = 32
+to_line = 32
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.security:secure_init"
+
+[file.change.cut]
+from_line = 36
+to_line = 41
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.security:detect_state"
+
+[file.change.cut]
+from_line = 51
+to_line = 55
+
+[[file.change]]
+code = "S2"
+reason = "discovery (2a-2c) and the classification of threats (3) are carried as core/workflows/secure-phase/discovery.md, the prompt of the role that reads the plans and the code"
+node = "gsd_langgraph.core.capabilities.security:discovery"
+
+[file.change.cut]
+from_line = 61
+to_line = 86
+
+[[file.change]]
+code = "S2"
+reason = "the constraint of a register authored after the fact (retroactive-STRIDE mode) is carried as core/workflows/secure-phase/retroactive.md: it replaces the prompt's constraint 'Verify mitigations exist' when the plans had no threat model"
+node = "gsd_langgraph.core.capabilities.security:spawn_auditor"
+
+[file.change.cut]
+from_line = 107
+to_line = 107
+
+[[file.change]]
+code = "R1"
+reason = "runtime-specific dispatch note (a model parameter and a built-in agent type of another runtime): the ModelRegistry chooses the model of a role and the graph names its roles"
+
+[file.change.cut]
+from_line = 113
+to_line = 120
+
+[[file.change]]
+code = "S2"
+reason = "the spawn prompt of the auditor (lines 124-127) is carried as core/workflows/secure-phase/auditor.md"
+node = "gsd_langgraph.core.capabilities.security:spawn_auditor"
+
+[file.change.cut]
+from_line = 121
+to_line = 133
+
+[[file.change]]
+code = "R1"
+reason = "a note for the Codex runtime about not working while a background subagent runs; the agent runner of this package returns when the child is finished"
+
+[file.change.cut]
+from_line = 135
+to_line = 135
+
+[[file.change]]
+code = "S2"
+reason = "the write of SECURITY.md (step 6, states B and A) is carried as core/workflows/secure-phase/record.md, the prompt of the role that writes it"
+node = "gsd_langgraph.core.capabilities.security:record"
+
+[file.change.cut]
+from_line = 142
+to_line = 157
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.security:enforcing_gate"
+
+[file.change.cut]
+from_line = 161
+to_line = 166
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.security:commit_security"
+
+[file.change.cut]
+from_line = 172
+to_line = 175
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.security:present_results"
+
+[file.change.cut]
+from_line = 180
+to_line = 185
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/secure-phase.md"
+target = "core/workflows/secure-phase/discovery.md"
+codes = [
+    "S2",
+    "T1",
+]
+notes = "Steps 2 and 3 of secure-phase.md, which the session model performed before the auditor: it reads the plans' threat models and the summaries' threat flags and classifies each threat. The short-circuit rules (lines 88-92) are code (core.capabilities.security.route_threats)."
+change = []
+
+[file.extract]
+from_line = 61
+to_line = 86
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/secure-phase.md"
+target = "core/workflows/secure-phase/auditor.md"
+codes = [
+    "S2",
+    "T1",
+    "R1",
+]
+notes = "The spawn prompt of gsd-security-auditor (secure-phase.md:123-128): a string built by concatenation, joined here as upstream's concatenation joins it."
+
+[file.extract]
+from_line = 123
+to_line = 127
+
+[[file.change]]
+code = "R1"
+reason = "the first line tells the agent to read its definition file; the definition is the agent's system prompt in the port"
+
+[file.change.cut]
+from_line = 123
+to_line = 123
+
+[[file.change]]
+code = "T1"
+reason = "the concatenation's last quotation mark and plus sign belong to the Agent() call that this extraction leaves out"
+find = "</constraints>\" +\n"
+replace = "</constraints>"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "string concatenation of the Agent() call: the pieces are joined as the call joins them"
+find = "\" +\n    \""
+replace = ""
+count = 3
+
+[[file.change]]
+code = "T1"
+reason = "the opening quotation mark of the first piece"
+find = "    \"<required_reading>"
+replace = "<required_reading>"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{PLAN, SUMMARY, impl files, SECURITY.md}"
+replace = "{{required_reading}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{threat register}"
+replace = "{{threat_register}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{SECURITY_ASVS}"
+replace = "{{security_asvs}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{SECURITY_BLOCK_ON}"
+replace = "{{security_block_on}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/secure-phase.md"
+target = "core/workflows/secure-phase/retroactive.md"
+codes = [
+    "S2",
+    "T1",
+]
+notes = "The auditor constraint of a register authored after the fact (secure-phase.md:107). The orchestrator put it in place of the prompt's 'Verify mitigations exist' constraint (lines 104-109: the constraint varies by register origin)."
+
+[file.extract]
+from_line = 107
+to_line = 107
+
+[[file.change]]
+code = "T1"
+reason = "the bullet's condition is the router's: the text is the constraint itself"
+find = "- `register_authored_at_plan_time: false` (retroactive-STRIDE mode) — "
+replace = ""
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/secure-phase.md"
+target = "core/workflows/secure-phase/record.md"
+codes = [
+    "S2",
+    "T1",
+]
+notes = "Step 6 of secure-phase.md: the session model fills SECURITY.md from the template (state B) or updates it (state A). The enforcing gate that follows (lines 159-168) is code."
+
+[file.extract]
+from_line = 142
+to_line = 157
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${PHASE_DIR}"
+replace = "{{phase_dir}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${PADDED_PHASE}"
+replace = "{{padded_phase}}"
+count = 2
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/validate-phase.md"
+target = "core/workflows/validate-phase.md"
+codes = [
+    "S1",
+    "S2",
+    "R1",
+    "R2",
+]
+notes = "The orchestration of /gsd:validate-phase: initialize, detect the input state, discovery, gap analysis, the gap plan, the auditor, VALIDATION.md, the commits and the routing. Nodes of core.capabilities.nyquist."
+
+[[file.change]]
+code = "S1"
+reason = "the runtime's reading of the files named by the invoking command's execution_context: the registry expands the command's @-lines"
+node = "gsd_langgraph.prompts.registry:PromptRegistry.expand_includes"
+
+[file.change.cut]
+from_line = 5
+to_line = 7
+
+[[file.change]]
+code = "S1"
+reason = "the list of valid subagent types: the graph spawns its roles as nodes, so the session model does not choose them"
+node = "gsd_langgraph.core.capabilities.nyquist:build_validate_graph"
+
+[file.change.cut]
+from_line = 9
+to_line = 12
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.nyquist:validate_init"
+
+[file.change.cut]
+from_line = 18
+to_line = 30
+
+[[file.change]]
+code = "S1"
+reason = "the response-language directive: PromptRegistry.system_prompt appends it, with `response_language: <language>`, when the context sets a language"
+node = "gsd_langgraph.prompts.registry:PromptRegistry.system_prompt"
+
+[file.change.cut]
+from_line = 32
+to_line = 32
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.nyquist:validate_init"
+
+[file.change.cut]
+from_line = 36
+to_line = 39
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.nyquist:detect_state"
+
+[file.change.cut]
+from_line = 49
+to_line = 52
+
+[[file.change]]
+code = "S2"
+reason = "discovery (2a-2d) and the classification of gaps (3) are carried as core/workflows/validate-phase/discovery.md, the prompt of the role that reads the plans and the tests"
+node = "gsd_langgraph.core.capabilities.nyquist:discovery"
+
+[file.change.cut]
+from_line = 58
+to_line = 92
+
+[[file.change]]
+code = "R1"
+reason = "runtime-specific dispatch note (a model parameter and a built-in agent type of another runtime): the ModelRegistry chooses the model of a role and the graph names its roles"
+
+[file.change.cut]
+from_line = 108
+to_line = 115
+
+[[file.change]]
+code = "S2"
+reason = "the spawn prompt of the auditor (lines 118-122) is carried as core/workflows/validate-phase/auditor.md"
+node = "gsd_langgraph.core.capabilities.nyquist:spawn_auditor"
+
+[file.change.cut]
+from_line = 116
+to_line = 128
+
+[[file.change]]
+code = "R1"
+reason = "a note for the Codex runtime about not working while a background subagent runs; the agent runner of this package returns when the child is finished"
+
+[file.change.cut]
+from_line = 130
+to_line = 130
+
+[[file.change]]
+code = "S2"
+reason = "the write of VALIDATION.md (step 6, states B and A) is carried as core/workflows/validate-phase/record.md, the prompt of the role that writes it"
+node = "gsd_langgraph.core.capabilities.nyquist:record"
+
+[file.change.cut]
+from_line = 137
+to_line = 152
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.nyquist:commit_validation"
+
+[file.change.cut]
+from_line = 156
+to_line = 162
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.nyquist:present_results"
+
+[file.change.cut]
+from_line = 167
+to_line = 171
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.nyquist:present_results"
+
+[file.change.cut]
+from_line = 174
+to_line = 178
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/validate-phase.md"
+target = "core/workflows/validate-phase/discovery.md"
+codes = [
+    "S2",
+    "T1",
+]
+notes = "Steps 2 and 3 of validate-phase.md, which the session model performed before the auditor. The 'no gaps' rule (line 94) is code (core.capabilities.nyquist.route_gaps)."
+change = []
+
+[file.extract]
+from_line = 58
+to_line = 92
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/validate-phase.md"
+target = "core/workflows/validate-phase/auditor.md"
+codes = [
+    "S2",
+    "T1",
+    "R1",
+]
+notes = "The spawn prompt of gsd-nyquist-auditor (validate-phase.md:117-127): a string built by concatenation, joined as upstream's concatenation joins it."
+
+[file.extract]
+from_line = 118
+to_line = 122
+
+[[file.change]]
+code = "R1"
+reason = "the first line tells the agent to read its definition file; the definition is the agent's system prompt in the port"
+
+[file.change.cut]
+from_line = 118
+to_line = 118
+
+[[file.change]]
+code = "T1"
+reason = "the concatenation's last quotation mark and plus sign belong to the Agent() call that this extraction leaves out"
+find = "</constraints>\" +\n"
+replace = "</constraints>"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "string concatenation of the Agent() call: the pieces are joined as the call joins them"
+find = "\" +\n    \""
+replace = ""
+count = 3
+
+[[file.change]]
+code = "T1"
+reason = "the opening quotation mark of the first piece"
+find = "    \"<required_reading>"
+replace = "<required_reading>"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{PLAN, SUMMARY, impl files, VALIDATION.md}"
+replace = "{{required_reading}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{gap list}"
+replace = "{{gaps}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{framework, config, commands}"
+replace = "{{test_infrastructure}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/validate-phase.md"
+target = "core/workflows/validate-phase/record.md"
+codes = [
+    "S2",
+    "T1",
+]
+notes = "Step 6 of validate-phase.md: the session model fills VALIDATION.md from the template (state B) or updates it (state A)."
+
+[file.extract]
+from_line = 137
+to_line = 152
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${PHASE_DIR}"
+replace = "{{phase_dir}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${PADDED_PHASE}"
+replace = "{{padded_phase}}"
+count = 2
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/add-tests.md"
+target = "core/workflows/add-tests.md"
+codes = [
+    "S1",
+    "T1",
+]
+notes = "The add-tests role: the purpose, the classification of files, the test structure, the test plan, TDD and E2E generation, and the summary. The model asks the person through AskUserQuestion at the classification, the test-structure and the test-plan steps, as upstream says. The first two steps (arguments and context) are the stage's init node."
+
+[[file.change]]
+code = "S1"
+reason = "the runtime's reading of the files named by the invoking command's execution_context: the registry expands the command's @-lines"
+node = "gsd_langgraph.prompts.registry:PromptRegistry.expand_includes"
+
+[file.change.cut]
+from_line = 7
+to_line = 9
+
+[[file.change]]
+code = "S1"
+reason = "steps parse_arguments and init_context: the phase and the extra instructions are the stage's typed input, the phase directory and its artifacts are resolved by the init node, and the role receives them as labelled inputs"
+node = "gsd_langgraph.core.capabilities.nyquist:add_tests_init"
+
+[file.change.cut]
+from_line = 13
+to_line = 73
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${phase_number}"
+replace = "{{phase_number}}"
+count = 3
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${PROJECT_CODE}"
+replace = "{{project_code}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${PROJECT_TITLE}"
+replace = "{{project_title}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "${EXTRA_INSTRUCTIONS}"
+replace = "{{extra_instructions}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "$EXTRA_INSTRUCTIONS"
+replace = "{{extra_instructions}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/ui-phase.md"
+target = "core/workflows/ui-phase.md"
+codes = [
+    "S1",
+    "S2",
+    "R1",
+    "R2",
+]
+notes = "The orchestration of /gsd:ui-phase: initialize, validate, prerequisites, the existing UI-SPEC, the researcher, the checker, the revision loop, the probe, the status, the commit and the state. Nodes of core.capabilities.ui; the spawn prompts and the probe are carried as the prompts of the roles that run them."
+
+[[file.change]]
+code = "S1"
+reason = "the runtime's reading of the files named by the invoking command's execution_context: the registry expands the command's @-lines"
+node = "gsd_langgraph.prompts.registry:PromptRegistry.expand_includes"
+
+[file.change.cut]
+from_line = 7
+to_line = 9
+
+[[file.change]]
+code = "S1"
+reason = "the list of valid subagent types: the graph spawns its roles as nodes, so the session model does not choose them"
+node = "gsd_langgraph.core.capabilities.ui:build_ui_graph"
+
+[file.change.cut]
+from_line = 11
+to_line = 15
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ui:ui_init"
+
+[file.change.cut]
+from_line = 21
+to_line = 32
+
+[[file.change]]
+code = "S1"
+reason = "the response-language directive: PromptRegistry.system_prompt appends it, with `response_language: <language>`, when the context sets a language"
+node = "gsd_langgraph.prompts.registry:PromptRegistry.system_prompt"
+
+[file.change.cut]
+from_line = 36
+to_line = 36
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ui:ui_init"
+
+[file.change.cut]
+from_line = 41
+to_line = 43
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ui:ui_init"
+
+[file.change.cut]
+from_line = 47
+to_line = 50
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ui:ui_init"
+
+[file.change.cut]
+from_line = 54
+to_line = 56
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ui:ui_init"
+
+[file.change.cut]
+from_line = 59
+to_line = 61
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ui:ui_init"
+
+[file.change.cut]
+from_line = 70
+to_line = 72
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ui:check_prerequisites"
+
+[file.change.cut]
+from_line = 79
+to_line = 83
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ui:check_prerequisites"
+
+[file.change.cut]
+from_line = 87
+to_line = 90
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ui:check_prerequisites"
+
+[file.change.cut]
+from_line = 94
+to_line = 98
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ui:existing_spec"
+
+[file.change.cut]
+from_line = 102
+to_line = 104
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ui:spawn_researcher"
+
+[file.change.cut]
+from_line = 131
+to_line = 135
+
+[[file.change]]
+code = "S2"
+reason = "the researcher's prompt (lines 140-167) is carried as core/workflows/ui-phase/researcher.md"
+node = "gsd_langgraph.core.capabilities.ui:spawn_researcher"
+
+[file.change.cut]
+from_line = 137
+to_line = 168
+
+[[file.change]]
+code = "R1"
+reason = "runtime-specific dispatch note (a model parameter and a built-in agent type of another runtime): the ModelRegistry chooses the model of a role and the graph names its roles"
+
+[file.change.cut]
+from_line = 172
+to_line = 179
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ui:spawn_researcher"
+
+[file.change.cut]
+from_line = 180
+to_line = 187
+
+[[file.change]]
+code = "R1"
+reason = "a note for the Codex runtime about not working while a background subagent runs; the agent runner of this package returns when the child is finished"
+
+[file.change.cut]
+from_line = 189
+to_line = 189
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ui:spawn_checker"
+
+[file.change.cut]
+from_line = 202
+to_line = 206
+
+[[file.change]]
+code = "S2"
+reason = "the checker's prompt (lines 211-228) is carried as core/workflows/ui-phase/checker.md"
+node = "gsd_langgraph.core.capabilities.ui:spawn_checker"
+
+[file.change.cut]
+from_line = 208
+to_line = 229
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ui:spawn_checker"
+
+[file.change.cut]
+from_line = 231
+to_line = 238
+
+[[file.change]]
+code = "R1"
+reason = "a note for the Codex runtime about not working while a background subagent runs; the agent runner of this package returns when the child is finished"
+
+[file.change.cut]
+from_line = 240
+to_line = 240
+
+[[file.change]]
+code = "S2"
+reason = "the revision block (lines 260-276) is carried as core/workflows/ui-phase/revision.md"
+node = "gsd_langgraph.core.capabilities.ui:revise"
+
+[file.change.cut]
+from_line = 259
+to_line = 277
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ui:revise"
+
+[file.change.cut]
+from_line = 294
+to_line = 303
+
+[[file.change]]
+code = "S2"
+reason = "the UI-consideration probe (step 9.5) is carried as core/workflows/ui-phase/probe.md, the prompt of the role that extracts the elements, confirms their kinds with the person and resolves the considerations"
+node = "gsd_langgraph.core.capabilities.ui:probe"
+
+[file.change.cut]
+from_line = 309
+to_line = 478
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ui:present_status"
+
+[file.change.cut]
+from_line = 483
+to_line = 508
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ui:commit_ui_spec"
+
+[file.change.cut]
+from_line = 512
+to_line = 514
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ui:record_state"
+
+[file.change.cut]
+from_line = 518
+to_line = 522
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/ui-phase.md"
+target = "core/workflows/ui-phase/researcher.md"
+codes = [
+    "S2",
+    "T1",
+    "R1",
+]
+notes = "The prompt of the UI researcher's spawn (ui-phase.md:139-168). Paths that are null are omitted from the required reading, as line 170 says; the agent-skills block is cut."
+
+[file.extract]
+from_line = 140
+to_line = 167
+
+[[file.change]]
+code = "R1"
+reason = "the first line tells the agent to read its definition file; the definition is the agent's system prompt in the port"
+
+[file.change.cut]
+from_line = 140
+to_line = 141
+
+[[file.change]]
+code = "T1"
+reason = "a path that is null is omitted from the required reading (ui-phase.md:170)"
+find = "- {state_path} (Project State)\n"
+replace = "{{#if state_path}}- {{state_path}} (Project State)\n{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a path that is null is omitted from the required reading (ui-phase.md:170)"
+find = "- {roadmap_path} (Roadmap)\n"
+replace = "{{#if roadmap_path}}- {{roadmap_path}} (Roadmap)\n{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a path that is null is omitted from the required reading (ui-phase.md:170)"
+find = "- {requirements_path} (Requirements)\n"
+replace = "{{#if requirements_path}}- {{requirements_path}} (Requirements)\n{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a path that is null is omitted from the required reading (ui-phase.md:170)"
+find = "- {context_path} (USER DECISIONS from /gsd:discuss-phase)\n"
+replace = "{{#if context_path}}- {{context_path}} (USER DECISIONS from /gsd:discuss-phase)\n{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a path that is null is omitted from the required reading (ui-phase.md:170)"
+find = "- {research_path} (Technical Research — stack decisions)\n"
+replace = "{{#if research_path}}- {{research_path}} (Technical Research — stack decisions)\n{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a path that is null is omitted from the required reading (ui-phase.md:170)"
+find = "- {SKETCH_FINDINGS_PATH} (Sketch Findings"
+replace = "{{#if sketch_findings_path}}- {{sketch_findings_path}} (Sketch Findings"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "closes the conditional of the sketch-findings line"
+find = "/gsd:sketch, if exists)\n"
+replace = "/gsd:sketch, if exists)\n{{/if}}"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the shell-built agent-skills block of the child's prompt: project skills reach a child through the Skill tool and the skills catalogue (skills.build_catalog)"
+find = "${AGENT_SKILLS_UI}\n\n"
+replace = ""
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_number}"
+replace = "{{phase_number}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_name}"
+replace = "{{phase_name}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_dir}"
+replace = "{{phase_dir}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{padded_phase}"
+replace = "{{padded_phase}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{commit_docs}"
+replace = "{{commit_docs}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/ui-phase.md"
+target = "core/workflows/ui-phase/checker.md"
+codes = [
+    "S2",
+    "T1",
+    "R1",
+]
+notes = "The prompt of the UI checker's spawn (ui-phase.md:210-229)."
+
+[file.extract]
+from_line = 211
+to_line = 228
+
+[[file.change]]
+code = "R1"
+reason = "the first line tells the agent to read its definition file; the definition is the agent's system prompt in the port"
+
+[file.change.cut]
+from_line = 211
+to_line = 212
+
+[[file.change]]
+code = "T1"
+reason = "a path that is null is omitted from the required reading"
+find = "- {context_path} (USER DECISIONS — check compliance)\n"
+replace = "{{#if context_path}}- {{context_path}} (USER DECISIONS — check compliance)\n{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a path that is null is omitted from the required reading"
+find = "- {research_path} (Technical Research — check stack alignment)\n"
+replace = "{{#if research_path}}- {{research_path}} (Technical Research — check stack alignment)\n{{/if}}"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the shell-built agent-skills block of the child's prompt: project skills reach a child through the Skill tool and the skills catalogue (skills.build_catalog)"
+find = "${AGENT_SKILLS_UI_CHECKER}\n\n"
+replace = ""
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{ui_safety_gate config value}"
+replace = "{{ui_safety_gate}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_number}"
+replace = "{{phase_number}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_name}"
+replace = "{{phase_name}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_dir}"
+replace = "{{phase_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{padded_phase}"
+replace = "{{padded_phase}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/ui-phase.md"
+target = "core/workflows/ui-phase/revision.md"
+codes = [
+    "S2",
+    "T1",
+    "R1",
+]
+notes = "The revision block of the researcher's re-spawn (ui-phase.md:259-277)."
+
+[file.extract]
+from_line = 260
+to_line = 276
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{paste blocking issues from checker return}"
+replace = "{{issues}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/ui-phase.md"
+target = "core/workflows/ui-phase/probe.md"
+codes = [
+    "S2",
+    "S1",
+    "T1",
+]
+notes = "Step 9.5, the UI-consideration probe, as the prompt of a role. The shell block that resolved and ran the compiled engine is replaced by a call of the `ui_consideration_probe` tool (core.capabilities.ui.ui_probe_tool), which classifies, proposes, validates and reports exactly as the engine does; the elements are still written by the model from the UI-SPEC, as the cut comments say."
+
+[file.extract]
+from_line = 309
+to_line = 478
+
+[[file.change]]
+code = "S1"
+reason = "the shell block that finds the compiled engine, takes the elements from a heredoc, runs it and checks its report: the engine is the Python function the tool calls; the three guards (empty or placeholder elements, an engine failure, an unparseable report) are the tool's refusals"
+node = "gsd_langgraph.core.capabilities.ui:ui_probe_tool"
+replace = "**Runtime coverage compute — the `ui_consideration_probe` tool:** call it with the elements, one object per UI element or surface, `{ \"id\", \"text\", \"text_en\"? , \"elements\"? }`, written from the UI-SPEC prose as described above (`$ELEMENTS_JSON` is the array you pass), and with the resolutions once you have them. It classifies and proposes, validates, and returns the coverage report `{ items, coverage }`; it refuses an empty array, an element whose text is empty or still holds the `<replace: …>` placeholder, and invalid shapes, and a refusal is never a reason to proceed with empty coverage. `$APPLICABLE` below is `coverage.applicable` and `$UNCLASSIFIED` is `coverage.unclassified` of its report; when `$APPLICABLE` is `0` or `$UNCLASSIFIED = $APPLICABLE` the report is a likely classification miss, not a state-free UI.\n\n"
+
+[file.change.cut]
+from_line = 343
+to_line = 432
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/ui-review.md"
+target = "core/workflows/ui-review.md"
+codes = [
+    "S1",
+    "S2",
+    "R1",
+    "R2",
+]
+notes = "The orchestration of /gsd:ui-review: initialize, detect the input state, gather the context paths, the auditor, the score summary, the automated verification when a Playwright server is present, and the commit. Nodes of core.capabilities.ui."
+
+[[file.change]]
+code = "S1"
+reason = "the runtime's reading of the files named by the invoking command's execution_context: the registry expands the command's @-lines"
+node = "gsd_langgraph.prompts.registry:PromptRegistry.expand_includes"
+
+[file.change.cut]
+from_line = 5
+to_line = 7
+
+[[file.change]]
+code = "S1"
+reason = "the list of valid subagent types: the graph spawns its roles as nodes, so the session model does not choose them"
+node = "gsd_langgraph.core.capabilities.ui:build_ui_review_graph"
+
+[file.change.cut]
+from_line = 9
+to_line = 12
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ui:ui_review_init"
+
+[file.change.cut]
+from_line = 18
+to_line = 34
+
+[[file.change]]
+code = "S1"
+reason = "the response-language directive: PromptRegistry.system_prompt appends it, with `response_language: <language>`, when the context sets a language"
+node = "gsd_langgraph.prompts.registry:PromptRegistry.system_prompt"
+
+[file.change.cut]
+from_line = 36
+to_line = 36
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ui:ui_review_init"
+
+[file.change.cut]
+from_line = 40
+to_line = 42
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ui:ui_review_init"
+
+[file.change.cut]
+from_line = 45
+to_line = 47
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ui:detect_state"
+
+[file.change.cut]
+from_line = 51
+to_line = 55
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ui:spawn_auditor"
+
+[file.change.cut]
+from_line = 86
+to_line = 88
+
+[[file.change]]
+code = "S2"
+reason = "the auditor's prompt (lines 93-114) is carried as core/workflows/ui-review/auditor.md"
+node = "gsd_langgraph.core.capabilities.ui:spawn_auditor"
+
+[file.change.cut]
+from_line = 90
+to_line = 116
+
+[[file.change]]
+code = "R1"
+reason = "runtime-specific dispatch note (a model parameter and a built-in agent type of another runtime): the ModelRegistry chooses the model of a role and the graph names its roles"
+
+[file.change.cut]
+from_line = 121
+to_line = 128
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ui:spawn_auditor"
+
+[file.change.cut]
+from_line = 129
+to_line = 136
+
+[[file.change]]
+code = "R1"
+reason = "a note for the Codex runtime about not working while a background subagent runs; the agent runner of this package returns when the child is finished"
+
+[file.change.cut]
+from_line = 138
+to_line = 138
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ui:present_score"
+
+[file.change.cut]
+from_line = 146
+to_line = 176
+
+[[file.change]]
+code = "S2"
+reason = "the automated verification is carried as core/workflows/ui-review/playwright-verify.md, the prompt of a role that runs when Playwright tools are present"
+node = "gsd_langgraph.core.capabilities.ui:playwright_verify"
+
+[file.change.cut]
+from_line = 178
+to_line = 196
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ui:commit_review"
+
+[file.change.cut]
+from_line = 200
+to_line = 202
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/ui-review.md"
+target = "core/workflows/ui-review/auditor.md"
+codes = [
+    "S2",
+    "T1",
+    "R1",
+]
+notes = "The prompt of the UI auditor's spawn (ui-review.md:92-115). Paths that are null are omitted (line 117)."
+
+[file.extract]
+from_line = 93
+to_line = 114
+
+[[file.change]]
+code = "R1"
+reason = "the first line tells the agent to read its definition file; the definition is the agent's system prompt in the port"
+
+[file.change.cut]
+from_line = 93
+to_line = 94
+
+[[file.change]]
+code = "T1"
+reason = "two alternative lines that the orchestrator chose between become one renderer conditional"
+find = "{If UI-SPEC exists: \"Audit against UI-SPEC.md design contract.\"}\n{If no UI-SPEC: \"Audit against abstract 6-pillar standards.\"}\n"
+replace = "{{#if ui_spec_path}}Audit against UI-SPEC.md design contract.{{else}}Audit against abstract 6-pillar standards.{{/if}}\n"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a path that is null is omitted (ui-review.md:117)"
+find = "- {ui_spec_path} (UI Design Contract — audit baseline, if exists)\n"
+replace = "{{#if ui_spec_path}}- {{ui_spec_path}} (UI Design Contract — audit baseline, if exists)\n{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a path that is null is omitted (ui-review.md:117)"
+find = "- {context_path} (User decisions, if exists)\n"
+replace = "{{#if context_path}}- {{context_path}} (User decisions, if exists)\n{{/if}}"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the shell-built agent-skills block of the child's prompt: project skills reach a child through the Skill tool and the skills catalogue (skills.build_catalog)"
+find = "${AGENT_SKILLS_UI_REVIEWER}\n\n"
+replace = ""
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_number}"
+replace = "{{phase_number}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_name}"
+replace = "{{phase_name}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{summary_paths}"
+replace = "{{summary_paths}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{plan_paths}"
+replace = "{{plan_paths}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_dir}"
+replace = "{{phase_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{padded_phase}"
+replace = "{{padded_phase}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{interaction_capture}"
+replace = "{{interaction_capture}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/ui-review.md"
+target = "core/workflows/ui-review/playwright-verify.md"
+codes = [
+    "S2",
+]
+notes = "The section 'Automated UI Verification (when Playwright-MCP is available)' (ui-review.md:178-196): an instruction to the session model after the auditor returns. The stage runs it when a tool named mcp__playwright__* is present, which is what the text's own condition says."
+change = []
+
+[file.extract]
+from_line = 178
+to_line = 196
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/ai-integration-phase.md"
+target = "core/workflows/ai-integration-phase.md"
+codes = [
+    "S1",
+    "S2",
+    "R1",
+    "R2",
+]
+notes = "The orchestration of /gsd:ai-integration-phase: initialize, validate, prerequisites, the existing AI-SPEC, the framework selector, the initialization of AI-SPEC.md, the AI researcher, the domain researcher (strictly after it), the eval planner, the completeness validation, the commit and the completion. Nodes of core.capabilities.ai_integration."
+
+[[file.change]]
+code = "S1"
+reason = "the runtime's reading of the files named by the invoking command's execution_context: the registry expands the command's @-lines"
+node = "gsd_langgraph.prompts.registry:PromptRegistry.expand_includes"
+
+[file.change.cut]
+from_line = 13
+to_line = 16
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ai_integration:ai_init"
+
+[file.change.cut]
+from_line = 22
+to_line = 31
+
+[[file.change]]
+code = "S1"
+reason = "the response-language directive: PromptRegistry.system_prompt appends it, with `response_language: <language>`, when the context sets a language"
+node = "gsd_langgraph.prompts.registry:PromptRegistry.system_prompt"
+
+[file.change.cut]
+from_line = 35
+to_line = 35
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ai_integration:ai_init"
+
+[file.change.cut]
+from_line = 40
+to_line = 45
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ai_integration:ai_init"
+
+[file.change.cut]
+from_line = 48
+to_line = 50
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ai_integration:ai_init"
+
+[file.change.cut]
+from_line = 53
+to_line = 55
+
+[[file.change]]
+code = "S1"
+reason = "the detection of the next unplanned phase when none is given: the init node reads planning.roadmap.analyze_roadmap's next_phase"
+node = "gsd_langgraph.core.capabilities.ai_integration:ai_init"
+
+[file.change.cut]
+from_line = 62
+to_line = 62
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ai_integration:ai_init"
+
+[file.change.cut]
+from_line = 64
+to_line = 66
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ai_integration:ai_init"
+
+[file.change.cut]
+from_line = 73
+to_line = 77
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ai_integration:existing_spec"
+
+[file.change.cut]
+from_line = 82
+to_line = 84
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ai_integration:spawn_selector"
+
+[file.change.cut]
+from_line = 110
+to_line = 114
+
+[[file.change]]
+code = "S2"
+reason = "the selector's prompt (lines 118-133) is carried as core/workflows/ai-integration-phase/selector.md"
+node = "gsd_langgraph.core.capabilities.ai_integration:spawn_selector"
+
+[file.change.cut]
+from_line = 117
+to_line = 134
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ai_integration:init_ai_spec"
+
+[file.change.cut]
+from_line = 143
+to_line = 145
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ai_integration:spawn_researcher"
+
+[file.change.cut]
+from_line = 158
+to_line = 160
+
+[[file.change]]
+code = "S2"
+reason = "the AI researcher's prompt (lines 164-185) is carried as core/workflows/ai-integration-phase/researcher.md"
+node = "gsd_langgraph.core.capabilities.ai_integration:spawn_researcher"
+
+[file.change.cut]
+from_line = 163
+to_line = 186
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ai_integration:spawn_domain"
+
+[file.change.cut]
+from_line = 193
+to_line = 195
+
+[[file.change]]
+code = "S2"
+reason = "the domain researcher's prompt (lines 199-220) is carried as core/workflows/ai-integration-phase/domain.md"
+node = "gsd_langgraph.core.capabilities.ai_integration:spawn_domain"
+
+[file.change.cut]
+from_line = 198
+to_line = 221
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ai_integration:spawn_eval_planner"
+
+[file.change.cut]
+from_line = 226
+to_line = 228
+
+[[file.change]]
+code = "S2"
+reason = "the eval planner's prompt (lines 232-253) is carried as core/workflows/ai-integration-phase/eval-planner.md"
+node = "gsd_langgraph.core.capabilities.ai_integration:spawn_eval_planner"
+
+[file.change.cut]
+from_line = 231
+to_line = 254
+
+[[file.change]]
+code = "S1"
+reason = "the completeness check of AI-SPEC.md: seven mechanical checks of headings and counts, ported as core.capabilities.ai_integration.validate_ai_spec; the question on failure is core.ai.validation_failed"
+node = "gsd_langgraph.core.capabilities.ai_integration:validate_ai_spec"
+
+[file.change.cut]
+from_line = 258
+to_line = 267
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ai_integration:commit_ai_spec"
+
+[file.change.cut]
+from_line = 271
+to_line = 273
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ai_integration:present_completion"
+
+[file.change.cut]
+from_line = 277
+to_line = 289
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/ai-integration-phase.md"
+target = "core/workflows/ai-integration-phase/selector.md"
+codes = [
+    "S2",
+    "T1",
+    "R1",
+]
+notes = "The prompt of the framework selector's spawn (ai-integration-phase.md:117-134)."
+
+[file.extract]
+from_line = 118
+to_line = 133
+
+[[file.change]]
+code = "R1"
+reason = "the first line tells the agent to read its definition file; the definition is the agent's system prompt in the port"
+
+[file.change.cut]
+from_line = 118
+to_line = 119
+
+[[file.change]]
+code = "T1"
+reason = "a path that does not exist is omitted from the required reading"
+find = "{context_path if exists}\n"
+replace = "{{#if context_path}}{{context_path}}\n{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a path that does not exist is omitted from the required reading"
+find = "{requirements_path if exists}\n"
+replace = "{{#if requirements_path}}{{requirements_path}}\n{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_number}"
+replace = "{{phase_number}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_name}"
+replace = "{{phase_name}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_goal}"
+replace = "{{phase_goal}}"
+count = 2
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/ai-integration-phase.md"
+target = "core/workflows/ai-integration-phase/researcher.md"
+codes = [
+    "S2",
+    "T1",
+    "R1",
+]
+notes = "The prompt of the AI researcher's spawn (ai-integration-phase.md:163-186)."
+
+[file.extract]
+from_line = 164
+to_line = 185
+
+[[file.change]]
+code = "R1"
+reason = "the first line tells the agent to read its definition file; the definition is the agent's system prompt in the port"
+
+[file.change.cut]
+from_line = 164
+to_line = 165
+
+[[file.change]]
+code = "T1"
+reason = "a path that does not exist is omitted from the required reading"
+find = "{context_path if exists}\n"
+replace = "{{#if context_path}}{{context_path}}\n{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_number}"
+replace = "{{phase_number}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_name}"
+replace = "{{phase_name}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_goal}"
+replace = "{{phase_goal}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{ai_spec_path}"
+replace = "{{ai_spec_path}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{primary_framework}"
+replace = "{{primary_framework}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{system_type}"
+replace = "{{system_type}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{model_provider}"
+replace = "{{model_provider}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/ai-integration-phase.md"
+target = "core/workflows/ai-integration-phase/domain.md"
+codes = [
+    "S2",
+    "T1",
+    "R1",
+]
+notes = "The prompt of the domain researcher's spawn (ai-integration-phase.md:198-221)."
+
+[file.extract]
+from_line = 199
+to_line = 220
+
+[[file.change]]
+code = "R1"
+reason = "the first line tells the agent to read its definition file; the definition is the agent's system prompt in the port"
+
+[file.change.cut]
+from_line = 199
+to_line = 200
+
+[[file.change]]
+code = "T1"
+reason = "a path that does not exist is omitted from the required reading"
+find = "{context_path if exists}\n"
+replace = "{{#if context_path}}{{context_path}}\n{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a path that does not exist is omitted from the required reading"
+find = "{requirements_path if exists}\n"
+replace = "{{#if requirements_path}}{{requirements_path}}\n{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_name}"
+replace = "{{phase_name}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_goal}"
+replace = "{{phase_goal}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{ai_spec_path}"
+replace = "{{ai_spec_path}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{system_type}"
+replace = "{{system_type}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/ai-integration-phase.md"
+target = "core/workflows/ai-integration-phase/eval-planner.md"
+codes = [
+    "S2",
+    "T1",
+    "R1",
+]
+notes = "The prompt of the eval planner's spawn (ai-integration-phase.md:231-254)."
+
+[file.extract]
+from_line = 232
+to_line = 253
+
+[[file.change]]
+code = "R1"
+reason = "the first line tells the agent to read its definition file; the definition is the agent's system prompt in the port"
+
+[file.change.cut]
+from_line = 232
+to_line = 233
+
+[[file.change]]
+code = "T1"
+reason = "a path that does not exist is omitted from the required reading"
+find = "{context_path if exists}\n"
+replace = "{{#if context_path}}{{context_path}}\n{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a path that does not exist is omitted from the required reading"
+find = "{requirements_path if exists}\n"
+replace = "{{#if requirements_path}}{{requirements_path}}\n{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_number}"
+replace = "{{phase_number}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_name}"
+replace = "{{phase_name}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_goal}"
+replace = "{{phase_goal}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{ai_spec_path}"
+replace = "{{ai_spec_path}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{primary_framework}"
+replace = "{{primary_framework}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{system_type}"
+replace = "{{system_type}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{model_provider}"
+replace = "{{model_provider}}"
+count = 1
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/eval-review.md"
+target = "core/workflows/eval-review.md"
+codes = [
+    "S1",
+    "S2",
+    "R1",
+    "R2",
+]
+notes = "The orchestration of /gsd:eval-review: initialize, detect the input state, gather the context paths, the auditor, the parse of its result, the summary and the commit. Nodes of core.capabilities.ai_integration."
+
+[[file.change]]
+code = "S1"
+reason = "the runtime's reading of the files named by the invoking command's execution_context: the registry expands the command's @-lines"
+node = "gsd_langgraph.prompts.registry:PromptRegistry.expand_includes"
+
+[file.change.cut]
+from_line = 7
+to_line = 9
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ai_integration:eval_init"
+
+[file.change.cut]
+from_line = 15
+to_line = 26
+
+[[file.change]]
+code = "S1"
+reason = "the response-language directive: PromptRegistry.system_prompt appends it, with `response_language: <language>`, when the context sets a language"
+node = "gsd_langgraph.prompts.registry:PromptRegistry.system_prompt"
+
+[file.change.cut]
+from_line = 28
+to_line = 28
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ai_integration:eval_init"
+
+[file.change.cut]
+from_line = 32
+to_line = 40
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ai_integration:eval_init"
+
+[file.change.cut]
+from_line = 43
+to_line = 45
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ai_integration:eval_detect_state"
+
+[file.change.cut]
+from_line = 49
+to_line = 53
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ai_integration:eval_detect_state"
+
+[file.change.cut]
+from_line = 77
+to_line = 81
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ai_integration:spawn_eval_auditor"
+
+[file.change.cut]
+from_line = 93
+to_line = 95
+
+[[file.change]]
+code = "S2"
+reason = "the auditor's prompt (lines 100-123) is carried as core/workflows/eval-review/auditor.md"
+node = "gsd_langgraph.core.capabilities.ai_integration:spawn_eval_auditor"
+
+[file.change.cut]
+from_line = 97
+to_line = 125
+
+[[file.change]]
+code = "S1"
+reason = "the model of the Task is the ModelRegistry's choice for the role"
+node = "gsd_langgraph.core.capabilities.ai_integration:spawn_eval_auditor"
+
+[file.change.cut]
+from_line = 126
+to_line = 126
+
+[[file.change]]
+code = "S1"
+reason = "a message or template shown to the person: the named node emits it as a progress event on the custom stream"
+node = "gsd_langgraph.core.capabilities.ai_integration:present_eval_summary"
+
+[file.change.cut]
+from_line = 137
+to_line = 154
+
+[[file.change]]
+code = "S1"
+reason = "the shell of this step is performed in Python by the named node"
+node = "gsd_langgraph.core.capabilities.ai_integration:commit_eval_review"
+
+[file.change.cut]
+from_line = 158
+to_line = 160
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/eval-review.md"
+target = "core/workflows/eval-review/auditor.md"
+codes = [
+    "S2",
+    "T1",
+    "R1",
+]
+notes = "The prompt of the eval auditor's spawn (eval-review.md:99-124)."
+
+[file.extract]
+from_line = 100
+to_line = 123
+
+[[file.change]]
+code = "R1"
+reason = "the first line tells the agent to read its definition file; the definition is the agent's system prompt in the port"
+
+[file.change.cut]
+from_line = 100
+to_line = 101
+
+[[file.change]]
+code = "T1"
+reason = "two alternative lines that the orchestrator chose between become one renderer conditional"
+find = "{If AI-SPEC exists: \"Audit against AI-SPEC.md evaluation plan.\"}\n{If no AI-SPEC: \"Audit against general AI eval best practices.\"}\n"
+replace = "{{#if ai_spec_path}}Audit against AI-SPEC.md evaluation plan.{{else}}Audit against general AI eval best practices.{{/if}}\n"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "a path that does not exist is omitted"
+find = "- {ai_spec_path if exists}\n"
+replace = "{{#if ai_spec_path}}- {{ai_spec_path}}\n{{/if}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{ai_spec_path or \"none\"}"
+replace = "{{ai_spec_path_or_none}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "state: {A or B}"
+replace = "state: {{state}}"
+count = 1
+
+[[file.change]]
+code = "S1"
+reason = "the shell-built agent-skills block of the child's prompt: project skills reach a child through the Skill tool and the skills catalogue (skills.build_catalog)"
+find = "${AGENT_SKILLS_AUDITOR}\n"
+replace = ""
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_number}"
+replace = "{{phase_number}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_name}"
+replace = "{{phase_name}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{summary_paths}"
+replace = "{{summary_paths}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{plan_paths}"
+replace = "{{plan_paths}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{phase_dir}"
+replace = "{{phase_dir}}"
+count = 1
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled placeholder becomes a renderer placeholder"
+find = "{padded_phase}"
+replace = "{{padded_phase}}"
+count = 1
+
+[[omit]]
+path = "gsd-core/gsd-core/workflows/code-review/steps/structural-pre-pass.md"
+code = "C"
+module = "gsd_langgraph.core.review"
+reason = "a shell recipe that finds the fallow binary, runs `fallow audit` with a 120 s bound and keeps its JSON; no part of it is read by a model, and core.review.structural_pre_pass performs each of its four steps through the workspace (the design carried it, section 4.2: the port follows the text, which has no model-facing prose)"
+
+[[omit]]
+path = "gsd-core/src/code-review-depth.cts"
+code = "C"
+module = "gsd_langgraph.core.review"
+reason = "core.review.resolve_code_review_depth ports resolveCodeReviewDepth with its validation, its path matching and the large-scope downgrade"
+
+[[omit]]
+path = "gsd-core/src/code-review-flags.cts"
+code = "C"
+module = "gsd_langgraph.core.review"
+reason = "core.review.CodeReviewInput carries the parsed flags; --all and --auto imply --fix"
+
+[[omit]]
+path = "gsd-core/src/ui-consideration-probe.cts"
+code = "C"
+module = "gsd_langgraph.core.capabilities.ui"
+reason = "core.capabilities.ui.probe_ui_elements ports the UI adapter of the probe-core model (element kinds, the eight-category taxonomy, classification, proposal, the auto-resolution floor) over planning.edge_probe's generic engine; a tool of the ui-phase role calls it"

@@ -1,0 +1,1287 @@
+# Vendoring manifest of the plan stage: plan-phase, review, plan-review-convergence.
+#
+# Every target under src/gsd_langgraph/prompts/data/ is produced from the verbatim upstream file
+# by the declared changes below (tools/vendor_prompts.py).  Codes are those of the design's
+# prompt table: S1 (orchestration span cut, the node that performs it named), S2 (a spawn prompt
+# extracted into its own file), T1 (orchestrator-filled placeholder or JS-like conditional turned
+# into a renderer placeholder or {{#if}} block), R1 (runtime-specific passage cut), R2 (launcher
+# snippet of gsd-tools cut; gsd-tools calls kept and served by planning.cli), K1 (command argument).
+
+# ---------------------------------------------------------------------------------------------
+# plan-phase.md: the main file keeps the purpose and the success criteria; every other line is
+# graph code in gsd_langgraph.core.plan or an extracted spawn prompt.
+# ---------------------------------------------------------------------------------------------
+[[file]]
+source = "gsd-core/gsd-core/workflows/plan-phase.md"
+target = "core/workflows/plan-phase.md"
+codes = ["S1", "S2", "T1", "R1", "R2"]
+notes = "The main file is the system prompt of the session-model roles of the plan stage (PRD and ADR express paths, thinking partner): its purpose block states the workflow those spans belong to. Upstream plan-phase.md section 9 sends CHECKPOINT REACHED to 'step 12', which has no continuation; the port answers the checkpoint and re-runs the planner with the answer (the agent contract's continuation)."
+
+[[file.change]]
+code = "S1"
+reason = "loop-host header: the plan graph hosts plan:pre and plan:post as hook nodes"
+cut = { from_line = 1, to_line = 7 }
+node = "gsd_langgraph.core.plan:build_plan_graph"
+
+[[file.change]]
+code = "S1"
+reason = "the orchestrator's required reading (revision loop, gate prompts, agent contracts, gates): their rules are the revision router and the result models"
+cut = { from_line = 11, to_line = 20 }
+node = "gsd_langgraph.core.plan:revision_router"
+
+[[file.change]]
+code = "S1"
+reason = "the subagent types are the agent specs of the plan graph"
+cut = { from_line = 21, to_line = 28 }
+node = "gsd_langgraph.core.plan:PLANNER"
+
+[[file.change]]
+code = "R1"
+reason = "Claude Code and other-runtime notes on Agent() availability (each role is its own agent node with a fresh context) and the git-branch invariant addressed to the orchestrator (the plan graph creates and switches no branch)"
+cut = { from_line = 29, to_line = 63 }
+
+[[file.change]]
+code = "S1"
+reason = "compact-content gate: run_agent selects the compact agent text from workflow.compact_content"
+cut = { from_line = 64, to_line = 67 }
+node = "gsd_langgraph.agents:run_agent"
+
+[[file.change]]
+code = "S1"
+reason = "init: argument parsing becomes typed input; the init bundle is read from the planning library"
+cut = { from_line = 68, to_line = 76 }
+node = "gsd_langgraph.core.plan:init_node"
+
+[[file.change]]
+code = "R2"
+reason = "launcher snippet that locates gsd-tools across runtimes; gsd-tools is the package's console script"
+cut = { from_line = 77, to_line = 77 }
+
+[[file.change]]
+code = "S1"
+reason = "init: config reads, response language, file paths and the planning-exists check"
+cut = { from_line = 78, to_line = 117 }
+node = "gsd_langgraph.core.plan:init_node"
+
+[[file.change]]
+code = "S1"
+reason = "closed-phase gate"
+cut = { from_line = 118, to_line = 121 }
+node = "gsd_langgraph.core.plan:closed_phase_gate"
+
+[[file.change]]
+code = "S1"
+reason = "argument parsing, research-only mode, MVP and walking-skeleton resolution, chunked mode, reviews prerequisite, phase validation: typed input and code"
+cut = { from_line = 122, to_line = 237 }
+node = "gsd_langgraph.core.plan:init_node"
+
+[[file.change]]
+code = "S1"
+reason = "PRD and ADR express paths: the express role runs the carried step text"
+cut = { from_line = 238, to_line = 245 }
+node = "gsd_langgraph.core.plan:express"
+
+[[file.change]]
+code = "S1"
+reason = "CONTEXT.md check and its question"
+cut = { from_line = 246, to_line = 295 }
+node = "gsd_langgraph.core.plan:context_check"
+
+[[file.change]]
+code = "S1"
+reason = "AI-SPEC discovery for the planner prompt"
+cut = { from_line = 296, to_line = 310 }
+node = "gsd_langgraph.core.plan:planner_prompt"
+
+[[file.change]]
+code = "S1"
+reason = "context drift pre-check (drift capability gate)"
+cut = { from_line = 311, to_line = 349 }
+node = "gsd_langgraph.core.plan:context_drift"
+
+[[file.change]]
+code = "S1"
+reason = "research decision and its question"
+cut = { from_line = 350, to_line = 404 }
+node = "gsd_langgraph.core.plan:research_decision"
+
+[[file.change]]
+code = "R1"
+reason = "agent-teams warning of one runtime"
+cut = { from_line = 405, to_line = 411 }
+
+[[file.change]]
+code = "S1"
+reason = "researcher spawn: the research capability's fragment is the task, filled by code; the orchestrator wait rule has no meaning for a graph node"
+cut = { from_line = 412, to_line = 437 }
+node = "gsd_langgraph.core.plan:research"
+
+[[file.change]]
+code = "S1"
+reason = "researcher return handling and research-only early exit"
+cut = { from_line = 438, to_line = 446 }
+node = "gsd_langgraph.core.plan:research_route"
+
+[[file.change]]
+code = "S1"
+reason = "validation strategy from the VALIDATION.md template"
+cut = { from_line = 447, to_line = 476 }
+node = "gsd_langgraph.core.plan:validation_strategy"
+
+[[file.change]]
+code = "S1"
+reason = "security threat-model contribution and threat-ID uniqueness: the hook point collects contributions, the planning context carries the threat-ID rule"
+cut = { from_line = 477, to_line = 506 }
+node = "gsd_langgraph.core.plan:planner_prompt"
+
+[[file.change]]
+code = "S1"
+reason = "plan:pre capability dispatch (steps, gates, AI and UI hooks)"
+cut = { from_line = 507, to_line = 588 }
+node = "gsd_langgraph.core.nodes:hook_point"
+
+[[file.change]]
+code = "S1"
+reason = "codebase map freshness pre-check (drift capability gate, advisory)"
+cut = { from_line = 589, to_line = 603 }
+node = "gsd_langgraph.core.plan:codebase_drift"
+
+[[file.change]]
+code = "S1"
+reason = "existing plans question"
+cut = { from_line = 604, to_line = 611 }
+node = "gsd_langgraph.core.plan:existing_plans"
+
+[[file.change]]
+code = "S1"
+reason = "context paths from the init bundle, spike and sketch findings, SPEC and UI-SPEC, open revision conflicts under --reviews"
+cut = { from_line = 612, to_line = 650 }
+node = "gsd_langgraph.core.plan:planner_prompt"
+
+[[file.change]]
+code = "S1"
+reason = "Nyquist artifact check and its question"
+cut = { from_line = 651, to_line = 673 }
+node = "gsd_langgraph.core.plan:verify_nyquist"
+
+[[file.change]]
+code = "S1"
+reason = "pattern mapper spawn (pattern-mapper capability fragment as the task) and its return handling"
+cut = { from_line = 674, to_line = 713 }
+node = "gsd_langgraph.core.plan:pattern_map"
+
+[[file.change]]
+code = "S1"
+reason = "API surface regeneration (intel capability command)"
+cut = { from_line = 714, to_line = 730 }
+node = "gsd_langgraph.core.plan:api_surface"
+
+[[file.change]]
+code = "S1"
+reason = "spec-less probe fallback: the deterministic edge probe of the planning library"
+cut = { from_line = 731, to_line = 742 }
+node = "gsd_langgraph.core.plan:specless_probe"
+
+[[file.change]]
+code = "R1"
+reason = "stall detection of background agents; agent nodes are bounded by call limits and node timeouts and checkpointed"
+cut = { from_line = 743, to_line = 748 }
+
+[[file.change]]
+code = "S1"
+reason = "planner banner"
+cut = { from_line = 749, to_line = 759 }
+node = "gsd_langgraph.core.plan:planner"
+
+[[file.change]]
+code = "S2"
+reason = "the planner spawn prompt, extracted to core/workflows/plan-phase/planner.md"
+cut = { from_line = 760, to_line = 958 }
+node = "gsd_langgraph.core.plan:planner_prompt"
+
+[[file.change]]
+code = "S1"
+reason = "planner dispatch (single agent node or chunked mode); run_in_background and stall watching do not exist in a graph"
+cut = { from_line = 959, to_line = 984 }
+node = "gsd_langgraph.core.plan:planner"
+
+[[file.change]]
+code = "S1"
+reason = "planner return routing: split, source audit, checkpoint, inconclusive and the filesystem fallback"
+cut = { from_line = 985, to_line = 1011 }
+node = "gsd_langgraph.core.plan:planner_route"
+
+[[file.change]]
+code = "S1"
+reason = "checker banner and the two deterministic verify-command probes"
+cut = { from_line = 1012, to_line = 1040 }
+node = "gsd_langgraph.core.plan:probes"
+
+[[file.change]]
+code = "S2"
+reason = "the checker spawn prompt, extracted to core/workflows/plan-phase/checker.md"
+cut = { from_line = 1041, to_line = 1099 }
+node = "gsd_langgraph.core.plan:checker_prompt"
+
+[[file.change]]
+code = "S1"
+reason = "checker dispatch; run_in_background and stall watching do not exist in a graph"
+cut = { from_line = 1100, to_line = 1117 }
+node = "gsd_langgraph.core.plan:checker"
+
+[[file.change]]
+code = "S1"
+reason = "checker return handling (the sentinel never decides alone) and the thinking partner condition"
+cut = { from_line = 1118, to_line = 1126 }
+node = "gsd_langgraph.core.plan:revision_router"
+
+[[file.change]]
+code = "S1"
+reason = "checker filesystem fallback and its question"
+cut = { from_line = 1127, to_line = 1136 }
+node = "gsd_langgraph.core.plan:checker_fallback"
+
+[[file.change]]
+code = "S1"
+reason = "revision loop: iteration cap, stall detection and re-entry"
+cut = { from_line = 1137, to_line = 1170 }
+node = "gsd_langgraph.core.plan:revision_router"
+
+[[file.change]]
+code = "S2"
+reason = "the revision spawn prompt, extracted to core/workflows/plan-phase/revision.md"
+cut = { from_line = 1171, to_line = 1196 }
+node = "gsd_langgraph.core.plan:revision_prompt"
+
+[[file.change]]
+code = "S1"
+reason = "revision dispatch; run_in_background and stall watching do not exist in a graph"
+cut = { from_line = 1197, to_line = 1214 }
+node = "gsd_langgraph.core.plan:revise"
+
+[[file.change]]
+code = "S1"
+reason = "REVISION_CONFLICT protocol: record in REVIEWS.md, resolve, close"
+cut = { from_line = 1215, to_line = 1287 }
+node = "gsd_langgraph.core.plan:record_conflict"
+
+[[file.change]]
+code = "S1"
+reason = "the iteration cap and its question"
+cut = { from_line = 1288, to_line = 1295 }
+node = "gsd_langgraph.core.plan:revision_router"
+
+[[file.change]]
+code = "S1"
+reason = "plan bounce through the configured script"
+cut = { from_line = 1296, to_line = 1301 }
+node = "gsd_langgraph.core.plan:bounce"
+
+[[file.change]]
+code = "S1"
+reason = "requirements coverage gate and its question"
+cut = { from_line = 1302, to_line = 1352 }
+node = "gsd_langgraph.core.plan:requirements_coverage"
+
+[[file.change]]
+code = "S1"
+reason = "decision coverage gate (blocking) and its question"
+cut = { from_line = 1353, to_line = 1420 }
+node = "gsd_langgraph.core.plan:decision_coverage"
+
+[[file.change]]
+code = "S1"
+reason = "STATE.md, ROADMAP wave annotation and the commit of the plans"
+cut = { from_line = 1421, to_line = 1454 }
+node = "gsd_langgraph.core.plan:bookkeeping"
+
+[[file.change]]
+code = "S1"
+reason = "plan:post capability dispatch (gap analysis)"
+cut = { from_line = 1455, to_line = 1504 }
+node = "gsd_langgraph.core.nodes:hook_point"
+
+[[file.change]]
+code = "S1"
+reason = "final status and auto-advance: the graph's output carries advance; the caller (the phase graph) decides"
+cut = { from_line = 1505, to_line = 1514 }
+node = "gsd_langgraph.core.plan:build_plan_graph"
+
+[[file.change]]
+code = "S1"
+reason = "offer_next banner and Next Up block: progress events on the custom stream"
+cut = { from_line = 1515, to_line = 1551 }
+node = "gsd_langgraph.core.nodes:emit"
+
+[[file.change]]
+code = "R1"
+reason = "Windows stdio hang troubleshooting of one runtime"
+cut = { from_line = 1552, to_line = 1556 }
+
+# --- the planner spawn prompt ----------------------------------------------------------------
+[[file]]
+source = "gsd-core/gsd-core/workflows/plan-phase.md"
+target = "core/workflows/plan-phase/planner.md"
+codes = ["S2", "T1"]
+extract = { from_line = 761, to_line = 957 }
+notes = "The optional required-reading entries, which the session model left out when their path was null, are {{#if}} blocks. The list of planner contributions that the orchestrator injected at line 865 is one placeholder filled with the plan:pre contributions into the planner."
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled phase number"
+find = "**Phase:** {phase_number}"
+replace = "**Phase:** {{phase_number}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled mode"
+find = "**Mode:** {standard | gap_closure | reviews}"
+replace = "**Mode:** {{mode}}"
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present when the file exists"
+find = "- {state_path} ("
+replace = "{{#if state_path}}- {{state_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present when the file exists"
+find = "- {roadmap_path} ("
+replace = "{{/if}}{{#if roadmap_path}}- {{roadmap_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present when the file exists"
+find = "- {requirements_path} ("
+replace = "{{/if}}{{#if requirements_path}}- {{requirements_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present when the file exists"
+find = "- {context_path} ("
+replace = "{{/if}}{{#if context_path}}- {{context_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present when the file exists"
+find = "- {research_path} ("
+replace = "{{/if}}{{#if research_path}}- {{research_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present when the file exists"
+find = "- {PATTERNS_PATH} ("
+replace = "{{/if}}{{#if patterns_path}}- {{patterns_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present in gap-closure mode"
+find = "- {verification_path} ("
+replace = "{{/if}}{{#if verification_path}}- {{verification_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present in gap-closure mode"
+find = "- {uat_path} ("
+replace = "{{/if}}{{#if uat_path}}- {{uat_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present in reviews mode"
+find = "- {reviews_path} ("
+replace = "{{/if}}{{#if reviews_path}}- {{reviews_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present when the file exists"
+find = "- {AI_SPEC_PATH} ("
+replace = "{{/if}}{{#if ai_spec_path}}- {{ai_spec_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present when the file exists"
+find = "- {UI_SPEC_PATH} ("
+replace = "{{/if}}{{#if ui_spec_path}}- {{ui_spec_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present when the file exists"
+find = "- {SPEC_PATH} ("
+replace = "{{/if}}{{#if spec_path}}- {{spec_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present when the file exists"
+find = "- {SPIKE_FINDINGS_PATH} ("
+replace = "{{/if}}{{#if spike_findings_path}}- {{spike_findings_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present when the file exists"
+find = "- {SKETCH_FINDINGS_PATH} ("
+replace = "{{/if}}{{#if sketch_findings_path}}- {{sketch_findings_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present when the intel capability produced the API surface"
+find = "- {API_SURFACE_PATH} ("
+replace = "{{/if}}{{#if api_surface_path}}- {{api_surface_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present when a plan:pre step produced a file"
+find = "- {PLAN_PRE_PRODUCTS} ("
+replace = "{{/if}}{{#if plan_pre_products}}- {{plan_pre_products}} ("
+
+[[file.change]]
+code = "T1"
+reason = "JS-like conditional on the context window becomes an {{#if}} block (cross_phase_context is true when the context window is at least 500000)"
+find = "${CONTEXT_WINDOW >= 500000 ? `"
+replace = "{{/if}}{{#if cross_phase_context}}"
+
+[[file.change]]
+code = "T1"
+reason = "template-literal escapes of the conditional's body"
+find = '\`[from Phase N LEARNINGS]\`'
+replace = "`[from Phase N LEARNINGS]`"
+
+[[file.change]]
+code = "T1"
+reason = "JS-like conditional on the harvested verify commands"
+find = "${prior_verify_commands.length > 0 ? `"
+replace = "{{#if prior_verify_commands}}"
+
+[[file.change]]
+code = "T1"
+reason = "the orchestrator's per-entry rendering of the harvested commands becomes one placeholder, filled by code with one '- Phase {phase} · {task}: `{command}`' line per entry"
+find = '{For each entry in \`prior_verify_commands\`: \`- Phase {phase} · {task}: \\\`{command}\\\`\`}'
+replace = "{{prior_verify_commands}}"
+
+[[file.change]]
+code = "T1"
+reason = "JS-like conditional on the API surface path"
+find = "${API_SURFACE_PATH ? `"
+replace = "{{#if api_surface_path}}"
+
+[[file.change]]
+code = "T1"
+reason = "template-literal escapes inside the conditional's body"
+find = '\`intel.enabled\`'
+replace = "`intel.enabled`"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled API surface path inside the conditional's body"
+find = '\`${API_SURFACE_PATH}\`'
+replace = "`{{api_surface_path}}`"
+
+[[file.change]]
+code = "T1"
+reason = "the agent-skills block that gsd-tools agent-skills printed for the planner"
+find = "${AGENT_SKILLS_PLANNER}"
+replace = "{{agent_skills}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled requirement ids"
+find = "{phase_req_ids}"
+replace = "{{phase_req_ids}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled pattern map path"
+find = "`{PATTERNS_PATH}`"
+replace = "`{{patterns_path}}`"
+
+[[file.change]]
+code = "T1"
+reason = "the orchestrator injected the planner contributions of plan:pre here; code fills them in array order, with the security contribution's resolved config values"
+find = "{For each active entry in `PLAN_PRE_HOOKS_JSON` where `kind == \"contribution\"` and `into == \"planner\"` (in array order): inject the entry's `fragment.inline` verbatim here. This delivers all planner-targeted contributions — including tdd's `<tdd_mode_active>` block (type:tdd heuristics), schema-gate's schema-push detection guidance (if active at plan:pre), and security's threat-model guidance. For the security contribution, also surface the resolved `configValues`: `security_asvs_level` (ASVS enforcement level) and `security_block_on` (severity threshold) so the planner uses the configured values when generating `<threat_model>` blocks. If no active planner contributions exist, omit this block entirely.}"
+replace = "{{planner_contributions}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled baseline-discipline flag"
+find = "${TRACER_MODE}"
+replace = "{{tracer_mode}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled baseline-discipline flag"
+find = "${REVERSIBILITY_GATES}"
+replace = "{{reversibility_gates}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled MVP mode"
+find = "${MVP_MODE}"
+replace = "{{mvp_mode}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled walking-skeleton flag"
+find = "${WALKING_SKELETON}"
+replace = "{{walking_skeleton}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled granularity"
+find = "**Granularity:** {granularity}"
+replace = "**Granularity:** {{granularity}}"
+
+[[file.change]]
+code = "T1"
+reason = "JS-like conditional on MVP mode"
+find = "${MVP_MODE === 'true' ? `"
+replace = "{{#if mvp_mode}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled edge coverage report of the spec-less probe"
+find = "\n{COVERAGE}\n"
+replace = "\n{{coverage}}\n"
+
+[[file.change]]
+code = "T1"
+reason = "JS-like conditional on the disabled-fallback note"
+find = "${SPECLESS_FALLBACK_DISABLED ? `"
+replace = "{{#if specless_fallback_disabled}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled disabled-fallback note"
+find = "${SPECLESS_FALLBACK_DISABLED}"
+replace = "{{specless_fallback_disabled}}"
+
+[[file.change]]
+code = "T1"
+reason = "end of each JS-like conditional"
+find = "` : ''}"
+replace = "{{/if}}"
+count = 5
+
+# --- the checker spawn prompt ----------------------------------------------------------------
+[[file]]
+source = "gsd-core/gsd-core/workflows/plan-phase.md"
+target = "core/workflows/plan-phase/checker.md"
+codes = ["S2", "T1"]
+extract = { from_line = 1042, to_line = 1098 }
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled phase number"
+find = "**Phase:** {phase_number}"
+replace = "**Phase:** {{phase_number}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled phase goal"
+find = "**Phase Goal:** {goal from ROADMAP}"
+replace = "**Phase Goal:** {{phase_goal}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled mode"
+find = "**Mode:** {standard | gap_closure | reviews}"
+replace = "**Mode:** {{mode}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled phase directory"
+find = "- {PHASE_DIR}/*-PLAN.md ("
+replace = "- {{phase_dir}}/*-PLAN.md ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present when the file exists"
+find = "- {roadmap_path} ("
+replace = "{{#if roadmap_path}}- {{roadmap_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present when the file exists"
+find = "- {requirements_path} ("
+replace = "{{/if}}{{#if requirements_path}}- {{requirements_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present when the file exists"
+find = "- {context_path} ("
+replace = "{{/if}}{{#if context_path}}- {{context_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present when the file exists"
+find = "- {research_path} ("
+replace = "{{/if}}{{#if research_path}}- {{research_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present in reviews mode"
+find = "- {reviews_path} ("
+replace = "{{/if}}{{#if reviews_path}}- {{reviews_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "end of the last conditional required-reading entry"
+find = "</required_reading>"
+replace = "{{/if}}</required_reading>"
+
+[[file.change]]
+code = "T1"
+reason = "the agent-skills block that gsd-tools agent-skills printed for the checker"
+find = "${AGENT_SKILLS_CHECKER}"
+replace = "{{agent_skills}}"
+
+[[file.change]]
+code = "T1"
+reason = "the verify-command-paths probe JSON, run by code"
+find = "{VERIFY_PATHS}"
+replace = "{{verify_paths}}"
+
+[[file.change]]
+code = "T1"
+reason = "the verify-failure-directions probe JSON, run by code"
+find = "{FAILING_DIRECTIONS}"
+replace = "{{failing_directions}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled requirement ids"
+find = "{phase_req_ids}"
+replace = "{{phase_req_ids}}"
+
+# --- the revision spawn prompt ---------------------------------------------------------------
+[[file]]
+source = "gsd-core/gsd-core/workflows/plan-phase.md"
+target = "core/workflows/plan-phase/revision.md"
+codes = ["S2", "T1"]
+extract = { from_line = 1172, to_line = 1195 }
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled phase number"
+find = "**Phase:** {phase_number}"
+replace = "**Phase:** {{phase_number}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled phase directory"
+find = "- {PHASE_DIR}/*-PLAN.md ("
+replace = "- {{phase_dir}}/*-PLAN.md ("
+
+[[file.change]]
+code = "T1"
+reason = "required reading entry, present when the file exists"
+find = "- {context_path} ("
+replace = "{{#if context_path}}- {{context_path}} ("
+
+[[file.change]]
+code = "T1"
+reason = "end of the conditional required-reading entry"
+find = "</required_reading>"
+replace = "{{/if}}</required_reading>"
+
+[[file.change]]
+code = "T1"
+reason = "the agent-skills block that gsd-tools agent-skills printed for the planner"
+find = "${AGENT_SKILLS_PLANNER}"
+replace = "{{agent_skills}}"
+
+[[file.change]]
+code = "T1"
+reason = "the checker's issues, passed as its YAML issues block (rendered by code from the structured result)"
+find = "{structured_issues_from_checker}"
+replace = "{{checker_issues}}"
+
+# --- the threat-ID sentences the orchestrator put into the planner prompt (section 5.55) -------
+[[x1]]
+target = "core/workflows/plan-phase/strings.toml"
+key = "threat_ids_claimed"
+source = "gsd-core/gsd-core/workflows/plan-phase.md"
+line = 489
+parts = ["these threat IDs are already claimed by earlier plans in this phase: {list}; number new registers continuing after the phase's highest in-use `T-{phase}-NN`"]
+reason = "the sentence section 5.55 tells the orchestrator to surface in the planner spawn prompt when init reports duplicate threat IDs; code fills {list} and {phase}"
+
+[[x1]]
+target = "core/workflows/plan-phase/strings.toml"
+key = "threat_ids_rule"
+source = "gsd-core/gsd-core/workflows/plan-phase.md"
+line = 489
+parts = ["threat IDs are unique within a phase, and new registers continue after the highest in-use `T-{phase}-NN`"]
+reason = "the numbering rule section 5.55 tells the orchestrator to include in the planner spawn prompt whenever the phase already has PLAN files; code fills {phase}"
+
+# ---------------------------------------------------------------------------------------------
+# plan-phase/detail/elaboration.md: the option and banner texts of 9a-9c, 11a, the thinking
+# partner and the bounce (question data cites them), and the thinking partner's task.
+# ---------------------------------------------------------------------------------------------
+[[file]]
+source = "gsd-core/gsd-core/workflows/plan-phase/detail/elaboration.md"
+target = "core/workflows/plan-phase/detail/elaboration.md"
+codes = ["S1", "R2"]
+
+[[file.change]]
+code = "S1"
+reason = "the pointer to compact-content-gate.md (not carried): run_agent selects compact texts from workflow.compact_content"
+cut = { from_line = 5, to_line = 6 }
+node = "gsd_langgraph.agents:run_agent"
+
+[[file.change]]
+code = "R2"
+reason = "launcher snippet that locates gsd-tools across runtimes; gsd-tools is the package's console script"
+cut = { from_line = 156, to_line = 156 }
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/plan-phase/detail/elaboration.md"
+target = "core/workflows/plan-phase/thinking-partner.md"
+codes = ["S2"]
+extract = { from_line = 122, to_line = 136 }
+notes = "The analysis template of section 11 thinking-partner, the task of the thinking partner role; lines 137-139 (the orchestrator's handling of the answer) are the question and routing in core.plan."
+
+# ---------------------------------------------------------------------------------------------
+# plan-phase/steps: the express paths (model-performed) and chunked mode (prompts extracted).
+# The other step files are code (claimed in prompts/omitted.toml).
+# ---------------------------------------------------------------------------------------------
+[[file]]
+source = "gsd-core/gsd-core/workflows/plan-phase/steps/prd-express-path.md"
+target = "core/workflows/plan-phase/steps/prd-express-path.md"
+codes = ["S1", "T1", "R2"]
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled PRD path"
+find = "$PRD_FILE"
+replace = "{{prd_file}}"
+count = 2
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled PRD path"
+find = "{PRD_FILE}"
+replace = "{{prd_file}}"
+count = 2
+
+[[file.change]]
+code = "R2"
+reason = "launcher snippet that locates gsd-tools across runtimes; gsd-tools is the package's console script"
+cut = { from_line = 96, to_line = 96 }
+
+[[file.change]]
+code = "S1"
+reason = "the hand-back to the orchestrator: the plan graph routes from the express node to research"
+cut = { from_line = 99, to_line = 102 }
+node = "gsd_langgraph.core.plan:express"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/plan-phase/steps/adr-ingest-express-path.md"
+target = "core/workflows/plan-phase/steps/adr-ingest-express-path.md"
+codes = ["S1", "T1"]
+notes = "Upstream parses ADRs with gsd-core/bin/lib/adr-parser.cjs, which the package does not port; the express role reads the ADR files itself and applies the status gate, the empty-decisions fallback and the CONTEXT.md mapping to what it reads."
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled ingest path and format"
+find = "`{INGEST_PATH}` and `{INGEST_FORMAT}`"
+replace = "`{{ingest_path}}` and `{{ingest_format}}`"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled ingest path"
+find = "ADR Ingest Express Path ({INGEST_PATH})"
+replace = "ADR Ingest Express Path ({{ingest_path}})"
+
+[[file.change]]
+code = "S1"
+reason = "the parse through adr-parser.cjs: no parser is ported; the role reads the ADR files"
+cut = { from_line = 8, to_line = 8 }
+node = "gsd_langgraph.core.plan:express"
+
+[[file.change]]
+code = "S1"
+reason = "the hand-back to the orchestrator: the plan graph routes from the express node to research"
+cut = { from_line = 14, to_line = 15 }
+node = "gsd_langgraph.core.plan:express"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/plan-phase/steps/chunked-planning-mode.md"
+target = "core/workflows/plan-phase/steps/chunked-planning-mode.md"
+codes = ["S1", "S2", "R1", "R2"]
+notes = "Section 8.5.2 refers to an example table in 8.5.1 that is not there; the column list of the outline prompt is used."
+
+[[file.change]]
+code = "S1"
+reason = "chunked parallelism from planning.chunked_parallel; the waves' plans are Send tasks, sequential unless the workspace factory runs in parallel and the config opts in"
+cut = { from_line = 12, to_line = 22 }
+node = "gsd_langgraph.core.plan:plan_wave"
+
+[[file.change]]
+code = "R2"
+reason = "launcher snippet that locates gsd-tools across runtimes; gsd-tools is the package's console script"
+cut = { from_line = 23, to_line = 31 }
+
+[[file.change]]
+code = "S1"
+reason = "outline resume detection and banner"
+cut = { from_line = 32, to_line = 55 }
+node = "gsd_langgraph.core.plan:outline"
+
+[[file.change]]
+code = "S2"
+reason = "the outline spawn prompt, extracted to core/workflows/plan-phase/steps/chunked-outline.md"
+cut = { from_line = 56, to_line = 75 }
+node = "gsd_langgraph.core.plan:outline"
+
+[[file.change]]
+code = "R1"
+reason = "stall watching of background agents"
+cut = { from_line = 76, to_line = 79 }
+
+[[file.change]]
+code = "S1"
+reason = "outline return handling and its question"
+cut = { from_line = 80, to_line = 150 }
+node = "gsd_langgraph.core.plan:outline_route"
+
+[[file.change]]
+code = "S2"
+reason = "the single-plan spawn prompt, extracted to core/workflows/plan-phase/steps/chunked-single-plan.md"
+cut = { from_line = 151, to_line = 167 }
+node = "gsd_langgraph.core.plan:plan_wave"
+
+[[file.change]]
+code = "S1"
+reason = "per-wave join, disk verification, per-plan commits in outline order and the per-plan recovery question"
+cut = { from_line = 168, to_line = 208 }
+node = "gsd_langgraph.core.plan:wave_join"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/plan-phase/steps/chunked-planning-mode.md"
+target = "core/workflows/plan-phase/steps/chunked-outline.md"
+codes = ["S2", "T1"]
+extract = { from_line = 58, to_line = 69 }
+
+[[file.change]]
+code = "T1"
+reason = "the step-8 planning context, rendered by code, opens the prompt; the JS string delimiters are removed"
+find = "  prompt=\"{same planning_context as step 8, plus:}"
+replace = "{{planning_context}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled phase directory and padded phase"
+find = "{PHASE_DIR}/{PADDED_PHASE}-PLAN-OUTLINE.md"
+replace = "{{phase_dir}}/{{padded_phase}}-PLAN-OUTLINE.md"
+
+[[file.change]]
+code = "T1"
+reason = "the closing JS string delimiter"
+find = "with plan count.\","
+replace = "with plan count."
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/plan-phase/steps/chunked-planning-mode.md"
+target = "core/workflows/plan-phase/steps/chunked-single-plan.md"
+codes = ["S2", "T1"]
+extract = { from_line = 153, to_line = 161 }
+
+[[file.change]]
+code = "T1"
+reason = "the step-8 planning context, rendered by code, opens the prompt; the JS string delimiters are removed"
+find = "     prompt=\"{same planning_context as step 8, plus:}"
+replace = "{{planning_context}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled plan path"
+find = "{PHASE_DIR}/{plan_id}-PLAN.md"
+replace = "{{phase_dir}}/{{plan_id}}-PLAN.md"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled outline row"
+find = "Plan to write: {plan_id} — {objective}"
+replace = "Plan to write: {{plan_id}} — {{objective}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled outline row"
+find = "Wave: {wave} | Depends on: {depends_on}"
+replace = "Wave: {{wave}} | Depends on: {{depends_on}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled outline row"
+find = "{plan_requirements}"
+replace = "{{plan_requirements}}"
+
+[[file.change]]
+code = "T1"
+reason = "the closing JS string delimiter"
+find = "with the plan ID.\","
+replace = "with the plan ID."
+
+# ---------------------------------------------------------------------------------------------
+# review.md: reviewer lanes are chat models named in the registry; the review request, the plan
+# coverage manifest and the consensus instructions are carried; REVIEWS.md is assembled by code.
+# ---------------------------------------------------------------------------------------------
+[[file]]
+source = "gsd-core/gsd-core/workflows/review.md"
+target = "core/workflows/review.md"
+codes = ["S1", "S2", "T1", "R1", "R2"]
+notes = "External reviewer CLIs (claude, codex, opencode, qwen, cursor, antigravity, kimi, local servers) become reviewer lanes: chat models a caller names in the ModelRegistry under 'reviewer:<name>'. CLI detection, the self-CLI skip, lane descriptors, prompt caps and the run directory have no counterpart."
+
+[[file.change]]
+code = "S1"
+reason = "the response-language directive is part of every role's system prompt"
+cut = { from_line = 1, to_line = 2 }
+node = "gsd_langgraph.prompts.registry:PromptRegistry.system_prompt"
+
+[[file.change]]
+code = "S1"
+reason = "CLI detection and reviewer selection: lanes are model roles chosen by input or review.default_reviewers"
+cut = { from_line = 12, to_line = 18 }
+node = "gsd_langgraph.core.review_plans:init_node"
+
+[[file.change]]
+code = "R2"
+reason = "launcher snippet that locates gsd-tools across runtimes; gsd-tools is the package's console script"
+cut = { from_line = 19, to_line = 19 }
+
+[[file.change]]
+code = "R1"
+reason = "detection of external CLIs, local model servers, jq, reviewer flags, instances and the self-CLI skip"
+cut = { from_line = 20, to_line = 145 }
+
+[[file.change]]
+code = "S1"
+reason = "gather_context: the phase artifacts are read by code when the request is rendered"
+cut = { from_line = 146, to_line = 183 }
+node = "gsd_langgraph.core.review_plans:review_request"
+
+[[file.change]]
+code = "S2"
+reason = "the Cross-AI Plan Review Request, extracted to core/workflows/review/review-request.md"
+cut = { from_line = 184, to_line = 244 }
+node = "gsd_langgraph.core.review_plans:review_request"
+
+[[file.change]]
+code = "S1"
+reason = "the prompt file and the plan coverage manifest (extracted to core/workflows/review/plan-coverage-manifest.md)"
+cut = { from_line = 245, to_line = 298 }
+node = "gsd_langgraph.core.review_plans:review_request"
+
+[[file.change]]
+code = "S1"
+reason = "invoke_reviewers: one Send per lane, each a fresh agent with the request; sequential unless review.parallel_lanes"
+cut = { from_line = 299, to_line = 343 }
+node = "gsd_langgraph.core.review_plans:lane"
+
+[[file.change]]
+code = "R1"
+reason = "the reviewer-instance note: instances are lanes named in the registry"
+cut = { from_line = 344, to_line = 346 }
+
+[[file.change]]
+code = "S1"
+reason = "lane dispatch, join and aggregation"
+cut = { from_line = 347, to_line = 479 }
+node = "gsd_langgraph.core.review_plans:lane"
+
+[[file.change]]
+code = "S1"
+reason = "write_reviews: total-failure gate, plan coverage check, REVIEWS.md frontmatter and sections, preserved conflict slot, commit"
+cut = { from_line = 480, to_line = 706 }
+node = "gsd_langgraph.core.review_plans:write_reviews"
+
+[[file.change]]
+code = "S2"
+reason = "the consensus summary instructions, extracted to core/workflows/review/consensus.md"
+cut = { from_line = 707, to_line = 718 }
+node = "gsd_langgraph.core.review_plans:consensus"
+
+[[file.change]]
+code = "S1"
+reason = "the template's closing fence and the commit"
+cut = { from_line = 719, to_line = 727 }
+node = "gsd_langgraph.core.review_plans:write_reviews"
+
+[[file.change]]
+code = "S1"
+reason = "present_results: progress events; the run directory and its diagnostics do not exist"
+cut = { from_line = 728, to_line = 852 }
+node = "gsd_langgraph.core.nodes:emit"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/review.md"
+target = "core/workflows/review/review-request.md"
+codes = ["S2", "T1"]
+extract = { from_line = 185, to_line = 243 }
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled project context"
+find = "{first 80 lines of PROJECT.md}"
+replace = "{{project_context}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled phase number and name"
+find = "## Phase {N}: {phase name}"
+replace = "## Phase {{phase_number}}: {{phase_name}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled roadmap section"
+find = "{roadmap phase section}"
+replace = "{{roadmap_section}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled requirements"
+find = "{requirements for this phase}"
+replace = "{{requirements}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled CONTEXT.md"
+find = "{context if present}"
+replace = "{{context}}"
+
+[[file.change]]
+code = "T1"
+reason = "orchestrator-filled RESEARCH.md"
+find = "{research if present}"
+replace = "{{research}}"
+
+[[file.change]]
+code = "T1"
+reason = "the per-plan sections, assembled by code as the line above them states (repo-relative path header, then the plan's full content)"
+find = "{per-plan: `#### <repo-relative plan path>` + full plan contents}"
+replace = "{{plans}}"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/review.md"
+target = "core/workflows/review/plan-coverage-manifest.md"
+codes = ["S2", "T1"]
+extract = { from_line = 284, to_line = 290 }
+notes = "The manifest appended to every lane's prompt (#3301), produced upstream by echo lines; the shell quoting is removed."
+
+[[file.change]]
+code = "T1"
+reason = "shell echo of an empty line"
+find = "  echo \"\"\n"
+replace = "\n"
+count = 3
+
+[[file.change]]
+code = "T1"
+reason = "shell echo of the heading"
+find = "  echo \"## Plan Coverage Manifest\"\n"
+replace = "## Plan Coverage Manifest\n"
+
+[[file.change]]
+code = "T1"
+reason = "shell echo of the count, filled by code"
+find = "  echo \"Total plans in this review: ${PLAN_COUNT}\"\n"
+replace = "Total plans in this review: {{plan_count}}\n"
+
+[[file.change]]
+code = "T1"
+reason = "shell echo of the instruction line (escaped backticks unescaped)"
+find = "  echo \"Plan ids (give each one its own \\`##\\`-level section, headed verbatim):\"\n"
+replace = "Plan ids (give each one its own `##`-level section, headed verbatim):\n"
+
+[[file.change]]
+code = "T1"
+reason = "the bullets of plan ids, filled by code"
+find = "  printf '%s' \"$PLAN_ID_BULLETS\"\n"
+replace = "{{plan_id_bullets}}"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/review.md"
+target = "core/workflows/review/consensus.md"
+codes = ["S2"]
+extract = { from_line = 707, to_line = 718 }
+notes = "The Consensus Summary section of the REVIEWS.md template: the consensus role writes it from the lane sections that code assembled."
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/review/steps/reviewer-instances-note-1.md"
+target = "core/workflows/review/steps/reviewer-instances-note-1.md"
+codes = ["V"]
+notes = "Carried for completeness; in the port a reviewer instance is a lane named in the registry, so no lane prompt receives the note."
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/review/steps/reviewer-instances-note-2.md"
+target = "core/workflows/review/steps/reviewer-instances-note-2.md"
+codes = ["V"]
+notes = "Carried for completeness; in the port a reviewer instance is a lane named in the registry, so no lane prompt receives the note."
+
+# ---------------------------------------------------------------------------------------------
+# plan-review-convergence.md: the cycle loop is graph code; the review agent's contract, the
+# source-grounding pass and the fact-drift pass are carried.
+# ---------------------------------------------------------------------------------------------
+[[file]]
+source = "gsd-core/gsd-core/workflows/plan-review-convergence.md"
+target = "core/workflows/plan-review-convergence.md"
+codes = ["S1", "S2", "T1", "R1", "R2"]
+notes = "The main file keeps the purpose and is the system prompt of the source-grounding and fact-drift roles, which upstream's orchestrator performs itself."
+
+[[file.change]]
+code = "S1"
+reason = "the orchestrator's required reading (revision loop, gates, agent contracts): the cycle loop and result models"
+cut = { from_line = 8, to_line = 18 }
+node = "gsd_langgraph.core.review_plans:evaluate"
+
+[[file.change]]
+code = "S1"
+reason = "argument parsing: typed input"
+cut = { from_line = 19, to_line = 53 }
+node = "gsd_langgraph.core.review_plans:init_node"
+
+[[file.change]]
+code = "R2"
+reason = "launcher snippet that locates gsd-tools across runtimes; gsd-tools is the package's console script"
+cut = { from_line = 54, to_line = 54 }
+
+[[file.change]]
+code = "S1"
+reason = "config gate and reviewer selection"
+cut = { from_line = 55, to_line = 170 }
+node = "gsd_langgraph.core.review_plans:init_node"
+
+[[file.change]]
+code = "S1"
+reason = "initial planning through the plan graph when no plans exist"
+cut = { from_line = 171, to_line = 205 }
+node = "gsd_langgraph.core.review_plans:initial_plan"
+
+[[file.change]]
+code = "S1"
+reason = "cycle counter and banner; the review itself runs as reviewer lanes before the review agent"
+cut = { from_line = 206, to_line = 220 }
+node = "gsd_langgraph.core.review_plans:lane"
+
+[[file.change]]
+code = "S2"
+reason = "the review agent's CYCLE_SUMMARY contract, extracted to core/workflows/plan-review-convergence/review-agent.md"
+cut = { from_line = 221, to_line = 300 }
+node = "gsd_langgraph.core.review_plans:summarize"
+
+[[file.change]]
+code = "S2"
+reason = "the source-grounding pass, extracted to core/workflows/plan-review-convergence/source-grounding.md"
+cut = { from_line = 301, to_line = 326 }
+node = "gsd_langgraph.core.review_plans:source_grounding"
+
+[[file.change]]
+code = "S2"
+reason = "the cross-artifact fact-drift pass, extracted to core/workflows/plan-review-convergence/fact-drift.md"
+cut = { from_line = 327, to_line = 371 }
+node = "gsd_langgraph.core.review_plans:fact_drift"
+
+[[file.change]]
+code = "S1"
+reason = "REVIEWS.md existence, counts from the structured review summary, open plan-revision conflicts from the writer-owned slot, convergence"
+cut = { from_line = 372, to_line = 510 }
+node = "gsd_langgraph.core.review_plans:evaluate"
+
+[[file.change]]
+code = "S1"
+reason = "stall report, max-cycles escalation and its question"
+cut = { from_line = 511, to_line = 587 }
+node = "gsd_langgraph.core.review_plans:evaluate"
+
+[[file.change]]
+code = "S1"
+reason = "replanning through the plan graph in reviews mode"
+cut = { from_line = 588, to_line = 605 }
+node = "gsd_langgraph.core.review_plans:replan"
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/plan-review-convergence.md"
+target = "core/workflows/plan-review-convergence/review-agent.md"
+codes = ["S2", "T1"]
+extract = { from_line = 221, to_line = 296 }
+notes = "The review agent no longer runs /gsd:review (the lanes already ran and REVIEWS.md is written); it reads REVIEWS.md and the plans and returns the counts of its contract as a structured result."
+
+[[file.change]]
+code = "T1"
+reason = "the closing JS string delimiter"
+find = "appended to REVIEWS.md, not to this return message).\","
+replace = "appended to REVIEWS.md, not to this return message)."
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/plan-review-convergence.md"
+target = "core/workflows/plan-review-convergence/source-grounding.md"
+codes = ["S2"]
+extract = { from_line = 301, to_line = 325 }
+
+[[file]]
+source = "gsd-core/gsd-core/workflows/plan-review-convergence.md"
+target = "core/workflows/plan-review-convergence/fact-drift.md"
+codes = ["S2"]
+extract = { from_line = 327, to_line = 370 }
+
+# ---------------------------------------------------------------------------------------------
+# Commands: entry texts of the stages.
+# ---------------------------------------------------------------------------------------------
+[[file]]
+source = "gsd-core/commands/gsd/plan-phase.md"
+target = "core/commands/plan-phase.md"
+codes = ["K1", "R1"]
+
+[[file.change]]
+code = "K1"
+reason = "slash-command arguments become the stage's typed input, rendered as text"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+
+[[file.change]]
+code = "R1"
+reason = "ui-brand.md is the terminal look of the original harness (not carried): progress is an event stream"
+cut = { from_line = 40, to_line = 40 }
+
+[[file.change]]
+code = "R1"
+reason = "Copilot's question tool name"
+cut = { from_line = 43, to_line = 46 }
+
+[[file]]
+source = "gsd-core/commands/gsd/review.md"
+target = "core/commands/review.md"
+codes = ["K1"]
+
+[[file.change]]
+code = "K1"
+reason = "slash-command arguments become the stage's typed input, rendered as text"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+
+[[file]]
+source = "gsd-core/commands/gsd/plan-review-convergence.md"
+target = "core/commands/plan-review-convergence.md"
+codes = ["K1", "S1", "R1"]
+
+[[file.change]]
+code = "K1"
+reason = "slash-command arguments become the stage's typed input, rendered as text"
+find = "<arguments>$ARGUMENTS</arguments>"
+replace = "<arguments>{{arguments}}</arguments>"
+
+[[file.change]]
+code = "S1"
+reason = "revision-loop.md is code (the revision router); agent-contracts.md is code (the result models)"
+cut = { from_line = 34, to_line = 34 }
+node = "gsd_langgraph.core.plan:revision_router"
+
+[[file.change]]
+code = "S1"
+reason = "agent-contracts.md is code (the result models)"
+cut = { from_line = 36, to_line = 36 }
+node = "gsd_langgraph.core.plan:PlannerResult"
+
+[[file.change]]
+code = "R1"
+reason = "Copilot's question tool name"
+cut = { from_line = 39, to_line = 42 }
