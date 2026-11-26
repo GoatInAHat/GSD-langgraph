@@ -5072,6 +5072,8 @@ Codes: V.
   - `gsd-core/src/report-parser.cts`
 - its logic is code: the API-coverage detector and the coverage matrix (detect_api_integration, parse/validate/render_coverage_matrix) (module `gsd_langgraph.planning.api_coverage`). 1 file(s):
   - `gsd-core/src/api-coverage.cts`
+- its logic is code: the TDD review of the RED and GREEN gate commits of each plan (module `gsd_langgraph.planning.tdd_review`). 1 file(s):
+  - `gsd-core/src/gate-tdd-review-checkpoint.cts`
 - its logic is code: the api-coverage.verify-pre gate (check_api_coverage, read_phase_scope) (module `gsd_langgraph.planning.api_coverage`). 1 file(s):
   - `gsd-core/src/gate-api-coverage-verify-pre.cts`
 - its logic is code: the basename classification of the secret-read guard (final_extension, normalize_windows_basename, last_segment) (module `gsd_langgraph.guards.secret_scan`). 1 file(s):
@@ -5111,7 +5113,7 @@ Codes: V.
   - `gsd-core/src/validate-command-router.cts`
   - `gsd-core/src/verification-command-router.cts`
   - `gsd-core/src/verify-command-router.cts`
-- its logic is code: the deterministic gates as GateVerdict values (module `gsd_langgraph.planning.gates`). 13 file(s):
+- its logic is code: the deterministic gates as GateVerdict values (module `gsd_langgraph.planning.gates`). 12 file(s):
   - `gsd-core/src/gate-args.cts`
   - `gsd-core/src/gate-config.cts`
   - `gsd-core/src/gate-evaluation-scope.cts`
@@ -5119,7 +5121,6 @@ Codes: V.
   - `gsd-core/src/gate-exit.cts`
   - `gsd-core/src/gate-phase-context.cts`
   - `gsd-core/src/gate-schema-drift.cts`
-  - `gsd-core/src/gate-tdd-review-checkpoint.cts`
   - `gsd-core/src/gate-ui-plan.cts`
   - `gsd-core/src/gate-ui-safety.cts`
   - `gsd-core/src/gate-verdict.cts`

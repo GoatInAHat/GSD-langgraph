@@ -545,8 +545,8 @@ module = "gsd_langgraph.planning.tdd"
 [[omit]]
 path = "gsd-core/src/gate-tdd-review-checkpoint.cts"
 code = "C"
-reason = "its logic is code: the deterministic gates as GateVerdict values"
-module = "gsd_langgraph.planning.gates"
+reason = "its logic is code: the TDD review of the RED and GREEN gate commits of each plan"
+module = "gsd_langgraph.planning.tdd_review"
 
 [[omit]]
 path = "gsd-core/src/gate-ui-plan.cts"
