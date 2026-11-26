@@ -1,0 +1,311 @@
+# Extending gsd-langgraph
+
+Every extension point is public, and none needs a fork. This page gives a recipe for each. The recipes are generic: they
+say what to pass and what the package promises, not who uses it. Names such as `GSDContext` and `HookRegistry` are
+exported by `gsd_langgraph`; the stage factories are in `gsd_langgraph.core`.
+
+| Extension point | Mechanism |
+|---|---|
+| Answers in place of a person | `GSDContext.policy`, an asynchronous `AnswerPolicy` |
+| The idea and the requirements from documents | the `documents` input of the project graphs |
+| Parallel isolation per plan or task | `GSDContext.workspaces`, a `WorkspaceFactory` |
+| Who owns history | the factory's `integrate`, and `commit_docs` and `sub_repos` |
+| Gates between steps | `Gate` at a loop point |
+| Extra work between steps | `Step` at a loop point |
+| Replacing a built-in step or stage | `Step(replaces=...)`, or a factory's `overrides` |
+| A plan's own executor | `agent_hint` and `GSDContext.executors` |
+| Prompt text | `PromptRegistry.with_override`, and `Contribution` |
+| Tool guards | `GSDContext.guards` |
+| Skills | `GSDContext.skills` and the project's skill directories |
+| Models | `ModelRegistry` |
+| Limits for slow or small models | `Limits` |
+| Persistence and resume | the checkpointer and store, and `durability` |
+| Tracing | LangChain callbacks in the run config |
+
+## Answers in place of a person
+
+Where upstream asks the person, the graph asks a `Question`: an `id`, the upstream `text`, `options` (each with a `label`,
+a `description` and whether upstream marks it `recommended`), `free_text`, `multi_select` and `data` (what the asker
+shows with the question: the issues, a plan table, the findings). Ids are stable, so an answer can be written for one.
+Questions that an agent asks through its question tool have ids of the form `<role>.tool.<hash>`; a turn of a
+conversational role has the id `<role>.conversation`.
+
+A policy is any object with an asynchronous `answer(question, *, state, workspace)` that returns an `Answer` or `None`.
+`None` leaves the question to the next policy and, in the end, to the person, who is reached by an `interrupt`:
+
+```python
+from gsd_langgraph import Answer, CallablePolicy, ChainPolicy, GSDContext, RecommendedPolicy
+
+
+async def from_documents(question, *, state, workspace):
+    if not question.options:  # a free-text question: ask your own model, or your own queue
+        text = await my_model_answers(question.text, question.data)
+        return Answer(text=text) if text else None
+    return None
+
+
+ctx = GSDContext(
+    models=models,
+    workspace=workspace,
+    policy=ChainPolicy([CallablePolicy(from_documents), RecommendedPolicy()]),
+)
+```
+
+The order is fixed: upstream's mode rules, then the policy, then one interrupt for what is left. An answer given by the
+policy is recorded with `by="policy"`. On a resume the resume value is authoritative: an answer that the policy would give
+differently the second time is never used, so answers are stable across replay. A call with several questions asks the
+policy for each and interrupts once, with the policy's answers as `proposed`.
+
+## The idea and the requirements from documents
+
+`build_new_project_graph` and `build_project_graph` take `documents` (workspace paths, or the text itself) and `auto=True`.
+In auto mode the idea and the requirements come from the documents, as upstream's `--auto @file` does, and the questions
+that upstream skips under auto are not asked. Every other question goes to the policy.
+
+```python
+out = await graph.ainvoke(
+    {"documents": ["docs/brief.md"], "auto": True}, config, context=ctx, durability="sync"
+)
+```
+
+## Parallel isolation per plan or task
+
+The plans of a wave run in parallel when the context's `workspaces` factory says so. A factory implements three
+idempotent operations by key: `isolate(base, key)` returns the isolated workspace (the same one for a key it has seen),
+`integrate(base, keys)` brings the work of the keys into the base in the order given (conflicts are reported, never
+resolved), and `discard(base, key)` drops an isolation. A `Send` carries only the key, never a workspace, because its
+argument is checkpointed; the child calls `isolate` itself, which is why a child that is run again after a crash finds
+its own work.
+
+`GitWorktreeFactory` is shipped: a git worktree per key, on a branch per key. To create your own isolation, subclass it
+or implement the protocol:
+
+```python
+from gsd_langgraph import GitWorktreeFactory, LocalWorkspace
+
+
+class MyWorktrees(GitWorktreeFactory):
+    parallel = True
+
+    async def isolate(self, base, key):
+        # create the worktree for `key` your way, once; return the same one on every later call
+        return await super().isolate(base, key)
+
+
+ctx = GSDContext(models=models, workspace=LocalWorkspace("./app"), workspaces=MyWorktrees())
+```
+
+A container or a remote sandbox is another implementation of `Workspace` (and of the factory that creates one per key);
+`BackendWorkspace` adapts a Deep Agents sandbox backend.
+
+## Who owns history
+
+Agents commit as upstream tells them to: the executor commits per task and commits its summary, inside the workspace it
+was given. Planning files are committed when `commit_docs` holds (and with `planning.sub_repos`, in the sub-repository
+that owns them), through `GitWorkspace.commit`, which a workspace may implement as it likes. What reaches the base branch is
+decided by the factory's `integrate`: merge, squash, rebase, or re-commit each plan's branch with your own messages.
+
+```python
+class SquashingWorktrees(GitWorktreeFactory):
+    async def integrate(self, base, keys):
+        report = ...  # squash or re-commit the branch of each key, in the order given
+        return report  # an IntegrationReport: merged, already_merged, conflicts, skipped, pending
+```
+
+Integrating an already integrated key must be a no-op, and the first conflict stops the integration and reports the
+remaining keys as pending, so that the order is kept.
+
+## Gates between steps
+
+A `Gate` is a check at a loop point. It returns a `GateVerdict` whose outcome is `pass`, `block`, `advisory`,
+`unavailable` or `skip`. A blocking gate that blocks stops the stage and routes to its `blocked` exit with the message;
+an advisory gate is reported and the stage goes on. A gate that cannot read its evidence answers `unavailable`, which is
+never read as a pass.
+
+```python
+from gsd_langgraph import Gate, GateVerdict, HookRegistry
+
+
+async def no_new_dependencies(hook_input, runtime):
+    changed = await runtime.context.workspace.run("git diff --name-only HEAD~1")
+    if "package.json" in changed.stdout:
+        return GateVerdict("block", "a dependency changed; record the reason first")
+    return GateVerdict("pass")
+
+
+hooks = HookRegistry.default().register(
+    "execute:wave:post", Gate(name="no-new-dependencies", check=no_new_dependencies, blocking=True)
+)
+ctx = GSDContext(models=models, workspace=workspace, hooks=hooks)
+```
+
+The loop points are upstream's: `discuss:pre`, `discuss:post`, `plan:pre`, `plan:post`, `execute:pre`,
+`execute:wave:pre`, `execute:wave:post`, `execute:post`, `verify:pre`, `verify:post`, `ship:pre` and `ship:post`
+(`gsd_langgraph.hooks.LOOP_POINTS`). A point with nothing active is a no-op that costs no superstep and no checkpoint
+write. `HookRegistry.default()` holds the first-party capabilities; `HookRegistry.empty()` holds nothing; `without(name)`
+removes a hook or a whole capability.
+
+## Extra work between steps
+
+A `Step` is work at a loop point: an asynchronous callable `(hook_input, runtime)`, or a compiled graph, which runs as a
+subgraph and receives `{"phase", "hook_point", "paths"}` plus the step's `inputs`. A step is advisory: an error is reported
+and the stage goes on, unless the step says `on_error="halt"`.
+
+```python
+async def write_acceptance_tests(
+    hook_input, runtime
+): ...  # run an agent, or any code, over the workspace; hook_input.phase and hook_input.paths say where
+
+
+from gsd_langgraph import Step
+
+hooks = hooks.register(
+    "plan:post", Step(name="acceptance-tests", run=write_acceptance_tests, on_error="halt")
+)
+```
+
+`when` limits a hook to a configuration (`when_key("workflow.some_flag")`), `produces` and `consumes` name the artefacts a
+step writes and reads, and a `Contribution` adds a fragment of text to a role's system prompt (see Prompt text).
+
+## Replacing a built-in step or stage
+
+A `Step` with `replaces="<node>"` makes the stage skip that node. The step itself runs where you register it, at the
+loop point you give it, so register it at a point that the stage hosts. The nodes a caller may replace are named in the
+docstring of the stage that has them: `code_review_gate` (the verify stage, which hosts `verify:pre` just before it),
+`review_fix` (the phase graph), `cross_ai`, `post_merge_gate` and `spot_check` (the execute stage), and the lifecycle
+nodes of the milestone stages.
+
+```python
+from gsd_langgraph import Step
+
+hooks = hooks.register("verify:pre", Step(name="review-panel", run=run_my_panel, replaces="code_review_gate"))
+```
+
+To replace a whole stage, pass a compiled graph with the stage's input and output schema in the factory's `overrides`:
+
+```python
+from gsd_langgraph.core import build_phase_graph, build_project_graph
+from gsd_langgraph.core.flow import FlowOverrides, PhaseOverrides
+
+phase = build_phase_graph(overrides=PhaseOverrides(plan=my_plan_graph, code_review=my_review_graph))
+project = build_project_graph(checkpointer=saver, overrides=FlowOverrides(phase=phase))
+```
+
+## A plan's own executor
+
+A plan's `agent_hint` frontmatter names a specialist executor when `workflow.agent_hint_routing` is on, as upstream's
+per-plan executor routing does. `GSDContext.executors` maps a hint to an `AgentSpec` or to a compiled graph (which runs as a
+subgraph with the same input); an unmapped hint falls back to `gsd-executor`, as upstream's resolution does.
+
+```python
+from gsd_langgraph import AgentSpec
+
+ctx = GSDContext(
+    models=models,
+    workspace=workspace,
+    executors={
+        "db-migrations": AgentSpec(role="core/agents/gsd-executor", model_role="db-executor", into="executor")
+    },
+)
+```
+
+## Prompt text
+
+Prompts are package data in a `PromptRegistry`, which is an immutable value: `with_override(key, text)` returns a new
+registry with one entry replaced, and `with_overrides({...})` replaces several. Keys are the carried paths without the
+extension (`core/agents/gsd-planner`, `core/references/revision-loop`). An agent definition keeps its frontmatter, whose
+`tools:` decides the tools the role gets.
+
+```python
+from gsd_langgraph import PromptRegistry
+
+prompts = PromptRegistry.default()
+prompts = prompts.with_override("core/agents/gsd-plan-checker", my_checker_text)
+ctx = GSDContext(models=models, workspace=workspace, prompts=prompts)
+```
+
+A `Contribution` adds a fragment to a role's system prompt without replacing it; it is registered at a loop point and names
+the role it goes into (`planner`, `executor`, `verifier`, `orchestrator`, `code reviewer`):
+
+```python
+from gsd_langgraph import Contribution
+
+hooks = hooks.register(
+    "plan:pre", Contribution(name="house-rules", into="planner", text="Every plan names its tests.")
+)
+```
+
+## Tool guards
+
+Upstream's tool guards are tool middleware, on by default where upstream installs them by default: the write guard (a
+catastrophic shrink of a curated planning file), the secret-read guard, the read-before-edit advisory, the prompt-injection
+advisory on writes to `.planning/`, and the injection scanner on read content. The guards that are opt-in upstream (the
+workflow guard, conventional-commit validation, the phase-boundary reminder) are behind their config keys.
+
+```python
+from gsd_langgraph import GuardSet
+
+ctx = GSDContext(models=models, workspace=workspace, guards=GuardSet.default().without("secret_read"))
+ctx = GSDContext(models=models, workspace=workspace, guards=GuardSet.none())
+ctx = GSDContext(
+    models=models, workspace=workspace, guards=GuardSet.default().with_middleware("mine", make_middleware)
+)
+```
+
+`GuardSet.default().names()` lists the guards. A middleware of your own is a LangChain agent middleware, usually a
+`wrap_tool_call`.
+
+## Skills
+
+`GSDContext.skills` takes `SkillSource` values (a name and its files); `SkillSource.from_directory(path)` reads one from a
+directory. Project skills under `.agents/skills/`, `.claude/skills/` and `.gsd/skills/` of the workspace are found as well.
+The `Skill` tool serves them to the agents of the gsd-core edition, and the gsd-pi edition lists them in its
+`<available_skills>` catalogue.
+
+## Models
+
+`ModelRegistry(default=..., roles={...}, phase_types={...}, fallbacks={...})`: a role resolves to its own model, else to
+the model of its upstream phase type (`planning`, `discuss`, `research`, `execution`, `verification`, `completion`), else
+to the default. `fallbacks` (per role, or `"*"`) are tried by LangChain's model-fallback middleware.
+`registry.with_role(role, model)` returns a copy with one role changed. Reviewer lanes of plan review are roles named
+`reviewer:<name>`.
+
+## Limits for slow or small models
+
+`Limits` bounds a run: `context_window` (prompt assembly stays within it), `max_output_tokens`, `agent_model_calls` and
+`agent_tool_calls` (per agent run; reaching one ends the agent with a value the stage routes on), `summarize_at` (the
+fraction of the window at which an agent's history is summarised), `node_timeout`, `model_retries`, `tool_retries` and the
+retry policy of deterministic nodes. `Limits(compact_content=True)` selects upstream's compact agent texts. Calls are
+bounded; nothing in the package sleeps or loops of its own.
+
+```python
+from gsd_langgraph import Limits
+
+ctx = GSDContext(
+    models=models,
+    workspace=workspace,
+    limits=Limits(context_window=200_000, agent_model_calls=40, node_timeout=900),
+)
+```
+
+## Persistence and resume
+
+The caller owns persistence: pass a checkpointer (and a store, which the package uses only for global learnings and your
+own hooks) at compile time, and `durability="sync"` per call for a resume that is exact to the step. Postgres:
+
+```python
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+
+async with AsyncPostgresSaver.from_conn_string(DB_URL) as saver:
+    await saver.setup()
+    graph = build_project_graph(checkpointer=saver)
+    out = await graph.ainvoke(None, {"configurable": {"thread_id": "myapp"}}, context=ctx, durability="sync")
+```
+
+A resume never runs a completed node or a completed `Send` task again, and an agent interrupted by a crash resumes after
+its last completed step; only the step in flight runs again.
+
+## Tracing
+
+Tracing is LangChain's: put your callback handler in `config["callbacks"]`. Roles appear in run names, tags and metadata.
+Progress events arrive on the custom stream (`stream_mode="custom"`).
