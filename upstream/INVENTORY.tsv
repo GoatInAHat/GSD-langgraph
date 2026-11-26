@@ -966,6 +966,7 @@ gsd-pi	src/resources/agents/worker.md	pi-agents	1196	31	5f397378b86a9c4a63b119da
 gsd-pi	src/resources/extensions/ask-user-questions.ts	code	20672	496	610028791a48e4c3bbf9c1730825bfff9e3b93aecde45dee427fc3c8175a2a31
 gsd-pi	src/resources/extensions/gsd/auto-post-unit.ts	code	139009	3207	2de9fd0f01d7cc7a8b6261545f5cbfe8c4e44c7986182d1de62aef95f8a63532
 gsd-pi	src/resources/extensions/gsd/auto-prompts.ts	code	200481	4601	bccfcda4ba27ec5650e16accdc650fe31845d187d16e7f9ee80ed50e9fe5f995
+gsd-pi	src/resources/extensions/gsd/auto-verification.ts	code	66515	1618	4469d8106b4945b61f14fb97d0037a9648ab26a6f08de2df2838bd49bd294721
 gsd-pi	src/resources/extensions/gsd/auto/unit-phase.ts	code	51984	1174	cc903a670718b25235e3ee7ac288e68ed85db59603a6ab087dc08c4fd872eb96
 gsd-pi	src/resources/extensions/gsd/bootstrap/db-tools.ts	code	148728	3996	f9751fb52734f5184c8c3ae4aac5e07c3be0942bc31006a5df85d310e0c1d9f0
 gsd-pi	src/resources/extensions/gsd/bootstrap/system-context.ts	code	46504	963	830334d56fc835979391c1ae38eaed3d8deebcd425d5838c55bddd52aa4e4f1f
@@ -1133,6 +1134,7 @@ gsd-pi	src/resources/extensions/gsd/tools/skip-slice.ts	code	4700	131	495b5de333
 gsd-pi	src/resources/extensions/gsd/tools/validate-milestone.ts	code	21855	552	39bce619805d87b5ff4854a8deff6642fbe711396b2912ab026549ae28580bcd
 gsd-pi	src/resources/extensions/gsd/tools/workflow-tool-executors.ts	code	125977	3067	c24329941e2e5dbc4636817bd733c09a94f29c288c2e4f29551ed0e5167960d4
 gsd-pi	src/resources/extensions/gsd/unit-context-composer.ts	code	30896	616	8a298933a9eff15e7535a0aee71b177fd323c19b051c23acf42bba37365a84ca
+gsd-pi	src/resources/extensions/gsd/verification-gate.ts	code	88212	2387	5a989b7252c746fcf0c0d32e657b3ead35b3921e9270cc26493cb23b01d10d9e
 gsd-pi	src/resources/extensions/gsd/vision-ask.ts	code	960	28	d1d75734f32fea66b5c0f8b756a28434659474384920bce3035fb994baaed8af
 gsd-pi	src/resources/extensions/gsd/work-checkpoint.ts	code	12590	319	3aa48a0300f5e4a09519569d6337bc4d1e407fa34f951e4729609f04bf2fe79a
 gsd-pi	src/resources/extensions/gsd/workflow-projections.ts	code	19989	521	9efee8e598c12450da9b873945ca044ec6cda8111435d602340843809e6b357a
