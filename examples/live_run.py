@@ -24,6 +24,10 @@ Everything comes from the environment:
 ``GSD_LOG_DIR``            where the event log, the call log and the stats go
 ``LANGFUSE_*``             optional: traces through Langfuse's LangChain handler, session ``gsd-live-<thread>``
 
+The key, the database URL and the Langfuse keys are removed from the environment once the clients hold
+them, so that a command an agent runs does not inherit them; pass them so that they are not in the
+process's initial environment either (for example through a launcher that reads them from a pipe).
+
 Run it with ``uv run python examples/live_run.py``.
 """
 
@@ -61,6 +65,9 @@ from gsd_langgraph import (
     SharedWorkspaceFactory,
 )
 from gsd_langgraph.serde import serializer
+
+SECRETS = ("OPENAI_API_KEY", "GSD_POSTGRES_URL", "LANGFUSE_SECRET_KEY", "LANGFUSE_PUBLIC_KEY")
+"""Read once at the start, then removed from the environment that the agents' commands inherit."""
 
 
 def env(name: str, default: str | None = None) -> str:
@@ -291,6 +298,8 @@ async def main() -> int:
     async with AsyncPostgresSaver.from_conn_string(env("GSD_POSTGRES_URL")) as saver:
         await saver.setup()
         saver.serde = serializer()
+        for secret in SECRETS:
+            os.environ.pop(secret, None)
         if edition == "core":
             from gsd_langgraph.core import build_project_graph
 
