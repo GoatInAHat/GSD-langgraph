@@ -44,8 +44,8 @@ class LocalWorkspace:
     """A project root on the local disk.
 
     Paths are confined to ``root`` (symlinks that leave it are refused).  Commands run with
-    ``asyncio.create_subprocess_exec(shell, "-c", command)`` in the root, end at their timeout,
-    and see the package's ``gsd-tools`` console script on ``PATH``.  The git methods of
+    ``asyncio.create_subprocess_exec(shell, "-c", command)`` in the root with no input (a command
+    that prompts reads end of file instead of waiting), end at their timeout, and see the package's ``gsd-tools`` console script on ``PATH``.  The git methods of
     :class:`~gsd_langgraph.workspace.protocol.GitWorkspace` are implemented with the ``git``
     binary and raise :class:`WorkspaceError` when the root is not inside a repository.
     """
@@ -156,6 +156,7 @@ class LocalWorkspace:
             command,
             cwd=str(self._resolved),
             env=self._environment(env),
+            stdin=asyncio.subprocess.DEVNULL,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
             start_new_session=True,
