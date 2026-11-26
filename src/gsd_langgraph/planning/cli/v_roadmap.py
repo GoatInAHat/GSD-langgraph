@@ -11,7 +11,7 @@ from gsd_langgraph.planning.cli.cfg import flat_config
 from gsd_langgraph.planning.cli.core import Ctx
 from gsd_langgraph.planning.cli.dispatch import family, parse, verb
 from gsd_langgraph.planning.cli.util import find_phase, read_roadmap
-from gsd_langgraph.planning.frontmatter import extract_frontmatter, locate_fence, parse_must_haves_block
+from gsd_langgraph.planning.frontmatter import extract_frontmatter, locate_fence
 from gsd_langgraph.planning.phase_id import is_sentinel_phase_id, normalize_phase_name, phase_key
 from gsd_langgraph.planning.plans import count_matched_summaries, find_unsummarized_plans, scan_phase_plans
 from gsd_langgraph.planning.requirements import (
@@ -22,6 +22,7 @@ from gsd_langgraph.planning.requirements import (
 )
 from gsd_langgraph.planning.roadmap import (
     analyze_roadmap,
+    annotate_dependencies,
     current_milestone_scope,
     parse_phase_sections,
     parse_roadmap,
@@ -180,119 +181,42 @@ async def _annotate_dependencies(ctx: Ctx, args: list[str]) -> None:
     number = args[2] if len(args) > 2 else None
     if not number:
         ctx.error("phase number required for roadmap annotate-dependencies")
-    content = await read_roadmap(ctx)
-    if content is None:
-        ctx.decline_no_op(
-            "updated", "ROADMAP.md not found", "roadmap annotate-dependencies skipped — ROADMAP.md not found."
-        )
+
+    async def locate(phase: str) -> tuple[str, list[str]] | None:
+        info = await find_phase(ctx, phase)
+        return (info["directory"], info["plans"]) if info["found"] else None
+
+    outcome = await annotate_dependencies(ctx.tree, number, locate=locate)
+    if outcome.reason is not None:
+        computed = {"phase": number} if outcome.reason.startswith("phase ") else None
+        ctx.decline_no_op("updated", outcome.reason, outcome.disclosure or "", computed)
         return
-    info = await find_phase(ctx, number)
-    if not info["found"]:
-        ctx.decline_no_op(
-            "updated",
-            f"phase {number} not found",
-            f"roadmap annotate-dependencies skipped — phase {json.dumps(number)} not found.",
-            {"phase": number},
-        )
-        return
-    if not info["plans"]:
-        ctx.decline_no_op(
-            "updated",
-            f"phase {number} has no plans",
-            f"roadmap annotate-dependencies skipped — phase {json.dumps(number)} has no plans.",
-            {"phase": number},
-        )
-        return
-    plan_data: list[dict[str, Any]] = []
-    for plan_file in info["plans"]:
-        text = await ctx.read(f"{info['directory']}/{plan_file}")
-        if text is None:
-            continue
-        fm = extract_frontmatter(text)
-        try:
-            wave = int(str(fm.get("wave", "")).strip()) or 1
-        except ValueError:
-            wave = 1
-        plan_id = re.sub(r"(-)?PLAN\.md$", "", plan_file, flags=re.I)
-        plan_data.append(
-            {"id": plan_id, "wave": wave, "truths": parse_must_haves_block(text, "truths") or []}
-        )
-    if not plan_data:
-        ctx.decline_no_op(
-            "updated",
-            "could not read plan frontmatter",
-            "roadmap annotate-dependencies skipped — could not read plan frontmatter for any plan in this phase.",
-        )
-        return
-    waves = sorted({p["wave"] for p in plan_data})
-    counts: dict[str, list[Any]] = {}
-    for plan in plan_data:
-        seen: set[str] = set()
-        for truth in plan["truths"]:
-            text = (truth if isinstance(truth, str) else json.dumps(truth) if truth else "").strip()
-            key = text.lower()
-            if not key or key in seen:
-                continue
-            seen.add(key)
-            counts.setdefault(key, [0, text])[0] += 1
-    cross = [v[1] for v in counts.values() if v[0] >= 2]
-    updated, skipped = _annotate(content, number, plan_data, waves, cross)
-    new_content, did = updated
-    if did:
-        await ctx.write(ctx.planning_path("ROADMAP.md"), new_content)
+    for warning in outcome.warnings:
+        ctx.warn(warning)
     ctx.output(
         {
-            "updated": did,
+            "updated": outcome.updated,
             "phase": number,
-            "waves": len(waves),
-            "cross_cutting_constraints": len(cross),
-            **({"skipped": skipped} if skipped else {}),
+            "waves": outcome.waves,
+            "cross_cutting_constraints": outcome.cross_cutting_constraints,
+            **({"skipped": outcome.skipped} if outcome.skipped else {}),
+            **(
+                {"stale_legacy_constraints": outcome.stale_legacy_constraints}
+                if outcome.stale_legacy_constraints
+                else {}
+            ),
+            **(
+                {"dropped_generated_constraints": outcome.dropped_generated_constraints}
+                if outcome.dropped_generated_constraints
+                else {}
+            ),
         },
-        f"annotated {len(waves)} wave(s), {len(cross)} constraint(s)"
-        if did
+        f"annotated {outcome.waves} wave(s), {outcome.cross_cutting_constraints} constraint(s)"
+        if outcome.updated
+        else f"skipped ({outcome.skipped})"
+        if outcome.skipped
         else "skipped (already up to date or no plan list)",
     )
-
-
-def _annotate(
-    content: str, number: str, plans: list[dict[str, Any]], waves: list[int], cross: list[str]
-) -> tuple[tuple[str, bool], str | None]:
-    from gsd_langgraph.planning.roadmap import phase_section_bounds
-
-    bounds = phase_section_bounds(content, number)
-    if bounds is None:
-        return (content, False), None
-    section = content[bounds[0] : bounds[1]]
-    match = re.search(
-        r"(?:^|\n)(\*{0,2}Plans\*{0,2}:[^\n]*\n)((?:[ \t]*-[ \t]*\[[ xX]\][^\n]*\n?)+)", section
-    )
-    if not match:
-        return (content, False), None
-    lines = [ln for ln in match.group(2).split("\n") if re.match(r"^\s*-\s*\[[ xX]\]", ln)]
-    by_wave: dict[int, list[str]] = {}
-    wave_of = {p["id"]: p["wave"] for p in plans}
-    for line in lines:
-        m = re.search(r"\[\s*[xX ]\s*\]\s*([\w.-]+?)(?:-PLAN\.md|\.md|:|\s—)", line)
-        wave = wave_of.get(m.group(1), 1) if m else 1
-        by_wave.setdefault(wave, []).append(line)
-    out: list[str] = []
-    ordered = sorted(by_wave)
-    for i, wave in enumerate(ordered):
-        if len(ordered) > 1:
-            out.append(
-                f"**Wave {wave}**" + (f" *(blocked on Wave {ordered[i - 1]} completion)*" if i > 0 else "")
-            )
-        out.extend(by_wave[wave])
-        if i < len(ordered) - 1:
-            out.append("")
-    if cross:
-        out.extend(["", "**Cross-cutting constraints:**"])
-        out.extend(f"- {t}" for t in cross)
-        out.append("")
-    lead = "\n" if match.group(0).startswith("\n") else ""
-    new_section = section.replace(match.group(0), lead + match.group(1) + "\n".join(out) + "\n", 1)
-    new_content = content[: bounds[0]] + new_section + content[bounds[1] :]
-    return (new_content, new_content != content), None
 
 
 async def _validate(ctx: Ctx, args: list[str]) -> None:

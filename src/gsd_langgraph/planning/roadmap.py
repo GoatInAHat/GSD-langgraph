@@ -16,7 +16,8 @@ checkbox agrees, the current and the next phase and the overall progress.
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -911,5 +912,323 @@ def insert_phase(content: str, after: str, number: str, description: str) -> str
     return result
 
 
-__all__ = [n for n in globals() if not n.startswith("_") and n not in {"annotations", "Any", "Callable"}]
+# -- wave annotation (roadmap annotate-dependencies) -------------------------------------------
+
+GENERATED_MARK = " <!-- gsd:generated -->"
+_ID_CHAR = "A-Za-z0-9_"
+_PLANS_BLOCK_RE = re.compile(
+    r"(?:^|\r?\n)(\*{0,2}Plans\*{0,2}:[^\r\n]*\r?\n)"
+    r"((?:[ \t]*-\s*\[[ x]\][^\r\n]*\r?\n?"
+    rf"|(?:[ \t]*\r?\n)+(?=[ \t]*-\s*\[[ x]\]\s*[{_ID_CHAR}.-]+?(?:-PLAN\.md|\.md|:|\s—))"
+    r"|\s*\*\*Wave\s+\d+\*\*(?: \*\(blocked on Wave \d+ completion\)\*)?[ \t]*(?:\r?\n|\Z)(?=\s*-\s*\[[ x]\]))+)"
+    r"(\s*\*\*Cross-cutting constraints:\*\*(" + re.escape(GENERATED_MARK) + r")?[ \t]*(?:\r?\n|\Z)"
+    r"(?:[ \t]*-[ \t]+[^\r\n]*\r?\n?)*(?:[ \t]*\r?\n)?)?",
+    re.I,
+)
+_PLAN_ID_RE = re.compile(rf"\[\s*[x ]\s*\]\s*([{_ID_CHAR}.-]+?)(?:-PLAN\.md|\.md|:|\s—)", re.I)
+_VALID_PLAN_ID_RE = re.compile(rf"[{_ID_CHAR}][{_ID_CHAR}.-]*")
+_BULLET_RE = re.compile(r"^\s*-\s+")
+_CHECKBOX_LINE_RE = re.compile(r"^\s*-\s*\[[ x]\]", re.I)
+_STRANDED_ROW_RE = re.compile(r"^[ \t]*[-*+][ \t]+\[[ \t]*[xX ]?[ \t]*\]")
+_TRUTH_KEYS = ("statement", "title", "text", "name", "rule", "path", "provides")
+
+
+@dataclass(frozen=True)
+class PlanAnnotationData:
+    """What the wave annotation reads of one PLAN: its id (the file name without ``-PLAN.md``), wave and ``must_haves.truths``."""
+
+    plan_id: str
+    wave: int
+    truths: list[Any] = field(default_factory=list)
+
+
+class RoadmapAnnotation(BaseModel):
+    """The result of annotating a ROADMAP: the new ``content``, whether it changed, and what was reported.
+
+    ``warnings`` are the lines upstream writes to stderr.
+    """
+
+    content: str
+    updated: bool = False
+    waves: int = 0
+    cross_cutting_constraints: int = 0
+    skipped: str | None = None
+    stale_legacy_constraints: list[str] = Field(default_factory=list)
+    dropped_generated_constraints: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+
+
+class AnnotationOutcome(RoadmapAnnotation):
+    """The result of :func:`annotate_dependencies`: a :class:`RoadmapAnnotation` or a decline (``reason`` and its ``disclosure``)."""
+
+    phase: str = ""
+    reason: str | None = None
+    disclosure: str | None = None
+
+
+def coerce_truth(truth: object) -> str:
+    """A ``must_haves.truths`` item as text (upstream ``coerceTruthToString``): scalars as strings, maps by their first title-bearing key."""
+    if truth is None:
+        return ""
+    if isinstance(truth, bool):
+        return "true" if truth else "false"
+    if isinstance(truth, str):
+        return truth
+    if isinstance(truth, int | float):
+        return str(truth)
+    if isinstance(truth, dict):
+        for key in _TRUTH_KEYS:
+            value = truth.get(key)
+            if isinstance(value, str) and value.strip():
+                return value
+            if isinstance(value, bool):
+                return "true" if value else "false"
+            if isinstance(value, int | float):
+                return str(value)
+    return ""
+
+
+def normalize_markdown_write(text: str) -> str:
+    """The form a ``.md`` file is persisted in: LF line ends, blank-line runs collapsed outside the frontmatter, one trailing newline."""
+    text = text.replace("\r\n", "\n")
+    head = ""
+    fence = re.match(r"---[ \t]*\n(?:[\s\S]*?\n)?---[ \t]*(?:\n|\Z)", text)
+    if fence:
+        head, text = text[: fence.end()], text[fence.end() :]
+    return head + re.sub(r"\n{3,}", "\n\n", text).rstrip("\n") + "\n" if (head or text) else text
+
+
+def _detect_eol(content: str) -> str:
+    crlf = content.count("\r\n")
+    bare = content.count("\n") - crlf
+    return "\r\n" if bare == 0 or crlf >= bare else "\n"
+
+
+def _split_eol(text: str) -> list[str]:
+    return re.split(r"\r?\n", text)
+
+
+def _stranded_row(rest: list[str]) -> str | None:
+    for line in rest:
+        if _STRANDED_ROW_RE.match(line):
+            return line
+        if re.match(r"#{1,6}\s", line) or (
+            re.match(r"\S", line) and not re.match(r"(?:[-*+]\s|\*\*Wave\s+\d+\*\*)", line, re.I)
+        ):
+            return None
+    return None
+
+
+def annotate_roadmap(content: str, number: str, plans: list[PlanAnnotationData]) -> RoadmapAnnotation:
+    """Annotate the plan list of phase ``number`` in ``content`` with wave headers and cross-cutting constraints.
+
+    Port of the patch of upstream ``cmdRoadmapAnnotateDependencies``.  A bold ``**Wave N**`` header
+    (``*(blocked on Wave M completion)*`` from the second on) precedes each wave group when there is
+    more than one wave, and the ``must_haves.truths`` shared by two or more plans are listed under
+    ``**Cross-cutting constraints:**``.  A re-run regenerates the annotation; an unchanged result is
+    not an update.  A checklist row that the Plans-block grammar rejects leaves the file untouched and
+    reports ``skipped = "unrecognised_checklist_row"``.  Writes are compared and persisted in the
+    normalized form of :func:`normalize_markdown_write`.
+    """
+    from gsd_langgraph.planning.cli.args import diagnostic_token
+
+    by_wave: dict[int, list[PlanAnnotationData]] = {}
+    for plan in plans:
+        by_wave.setdefault(plan.wave, []).append(plan)
+    counts: dict[str, list[Any]] = {}
+    for plan in plans:
+        seen: set[str] = set()
+        for truth in plan.truths:
+            text = coerce_truth(truth).strip()
+            key = text.lower()
+            if not key or key in seen:
+                continue
+            seen.add(key)
+            counts.setdefault(key, [0, text])[0] += 1
+    cross = [text for count, text in counts.values() if count >= 2]
+    result = RoadmapAnnotation(content=content, waves=len(by_wave), cross_cutting_constraints=len(cross))
+
+    def warn(head: str, tail: str) -> None:
+        result.warnings.append(
+            f"[gsd-tools] WARNING: roadmap annotate-dependencies {head}{diagnostic_token(number)}{tail}"
+        )
+
+    eol = _detect_eol(content)
+    heading = re.compile(
+        rf"(#{{2,4}}\s*Phase\s+{phase_markdown_regex_source(number)}{OPTIONAL_PHASE_TAG}:[^\n]*)", re.I
+    )
+    phase_match = heading.search(content)
+    if not phase_match:
+        return result
+    start = phase_match.start()
+    following = re.search(r"\n#{2,4}\s+Phase\s+[0-9]", content[start:][1:], re.I)
+    end = start + 1 + following.start() if following else len(content)
+    section = content[start:end]
+
+    block = _PLANS_BLOCK_RE.search(section)
+    if not block:
+        return result
+    header, existing = block.group(1), block.group(2)
+    list_lines = [ln for ln in _split_eol(existing) if _CHECKBOX_LINE_RE.match(ln)]
+    if not list_lines:
+        return result
+    old_block = _split_eol(block.group(3)) if block.group(3) else []
+    stranded = None if block.group(3) else _stranded_row(_split_eol(section[block.end() :]))
+    if stranded is not None:
+        warn(
+            f"skipped — unrecognised checklist row {diagnostic_token(stranded.strip())} splits the Plans list of phase ",
+            ".\n",
+        )
+        result.skipped = "unrecognised_checklist_row"
+        return result
+
+    plan_by_id: dict[str, PlanAnnotationData] = {}
+    for plan in plans:
+        plan_by_id.setdefault(plan.plan_id, plan)
+    lines_by_wave: dict[int, list[str]] = {}
+    for line in list_lines:
+        found = _PLAN_ID_RE.search(line)
+        plan_id = found.group(1) if found else None
+        if plan_id and not _VALID_PLAN_ID_RE.fullmatch(plan_id):
+            continue
+        entry = plan_by_id.get(plan_id) if plan_id else None
+        lines_by_wave.setdefault(entry.wave if entry else 1, []).append(line)
+
+    out: list[str] = []
+    waves = sorted(lines_by_wave)
+    for i, wave in enumerate(waves):
+        if len(waves) > 1:
+            dep = f" *(blocked on Wave {waves[i - 1]} completion)*" if i > 0 else ""
+            out.append(f"**Wave {wave}**{dep}")
+        out.extend(lines_by_wave[wave])
+        if i < len(waves) - 1:
+            out.append("")
+    if cross:
+        out.extend(["", f"**Cross-cutting constraints:**{GENERATED_MARK}"])
+        out.extend(f"- {text}" for text in cross)
+        out.append("")
+
+    if block.group(3):
+        unknown = [
+            ln
+            for ln in old_block
+            if _BULLET_RE.match(ln) and _BULLET_RE.sub("", ln, count=1).strip().lower() not in counts
+        ]
+        texts = [_BULLET_RE.sub("", ln, count=1).strip() for ln in unknown]
+        names = "; ".join(diagnostic_token(t) for t in texts)
+        if unknown and block.group(4):
+            result.dropped_generated_constraints = texts
+            warn(
+                f"dropped {len(unknown)} bullet(s) under the generated constraints heading that match no current plan truth in phase ",
+                f": {names} — put your own bullets after a blank line.\n",
+            )
+        elif unknown:
+            if not cross:
+                out.append("")
+            out.extend(unknown)
+            result.stale_legacy_constraints = texts
+            warn(
+                f"kept {len(unknown)} bullet(s) under a pre-#5321 constraints block that match no current plan truth in phase ",
+                f": {names} — delete any that are stale.\n",
+            )
+    if len(old_block) > 2 and not old_block[-2].strip() and out[-1] != "":
+        out.append("")
+
+    leading = re.match(r"\r?\n", block.group(0))
+    new_section = section.replace(
+        block.group(0), (leading.group(0) if leading else "") + header + eol.join(out) + eol, 1
+    )
+    updated = content[:start] + new_section + content[end:]
+    if normalize_markdown_write(updated) != normalize_markdown_write(content):
+        result.content = normalize_markdown_write(updated)
+        result.updated = True
+    return result
+
+
+def _js_parse_int(value: object) -> int:
+    found = re.match(r"\s*([+-]?\d+)", str(value))
+    return int(found.group(1)) if found else 0
+
+
+async def read_plan_annotation_data(
+    tree: PlanningTree, directory: str, plan_files: list[str]
+) -> list[PlanAnnotationData]:
+    """The wave and truths of each readable plan of a phase directory (an unreadable plan is skipped)."""
+    from gsd_langgraph.planning.frontmatter import (
+        FrontmatterRefused,
+        extract_frontmatter,
+        parse_must_haves_block,
+    )
+
+    data: list[PlanAnnotationData] = []
+    for plan_file in plan_files:
+        text = await tree.read(f"{directory}/{plan_file}")
+        if text is None:
+            continue
+        try:
+            wave = _js_parse_int(extract_frontmatter(text).get("wave", "")) or 1
+        except FrontmatterRefused:
+            continue
+        plan_id = re.sub(r"PLAN\.md$", "", re.sub(r"-PLAN\.md$", "", plan_file, flags=re.I), flags=re.I)
+        data.append(PlanAnnotationData(plan_id, wave, parse_must_haves_block(text, "truths")))
+    return data
+
+
+async def annotate_dependencies(
+    tree: PlanningTree,
+    number: str,
+    *,
+    locate: Callable[[str], Awaitable[tuple[str, list[str]] | None]] | None = None,
+) -> AnnotationOutcome:
+    """``roadmap annotate-dependencies``: annotate the ROADMAP plan list of phase ``number`` from its PLAN frontmatter and write it.
+
+    ``locate`` maps the phase number to its directory and plan files (``None`` when the phase does not
+    exist); by default the phase is found under ``phases/``.  A ROADMAP, phase or plan list that is
+    missing is a decline: the outcome carries ``reason`` and the ``disclosure`` upstream writes to stderr.
+    """
+    from gsd_langgraph.planning.cli.args import diagnostic_token
+
+    def declined(reason: str, disclosure: str) -> AnnotationOutcome:
+        return AnnotationOutcome(
+            content="",
+            phase=number,
+            reason=reason,
+            disclosure=f"roadmap annotate-dependencies skipped — {disclosure}",
+        )
+
+    roadmap_path = tree.path("ROADMAP.md")
+    content = await tree.read(roadmap_path)
+    if content is None:
+        return declined("ROADMAP.md not found", "ROADMAP.md not found.")
+    if locate is None:
+        from gsd_langgraph.planning.phase import find_phase
+
+        async def locate(phase: str) -> tuple[str, list[str]] | None:
+            info = await find_phase(tree, phase)
+            return (info.directory or "", info.plans) if info.found else None
+
+    located = await locate(number)
+    token = diagnostic_token(number)
+    if located is None:
+        return declined(f"phase {number} not found", f"phase {token} not found.")
+    directory, plan_files = located
+    if not plan_files:
+        return declined(f"phase {number} has no plans", f"phase {token} has no plans.")
+    plans = await read_plan_annotation_data(tree, directory, plan_files)
+    if not plans:
+        return declined(
+            "could not read plan frontmatter", "could not read plan frontmatter for any plan in this phase."
+        )
+    annotation = annotate_roadmap(content, number, plans)
+    if annotation.updated:
+        await tree.write(roadmap_path, annotation.content)
+    return AnnotationOutcome(**annotation.model_dump(), phase=number)
+
+
+__all__ = [
+    n
+    for n in globals()
+    if not n.startswith("_")
+    and n not in {"annotations", "Any", "Callable", "Awaitable", "dataclass", "field"}
+]
 _ = (compare_phase_num, extract_phase_token, normalize_phase_name, extract_tagged_blocks)

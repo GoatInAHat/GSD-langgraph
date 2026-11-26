@@ -233,6 +233,33 @@ async def test_pass_plans_without_revision(tmp_path: Path) -> None:
     assert models(ctx, "gsd-planner").remaining == 0 and models(ctx, "gsd-plan-checker").remaining == 0
 
 
+async def test_bookkeeping_annotates_the_roadmap_with_waves(tmp_path: Path) -> None:
+    roadmap = ROADMAP.replace(
+        "**Plans**: TBD\n\n### Phase 2",
+        "**Plans**: 2 plans\n\nPlans:\n- [ ] 01-01-PLAN.md — First\n- [ ] 01-02-PLAN.md — Second\n\n### Phase 2",
+    )
+    ws = project(tmp_path, extra={".planning/ROADMAP.md": roadmap})
+    ctx = context(
+        ws,
+        {
+            "gsd-planner": [
+                write_file(f"{PHASE_DIR}/01-01-PLAN.md", plan_text("01", wave=1)),
+                write_file(f"{PHASE_DIR}/01-02-PLAN.md", plan_text("02", wave=2)),
+                returns(PlanningComplete()),
+            ],
+            "gsd-plan-checker": [returns(passed())],
+        },
+    )
+    out = (await run(ws, ctx)).output
+    assert out["status"] == "planned"
+    text = (tmp_path / "project/.planning/ROADMAP.md").read_text()
+    assert (
+        "**Wave 1**\n- [ ] 01-01-PLAN.md — First\n\n**Wave 2** *(blocked on Wave 1 completion)*\n- [ ] 01-02-PLAN.md"
+        in text
+    )
+    assert "### Phase 2: Auth" in text
+
+
 async def test_passed_with_blocker_triggers_a_revision(tmp_path: Path) -> None:
     ws = project(tmp_path)
     blocker_in_passed = CheckerResult(

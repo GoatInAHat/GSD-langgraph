@@ -2727,16 +2727,12 @@ async def bookkeeping(state: PlanState, runtime: Runtime[GSDContext]) -> dict[st
             today=_dt.date.today().isoformat(),
         )
         await tree.write(tree.path("STATE.md"), moved.content)
-    annotate = getattr(roadmap_mod, "annotate_dependencies", None)
-    if plans and annotate is not None:
-        await annotate(tree, info.number)
-    elif plans:
-        emit(
-            runtime,
-            "skipped",
-            stage=STAGE,
-            message="roadmap.annotate-dependencies is not available in this build; ROADMAP left unannotated.",
-        )
+    if plans:
+        outcome = await roadmap_mod.annotate_dependencies(tree, info.number)
+        if outcome.disclosure is not None:
+            emit(runtime, "skipped", stage=STAGE, phase=info.number, message=outcome.disclosure)
+        for warning in outcome.warnings:
+            emit(runtime, "warning", stage=STAGE, phase=info.number, message=warning.strip())
     if state.get("override"):
         emit(
             runtime,
