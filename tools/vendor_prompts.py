@@ -259,9 +259,12 @@ def check(generated: Mapping[str, str], data: Path = DATA) -> list[str]:
 
 
 def write(generated: Mapping[str, str], data: Path = DATA) -> None:
-    """Write the generated files and remove generated files no manifest produces any more."""
-    for stale in existing_generated(data) - set(generated):
-        (data / stale).unlink()
+    """Write the generated files; refuse, writing nothing, while a file under ``data`` is produced by no manifest."""
+    stale = sorted(existing_generated(data) - set(generated))
+    if stale:
+        raise ManifestError(
+            "not produced by any manifest (remove them or declare them in a manifest): " + ", ".join(stale)
+        )
     for target, text in generated.items():
         path = data / target
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -274,15 +277,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         generated = generate(load_manifests())
+        if args.check:
+            problems = check(generated)
+            for problem in problems:
+                print(problem, file=sys.stderr)
+            return 1 if problems else 0
+        write(generated)
     except ManifestError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
-    if args.check:
-        problems = check(generated)
-        for problem in problems:
-            print(problem, file=sys.stderr)
-        return 1 if problems else 0
-    write(generated)
     print(f"wrote {len(generated)} file(s) under {DATA.relative_to(ROOT)}")
     return 0
 
