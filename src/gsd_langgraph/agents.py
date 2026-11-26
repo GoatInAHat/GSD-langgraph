@@ -155,6 +155,23 @@ def transient_model_error(error: BaseException) -> bool:
     return isinstance(error, ConnectionError | TimeoutError)
 
 
+def tool_error_reaches_model(error: BaseException) -> bool:
+    """Every failure of a tool call but a graph interrupt is the model's to read."""
+    return not isinstance(error, GraphBubbleUp)
+
+
+def tool_error_text(error: Exception) -> str:
+    """The text a failed tool call returns to the model."""
+    return f"Error: {error}"
+
+
+class ToolErrorToModel(ToolRetryMiddleware):
+    """LangChain's tool retry middleware with no retry: a failed tool call becomes the model's error message."""
+
+    def __init__(self) -> None:
+        super().__init__(max_retries=0, retry_on=tool_error_reaches_model, on_failure=tool_error_text)
+
+
 def transient_tool_error(error: BaseException) -> bool:
     """Whether a tool error is worth retrying: connection and timeout errors, transient ``OSError``."""
     if isinstance(error, GraphBubbleUp | ToolException | WorkspaceError | ValidationError | ValueError):
@@ -175,6 +192,8 @@ def agent_middleware(
 ) -> list[AgentMiddleware]:  # type: ignore[type-arg]
     """The middleware of an agent run, in this order.
 
+    0. a tool call that fails (any exception but a graph interrupt) returns ``Error: <message>`` to the
+       model, as the upstream runtime returns a failed tool's error, instead of ending the run;
     1. the tool guards of ``ctx.guards`` (``wrap_tool_call``; omitted without a ``guard_context``);
     2. ``ToolRetryMiddleware(max_retries=limits.tool_retries)``, transient tool errors only;
     3. ``ModelRetryMiddleware(max_retries=limits.model_retries)``, transient model errors only, and
@@ -185,7 +204,7 @@ def agent_middleware(
     7. ``SummarizationMiddleware`` triggered at ``summarize_at`` of the context window (in tokens).
     """
     limits = ctx.limits
-    out: list[Any] = []
+    out: list[Any] = [ToolErrorToModel()]
     if guard_context is not None:
         out.extend(ctx.guards.middleware(guard_context))
     out.append(

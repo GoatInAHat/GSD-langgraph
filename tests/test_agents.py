@@ -38,6 +38,7 @@ from gsd_langgraph import (
 )
 from gsd_langgraph.agents import (
     LeakedToolCallRetry,
+    ToolErrorToModel,
     add_agent_node,
     agent_middleware,
     conversation_graph,
@@ -109,6 +110,7 @@ def test_middleware_order(make_ctx: Any) -> None:
     )
     kinds = [type(m) for m in middleware]
     assert kinds == [
+        ToolErrorToModel,
         Noop,
         ToolRetryMiddleware,
         ModelRetryMiddleware,
@@ -118,7 +120,7 @@ def test_middleware_order(make_ctx: Any) -> None:
         ToolCallLimitMiddleware,
         SummarizationMiddleware,
     ]
-    limit = middleware[5]
+    limit = middleware[6]
     assert isinstance(limit, ModelCallLimitMiddleware) and limit.exit_behavior == "error"
     assert limit.run_limit == ctx.limits.agent_model_calls
 
@@ -519,3 +521,24 @@ async def test_a_tool_call_left_as_text_is_asked_again() -> None:
         return plain
 
     assert await LeakedToolCallRetry(max_retries=2).awrap_model_call("req", fine) is plain
+
+
+async def test_a_tool_that_fails_returns_its_error_to_the_model(make_ctx: Any) -> None:
+
+    ctx = make_ctx()
+    middleware = agent_middleware(SPEC, ctx)
+    first = middleware[0]
+    call = {"name": "Glob", "args": {"pattern": "*", "path": "/"}, "id": "1"}
+
+    class Request:
+        tool_call = call
+        tool = None
+
+    async def failing(request: Any) -> Any:
+        from gsd_langgraph.workspace.protocol import WorkspaceError
+
+        raise WorkspaceError("path escapes the workspace root: /")
+
+    message = await first.awrap_tool_call(Request(), failing)
+    assert message.status == "error"
+    assert "Error: path escapes the workspace root: /" in message.content
