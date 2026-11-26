@@ -32,7 +32,7 @@ from __future__ import annotations
 import asyncio
 import operator
 from collections.abc import Awaitable, Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Annotated, Any, Literal, TypedDict
 
 from langchain.agents import create_agent
@@ -277,13 +277,13 @@ async def _prepare(
     spec: AgentSpec,
     runtime: Runtime[GSDContext],
     *,
-    workspace: Workspace | None,
-    contributions: Sequence[str],
-    extra_tools: Sequence[BaseTool],
-    state: Mapping[str, Any] | None,
-    stage: str | None,
-    phase: str | None,
-    system_prompt: str | None,
+    workspace: Workspace | None = None,
+    contributions: Sequence[str] = (),
+    extra_tools: Sequence[BaseTool] = (),
+    state: Mapping[str, Any] | None = None,
+    stage: str | None = None,
+    phase: str | None = None,
+    system_prompt: str | None = None,
     catalog: Any = None,
     compact: bool | None = None,
     name: str | None = None,
@@ -291,8 +291,9 @@ async def _prepare(
     ctx = runtime.context
     ws = workspace or ctx.workspace
     config = await ctx.gsd_config()
+    is_pi = spec.role.startswith("pi/")
     if compact is None:
-        compact = await ctx.compact()
+        compact = False if is_pi else await ctx.compact()
     language = await ctx.response_language()
     if system_prompt is not None and spec.role not in ctx.prompts:
         # A child with an explicit system prompt and no role file (the harness's built-in general-purpose
@@ -311,7 +312,6 @@ async def _prepare(
             language=language,
         )
     )
-    is_pi = spec.role.startswith("pi/")
     if not is_pi:
         # The original harness loaded the project's instruction file into every session of the core edition.
         prompt = (prompt or "").rstrip("\n") + await project_context_block(
@@ -344,9 +344,10 @@ async def _prepare(
     model = ctx.models.for_role(
         model_key, phase_type=spec.phase_type, max_output_tokens=ctx.limits.max_output_tokens
     )
+    window = (await ctx.gsd_pi_config()).context_window_override if is_pi else None
     middleware = agent_middleware(
         spec,
-        ctx,
+        ctx.evolve(limits=replace(ctx.limits, context_window=window)) if window else ctx,
         guard_context=GuardContext(workspace=ws, config=config, prompts=ctx.prompts, role=spec.role),
     )
     response_format = (
@@ -433,8 +434,9 @@ async def invoke_agent(
     setting, and ``name`` the label of the run (its run name, tags and agent name).  A call limit or
     ``limits.node_timeout`` ends the run with ``limit`` set; any other error propagates.
     """
-    prepared = await _prepare(
+    return await _run(
         spec,
+        [HumanMessage(content=task)],
         runtime,
         workspace=workspace,
         contributions=contributions,
@@ -447,14 +449,16 @@ async def invoke_agent(
         compact=compact,
         name=name,
     )
+
+
+async def _run(
+    spec: AgentSpec, messages: list[AnyMessage], runtime: Runtime[GSDContext], **prepare: Any
+) -> AgentRun:
+    prepared = await _prepare(spec, runtime, **prepare)
     try:
-        out = await _invoke(prepared, [HumanMessage(content=task)], runtime.context.limits.node_timeout)
-    except GraphBubbleUp:
-        raise
+        out = await _invoke(prepared, messages, runtime.context.limits.node_timeout)
     except _LIMITS as error:
-        limit = _limit_from(error)
-        assert limit is not None
-        return AgentRun([], None, limit)
+        return AgentRun([], None, _limit_from(error))
     return AgentRun(list(out.get("messages", [])), out.get("structured_response"))
 
 
@@ -613,6 +617,8 @@ def conversation_graph(
     max_turns: int | None = None,
     checkpointer: Any = None,
     name: str | None = None,
+    system_prompt: str | None = None,
+    catalog: Any = None,
 ) -> CompiledStateGraph[Any, Any, Any, Any]:
     """A conversational role as a graph of three nodes: ``turn``, ``classify`` and ``relay``.
 
@@ -626,6 +632,8 @@ def conversation_graph(
 
     Each node does one thing, so a resume after the person's answer runs no agent turn twice.
     ``checkpointer`` follows LangGraph's semantics (``None`` inherits the parent's when mounted).
+    ``system_prompt`` and ``catalog`` replace the role's system prompt and skills catalogue, as in
+    :func:`invoke_agent`.
     """
     role = spec.name
     question_id = f"{role}.conversation"
@@ -640,37 +648,32 @@ def conversation_graph(
         if contributions_key:
             contributions = (state.get("contributions") or {}).get(contributions_key, ())
         tools = list(extra_tools(state, runtime)) if extra_tools else []
-        prepared = await _prepare(
+        run = await _run(
             spec,
+            history,
             runtime,
-            workspace=None,
             contributions=contributions,
             extra_tools=tools,
             state=state,
             stage=role,
-            phase=None,
-            system_prompt=None,
+            system_prompt=system_prompt,
+            catalog=catalog,
         )
-        try:
-            out = await _invoke(prepared, history, runtime.context.limits.node_timeout)
-        except GraphBubbleUp:
-            raise
-        except _LIMITS as error:
-            limit = _limit_from(error)
+        if run.limit is not None:
             return {
                 "messages": new_task,
-                "result": limit,
+                "result": run.limit,
                 "turns": state.get("turns", 0) + 1,
                 "last_text": "",
                 "last_had_tools": False,
             }
-        produced: list[AnyMessage] = out.get("messages", [])
+        produced = run.messages
         known = {m.id for m in history if m.id}
         fresh = [m for m in produced if not (m.id and m.id in known)]
         had_tools = any(isinstance(m, ToolMessage) for m in fresh) or any(
             isinstance(m, AIMessage) and m.tool_calls for m in fresh
         )
-        structured = out.get("structured_response")
+        structured = run.structured
         return {
             "messages": new_task + fresh,
             "turns": state.get("turns", 0) + 1,

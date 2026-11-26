@@ -7,7 +7,9 @@ installed by ``hooks.json``).  The port keeps them as middleware on every agent:
 
 A blocking guard answers with a ``ToolMessage`` that carries upstream's refusal text and
 ``status="error"``, so the model sees the refusal it saw upstream; an advisory guard appends
-upstream's advisory text to the tool's result.  :class:`ToolGuard` implements both shapes; a
+upstream's advisory text to the tool's result.  A block decided after the tool ran (upstream's
+PostToolUse ``decision: "block"``) replaces the result with the refusal, so the content it judged
+does not reach the model.  :class:`ToolGuard` implements both shapes; a
 guard subclasses it and implements :meth:`ToolGuard.before` and/or :meth:`ToolGuard.after`.
 
 :class:`GuardSet` is the immutable set in ``GSDContext.guards``: ``GuardSet.default()`` (the guards
@@ -71,7 +73,7 @@ class ToolGuard(AgentMiddleware):  # type: ignore[type-arg]
 
     ``matcher`` is upstream's matcher (the tool names the hook sees; empty: every tool).  :meth:`before` runs before
     the tool and may block it or attach an advisory; :meth:`after` runs on the tool's result and
-    may attach an advisory.  ``fail_open`` is upstream's posture on an internal error of the guard:
+    may withhold it (``block``) or attach an advisory.  ``fail_open`` is upstream's posture on an internal error of the guard:
     ``True`` lets the call through, ``False`` refuses it.
     """
 
@@ -95,7 +97,7 @@ class ToolGuard(AgentMiddleware):  # type: ignore[type-arg]
         return None
 
     async def after(self, request: ToolCallRequest, result: ToolMessage) -> GuardDecision | None:
-        """Inspect the result; an ``advise`` decision appends its message."""
+        """Inspect the result; ``block`` replaces it with a refusal, ``advise`` appends its message."""
         return None
 
     async def awrap_tool_call(
@@ -124,6 +126,8 @@ class ToolGuard(AgentMiddleware):  # type: ignore[type-arg]
             except Exception:
                 after = None
             if after is not None:
+                if after.action == "block":
+                    return refusal(call, after.message)
                 advisories.append(after.message)
             if advisories:
                 return append_advisory(result, "\n\n".join(advisories))

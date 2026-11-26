@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+from langchain_core.messages import AIMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
 from gsd_langgraph.config import PiConfig
@@ -125,6 +126,28 @@ async def test_conversational_unit_relays_and_ends_on_its_artefact(ws: Any, pict
     calls = ctx.models.for_role("pi:discuss-milestone").calls
     nudge = calls[1][-1].content  # the empty-turn recovery after an announced intent without a tool call
     assert nudge.startswith("Your last turn announced an action") and nudge.endswith("Retry 1/2.")
+
+
+async def test_conversational_unit_reports_the_text_of_content_blocks(ws: Any, pictx: Any) -> None:
+    rows = apply_ops(PiRows(), [put("milestones", "M001", {"id": "M001", "title": "Hello"})])
+    ctx = pictx(
+        ws,
+        {
+            "pi:discuss-milestone": [
+                tool_call(
+                    "gsd_summary_save",
+                    milestone_id="M001",
+                    artifact_type="CONTEXT",
+                    content="# M001 Context\nGreets the world.",
+                ),
+                AIMessage(content=[{"type": "text", "text": "M001 context written."}]),
+            ]
+        },
+    )
+    graph = build_unit_graph("discuss-milestone", checkpointer=InMemorySaver())
+    unit = UnitRequest(unit_type="discuss-milestone", unit_id="M001", milestone="M001")
+    run = await run_until_interrupt(graph, {"rows": rows, "unit": unit}, ctx, {})
+    assert run.output["unit_outcome"]["text"] == "M001 context written."
 
 
 async def test_gate_evaluate_fans_out_testers(ws: Any, pictx: Any, rows_with: Any) -> None:

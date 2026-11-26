@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -49,6 +50,19 @@ async def test_commands_run_in_the_root_and_time_out(workspace: LocalWorkspace) 
     assert slow.timed_out and not slow.ok
     env = await workspace.run("echo $GSD_X", env={"GSD_X": "42"})
     assert env.stdout.strip() == "42"
+
+
+async def test_a_command_never_waits_on_the_callers_input(workspace: LocalWorkspace) -> None:
+    read_end, write_end = os.pipe()
+    saved = os.dup(0)
+    os.dup2(read_end, 0)
+    try:
+        result = await workspace.run("cat; echo read", timeout=3)
+    finally:
+        os.dup2(saved, 0)
+        for fd in (saved, read_end, write_end):
+            os.close(fd)
+    assert not result.timed_out and result.stdout.strip() == "read"
 
 
 async def test_gsd_tools_console_script_dir_is_on_path(workspace: LocalWorkspace) -> None:

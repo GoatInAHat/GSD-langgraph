@@ -19,6 +19,7 @@ from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 from langchain_core.tools import StructuredTool
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
+from langgraph.runtime import Runtime
 from pydantic import BaseModel
 
 from gsd_langgraph import (
@@ -31,10 +32,11 @@ from gsd_langgraph import (
     HookRegistry,
     Limits,
     ModelRegistry,
+    PiConfig,
     Question,
     Step,
 )
-from gsd_langgraph.agents import add_agent_node, agent_middleware, conversation_graph
+from gsd_langgraph.agents import add_agent_node, agent_middleware, conversation_graph, last_ai_text
 from gsd_langgraph.core.nodes import add_hook_point, agent_node, ask_node
 from gsd_langgraph.core.state import StageState
 from gsd_langgraph.guards.middleware import GuardContext, GuardDecision, ToolGuard
@@ -112,6 +114,26 @@ def test_middleware_order(make_ctx: Any) -> None:
     limit = middleware[4]
     assert isinstance(limit, ModelCallLimitMiddleware) and limit.exit_behavior == "error"
     assert limit.run_limit == ctx.limits.agent_model_calls
+
+
+async def test_a_pi_window_override_sets_the_summarisation_trigger(
+    make_ctx: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import gsd_langgraph.agents as agents
+
+    windows: list[int] = []
+    real = agents.agent_middleware
+
+    def recording(spec: Any, ctx: Any, **kw: Any) -> Any:
+        windows.append(ctx.limits.context_window)
+        return real(spec, ctx, **kw)
+
+    monkeypatch.setattr(agents, "agent_middleware", recording)
+    ctx = make_ctx({"pi:scout": [says("done")]}, pi_config=PiConfig(context_window_override=32_000))
+    spec = AgentSpec(role="pi/agents/scout", tools=(), model_role="pi:scout")
+    run = await agents.invoke_agent(spec, "look", Runtime(context=ctx), system_prompt="You scout.")
+    assert last_ai_text(run.messages) == "done"
+    assert windows == [32_000]
 
 
 async def test_transient_model_error_is_retried_inside_the_agent(make_ctx: Any) -> None:

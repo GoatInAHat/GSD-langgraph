@@ -20,28 +20,17 @@ the worktree block, the subagent-model block, the global ``~/.gsd`` knowledge fi
 block.  A caller supplies any of them as a :class:`~gsd_langgraph.hooks.Contribution` into
 ``pi:<unit-type>``.  The unit's prompt is the one human message.
 
-:func:`run_unit_agent` runs the agent through the core's :func:`~gsd_langgraph.agents.invoke_agent`
-and returns its final messages, because the unit node collects the row operations of the ``gsd_*``
-tool messages from them.
+A unit runs through the core's :func:`~gsd_langgraph.agents.invoke_agent` (a conversational unit through
+:func:`~gsd_langgraph.agents.conversation_graph`) with this prompt as its explicit system prompt; the unit
+node collects the row operations of the ``gsd_*`` tool messages from the returned messages.
 """
 
 from __future__ import annotations
 
 import datetime
 from collections.abc import Sequence
-from dataclasses import dataclass
 
-from langchain_core.messages import BaseMessage
-from langchain_core.tools import BaseTool
-from langgraph.runtime import Runtime
-
-from gsd_langgraph.agents import (
-    AgentLimitReached,
-    AgentSpec,
-    invoke_agent,
-    last_ai_text,
-    project_context_block,
-)
+from gsd_langgraph.agents import project_context_block
 from gsd_langgraph.config import PiConfig
 from gsd_langgraph.context import GSDContext
 from gsd_langgraph.pi import paths
@@ -190,63 +179,11 @@ async def unit_catalog(ctx: GSDContext, workspace: Workspace) -> SkillCatalog:
     )
 
 
-@dataclass(frozen=True)
-class UnitRun:
-    """The outcome of one unit agent: its final messages, its last text, and a limit when one ended it."""
-
-    messages: list[BaseMessage]
-    text: str
-    limit: AgentLimitReached | None = None
-
-
-async def run_unit_agent(
-    runtime: Runtime[GSDContext],
-    *,
-    role: str,
-    model_role: str,
-    task: str,
-    workspace: Workspace,
-    system_prompt: str,
-    tools: Sequence[str],
-    extra_tools: Sequence[BaseTool] = (),
-    catalog: SkillCatalog | None = None,
-    stage: str = "pi",
-    phase: str | None = None,
-) -> UnitRun:
-    """Run one agent over ``task`` in a fresh context and return its messages.
-
-    ``role`` is the prompt key of the role (``pi/prompts/system`` for units, ``pi/agents/<name>``
-    for subagents); ``tools`` are the upstream tool names it gets besides ``extra_tools`` (the
-    ``gsd_*`` tools of the unit); ``model_role`` is the key looked up in the model registry
-    (``pi:<unit-type>``, ``pi:scout``...).  The run is :func:`gsd_langgraph.agents.invoke_agent`,
-    the one preparation every agent of the package shares.
-    """
-    spec = AgentSpec(role=role, tools=tuple(tools), model_role=model_role)
-    run = await invoke_agent(
-        spec,
-        task,
-        runtime,
-        workspace=workspace,
-        extra_tools=extra_tools,
-        stage=stage,
-        phase=phase,
-        system_prompt=system_prompt,
-        catalog=catalog or await unit_catalog(runtime.context, workspace),
-        compact=False,
-        name=model_role,
-    )
-    if run.limit is not None:
-        return UnitRun([], "", run.limit)
-    return UnitRun(list(run.messages), last_ai_text(run.messages))
-
-
 __all__ = [
     "FILE_TOOLS",
     "SYSTEM_KEY",
-    "UnitRun",
     "knowledge_block",
     "preferences_block",
-    "run_unit_agent",
     "unit_catalog",
     "unit_system_prompt",
 ]

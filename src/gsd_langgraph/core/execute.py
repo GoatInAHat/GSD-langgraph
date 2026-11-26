@@ -1432,7 +1432,9 @@ async def plan_branching(state: Mapping[str, Any], runtime: Runtime[GSDContext])
     has_origin = (await ws.run("git remote get-url origin")).exit_code == 0
     base = default
     if has_origin:
-        fetched = await ws.run(f"git fetch --quiet origin '{_shell_single_quote(default)}'")
+        fetched = await ws.run(
+            f"git fetch --quiet origin '{_shell_single_quote(default)}'", timeout=ctx.limits.command_timeout
+        )
         have_ref = (
             await ws.run(
                 f"git show-ref --verify --quiet 'refs/remotes/origin/{_shell_single_quote(default)}'"
@@ -2179,7 +2181,7 @@ async def run_wave_hooks(state: Mapping[str, Any], runtime: Runtime[GSDContext])
     dirty = (await ws.run("git status --porcelain")).stdout.strip()
     stash = f"gsd-post-wave-hook-{phase_number(state)}"
     stashed = bool(dirty) and (await ws.run(f"git stash push -u -m {stash}")).exit_code == 0
-    result = await ws.run("git hook run pre-commit")
+    result = await ws.run("git hook run pre-commit", timeout=ctx.limits.command_timeout)
     if stashed:
         await ws.run("git stash pop")
     if result.exit_code != 0:
