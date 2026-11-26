@@ -710,7 +710,9 @@ async def research_join(state: PiState, runtime: Runtime[GSDContext]) -> dict[st
             )
         )
     if ops:
-        await write_projection(runtime.context.workspace, rows, apply_ops(rows, ops))
+        await write_projection(
+            runtime.context.workspace, rows, apply_ops(rows, ops), prompts=runtime.context.prompts
+        )
     return {"rows": ops, "unit_outcome": _outcome(unit, "", blockers=blocked)}
 
 
@@ -793,7 +795,7 @@ async def reactive_join(state: PiState, runtime: Runtime[GSDContext]) -> dict[st
             )
             ops.extend(result[1])
     after = apply_ops(rows, ops)
-    await write_projection(ctx.workspace, None, after)
+    await write_projection(ctx.workspace, None, after, prompts=ctx.prompts)
     return {"rows": ops, "unit_outcome": _outcome(unit, "", failed=failed, integration=_report(report))}
 
 

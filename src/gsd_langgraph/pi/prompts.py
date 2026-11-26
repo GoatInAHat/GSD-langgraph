@@ -199,14 +199,15 @@ def _artifact_text(rows: PiRows, mid: str | None, sid: str | None, kind: str) ->
 
 def milestone_narrative(rows: PiRows, mid: str, kind: str) -> Narrative:
     """``milestoneNarrative``: ROADMAP and VALIDATION are rendered from the rows; the rest are saved artifacts."""
-    from gsd_langgraph.pi.render import render_roadmap, render_validation
+    from gsd_langgraph.pi.render import render_roadmap, render_validation, roadmap_slices
 
     rel = paths.milestone_file(mid, kind)
     m = rows.milestones.get(mid)
     if kind == "ROADMAP":
+        shown = roadmap_slices(rows, mid)
         return Narrative(
-            render_roadmap(m, rows.milestone_slices(mid))
-            if m and rows.milestone_slices(mid)
+            render_roadmap(m, shown)
+            if m and (shown or m.vision.strip())
             else _artifact_text(rows, mid, None, kind),
             rel,
         )
@@ -221,32 +222,32 @@ def milestone_narrative(rows: PiRows, mid: str, kind: str) -> Narrative:
 
 def slice_narrative(rows: PiRows, mid: str, sid: str, kind: str) -> Narrative:
     """``sliceNarrative``: PLAN rendered from the rows, SUMMARY only of a done slice, UAT from the slice row."""
-    from gsd_langgraph.pi.render import render_slice_plan
+    from gsd_langgraph.pi.render import plan_tasks, render_slice_plan, slice_scope_gates
 
     rel = paths.slice_file(mid, sid, kind)
     s = rows.slices.get(f"{mid}/{sid}")
     if kind == "PLAN":
-        if s is None or not (s.planned or rows.slice_tasks(mid, sid)):
+        tasks = plan_tasks(rows, mid, sid)
+        if s is None or not tasks:
             return Narrative(None, rel)
-        return Narrative(render_slice_plan(s, rows.slice_tasks(mid, sid), rows.slice_gates(mid, sid)), rel)
+        return Narrative(render_slice_plan(s, tasks, slice_scope_gates(rows, mid, sid)), rel)
     if kind == "SUMMARY":
         return Narrative(s.full_summary_md if s is not None and s.done and s.full_summary_md else None, rel)
     if kind == "UAT":
         return Narrative(
-            s.uat_content if s is not None and s.uat_content else _artifact_text(rows, mid, sid, kind), rel
+            s.full_uat_md if s is not None and s.full_uat_md else _artifact_text(rows, mid, sid, kind), rel
         )
     return Narrative(_artifact_text(rows, mid, sid, kind), rel)
 
 
 def _task_plan(rows: PiRows, mid: str, sid: str, tid: str) -> Narrative:
-    from gsd_langgraph.pi.render import render_task_plan
+    from gsd_langgraph.pi.render import render_task_plan, task_scope_gates
 
     task = rows.tasks.get(f"{mid}/{sid}/{tid}")
     rel = paths.task_file(mid, sid, tid, "PLAN")
     if task is None:
         return Narrative(None, rel)
-    gates = [g for g in rows.slice_gates(mid, sid) if g.task_id == tid]
-    return Narrative(render_task_plan(task, gates), rel)
+    return Narrative(render_task_plan(task, task_scope_gates(rows, mid, sid, tid)), rel)
 
 
 @dataclass(frozen=True)
@@ -2435,7 +2436,7 @@ def discuss_milestone_context(inp: PromptInputs) -> str:
 
     if rows.decisions:
         blocks.append(
-            inp.t("label.decisions_register", paths.root_file("DECISIONS"), render_decisions(rows).strip())
+            inp.t("label.decisions_register", paths.root_file("DECISIONS"), render_decisions(rows, p).strip())
         )
     order = list(rows.meta.get("milestone_order") or rows.milestones)
     prior = order[: order.index(mid)] if mid in order else order
@@ -2495,7 +2496,7 @@ async def build_guided_discuss_slice(inp: PromptInputs) -> str:
 
     if rows.decisions:
         blocks.append(
-            inp.t("label.decisions_register", paths.root_file("DECISIONS"), render_decisions(rows).strip())
+            inp.t("label.decisions_register", paths.root_file("DECISIONS"), render_decisions(rows, p).strip())
         )
     for s in rows.milestone_slices(mid):
         if s.status != "complete" or s.id == sid:

@@ -304,7 +304,10 @@ workflows is rewritten as graph code, because checkpointing, `Send` and `interru
 code; what a model reads is carried. That includes the text upstream's code writes around a prompt: the gsd-pi unit
 prompts are assembled from the string literals of `auto-prompts.ts` and the helpers it calls, each carried verbatim
 with its file and line (`prompts/pi-builders.toml`), and a test fails when a builder writes a heading or sentence of its
-own.
+own. The same holds for the `.gsd/` files that a prompt inlines: the roadmap, plans, summaries, UAT, validation and
+registers rendered from the rows, and the rationale a closed quality gate records, are written from the string literals of
+gsd-pi's renderers (`markdown-renderer.ts` and the functions it projects through) and of `quality-gate-closure.ts`
+(`prompts/pi-render.toml`).
 
 [docs/ADAPTATIONS.md](docs/ADAPTATIONS.md) (generated) lists every adaptation of the flow, every change to a carried file
 and every omitted file with its reason. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describes the method as upstream

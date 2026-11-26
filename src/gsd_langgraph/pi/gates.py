@@ -1,17 +1,18 @@
-"""Quality gates: the registry of ``gate-registry.ts`` and how ``auto-prompts.ts`` renders them.
+"""Quality gates: the registry of ``gate-registry.ts``, how ``auto-prompts.ts`` renders them and how they close.
 
 Each gate is owned by one workflow turn: Q3 and Q4 by ``gate-evaluate``, Q5-Q7 by
 ``execute-task``, Q8 by ``complete-slice``, MV01-MV04 by ``validate-milestone``.  The owner unit's
 prompt lists the gates still pending for it, and the post-unit step does not pass the unit while
 one of its pending gates has no verdict.  The questions, guidance lines and section headers are
 upstream's, carried as X1 data in ``prompts/data/pi/gates.toml``; ids, scopes and owners are code
-(``gate-registry.ts:45-168``).
+(``gate-registry.ts:45-168``).  A closed gate records the verdict, rationale and findings of
+``quality-gate-closure.ts`` and ``milestone-validation-gates.ts`` (X1 data in ``pi/render.toml``).
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -239,64 +240,104 @@ def gate_child_prompt(
     ).lstrip("\n")
 
 
-# quality-gate-closure.ts GATE_SECTION_HEADINGS: the sections whose presence closes an owner's gate.
-GATE_SECTION_HEADINGS: dict[str, tuple[str, ...]] = {
-    "Q3": ("Threat Surface", "Abuse Surface"),
-    "Q4": ("Requirement Impact", "Broken Promises"),
-    "Q5": ("Failure Modes",),
-    "Q6": ("Load Profile",),
-    "Q7": ("Negative Tests",),
-    "Q8": ("Operational Readiness",),
-}
+def gate_section_headings(prompts: PromptRegistry, gate_id: str) -> list[str]:
+    """The headings whose section in a durable artifact closes a gate (``GATE_SECTION_HEADINGS``, ``quality-gate-closure.ts:50``)."""
+    from gsd_langgraph.pi.literals import RENDER_KEY
 
-# The closing tool's field that carries each section-closed gate (the handler's evidence source).
-GATE_FIELDS: dict[str, str] = {
-    "Q5": "failureModes",
-    "Q6": "loadProfile",
-    "Q7": "negativeTests",
-    "Q8": "operationalReadiness",
-    "MV01": "successCriteriaChecklist",
-    "MV02": "sliceDeliveryAudit",
-    "MV03": "crossSliceIntegration",
-    "MV04": "requirementCoverage",
-}
+    data = prompts.data(RENDER_KEY)
+    out: list[str] = []
+    n = 1
+    while f"closure.heading.{gate_id}.{n}" in data:
+        out.append(data[f"closure.heading.{gate_id}.{n}"]["text"])
+        n += 1
+    return out
 
 
-def close_gates_from_fields(
-    rows: PiRows, gates: Sequence[Gate], fields: dict[str, object], *, closer: str
+def _closed(gate: Gate, verdict: str, rationale: str, findings: str) -> RowOp:
+    key = gate_key(gate.milestone_id, gate.slice_id, gate.gate_id, gate.task_id)
+    update = {"status": "complete", "verdict": verdict, "rationale": rationale, "findings": findings}
+    return put("gates", key, gate.model_copy(update=update))
+
+
+# closeTaskQualityGates (quality-gate-closure.ts:152): the task-summary field that carries each task gate.
+TASK_GATE_FIELDS: dict[str, str] = {"Q5": "failureModes", "Q6": "loadProfile", "Q7": "negativeTests"}
+
+
+def close_task_gates(
+    prompts: PromptRegistry, gates: Sequence[Gate], fields: Mapping[str, object]
 ) -> list[RowOp]:
-    """Close owner gates from the closing tool's sections: populated → ``pass``, empty → ``omitted``."""
+    """``closeTaskQualityGates`` (``quality-gate-closure.ts:148``): a populated field passes its gate, an empty one omits it."""
+    from gsd_langgraph.pi.literals import projection_lit
+
+    sections = {d.id: d.prompt_section for d in registry(prompts)}
     ops: list[RowOp] = []
     for gate in gates:
-        field = GATE_FIELDS.get(gate.gate_id)
-        value = fields.get(field, "") if field else ""
-        text = value.strip() if isinstance(value, str) else ""
-        verdict = "pass" if text else "omitted"
-        key = gate_key(gate.milestone_id, gate.slice_id, gate.gate_id, gate.task_id)
-        ops.append(
-            put(
-                "gates",
-                key,
-                gate.model_copy(
-                    update={
-                        "status": "complete",
-                        "verdict": verdict,
-                        "rationale": f"closed by {closer}" if text else f"section empty in {closer}",
-                        "findings": text,
-                    }
-                ),
+        field = TASK_GATE_FIELDS.get(gate.gate_id)
+        if field is None or gate.gate_id not in sections:
+            continue
+        value = fields.get(field)
+        findings = value.strip() if isinstance(value, str) else ""
+        section = sections[gate.gate_id]
+        if findings:
+            ops.append(
+                _closed(gate, "pass", projection_lit(prompts, "closure.task_populated", section), findings)
             )
+        else:
+            ops.append(
+                _closed(gate, "omitted", projection_lit(prompts, "closure.task_empty", section), findings)
+            )
+    return ops
+
+
+def close_gates_from_evidence(prompts: PromptRegistry, gates: Sequence[Gate], content: str) -> list[RowOp]:
+    """``closureEvidence`` (``quality-gate-closure.ts:88``) over a durable artifact: a gate whose section it holds passes.
+
+    A gate whose section is missing or empty stays pending, as upstream leaves it unresolved.
+    """
+    from gsd_langgraph.pi.literals import projection_lit
+    from gsd_langgraph.pi.prompts import extract_section
+
+    sections = {d.id: d.prompt_section for d in registry(prompts)}
+    ops: list[RowOp] = []
+    for gate in gates:
+        found = next(
+            (
+                section
+                for heading in gate_section_headings(prompts, gate.gate_id)
+                if (section := extract_section(content, heading))
+            ),
+            None,
         )
+        if found and gate.gate_id in sections:
+            rationale = projection_lit(prompts, "closure.evidence_found", sections[gate.gate_id])
+            ops.append(_closed(gate, "pass", rationale, found))
+    return ops
+
+
+def close_validation_gates(prompts: PromptRegistry, mid: str, sid: str, verdict: str) -> list[RowOp]:
+    """``insertMilestoneValidationGates`` (``milestone-validation-gates.ts:28``): every MV gate takes the run's verdict."""
+    from gsd_langgraph.pi.literals import projection_lit
+
+    gate_verdict = projection_lit(
+        prompts, "closure.validation_pass" if verdict == "pass" else "closure.validation_flag"
+    )
+    ops: list[RowOp] = []
+    for definition in gates_for_turn(prompts, "validate-milestone"):
+        gate = Gate(milestone_id=mid, slice_id=sid, gate_id=definition.id, scope="milestone")
+        rationale = projection_lit(prompts, "closure.validation", definition.prompt_section, verdict)
+        ops.append(_closed(gate, gate_verdict, rationale, ""))
     return ops
 
 
 __all__ = [
-    "GATE_FIELDS",
-    "GATE_SECTION_HEADINGS",
     "OWNER_UNITS",
+    "TASK_GATE_FIELDS",
     "GateDefinition",
-    "close_gates_from_fields",
+    "close_gates_from_evidence",
+    "close_task_gates",
+    "close_validation_gates",
     "gate_child_prompt",
+    "gate_section_headings",
     "gates_for_turn",
     "owner_of",
     "pending_gates",

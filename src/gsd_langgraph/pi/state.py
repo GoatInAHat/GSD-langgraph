@@ -101,6 +101,7 @@ class Milestone(BaseModel):
     horizontal_checklist: str = ""
     validation: dict[str, Any] | None = None
     summary: dict[str, Any] | None = None
+    completed_at: str = ""
     remediation_rounds: int = 0
 
 
@@ -126,6 +127,8 @@ class Slice(BaseModel):
     summary: dict[str, Any] | None = None
     full_summary_md: str = ""
     uat_content: str = ""
+    full_uat_md: str = ""
+    completed_at: str = ""
     replan_history: list[dict[str, Any]] = Field(default_factory=list)
     replan_triggered: bool = False
     assessment: dict[str, Any] | None = None
@@ -244,6 +247,8 @@ class Capture(BaseModel):
     resolution: str = ""
     rationale: str = ""
     captured_at: str = ""
+    resolved_at: str = ""
+    resolved_in_milestone: str = ""
 
 
 class Override(BaseModel):
