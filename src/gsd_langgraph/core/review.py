@@ -1152,7 +1152,7 @@ async def compute_scope(state: ReviewState, runtime: Runtime[GSDContext]) -> dic
             messages.append(
                 "Warning: SUMMARY artifacts found but contained no file paths. Falling back to the phase evaluation scope."
             )
-    scope = await phase_evaluation_scope(PlanningTree(ws), phase_dir)
+    scope = await phase_evaluation_scope(PlanningTree(ws), phase_dir, since=last_review or None)
     status = str(scope.get("status") or "unresolvable")
     scope_files = [f for f in (str(x) for x in scope.get("changed_files") or []) if not _excluded(f)]
     diff_base = last_review or None

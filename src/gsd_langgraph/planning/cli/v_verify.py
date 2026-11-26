@@ -359,7 +359,9 @@ async def _gate_evaluation_scope(ctx: Ctx, args: list[str]) -> GateVerdict:
     flags, pos = _partition(args)
     phase = flags.get("phase") or next((p for p in pos if not p.startswith("--")), "")
     info = await _info(ctx, phase)
-    payload = await gates.phase_evaluation_scope(ctx.tree, info["directory"] if info["found"] else None)
+    payload = await gates.phase_evaluation_scope(
+        ctx.tree, info["directory"] if info["found"] else None, since=flags.get("since") or None
+    )
     return GateVerdict("pass", "", payload)
 
 

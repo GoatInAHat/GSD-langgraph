@@ -478,7 +478,11 @@ async def test_the_ui_safety_gate_needs_the_phase_commits(tmp_path: Path) -> Non
     git(root, "commit", "-qm", "ui")
     sha = git(root, "rev-parse", "--short", "HEAD")
     write(root, f"{P}/01-01-PLAN.md", plan_text())
-    write(root, f"{P}/01-01-SUMMARY.md", summary_text(body=f"\n## Task Commits\n\n1. **Task 1** - `{sha}`\n"))
+    write(
+        root,
+        f"{P}/01-01-SUMMARY.md",
+        summary_text(body=f"\n## Task Commits\n\n1. **Task 1: UI** - `{sha}`\n"),
+    )
     rt = runtime_for(ws)
     v = await QUERIES["ui.safety-gate"](hook_input("1"), rt)
     assert v.outcome == "block" and v.data["hasUiFiles"] and "UI-SPEC.md exists for Phase 1" in v.message
@@ -751,3 +755,92 @@ async def test_the_registry_entry_maps_errors_to_unavailable(tmp_path: Path) -> 
         rt,
     )
     assert with_dir.outcome == "block"  # no artifact on disk
+
+
+# -- the phase evaluation scope ---------------------------------------------------------------
+
+
+def test_task_commit_refs_come_only_from_task_rows() -> None:
+    from gsd_langgraph.planning.gates import extract_task_commit_refs
+
+    text = (
+        "Prose with `deadbee` in it.\n\n## Task Commits\n\n"
+        "1. **Task 1: First** - `abc1234` (feat)\n- **Task 2: Second** - `def5678` and `0123456789abcdef`\n"
+        "**Task 3: no row prefix** `fedcba9`\n**Plan metadata:** `1111111`\n* **Task** - `2222222`\n\n"
+        "## Other\n\n1. **Task 4: Elsewhere** - `3333333`\n"
+    )
+    assert extract_task_commit_refs(text) == ["abc1234", "def5678", "0123456789abcdef", "fedcba9"]
+
+
+def _scope_project(tmp_path: Path) -> tuple[Path, str, str]:
+    from gsd_langgraph.testing import git_init
+
+    root = tmp_path / "s"
+    git_init(root, files={"README.md": "r\n"})
+    phase = ".planning/phases/01-foo"
+    write(root, "src/a.py", "a = 1\n")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "feat(01-01): a")
+    first = git(root, "rev-parse", "HEAD").strip()
+    write(root, f"{phase}/01-01-PLAN.md", plan_text())
+    write(
+        root,
+        f"{phase}/01-01-SUMMARY.md",
+        summary_text(body=f"\n## Task Commits\n\n1. **Task 1: A** - `{first[:10]}`\n"),
+    )
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "docs(01-01): summary")
+    return root, phase, first
+
+
+async def test_the_scope_is_the_union_of_the_task_commits(tmp_path: Path) -> None:
+    from gsd_langgraph import LocalWorkspace
+    from gsd_langgraph.planning.gates import phase_evaluation_scope
+
+    root, phase, first = _scope_project(tmp_path)
+    scope = await phase_evaluation_scope(PlanningTree(LocalWorkspace(root)), phase)
+    assert (
+        scope["status"] == "resolved"
+        and scope["commits"] == [first]
+        and scope["changed_files"] == ["src/a.py"]
+    )
+
+
+async def test_commits_at_or_before_the_last_review_are_left_out_and_the_scope_widens_to_the_range(
+    tmp_path: Path,
+) -> None:
+    from gsd_langgraph import LocalWorkspace
+    from gsd_langgraph.planning.gates import phase_evaluation_scope
+
+    root, phase, _first = _scope_project(tmp_path)
+    tree = PlanningTree(LocalWorkspace(root))
+    since = git(root, "rev-parse", "HEAD").strip()
+    nothing = await phase_evaluation_scope(tree, phase, since=since)
+    assert nothing["status"] == "degraded" and nothing["reason"] == "no-task-commits-since"
+    assert nothing["changed_files"] == [] and nothing["range_base"] == since
+    write(root, "src/b.py", "b = 1\n")
+    write(root, f"{phase}/01-REVIEW.md", "x\n")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "feat: b")
+    later = await phase_evaluation_scope(tree, phase, since=since)
+    assert later["changed_files"] == ["src/b.py"]
+
+
+async def test_a_phase_without_task_rows_widens_to_the_range_from_its_start(tmp_path: Path) -> None:
+    from gsd_langgraph import LocalWorkspace
+    from gsd_langgraph.planning.gates import phase_evaluation_scope
+    from gsd_langgraph.testing import git_init
+
+    root = tmp_path / "r"
+    git_init(root, files={"README.md": "r\n"})
+    phase = ".planning/phases/01-foo"
+    write(root, f"{phase}/01-01-PLAN.md", plan_text())
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "docs(01): plan")
+    write(root, "src/a.py", "a = 1\n")
+    write(root, f"{phase}/01-01-SUMMARY.md", summary_text())
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "feat(01-01): a, no rows in the summary")
+    scope = await phase_evaluation_scope(PlanningTree(LocalWorkspace(root)), phase)
+    assert scope["status"] == "degraded" and scope["reason"] == "no-task-commit-rows"
+    assert scope["changed_files"] == ["src/a.py"]

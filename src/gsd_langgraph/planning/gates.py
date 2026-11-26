@@ -593,60 +593,181 @@ async def check_ui_safety_gate(tree: PlanningTree, phase: str, phase_dir: str | 
     )
 
 
-async def phase_evaluation_scope(tree: PlanningTree, phase_dir: str | None) -> dict[str, Any]:
+_TASK_COMMITS_HEADING = re.compile(r"^## Task Commits[ \t\r]*$")
+_TASK_ROW_PREFIX = re.compile(r"^[ \t]*(?:[0-9]+\.|[-*])?[ \t]*\*\*Task[ \t]+[0-9]+:")
+_HEX_TOKEN = re.compile(r"`[0-9a-f]{7,40}`")
+SCOPE_EXCLUSION_PATHSPECS = (
+    ":!.planning/",
+    ":!ROADMAP.md",
+    ":!STATE.md",
+    ":!*-SUMMARY.md",
+    ":!*-VERIFICATION.md",
+    ":!*-PLAN.md",
+    ":!package-lock.json",
+    ":!yarn.lock",
+    ":!Gemfile.lock",
+    ":!poetry.lock",
+)
+_EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+
+
+def extract_task_commit_refs(text: str) -> list[str]:
+    """The commit ids a SUMMARY names in its ``## Task Commits`` rows, in document order (upstream ``extractTaskCommitRefs``).
+
+    Only backticked lowercase hex after the closing ``**`` of a ``**Task N:`` label counts, so a sha quoted
+    in prose or on the plan-metadata line is not a task commit.
+    """
+    refs: list[str] = []
+    inside = False
+    for line in text.split("\n"):
+        if _TASK_COMMITS_HEADING.match(line):
+            inside = True
+            continue
+        if line.startswith("## "):
+            inside = False
+            continue
+        if not inside:
+            continue
+        row = _TASK_ROW_PREFIX.match(line)
+        if not row:
+            continue
+        rest = line[row.end() :]
+        close = rest.find("**")
+        if close == -1:
+            continue
+        refs.extend(token[1:-1] for token in _HEX_TOKEN.findall(rest[close + 2 :]))
+    return refs
+
+
+async def _scope_git(ws: Any, *args: str) -> tuple[int, str]:
+    import shlex
+
+    result = await ws.run("git " + " ".join(shlex.quote(a) for a in args))
+    return result.exit_code, result.stdout
+
+
+def _nul_files(out: str) -> list[str]:
+    return [f for f in out.split("\0") if f]
+
+
+async def phase_evaluation_scope(
+    tree: PlanningTree, phase_dir: str | None, *, since: str | None = None
+) -> dict[str, Any]:
     """The files the phase changed: the union of each commit named in the SUMMARYs' ``## Task Commits`` rows (not a range).
 
-    ``status`` is ``resolved``, ``degraded`` (no commit named: the phase-directory history) or
-    ``unresolvable`` (no git, or a git call failed).
+    Only commits reachable from ``HEAD`` count, and with ``since`` (the commit of the phase's last review)
+    only those that are not ancestors of it.  ``status`` is ``resolved``; ``degraded`` when the union is
+    empty (the files changed in the range from ``since``, else from the phase's start, to ``HEAD``, with
+    planning artifacts and lockfiles excluded, and the ``reason``); or ``unresolvable`` (no git, a git call
+    that failed, or no phase-start anchor to widen to).
     """
     ws = tree.workspace
+
+    def unresolvable(reason: str) -> dict[str, Any]:
+        return {
+            "status": "unresolvable",
+            "reason": reason,
+            "commits": [],
+            "changed_files": [],
+            "unreachable": [],
+            "range_base": None,
+        }
+
     if not phase_dir:
-        return {"status": "unresolvable", "reason": "no phase directory", "commits": [], "changed_files": []}
+        return unresolvable("no phase directory")
     try:
         probe = await ws.run("git rev-parse --is-inside-work-tree")
     except Exception as e:
-        return {"status": "unresolvable", "reason": str(e), "commits": [], "changed_files": []}
+        return unresolvable(str(e))
     if probe.exit_code != 0:
-        return {
-            "status": "unresolvable",
-            "reason": "not a git repository",
-            "commits": [],
-            "changed_files": [],
-        }
+        return unresolvable("not a git repository")
     scan = await scan_phase_plans(tree, phase_dir)
-    shas: list[str] = []
-    for f in scan.summary_files:
-        text = await tree.read(f"{phase_dir}/{f}") or ""
-        m = re.search(r"^##\s*Task Commits\s*$([\s\S]*?)(?=^## |\Z)", text, re.M | re.I)
-        for h in re.findall(r"\b([0-9a-f]{7,40})\b", m.group(1) if m else ""):
-            if h not in shas:
-                shas.append(h)
+    refs: list[str] = []
+    for f in sorted(scan.summary_files):
+        refs.extend(extract_task_commit_refs(await tree.read(f"{phase_dir}/{f}") or ""))
     commits: list[str] = []
-    files: list[str] = []
-    for sha in shas:
-        kind = await ws.run(f"git cat-file -t {sha}")
-        if kind.exit_code != 0 or kind.stdout.strip() != "commit":
+    unreachable: list[str] = []
+    since_dropped = 0
+    for ref in dict.fromkeys(refs):
+        code, full = await _scope_git(ws, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
+        sha = full.strip() if code == 0 else ""
+        if not sha or (await _scope_git(ws, "merge-base", "--is-ancestor", sha, "HEAD"))[0] != 0:
+            unreachable.append(ref)
             continue
-        shown = await ws.run(f"git show --name-only --format= {sha}")
-        if shown.exit_code != 0:
-            return {
-                "status": "unresolvable",
-                "reason": f"git show {sha} failed",
-                "commits": commits,
-                "changed_files": files,
-            }
+        if since and (await _scope_git(ws, "merge-base", "--is-ancestor", sha, since))[0] == 0:
+            since_dropped += 1
+            continue
         commits.append(sha)
-        for line in shown.stdout.splitlines():
-            if line.strip() and line not in files:
-                files.append(line)
-    if commits:
-        return {"status": "resolved", "reason": None, "commits": commits, "changed_files": files}
-    log = await ws.run(f"git log --name-only --format= -- {phase_dir}")
+    union: list[str] = []
+    for sha in commits:
+        code, shown = await _scope_git(
+            ws,
+            "-c",
+            "core.quotepath=off",
+            "show",
+            "--first-parent",
+            "--pretty=format:",
+            "--name-only",
+            "-z",
+            sha,
+            "--",
+            ".",
+            *SCOPE_EXCLUSION_PATHSPECS,
+        )
+        if code != 0:
+            return unresolvable(f"git show {sha} failed")
+        for name in _nul_files(shown):
+            if name not in union:
+                union.append(name)
+    unreachable.sort()
+    if union:
+        return {
+            "status": "resolved",
+            "reason": None,
+            "commits": commits,
+            "changed_files": sorted(union),
+            "unreachable": unreachable,
+            "range_base": since,
+        }
+    reason = (
+        "no-summary"
+        if not scan.summary_files
+        else "no-task-commit-rows"
+        if not refs
+        else ("no-task-commits-since" if since_dropped else "no-reachable-task-commits")
+        if not commits
+        else "empty-after-exclusions"
+    )
+    base = since
+    if not base:
+        code, added = await _scope_git(ws, "log", "HEAD", "--format=%H", "--diff-filter=A", "--", phase_dir)
+        first = added.split()[-1] if code == 0 and added.split() else None
+        if first:
+            code, parent = await _scope_git(ws, "rev-parse", "--verify", "--quiet", f"{first}^")
+            base = parent.strip() if code == 0 and parent.strip() else _EMPTY_TREE
+    if not base:
+        return {**unresolvable(f"{reason}:no-phase-start-anchor"), "unreachable": unreachable}
+    code, diff = await _scope_git(
+        ws,
+        "-c",
+        "core.quotepath=off",
+        "diff",
+        "--name-only",
+        "-z",
+        f"{base}..HEAD",
+        "--",
+        ".",
+        *SCOPE_EXCLUSION_PATHSPECS,
+    )
+    if code != 0:
+        return unresolvable(f"git diff {base}..HEAD failed")
     return {
         "status": "degraded",
-        "reason": "no commit is named in the phase's SUMMARY files",
+        "reason": reason,
         "commits": [],
-        "changed_files": sorted({ln for ln in log.stdout.splitlines() if ln.strip()}),
+        "changed_files": sorted(set(_nul_files(diff))),
+        "unreachable": unreachable,
+        "range_base": base,
     }
 
 
