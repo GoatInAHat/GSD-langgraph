@@ -1,0 +1,1149 @@
+verb	form	query	flags	known	file	line	span
+agent-skills	gsd_run	yes	--skills-only	yes	gsd-core/gsd-core/references/agent-skills-bootstrap.md	36	gsd_run query agent-skills <your-agent-type> --skills-only
+agent-skills	gsd_run	yes		yes	gsd-core/gsd-core/references/compact-content-gate.md	52	gsd_run query agent-skills
+agent-skills	gsd_run	yes		yes	gsd-core/gsd-core/references/planning-config.md	294	gsd_run query agent-skills
+agent-skills	gsd_run	yes		yes	gsd-core/gsd-core/references/runtime-aware-dispatch.md	22	gsd_run query agent-skills <role>
+agent-skills	gsd_run	yes		yes	gsd-core/gsd-core/references/workstream-flag.md	85	gsd_run query agent-skills <agent>
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/audit-milestone.md	29	gsd_run query agent-skills gsd-integration-checker ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/code-review-fix.md	31	gsd_run query agent-skills gsd-code-fixer ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/code-review-fix.md	32	gsd_run query agent-skills gsd-code-reviewer ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/code-review.md	69	gsd_run query agent-skills gsd-code-reviewer ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/diagnose-issues.md	105	gsd_run query agent-skills gsd-debugger ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/discuss-phase-assumptions.md	75	gsd_run query agent-skills gsd-assumptions-analyzer ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/discuss-phase.md	125	gsd_run query agent-skills gsd-advisor-researcher ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/docs-update.md	27	gsd_run query agent-skills gsd-doc-writer ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/eval-review.md	39	gsd_run query agent-skills gsd-eval-auditor ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/execute-phase.md	98	gsd_run query agent-skills gsd-executor ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/execute-phase/steps/codebase-drift-gate.md	79	gsd_run query agent-skills gsd-codebase-mapper ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/execute-phase/steps/verify-phase-goal.md	32	gsd_run query agent-skills gsd-verifier ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/map-codebase.md	83	gsd_run query agent-skills gsd-codebase-mapper ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/new-milestone.md	311	gsd_run query agent-skills gsd-project-researcher ${GSD_WS_ARG:+--ws=${GSD_WS_ARG##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/new-milestone.md	312	gsd_run query agent-skills gsd-research-synthesizer ${GSD_WS_ARG:+--ws=${GSD_WS_ARG##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/new-milestone.md	313	gsd_run query agent-skills gsd-roadmapper ${GSD_WS_ARG:+--ws=${GSD_WS_ARG##* }}
+agent-skills	gsd_run	yes		yes	gsd-core/gsd-core/workflows/new-project.md	41	gsd_run query agent-skills gsd-project-researcher
+agent-skills	gsd_run	yes		yes	gsd-core/gsd-core/workflows/new-project.md	42	gsd_run query agent-skills gsd-research-synthesizer
+agent-skills	gsd_run	yes		yes	gsd-core/gsd-core/workflows/new-project.md	43	gsd_run query agent-skills gsd-roadmapper
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/plan-phase.md	95	gsd_run query agent-skills gsd-phase-researcher ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/plan-phase.md	96	gsd_run query agent-skills gsd-planner ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/plan-phase.md	97	gsd_run query agent-skills gsd-plan-checker ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/quick-batch.md	70	gsd_run query agent-skills gsd-planner ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/quick-batch.md	71	gsd_run query agent-skills gsd-executor ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/quick-batch.md	72	gsd_run query agent-skills gsd-plan-checker ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/quick-batch.md	73	gsd_run query agent-skills gsd-verifier ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/quick-batch.md	74	gsd_run query agent-skills gsd-phase-researcher ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/quick.md	131	gsd_run query agent-skills gsd-planner ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/quick.md	132	gsd_run query agent-skills gsd-executor ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/quick.md	133	gsd_run query agent-skills gsd-plan-checker ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/quick.md	134	gsd_run query agent-skills gsd-verifier ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/quick.md	135	gsd_run query agent-skills gsd-phase-researcher ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/secure-phase.md	29	gsd_run query agent-skills gsd-security-auditor ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/ui-phase.md	30	gsd_run query agent-skills gsd-ui-researcher ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/ui-phase.md	31	gsd_run query agent-skills gsd-ui-checker ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/ui-review.md	29	gsd_run query agent-skills gsd-ui-auditor ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/validate-phase.md	29	gsd_run query agent-skills gsd-nyquist-auditor ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/verify-work.md	53	gsd_run query agent-skills gsd-planner ${GSD_WS:+--ws=${GSD_WS##* }}
+agent-skills	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/verify-work.md	54	gsd_run query agent-skills gsd-plan-checker ${GSD_WS:+--ws=${GSD_WS##* }}
+agent.classify-failure	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase.md	1068	gsd_run query agent.classify-failure -- "$AGENT_RETURN_BODY"
+agent.classify-failure	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase.md	1421	gsd_run query agent.classify-failure
+assumption-delta scan	gsd_run	yes	--json	yes	gsd-core/capabilities/assumption-delta/fragments/plan-pre.md	14	gsd_run query assumption-delta scan "${PHASE}" --json 2>/dev/null
+assumption-delta scan	gsd_run	yes	--json --terms	yes	gsd-core/capabilities/assumption-delta/fragments/plan-pre.md	20	gsd_run query assumption-delta scan "${PHASE}" --json --terms second,alternative,fallback
+audit-open	gsd-tools	no		yes	gsd-core/capabilities/audit/capability.json	6	gsd-tools audit-open
+audit-open	gsd_run	yes		yes	gsd-core/gsd-core/workflows/complete-milestone.md	48	gsd_run query audit-open
+audit-open	gsd_run	no		yes	gsd-core/gsd-core/workflows/complete-milestone.md	70	gsd_run audit-open
+audit-open	gsd_run	yes	--json	yes	gsd-core/gsd-core/workflows/complete-milestone/detail/elaboration.md	11	gsd_run query audit-open --json
+audit-open	gsd_run	yes	--json	yes	gsd-core/gsd-core/workflows/complete-milestone/detail/elaboration.md	15	gsd_run query audit-open --json
+audit-open	gsd_run	yes	--category --milestone --slug	yes	gsd-core/gsd-core/workflows/complete-milestone/detail/elaboration.md	35	gsd_run query audit-open acknowledge --category "$cat" --milestone "$MILESTONE_VERSION" --slug "$slug"
+audit-open	gsd_run	yes	--category --milestone --seed-id	yes	gsd-core/gsd-core/workflows/complete-milestone/detail/elaboration.md	44	gsd_run query audit-open acknowledge --category seeds --milestone "$MILESTONE_VERSION" --seed-id "$seed_id"
+audit-open	gsd_run	yes	--category --milestone --filename	yes	gsd-core/gsd-core/workflows/complete-milestone/detail/elaboration.md	53	gsd_run query audit-open acknowledge --category todos --milestone "$MILESTONE_VERSION" --filename "$filename"
+audit-open	gsd_run	yes	--category --milestone --dir	yes	gsd-core/gsd-core/workflows/complete-milestone/detail/elaboration.md	63	gsd_run query audit-open acknowledge --category quick_tasks --milestone "$MILESTONE_VERSION" --dir "$dir"
+audit-open	gsd_run	yes	--category --milestone --phase --file --archived-milestone	yes	gsd-core/gsd-core/workflows/complete-milestone/detail/elaboration.md	77	gsd_run query audit-open acknowledge --category "$cat" --milestone "$MILESTONE_VERSION" --phase "$phase" --file "$file" --archived-milestone "$archived"
+audit-open	gsd_run	yes	--category --milestone --phase --file	yes	gsd-core/gsd-core/workflows/complete-milestone/detail/elaboration.md	81	gsd_run query audit-open acknowledge --category "$cat" --milestone "$MILESTONE_VERSION" --phase "$phase" --file "$file"
+audit-open	gsd_run	yes	--category --milestone --phase --file --text --archived-milestone	yes	gsd-core/gsd-core/workflows/complete-milestone/detail/elaboration.md	97	gsd_run query audit-open acknowledge --category deferred_items --milestone "$MILESTONE_VERSION" --phase "$phase" --file "$file" --text "$text" --archived-milestone "$archived"
+audit-open	gsd_run	yes	--category --milestone --phase --file --text	yes	gsd-core/gsd-core/workflows/complete-milestone/detail/elaboration.md	101	gsd_run query audit-open acknowledge --category deferred_items --milestone "$MILESTONE_VERSION" --phase "$phase" --file "$file" --text "$text"
+audit-open	gsd_run	yes	--json	yes	gsd-core/gsd-core/workflows/complete-milestone/detail/elaboration.md	113	gsd_run query audit-open --json
+audit-open	gsd_run	yes	--json	yes	gsd-core/gsd-core/workflows/complete-milestone/detail/elaboration.md	114	gsd_run query audit-open --json
+audit-open	gsd_run	yes	--json	yes	gsd-core/gsd-core/workflows/verify-work.md	757	gsd_run query audit-open --json
+audit-uat	gsd-tools	no		yes	gsd-core/capabilities/audit/capability.json	6	gsd-tools audit-uat
+audit-uat	gsd_run	yes		yes	gsd-core/gsd-core/workflows/audit-fix.md	38	gsd_run query audit-uat 2>/dev/null
+audit-uat	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/audit-uat.md	14	gsd_run query audit-uat --raw
+audit-uat	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/progress.md	279	gsd_run query audit-uat --raw 2>/dev/null
+capability set	gsd_run	no	--gate --config-dir	yes	gsd-core/gsd-core/workflows/settings.md	527	gsd_run capability set <owner> --gate <key>=<value> [--config-dir "$RUNTIME_CONFIG_DIR"]
+check	gsd_run	no		yes	gsd-core/gsd-core/references/loop-hook-dispatch.md	95	gsd_run check
+check	gsd_run	no		yes	gsd-core/gsd-core/references/loop-hook-dispatch.md	105	gsd_run check
+check	gsd_run	no		yes	gsd-core/gsd-core/references/loop-hook-dispatch.md	118	gsd_run check ...
+check	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/execute-phase/steps/verify-phase-goal.md	95	gsd_run check ${hook.check.query} "${PHASE_NUMBER}" --raw
+check	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/execute-phase/steps/wave-post-gate-hooks.md	13	gsd_run check ${hook.check.query} "${PHASE_NUMBER}" --raw
+check	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/plan-phase.md	1486	gsd_run check ${hook.check.query} "${PHASE_DIR}" "${PHASE_REQ_IDS}" --raw
+check	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/plan-phase/steps/plan-pre-dispatch.md	57	gsd_run check ${hook.check.query} "${PHASE_DIR}" "${PHASE_REQ_IDS}" --raw
+check	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/ship.md	179	gsd_run check ${hook.check.query} "${PHASE_DIR}" --raw
+check	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/verify-work.md	95	gsd_run check ${hook.check.query} "${PHASE_DIR}" --raw
+check	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/verify-work.md	99	gsd_run check "${hook_check_query}" "${PHASE_DIR}" --raw
+check	gsd_run	no		yes	gsd-core/gsd-core/workflows/verify-work.md	105	gsd_run check ...
+check auto-mode	gsd_run	yes	--pick	yes	gsd-core/gsd-core/references/offer-next.md	37	gsd_run query check auto-mode --pick active 2>/dev/null
+check auto-mode	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/discuss-phase-assumptions.md	685	gsd_run query check auto-mode --pick active 2>/dev/null
+check auto-mode	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/discuss-phase/modes/chain.md	42	gsd_run query check auto-mode --pick active 2>/dev/null
+check auto-mode	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/execute-phase.md	1094	gsd_run query check auto-mode --pick active 2>/dev/null
+check auto-mode	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/plan-phase.md	554	gsd_run query check auto-mode --pick auto_chain_active 2>/dev/null
+check auto-mode	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/plan-phase/steps/plan-pre-dispatch.md	30	gsd_run query check auto-mode --pick auto_chain_active 2>/dev/null
+check evaluation-scope	gsd_run	no	--phase --raw	yes	gsd-core/agents/gsd-code-reviewer.compact.md	96	gsd_run check evaluation-scope --phase "<phase number>" --raw
+check evaluation-scope	gsd_run	no	--phase --raw	yes	gsd-core/agents/gsd-code-reviewer.md	147	gsd_run check evaluation-scope --phase "<phase number>" --raw
+check evaluation-scope	gsd_run	no	--phase --since --raw	yes	gsd-core/gsd-core/workflows/code-review.md	286	gsd_run check evaluation-scope --phase "${PADDED_PHASE}" ${LAST_REVIEW_COMMIT:+--since "$LAST_REVIEW_COMMIT"} --raw 2>/dev/null
+check evaluation-scope	gsd_run	no	--phase --raw	yes	gsd-core/gsd-core/workflows/code-review/steps/structural-pre-pass.md	59	gsd_run check evaluation-scope --phase "${PADDED_PHASE}" --raw 2>/dev/null
+check evaluation-scope	gsd_run	no	--plan --commits-only --milestone-bound --max-commits --raw	yes	gsd-core/gsd-core/workflows/execute-phase.md	223	gsd_run check evaluation-scope --plan "${PHASE_NUMBER}-{plan_padded}" --commits-only --milestone-bound --max-commits 30 --raw 2>/dev/null
+check evaluation-scope	gsd_run	no	--plan --commits-only --milestone-bound --max-commits --raw --pathspec	yes	gsd-core/gsd-core/workflows/execute-phase.md	251	gsd_run check evaluation-scope --plan "${PHASE_NUMBER}-${PLAN_ID}" --commits-only --milestone-bound --max-commits 1 --raw --pathspec "*.test.*" --pathspec "*.spec.*" --pathspec "tests/" --pathspec "__
+check evaluation-scope	gsd_run	no	--plan --commits-only --raw	yes	gsd-core/gsd-core/workflows/execute-phase.md	1047	gsd_run check evaluation-scope --plan "{phase}-{plan}" --commits-only --raw
+check evaluation-scope	gsd_run	no	--plan --ref --commits-only --committed-since --raw	yes	gsd-core/gsd-core/workflows/execute-phase/steps/completion-reconciliation.md	34	gsd_run check evaluation-scope --plan "{phase_number}-{plan_padded}" --ref "${EXPECTED_BRANCH}" --commits-only --committed-since "1 hour ago" --raw 2>/dev/null
+check evaluation-scope	gsd_run	no	--plan --commits-only --raw	yes	gsd-core/gsd-core/workflows/execute-plan.md	195	gsd_run check evaluation-scope --plan "{phase}-{plan}" --commits-only --raw
+check evaluation-scope	gsd_run	no	--phase-dir --raw	yes	gsd-core/gsd-core/workflows/execute-plan.md	562	gsd_run check evaluation-scope --phase-dir ".planning/phases/XX-name" --raw 2>/dev/null
+check evaluation-scope	gsd_run	no	--quick --include-files --raw	yes	gsd-core/gsd-core/workflows/quick.md	602	gsd_run check evaluation-scope --quick "${quick_id}" --include-files --raw 2>/dev/null
+check predicate	gsd_run	no	--predicate --phase-dir --phase-number --raw	yes	gsd-core/gsd-core/workflows/execute-phase/steps/verify-phase-goal.md	92	gsd_run check predicate --predicate '<predicate JSON>' --phase-dir "${PHASE_DIR}" --phase-number "${PHASE_NUMBER}" --raw
+check predicate	gsd_run	no	--predicate --phase-dir --phase-number --raw	yes	gsd-core/gsd-core/workflows/execute-phase/steps/wave-post-gate-hooks.md	20	gsd_run check predicate --predicate '<predicate JSON>' --phase-dir "${PHASE_DIR}" --phase-number "${PHASE_NUMBER}" --raw
+check predicate	gsd_run	no	--predicate --phase-dir --phase-number --phase-req-ids --raw	yes	gsd-core/gsd-core/workflows/plan-phase.md	1490	gsd_run check predicate --predicate '<hook.check.predicate as JSON>' --phase-dir "${PHASE_DIR}" --phase-number "${PHASE_NUMBER}" --phase-req-ids "${PHASE_REQ_IDS}" --raw
+check predicate	gsd_run	no	--predicate --phase-dir --phase-number --phase-req-ids --raw	yes	gsd-core/gsd-core/workflows/plan-phase/steps/plan-pre-dispatch.md	65	gsd_run check predicate --predicate "$PREDICATE_JSON" --phase-dir "${PHASE_DIR}" --phase-number "${PHASE_NUMBER}" --phase-req-ids "${PHASE_REQ_IDS}" --raw
+check predicate	gsd_run	no	--predicate --phase-dir --phase-number --raw	yes	gsd-core/gsd-core/workflows/ship.md	186	gsd_run check predicate --predicate '<hook.check.predicate as JSON>' --phase-dir "${PHASE_DIR}" --phase-number "${PHASE_NUMBER}" --raw
+check predicate	gsd_run	no	--predicate --phase-dir --phase-number --raw	yes	gsd-core/gsd-core/workflows/verify-work.md	96	gsd_run check predicate --predicate '<hook.check.predicate as JSON>' --phase-dir "${PHASE_DIR}" --phase-number "${PHASE_NUMBER}" --raw
+check tdd-red-evidence	gsd_run	no		yes	gsd-core/agents/gsd-executor.md	412	gsd_run check tdd-red-evidence
+check tdd-red-evidence	gsd_run	no		yes	gsd-core/gsd-core/references/execute-mvp-tdd.md	21	gsd_run check tdd-red-evidence
+check tdd-red-evidence	gsd_run	no	--raw	yes	gsd-core/gsd-core/references/tdd.md	104	gsd_run check tdd-red-evidence <record.json> --raw
+check ui-plan-gate	gsd_run	no	--raw	yes	gsd-core/gsd-core/references/autonomous-ui-design-contract.md	19	gsd_run check ui-plan-gate "${PHASE_NUM}" --raw
+check ui-plan-gate	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/plan-phase.md	531	gsd_run check ui-plan-gate "${PHASE}" --raw
+check verify-command-paths	gsd_run	no		yes	gsd-core/gsd-core/references/verify-command-path-resolvability.md	18	gsd_run check verify-command-paths
+check verify-command-paths	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/plan-phase.md	1030	gsd_run check verify-command-paths "${PHASE}" --raw
+check verify-command-paths	gsd_run	no	--dir --raw	yes	gsd-core/gsd-core/workflows/quick/steps/plan-checker-loop.md	20	gsd_run check verify-command-paths --dir "${QUICK_DIR}" --raw
+check verify-failure-directions	gsd_run	no		yes	gsd-core/gsd-core/references/failing-direction.md	37	gsd_run check verify-failure-directions
+check verify-failure-directions	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/plan-phase.md	1031	gsd_run check verify-failure-directions "${PHASE}" --raw
+check.decision-coverage-plan	gsd_run	yes		yes	gsd-core/gsd-core/workflows/plan-phase.md	1370	gsd_run query check.decision-coverage-plan "${PHASE_DIR}" "${CONTEXT_PATH}"
+check.decision-coverage-verify	gsd_run	yes		yes	gsd-core/gsd-core/references/verifier-phase-gates.md	37	gsd_run query check.decision-coverage-verify "${PHASE_DIR}" "${CONTEXT_PATH}"
+classify-confidence	gsd_run	yes	--provider	yes	gsd-core/agents/gsd-phase-researcher.md	174	gsd_run query classify-confidence --provider <provider-id>
+classify-confidence	gsd_run	yes	--provider --verified	yes	gsd-core/agents/gsd-phase-researcher.md	176	gsd_run query classify-confidence --provider <provider-id> --verified
+classify-confidence	gsd_run	yes	--provider	yes	gsd-core/agents/gsd-phase-researcher.md	731	gsd_run query classify-confidence --provider <id>
+classify-confidence	gsd_run	yes	--provider	yes	gsd-core/agents/gsd-project-researcher.compact.md	135	gsd_run query classify-confidence --provider <provider-id>
+classify-confidence	gsd_run	yes	--provider --verified	yes	gsd-core/agents/gsd-project-researcher.compact.md	137	gsd_run query classify-confidence --provider <provider-id> --verified
+classify-confidence	gsd_run	yes	--provider	yes	gsd-core/agents/gsd-project-researcher.compact.md	486	gsd_run query classify-confidence --provider <id>
+classify-confidence	gsd_run	yes	--provider	yes	gsd-core/agents/gsd-project-researcher.md	136	gsd_run query classify-confidence --provider <provider-id>
+classify-confidence	gsd_run	yes	--provider --verified	yes	gsd-core/agents/gsd-project-researcher.md	138	gsd_run query classify-confidence --provider <provider-id> --verified
+classify-confidence	gsd_run	yes	--provider	yes	gsd-core/agents/gsd-project-researcher.md	493	gsd_run query classify-confidence --provider <id>
+classify-confidence	gsd_run	yes		yes	gsd-core/gsd-core/workflows/explore.md	192	gsd_run query classify-confidence
+claude-orchestration	gsd-tools	no		yes	gsd-core/capabilities/claude-orchestration/docs/workflow-backend-dispatch.md	62	gsd-tools claude-orchestration resolve-wave-dispatch \
+commit	gsd_run	yes		yes	gsd-core/agents/gsd-code-fixer.compact.md	287	gsd_run query commit
+commit	gsd_run	yes		yes	gsd-core/agents/gsd-code-fixer.compact.md	291	gsd_run query commit \
+commit	gsd_run	yes		yes	gsd-core/agents/gsd-code-fixer.compact.md	301	gsd_run query commit "fix(02
+commit	gsd_run	yes		yes	gsd-core/agents/gsd-code-fixer.md	539	gsd_run query commit
+commit	gsd_run	yes		yes	gsd-core/agents/gsd-code-fixer.md	542	gsd_run query commit \
+commit	gsd_run	yes		yes	gsd-core/agents/gsd-code-fixer.md	554	gsd_run query commit "fix(02
+commit	gsd_run	yes		yes	gsd-core/agents/gsd-debug-session-manager.compact.md	319	gsd_run query commit "docs(debug
+commit	gsd_run	yes		yes	gsd-core/agents/gsd-debug-session-manager.compact.md	321	gsd_run query commit "docs(debug
+commit	gsd_run	yes		yes	gsd-core/agents/gsd-debug-session-manager.md	375	gsd_run query commit "docs(debug
+commit	gsd_run	yes		yes	gsd-core/agents/gsd-debug-session-manager.md	377	gsd_run query commit "docs(debug
+commit	gsd_run	yes	--files	yes	gsd-core/agents/gsd-debugger.md	980	gsd_run query commit "docs: resolve debug {slug}" --files .planning/debug/resolved/{slug}.md
+commit	gsd_run	yes	--files	yes	gsd-core/agents/gsd-debugger.md	1017	gsd_run query commit "docs: update debug knowledge base with {slug}" --files .planning/debug/knowledge-base.md
+commit	gsd_run	yes		yes	gsd-core/agents/gsd-executor.md	830	gsd_run query commit "docs({phase}-{plan}
+commit	gsd-tools	yes		yes	gsd-core/agents/gsd-executor.md	836	gsd-tools query commit
+commit	gsd_run	yes		yes	gsd-core/agents/gsd-phase-researcher.md	809	gsd_run query commit "docs($PHASE
+commit	gsd_run	yes		yes	gsd-core/agents/gsd-planner.md	900	gsd_run query commit "docs($PHASE
+commit	gsd_run	yes	--files	yes	gsd-core/agents/gsd-research-synthesizer.compact.md	118	gsd_run query commit "docs: complete project research" --files .planning/research/
+commit	gsd_run	yes	--files	yes	gsd-core/agents/gsd-research-synthesizer.md	159	gsd_run query commit "docs: complete project research" --files .planning/research/
+commit	gsd_run	yes		yes	gsd-core/agents/gsd-ui-researcher.compact.md	192	gsd_run query commit "docs($PHASE
+commit	gsd_run	yes		yes	gsd-core/agents/gsd-ui-researcher.md	358	gsd_run query commit "docs($PHASE
+commit	gsd-tools	yes	--files	yes	gsd-core/commands/gsd/review-backlog.md	53	gsd-tools query commit "docs: review backlog — promoted N, removed M" --files .planning/ROADMAP.md
+commit	gsd_run	yes		yes	gsd-core/gsd-core/references/autonomous-smart-discuss.md	334	gsd_run query commit "docs(${PADDED_PHASE}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/references/autonomous-smart-discuss.md	351	gsd_run query commit "docs(${PADDED_PHASE}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/references/execute-phase-requirement-revert.md	6	gsd_run query commit "docs(phase-{X}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/references/git-integration.md	54	gsd_run query commit "docs: initialize [project-name] ([N] phases
+commit	gsd_run	yes		yes	gsd-core/gsd-core/references/git-integration.md	139	gsd_run query commit "docs({phase}-{plan}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/references/git-integration.md	159	gsd_run query commit "docs(pause
+commit	gsd_run	yes		yes	gsd-core/gsd-core/references/git-planning-commit.md	3	gsd_run query commit
+commit	gsd_run	yes		yes	gsd-core/gsd-core/references/git-planning-commit.md	12	gsd_run query commit "docs({scope}
+commit	gsd_run	yes	--files --amend	yes	gsd-core/gsd-core/references/git-planning-commit.md	22	gsd_run query commit "" --files .planning/codebase/*.md --amend
+commit	gsd_run	yes		yes	gsd-core/gsd-core/references/planner-revision.md	99	gsd_run query commit "fix($PHASE
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/references/planning-config.md	91	gsd_run query commit "docs: update state" --files .planning/STATE.md
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/references/planning-config.md	111	gsd_run query commit "docs: update state" --files .planning/STATE.md
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/add-backlog.md	77	gsd_run query commit "docs: add backlog item ${NEXT} — ${GSD_ARGS}" --files .planning/ROADMAP.md "${PHASE_DIR}/.gitkeep"
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/add-todo.md	162	gsd_run query commit "docs: capture todo - [title]" --files .planning/todos/pending/[filename] .planning/STATE.md
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/ai-integration-phase.md	272	gsd_run query commit "docs({phase_slug}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/autonomous.md	298	gsd_run query commit "docs(${PADDED_PHASE}
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/check-todos.md	170	gsd_run query commit "docs: start work on todo - [title]" --files .planning/todos/completed/[filename] .planning/STATE.md
+commit	gsd_run	yes	--files --files-removed	yes	gsd-core/gsd-core/workflows/cleanup.md	226	gsd_run query commit "chore: archive phase directories from completed milestones" --files .planning/milestones/ .planning/STATE.md --files-removed .planning/phases/ .planning/quick/
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/code-review-fix.md	464	gsd_run query commit \
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/code-review.md	895	gsd_run query commit \
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/complete-milestone.md	416	gsd_run query commit "chore: archive v[X.Y] milestone files" --files "${ARCHIVE_DIR}/v[X.Y]-ROADMAP.md" "${ARCHIVE_DIR}/v[X.Y]-REQUIREMENTS.md" "${ARCHIVE_DIR}/v[X.Y]-MILESTONE-AUDIT.md" "$MILESTONES_
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/complete-milestone.md	496	gsd_run query commit "docs: update retrospective for v${VERSION}" --files .planning/RETROSPECTIVE.md
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/diagnose-issues.md	285	gsd_run query commit "docs({phase_num}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/discuss-phase-assumptions.md	605	gsd_run query commit "docs(${padded_phase}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/discuss-phase-assumptions.md	623	gsd_run query commit "docs(state
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/discuss-phase.md	471	gsd_run query commit "docs(${padded_phase}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/discuss-phase.md	485	gsd_run query commit "docs(state
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/docs-update.md	919	gsd_run query commit "docs: generate project documentation" \
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/eval-review.md	159	gsd_run query commit "docs({phase_slug}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase.md	966	gsd_run query commit "docs(phase-${PHASE_NUMBER}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase.md	1242	gsd_run query commit "test({phase_num}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase.md	1332	gsd_run query commit "docs(phase-{X}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase.md	1389	gsd_run query commit "docs(phase-${PHASE_NUMBER}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase/steps/code-review-disposition.md	1017	gsd_run query commit "docs(${PADDED}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase/steps/gap-closure-artifacts.md	50	gsd_run query commit "docs(phase-${PARENT_PHASE}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-plan.md	545	gsd_run query commit "docs({phase}-{plan}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-plan.md	547	gsd_run query commit "docs({phase}-{plan}
+commit	gsd_run	yes	--files --amend	yes	gsd-core/gsd-core/workflows/execute-plan.md	569	gsd_run query commit "" --files .planning/codebase/*.md --amend
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/explore.md	254	gsd_run query commit "docs: capture exploration — {topic_slug}" --files {file_list}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/import.md	250	gsd_run query commit "docs({phase}
+commit	gsd_run	no		yes	gsd-core/gsd-core/workflows/ingest-docs.md	344	gsd_run commit \
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/map-codebase.md	444	gsd_run query commit "docs: map existing codebase" --files .planning/codebase/*.md
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/milestone-summary.md	204	gsd_run query commit "docs(v${VERSION}
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/new-milestone.md	297	gsd_run query commit "docs: start milestone v[X.Y] [Name]" --files "$PROJECT_PATH" "$STATE_PATH"
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/new-milestone.md	449	gsd_run query commit "docs: complete project research" --files .planning/research/
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/new-milestone.md	538	gsd_run query commit "docs: define milestone v[X.Y] requirements" --files "$REQUIREMENTS_PATH"
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/new-milestone.md	629	gsd_run query commit "docs: create milestone v[X.Y] roadmap ([N] phases
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/new-milestone.md	675	gsd_run query commit "docs: tag [count] pending todos with resolves_phase after milestone v[X.Y] roadmap" --files .planning/todos/pending/*.md
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/new-project.md	299	gsd_run query commit "docs: initialize project" --files .planning/PROJECT.md
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/new-project.md	642	gsd_run query commit "chore: add project config" --files .planning/config.json
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/new-project.md	767	gsd_run query commit "docs: complete project research" --files .planning/research/
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/new-project.md	939	gsd_run query commit "docs: define v1 requirements" --files .planning/REQUIREMENTS.md
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/new-project.md	1121	gsd_run query commit "docs: create roadmap ([N] phases
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/new-project/steps/auto-mode-config.md	167	gsd_run query commit "chore: add project config" --files .planning/config.json
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/next.md	203	gsd_run query commit "docs: defer incomplete Phase {src} items to backlog" \
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/pause-work.md	232	gsd_run query commit "docs(pause
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/plan-phase.md	1450	gsd_run query commit "docs(${PADDED_PHASE}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/plan-phase/detail/elaboration.md	201	gsd_run query commit "refactor(${padded_phase}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/plan-phase/steps/adr-ingest-express-path.md	12	gsd_run query commit "docs(${padded_phase}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/plan-phase/steps/chunked-planning-mode.md	198	gsd_run query commit "docs(${PADDED_PHASE}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/plan-phase/steps/prd-express-path.md	97	gsd_run query commit "docs(${padded_phase}
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/plant-seed.md	186	gsd_run query commit "docs: plant seed — {$IDEA}" --files .planning/seeds/{SEED_ID}-{slug}.md
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/plant-seed.md	259	gsd_run query commit "docs: enrich seed ${SEED_ID} — trigger + why + scope" --files "$SEED_FILE"
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/quick-batch/steps/completion.md	38	gsd_run query commit "docs(quick-batch-${BATCH_ID}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/quick.md	708	gsd_run query commit
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/quick.md	730	gsd_run query commit "docs(quick-${quick_id}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/remove-phase.md	114	gsd_run query commit "chore: remove phase {target} ({original-phase-name}
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/review.md	724	gsd_run query commit "docs: cross-AI review for phase {N}" --files {phase_dir}/{padded_phase}-REVIEWS.md
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/secure-phase.md	173	gsd_run query commit "docs(phase-${PHASE}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/ship.md	505	gsd_run query commit "docs(${padded_phase}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/ship.md	534	gsd_run query commit requires a file list
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/sketch-wrap-up.md	234	gsd_run query commit "docs(sketch-wrap-up
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/sketch.md	299	gsd_run query commit "docs(sketch-NNN
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/spec-phase.md	514	gsd_run query commit "spec(phase-${phase_number}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/spike-wrap-up.md	264	gsd_run query commit "docs(spike-wrap-up
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/spike.md	371	gsd_run query commit "docs(spike-NNN
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/spike.md	423	gsd_run query commit "docs(spikes
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/thread.md	81	gsd_run query commit "docs: resolve thread — {SLUG}" --files ".planning/threads/{SLUG}.md"
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/thread.md	203	gsd_run query commit "docs: create thread — ${GSD_ARGS}" --files ".planning/threads/${SLUG}.md"
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/ui-phase.md	513	gsd_run query commit "docs(${padded_phase}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/ui-review.md	201	gsd_run query commit "docs(${padded_phase}
+commit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/validate-phase.md	160	gsd_run query commit "docs(phase-${PHASE}
+commit	gsd_run	yes	--files	yes	gsd-core/gsd-core/workflows/verify-work.md	578	gsd_run query commit "docs: defer Phase {phase_num} UAT follow-ups to backlog" --files .planning/ROADMAP.md
+commit	gsd-tools	yes		yes	gsd-core/hooks/gsd-graphify-update.sh	18	gsd-tools query commit
+commit	gsd-tools	yes		yes	gsd-core/hooks/gsd-graphify-update.sh	77	gsd-tools query commit
+commit	gsd-tools	yes		yes	gsd-core/hooks/gsd-graphify-update.sh	80	gsd-tools query commit"
+commit	gsd-tools	yes		yes	gsd-core/hooks/gsd-graphify-update.sh	80	gsd-tools query commit "*
+commit	gsd_run	yes	--files	yes	gsd-core/skills/gsd-review-backlog/SKILL.md	54	gsd_run query commit "docs: review backlog — promoted N, removed M" --files .planning/ROADMAP.md
+commit-to-subrepo	gsd_run	yes		yes	gsd-core/agents/gsd-executor.md	547	gsd_run query commit-to-subrepo "{type}({phase}-{plan}
+commit-to-subrepo	gsd_run	no		yes	gsd-core/gsd-core/references/git-integration.md	282	gsd_run commit-to-subrepo
+commit-to-subrepo	gsd_run	yes		yes	gsd-core/gsd-core/references/git-integration.md	290	gsd_run query commit-to-subrepo "feat(02-01
+config get-value	gsd-tools	no		no	gsd-core/commands/gsd/graphify.md	34	gsd-tools config get-value command** -- it hard-exits on missing keys.
+config get-value	gsd-tools	no		no	gsd-core/commands/gsd/graphify.md	209	gsd-tools config get-value
+config get-value	gsd-tools	no		no	gsd-core/commands/gsd/mempalace-recall.md	33	gsd-tools config get-value
+config get-value	gsd-tools	no		no	gsd-core/skills/gsd-graphify/SKILL.md	34	gsd-tools config get-value command** -- it hard-exits on missing keys.
+config get-value	gsd-tools	no		no	gsd-core/skills/gsd-graphify/SKILL.md	209	gsd-tools config get-value
+config get-value	gsd-tools	no		no	gsd-core/skills/gsd-mempalace-recall/SKILL.md	33	gsd-tools config get-value
+config-ensure-section	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	27	gsd_run query config-ensure-section
+config-ensure-section	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-integrations.md	52	gsd_run query config-ensure-section
+config-ensure-section	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings.md	17	gsd_run query config-ensure-section
+config-get	gsd_run	yes		yes	gsd-core/agents/gsd-code-fixer.md	676	gsd_run query config-get workflow.use_worktrees
+config-get	gsd_run	yes	--raw	yes	gsd-core/agents/gsd-executor.md	309	gsd_run query config-get workflow._auto_chain_active --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/agents/gsd-executor.md	310	gsd_run query config-get workflow.auto_advance --raw 2>/dev/null
+config-get	gsd_run	yes	--default --raw	yes	gsd-core/agents/gsd-executor.md	311	gsd_run query config-get workflow.human_verify_mode --default end-of-phase --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/commands/gsd/discuss-phase.md	55	gsd_run query config-get workflow.discuss_mode --raw 2>/dev/null
+config-get	gsd_run	yes	--default --raw	yes	gsd-core/gsd-core/references/checkpoints.md	132	gsd_run query config-get workflow.human_verify_mode --default end-of-phase --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/references/compact-content-gate.md	11	gsd_run query config-get workflow.compact_content --raw 2>/dev/null
+config-get	gsd_run	yes		yes	gsd-core/gsd-core/references/compact-content-gate.md	57	gsd_run query config-get
+config-get	gsd_run	yes		yes	gsd-core/gsd-core/references/specless-probe-fallback.md	20	gsd_run query config-get workflow.specless_probe_fallback 2>/dev/null
+config-get	gsd_run	yes		yes	gsd-core/gsd-core/references/verifier-phase-gates.md	34	gsd_run query config-get workflow.context_coverage_gate 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/add-backlog.md	63	gsd_run query config-get project_code --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/ai-integration-phase.md	49	gsd_run query config-get workflow.ai_integration_phase --raw 2>/dev/null
+config-get	gsd_run	yes	--default --raw	yes	gsd-core/gsd-core/workflows/audit-fix.md	124	gsd_run query config-get workflow.test_command --default "" --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/audit-fix.md	146	gsd_run query config-get workflow.test_gate_timeout --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/autonomous.md	278	gsd_run query config-get workflow.skip_discuss --raw 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/cleanup.md	19	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/code-review-fix.md	92	gsd_run query config-get workflow.code_review --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/code-review.md	107	gsd_run query config-get workflow.code_review --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/code-review.md	448	gsd_run query config-get workflow.code_review_depth --raw 2>/dev/null
+config-get	gsd_run	yes	--default	yes	gsd-core/gsd-core/workflows/code-review.md	449	gsd_run query config-get workflow.code_review_depth_overrides --default '[]' 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/code-review.md	629	gsd_run query config-get workflow.code_review_point --raw 2>"$CODE_REVIEW_POINT_STDERR"
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/code-review.md	811	gsd_run query config-get workflow.code_review_point --raw 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/complete-milestone.md	47	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/diagnose-issues.md	64	gsd_run query config-get workflow.use_worktrees --raw 2>/dev/null
+config-get	gsd_run	yes	--default --raw	yes	gsd-core/gsd-core/workflows/diagnose-issues.md	65	gsd_run query config-get runtime --default claude --raw 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/discuss-phase-assumptions.md	70	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/do.md	13	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/eval-review.md	21	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--default --raw	yes	gsd-core/gsd-core/workflows/execute-phase.md	123	gsd_run query config-get runtime --default claude --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/execute-phase.md	124	gsd_run query config-get workflow.use_worktrees --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/execute-phase.md	125	gsd_run query config-get executor.stall_detect_interval_minutes --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/execute-phase.md	126	gsd_run query config-get executor.stall_threshold_minutes --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/execute-phase.md	158	gsd_run query config-get context_window --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/execute-phase.md	835	gsd_run query config-get workflow.worktree_skip_hooks --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/execute-phase.md	1346	gsd_run query config-get features.global_learnings --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/execute-phase/detail/elaboration.md	72	gsd_run query config-get workflow.cross_ai_execution --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/execute-phase/detail/elaboration.md	73	gsd_run query config-get workflow.cross_ai_command --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/execute-phase/detail/elaboration.md	74	gsd_run query config-get workflow.cross_ai_timeout --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/execute-phase/steps/code-review-disposition.md	1013	gsd_run query config-get commit_docs --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/execute-phase/steps/per-plan-executor-routing.md	25	gsd_run query config-get workflow.agent_hint_routing --raw 2>/dev/null
+config-get	gsd_run	yes	--default --raw	yes	gsd-core/gsd-core/workflows/execute-phase/steps/post-merge-gate.md	13	gsd_run query config-get workflow.build_command --default "" --raw 2>/dev/null
+config-get	gsd_run	yes	--default --raw	yes	gsd-core/gsd-core/workflows/execute-phase/steps/post-merge-gate.md	96	gsd_run query config-get workflow.test_command --default "" --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/execute-phase/steps/post-merge-gate.md	146	gsd_run query config-get workflow.test_gate_timeout --raw 2>/dev/null
+config-get	gsd_run	yes	--default --raw	yes	gsd-core/gsd-core/workflows/execute-phase/steps/regression-gate-run.md	25	gsd_run query config-get workflow.test_command --default "" --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/execute-phase/steps/regression-gate-run.md	54	gsd_run query config-get workflow.test_gate_timeout --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/execute-phase/steps/verify-phase-goal.md	33	gsd_run query config-get context_window --raw 2>/dev/null
+config-get	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-plan.md	77	gsd_run query config-get if needed
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/execute-plan.md	100	gsd_run query config-get workflow.inline_plan_threshold --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/execute-plan.md	101	gsd_run query config-get workflow.use_worktrees --raw 2>/dev/null
+config-get	gsd_run	yes	--default --raw	yes	gsd-core/gsd-core/workflows/execute-plan.md	102	gsd_run query config-get runtime --default claude --raw 2>/dev/null
+config-get	gsd_run	yes	--default --raw	yes	gsd-core/gsd-core/workflows/execute-plan.md	103	gsd_run query config-get workflow.human_verify_mode --default end-of-phase --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/execute-plan.md	372	gsd_run query config-get workflow.node_repair --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/fast.md	64	gsd_run query config-get commit_docs --raw 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/graduation.md	25	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/graduation.md	26	gsd_run query config-get features.graduation --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/graduation.md	27	gsd_run query config-get features.graduation_window --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/graduation.md	28	gsd_run query config-get features.graduation_threshold --raw 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/health.md	12	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/health.md	121	gsd_run query config-get workflow.use_worktrees --raw 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/import.md	16	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/inbox.md	22	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/ingest-docs.md	54	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/mvp-phase.md	38	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/new-milestone.md	45	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/new-milestone.md	274	gsd_run query config-get commit_docs --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/next.md	303	gsd_run query config-get workflow.plan_review_convergence --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/plan-phase.md	98	gsd_run query config-get context_window --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/plan-phase.md	99	gsd_run query config-get workflow.mvp_mode --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/plan-phase.md	214	gsd_run query config-get workflow.plan_chunked --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/plan-phase.md	258	gsd_run query config-get workflow.discuss_mode --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/plan-phase.md	1219	gsd_run query config-get workflow.plan_review_convergence --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/plan-phase.md	1363	gsd_run query config-get workflow.context_coverage_gate --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/plan-phase/detail/elaboration.md	157	gsd_run query config-get workflow.plan_bounce_passes --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/plan-phase/detail/elaboration.md	158	gsd_run query config-get workflow.plan_bounce_script --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/plan-phase/steps/chunked-planning-mode.md	25	gsd_run query config-get planning.chunked_parallel --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/plan-phase/steps/stall-detection-helpers.md	92	gsd_run query config-get planner.stall_detection_enabled --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/plan-phase/steps/stall-detection-helpers.md	96	gsd_run query config-get planner.stall_detect_interval_minutes --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/plan-phase/steps/stall-detection-helpers.md	97	gsd_run query config-get planner.stall_threshold_minutes --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/plan-review-convergence.md	60	gsd_run query config-get workflow.plan_review_convergence --raw 2>/dev/null
+config-get	gsd_run	yes		yes	gsd-core/gsd-core/workflows/plan-review-convergence.md	114	gsd_run query config-get review.default_reviewers 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/plant-seed.md	185	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/pr-branch.md	62	gsd_run query config-get planning.pr_strict --raw 2>/dev/null
+config-get	gsd_run	yes		yes	gsd-core/gsd-core/workflows/pr-branch.md	82	gsd_run query config-get planning.sub_repos 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/profile-user.md	19	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/progress.md	31	gsd_run query config-get workflow.discuss_mode --raw 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/quick-batch.md	35	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/quick-batch.md	86	gsd_run query config-get workflow.use_worktrees --raw 2>/dev/null
+config-get	gsd_run	yes	--default --raw	yes	gsd-core/gsd-core/workflows/quick-batch.md	87	gsd_run query config-get runtime --default claude --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/quick-batch/steps/completion.md	35	gsd_run query config-get commit_docs --raw 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/quick.md	43	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/quick.md	147	gsd_run query config-get workflow.use_worktrees --raw 2>/dev/null
+config-get	gsd_run	yes	--default --raw	yes	gsd-core/gsd-core/workflows/quick.md	148	gsd_run query config-get runtime --default claude --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/quick.md	723	gsd_run query config-get commit_docs --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/quick/steps/worktree-pre-dispatch-commit.md	19	gsd_run query config-get commit_docs --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/quick/steps/worktree-pre-dispatch-commit.md	40	gsd_run query config-get workflow.worktree_skip_hooks --raw 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/remove-workspace.md	17	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/review.md	368	gsd_run query config-get review.parallel_lanes --raw 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/secure-phase.md	24	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/secure-phase.md	39	gsd_run query config-get workflow.security_asvs_level --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/secure-phase.md	40	gsd_run query config-get workflow.security_block_on --raw 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/settings-integrations.md	51	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/settings-integrations.md	77	gsd_run query config-get brave_search --raw --default null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/settings-integrations.md	78	gsd_run query config-get firecrawl --raw --default null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/settings-integrations.md	79	gsd_run query config-get exa_search --raw --default null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/settings-integrations.md	80	gsd_run query config-get search_gitignored --raw --default false
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/settings.md	16	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/settings.md	113	gsd_run query config-get workflow.use_worktrees --raw 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/ship.md	32	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--default	yes	gsd-core/gsd-core/workflows/ship.md	282	gsd_run query config-get ship.pr_body_sections --default '[]' 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/ship.md	405	gsd_run query config-get workflow.code_review_command --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/sketch-wrap-up.md	41	gsd_run query config-get commit_docs --raw 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/sketch.md	101	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/sketch.md	102	gsd_run query config-get commit_docs --raw 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/smart-entry.md	33	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/spike-wrap-up.md	45	gsd_run query config-get commit_docs --raw 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/spike.md	18	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/spike.md	105	gsd_run query config-get commit_docs --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/ui-phase.md	55	gsd_run query config-get workflow.ui_phase --raw 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/ui-review.md	24	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/ui-review.md	32	gsd_run query config-get workflow.ui_interaction_capture --raw 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/undo.md	13	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw --default	yes	gsd-core/gsd-core/workflows/validate-phase.md	24	gsd_run query config-get response_language --raw --default "" 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/verify-work/steps/automated-ui-verification.md	35	gsd_run query config-get workflow.live_dom_uat --raw 2>/dev/null
+config-get	gsd_run	yes	--raw	yes	gsd-core/skills/gsd-discuss-phase/SKILL.md	55	gsd_run query config-get workflow.discuss_mode --raw 2>/dev/null
+config-new-project	gsd_run	yes		yes	gsd-core/gsd-core/workflows/new-project.md	625	gsd_run query config-new-project '{"mode":"[yolo
+config-new-project	gsd_run	yes		yes	gsd-core/gsd-core/workflows/new-project/steps/auto-mode-config.md	158	gsd_run query config-new-project '{"mode":"yolo","granularity":"[selected]","parallelization":true
+config-set	node	no		yes	gsd-core/commands/gsd/graphify.md	49	node <runtime-home>/gsd-core/bin/gsd-tools.cjs config-set graphify.enabled true
+config-set	node	no		yes	gsd-core/commands/gsd/mempalace-recall.md	46	node <runtime-home>/gsd-core/bin/gsd-tools.cjs config-set mempalace.enabled true
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/discuss-phase-assumptions.md	680	gsd_run query config-set workflow._auto_chain_active false
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/discuss-phase-assumptions.md	691	gsd_run query config-set workflow._auto_chain_active true
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/discuss-phase/modes/chain.md	36	gsd_run query config-set workflow._auto_chain_active false
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/discuss-phase/modes/chain.md	49	gsd_run query config-set workflow._auto_chain_active true
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/discuss-phase/modes/text.md	23	gsd_run query config-set workflow.text_mode true
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase.md	194	gsd_run query config-set workflow._auto_chain_active false
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase/detail/elaboration.md	80	gsd_run query config-set workflow.cross_ai_command "<command>"
+config-set	gsd_run	yes	--auto --analyze	yes	gsd-core/gsd-core/workflows/manager.md	41	gsd_run query config-set manager.flags.discuss "--auto --analyze"
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/new-project/steps/auto-mode-config.md	173	gsd_run query config-set workflow._auto_chain_active true
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/plan-phase.md	163	gsd_run query config-set workflow.tdd_mode true 2>/dev/null
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/plan-phase.md	346	gsd_run query config-set workflow.context_drift_action warn
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/plan-phase.md	669	gsd_run query config-set workflow.nyquist_validation false
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/plan-phase/steps/auto-advance-check.md	17	gsd_run query config-set workflow._auto_chain_active false
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/plan-phase/steps/auto-advance-check.md	32	gsd_run query config-set workflow._auto_chain_active true
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	494	gsd_run query config-set runtime <value>
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	537	gsd_run query config-set model_profile_overrides.<runtime>.<tier> "<model-id>"
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	542	gsd_run query config-set model_profile_overrides.<runtime>.<tier> null
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	554	gsd_run query config-set <key> <value>
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	560	gsd_run query config-set planner.stall_detection_enabled false
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	561	gsd_run query config-set workflow.plan_bounce_passes 5
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	562	gsd_run query config-set workflow.subagent_timeout 300000
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	563	gsd_run query config-set git.base_branch main
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	564	gsd_run query config-set context_window 1000000
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	567	gsd_run query config-set runtime antigravity
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	568	gsd_run query config-set model_profile_overrides.antigravity.opus gemini-3.1-pro-preview
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	569	gsd_run query config-set model_profile_overrides.antigravity.haiku null
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	635	gsd_run query config-set
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	792	gsd_run query config-set model_policy.provider "<provider>"   # e.g., anthropic / anthropic-fable / openai / google / qwen
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	793	gsd_run query config-set model_policy.budget   "<budget>"    # high / medium / low
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	794	gsd_run query config-set model_policy.high     "<high-id>"
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	795	gsd_run query config-set model_policy.medium   "<medium-id>"
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	796	gsd_run query config-set model_policy.low      "<low-id>"
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	799	gsd_run query config-set model_policy.provider "custom"
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	800	gsd_run query config-set model_policy.budget   null
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	802	gsd_run query config-set model_policy.high     "<high-id>"   # omit if user chose "Keep current"
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	803	gsd_run query config-set model_policy.medium   "<medium-id>" # omit if user chose "Keep current"
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	804	gsd_run query config-set model_policy.low      "<low-id>"    # omit if user chose "Keep current"
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-advanced.md	880	gsd_run query config-set
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-integrations.md	141	gsd_run query config-set brave_search "<value>"     # masked in output
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-integrations.md	142	gsd_run query config-set firecrawl "<value>"        # masked in output
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-integrations.md	143	gsd_run query config-set exa_search "<value>"       # masked in output
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-integrations.md	144	gsd_run query config-set search_gitignored true
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-integrations.md	150	gsd_run query config-set brave_search null
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-integrations.md	222	gsd_run query config-set review.models.<cli> "<model id>"
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings-integrations.md	290	gsd_run query config-set agent_skills.<slug> '["skills/alpha","skills/beta"]'
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings.md	62	gsd_run query config-set git.repo_tagging per_repo
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings.md	547	gsd_run query config-set <key.path> <value>
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/transition.md	572	gsd_run query config-set workflow._auto_chain_active false
+config-set	gsd_run	yes		yes	gsd-core/gsd-core/workflows/transition.md	626	gsd_run query config-set workflow._auto_chain_active false
+config-set	node	no		yes	gsd-core/skills/gsd-graphify/SKILL.md	49	node <runtime-home>/gsd-core/bin/gsd-tools.cjs config-set graphify.enabled true
+config-set	node	no		yes	gsd-core/skills/gsd-mempalace-recall/SKILL.md	46	node <runtime-home>/gsd-core/bin/gsd-tools.cjs config-set mempalace.enabled true
+config-set-model-profile	gsd-tools	yes		yes	gsd-core/commands/gsd/config.md	35	gsd-tools query config-set-model-profile
+config-set-model-profile	gsd-tools	yes	--raw	yes	gsd-core/commands/gsd/config.md	53	gsd-tools query config-set-model-profile <profile-name> --raw
+config-set-model-profile	gsd-tools	yes		yes	gsd-core/skills/gsd-config/SKILL.md	35	gsd-tools query config-set-model-profile
+config-set-model-profile	gsd_run	yes	--raw	yes	gsd-core/skills/gsd-config/SKILL.md	53	gsd_run query config-set-model-profile <profile-name> --raw
+current-timestamp	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/pause-work.md	76	gsd_run query current-timestamp full --raw
+current-timestamp	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/pause-work.md	226	gsd_run query current-timestamp full --raw
+detect-custom-files	gsd_run	yes		yes	gsd-core/gsd-core/workflows/update.md	311	gsd_run query detect-custom-files
+detect-custom-files	gsd_run	no		yes	gsd-core/gsd-core/workflows/update.md	312	gsd_run detect-custom-files
+dispatch-capacity	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/docs-update.md	761	gsd_run query dispatch-capacity --raw 2>/dev/null
+dispatch-capacity	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/plan-phase/steps/chunked-planning-mode.md	26	gsd_run query dispatch-capacity --raw 2>/dev/null
+dispatch-capacity	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/quick-batch.md	107	gsd_run query dispatch-capacity --raw 2>/dev/null
+dispatch-isolation	gsd_run	yes	--raw	yes	gsd-core/gsd-core/references/dispatch-isolation-gate.md	29	gsd_run query dispatch-isolation --raw 2>/dev/null
+dispatch-isolation	gsd_run	yes		yes	gsd-core/gsd-core/references/dispatch-isolation-gate.md	49	gsd_run query dispatch-isolation' failed or returned nothing, so GSD cannot tell whether isolation is available. Refusing to dispatch rather than guess (a guard that cannot verify must not answer 'saf
+dispatch-isolation	gsd_run	yes	--raw --force-isolation	yes	gsd-core/gsd-core/references/dispatch-isolation-gate.md	57	gsd_run query dispatch-isolation --raw --force-isolation "$ISOLATION" >/dev/null 2>
+dispatch-isolation	gsd_run	yes	--json	yes	gsd-core/gsd-core/references/dispatch-isolation-gate.md	77	gsd_run query dispatch-isolation --json 2>/dev/null \
+dispatch-isolation	gsd_run	yes	--raw --force-isolation	yes	gsd-core/gsd-core/references/dispatch-isolation-gate.md	98	gsd_run query dispatch-isolation --raw --force-isolation none >/dev/null 2>
+dispatch-isolation	gsd_run	yes	--raw --force-isolation	yes	gsd-core/gsd-core/references/dispatch-isolation-gate.md	118	gsd_run query dispatch-isolation --raw --force-isolation "$ISOLATION" >/dev/null 2>
+dispatch-isolation	gsd_run	yes	--raw --force-isolation	yes	gsd-core/gsd-core/workflows/diagnose-issues.md	133	gsd_run query dispatch-isolation --raw --force-isolation "$ISOLATION" >/dev/null 2>
+dispatch-isolation	gsd_run	yes	--raw --phase	yes	gsd-core/gsd-core/workflows/execute-phase/steps/executor-isolation-dispatch.md	33	gsd_run query dispatch-isolation --raw --phase "${PHASE_NUMBER:-}" 2>/dev/null
+dispatch-isolation	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase/steps/executor-isolation-dispatch.md	53	gsd_run query dispatch-isolation' failed or returned nothing, so GSD cannot tell whether isolation is available. Refusing to dispatch rather than guess (a guard that cannot verify must not answer 'saf
+dispatch-isolation	gsd_run	yes	--raw --phase --force-isolation	yes	gsd-core/gsd-core/workflows/execute-phase/steps/executor-isolation-dispatch.md	87	gsd_run query dispatch-isolation --raw --phase "${PHASE_NUMBER:-}" --force-isolation "$ISOLATION" >/dev/null 2>
+dispatch-isolation	gsd_run	yes	--json --phase	yes	gsd-core/gsd-core/workflows/execute-phase/steps/executor-isolation-dispatch.md	117	gsd_run query dispatch-isolation --json --phase "${PHASE_NUMBER:-}" 2>/dev/null \
+dispatch-isolation	gsd_run	yes	--json	yes	gsd-core/gsd-core/workflows/execute-phase/steps/executor-isolation-dispatch.md	319	gsd_run query dispatch-isolation --json \
+dispatch-isolation	gsd_run	yes	--raw --phase --plan --force-isolation	yes	gsd-core/gsd-core/workflows/execute-phase/steps/per-plan-worktree-gate.md	133	gsd_run query dispatch-isolation --raw --phase "${PHASE_NUMBER:-}" --plan "$plan_id" --force-isolation none >/dev/null 2>
+dispatch-isolation	gsd_run	yes	--raw --phase --plan	yes	gsd-core/gsd-core/workflows/execute-phase/steps/per-plan-worktree-gate.md	137	gsd_run query dispatch-isolation --raw --phase "${PHASE_NUMBER:-}" --plan "$plan_id" >/dev/null 2>
+dispatch-isolation	gsd_run	yes	--raw --force-isolation	yes	gsd-core/gsd-core/workflows/execute-plan.md	141	gsd_run query dispatch-isolation --raw --force-isolation none >/dev/null 2>
+dispatch-isolation	gsd_run	yes	--raw --force-isolation	yes	gsd-core/gsd-core/workflows/execute-plan.md	150	gsd_run query dispatch-isolation --raw --force-isolation none >/dev/null 2>
+dispatch-isolation	gsd_run	yes	--raw --force-isolation	yes	gsd-core/gsd-core/workflows/quick-batch/steps/worktree-dispatch.md	19	gsd_run query dispatch-isolation --raw --force-isolation "$ISOLATION" >/dev/null 2>
+dispatch-isolation	gsd_run	yes	--raw --force-isolation	yes	gsd-core/gsd-core/workflows/quick.md	418	gsd_run query dispatch-isolation --raw --force-isolation "$ISOLATION" >/dev/null 2>
+dispatch-should-flatten	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/autonomous.md	342	gsd_run query dispatch-should-flatten --raw 2>/dev/null
+dispatch-should-flatten	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/autonomous.md	394	gsd_run query dispatch-should-flatten --raw 2>/dev/null
+dispatch-should-flatten	gsd_run	yes		yes	gsd-core/gsd-core/workflows/manager.md	227	gsd_run query dispatch-should-flatten
+dispatch-should-flatten	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/manager.md	262	gsd_run query dispatch-should-flatten --raw 2>/dev/null
+dispatch-should-flatten	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/manager.md	316	gsd_run query dispatch-should-flatten --raw 2>/dev/null
+docs-init	gsd_run	yes		yes	gsd-core/gsd-core/workflows/docs-update.md	24	gsd_run query docs-init
+drift-guard authority	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/plan-review-convergence.md	313	gsd_run drift-guard authority --raw
+drift-guard phase-status	gsd_run	no	--phase	yes	gsd-core/gsd-core/workflows/plan-review-convergence.md	336	gsd_run drift-guard phase-status --phase "${PHASE}"
+drift-guard severity	gsd_run	no	--status --authority	yes	gsd-core/gsd-core/workflows/plan-review-convergence.md	318	gsd_run drift-guard severity --status <verdict> --authority "$EFFECTIVE_AUTHORITY"
+effort sync	gsd_run	no	--apply	yes	gsd-core/gsd-core/references/model-profiles.md	238	gsd_run effort sync --apply
+error	gsd-tools	no		yes	gsd-core/gsd-core/workflows/smart-entry.md	61	gsd-tools error
+estimate-calibrate	gsd_run	yes		yes	gsd-core/gsd-core/workflows/extract-learnings.md	201	gsd_run query estimate-calibrate
+estimate-check	gsd_run	yes	--tokens --calibrated	yes	gsd-core/agents/gsd-plan-checker.md	754	gsd_run query estimate-check --tokens "$EST" --calibrated 2>/dev/null
+eval.score	gsd_run	yes	--covered --total --infra --raw	yes	gsd-core/agents/gsd-eval-auditor.compact.md	87	gsd_run query eval.score --covered <covered_count> --total <total_dimensions> --infra <tooling>,<dataset>,<cicd>,<guardrails>,<tracing> --raw
+eval.score	gsd_run	yes	--covered --total --infra --raw	yes	gsd-core/agents/gsd-eval-auditor.md	118	gsd_run query eval.score --covered <covered_count> --total <total_dimensions> --infra <tooling>,<dataset>,<cicd>,<guardrails>,<tracing> --raw
+find-phase	gsd_run	yes		yes	gsd-core/gsd-core/references/phase-argument-parsing.md	17	gsd_run query find-phase "${PHASE}"
+find-phase	gsd_run	yes	--raw	yes	gsd-core/gsd-core/references/phase-argument-parsing.md	62	gsd_run query find-phase "${PHASE}" --raw
+find-phase	gsd_run	yes	--ws	yes	gsd-core/gsd-core/references/workstream-flag.md	144	gsd_run query find-phase 3 --ws feature-b
+find-phase	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/audit-milestone.md	57	gsd_run query find-phase 01 --raw
+find-phase	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/execute-phase/steps/gap-closure-artifacts.md	19	gsd_run query find-phase "${PARENT_PHASE}" --raw
+find-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-plan.md	581	gsd_run query find-phase "${PHASE}"
+find-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/next.md	100	gsd_run query find-phase <N>
+find-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/next.md	127	gsd_run query find-phase "$PHASE_NUM"
+find-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/next.md	159	gsd_run query find-phase <N>
+find-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/plan-phase.md	999	gsd_run query find-phase "${PHASE_NUMBER}"
+find-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/plan-phase.md	1132	gsd_run query find-phase "${PHASE_NUMBER}"
+find-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/plan-review-convergence.md	190	gsd_run query find-phase "${PHASE}"
+find-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/progress.md	253	gsd_run query find-phase "${CURRENT_PHASE}"
+find-phase	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/progress.md	323	gsd_run query find-phase "${CURRENT_PHASE}" --pick directory
+find-phase	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/undo.md	86	gsd_run query find-phase "${TARGET_PHASE}" --raw 2>/dev/null
+find-phase	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/undo.md	266	gsd_run query find-phase "${PLAN_PHASE}" --raw 2>/dev/null
+from-gsd2	gsd_run	no		yes	gsd-core/commands/gsd/import.md	24	gsd_run from-gsd2
+from-gsd2	gsd_run	no		yes	gsd-core/commands/gsd/import.md	43	gsd_run from-gsd2
+from-gsd2	gsd_run	no		yes	gsd-core/skills/gsd-import/SKILL.md	25	gsd_run from-gsd2
+from-gsd2	gsd_run	no		yes	gsd-core/skills/gsd-import/SKILL.md	44	gsd_run from-gsd2
+frontmatter.get	gsd_run	yes		yes	gsd-core/agents/gsd-plan-checker.md	791	gsd_run query frontmatter.get "$PLAN_PATH" must_haves
+frontmatter.get	gsd_run	yes		yes	gsd-core/agents/gsd-plan-checker.md	882	gsd_run query frontmatter.get "$PHASE_DIR/$PHASE-01-PLAN.md" files_modified
+frontmatter.get	gsd-tools	yes		yes	gsd-core/commands/gsd/quick.md	80	gsd-tools query frontmatter.get .planning/quick/{dir}/SUMMARY.md status
+frontmatter.get	gsd-tools	yes		yes	gsd-core/commands/gsd/quick.md	182	gsd-tools query frontmatter.get
+frontmatter.get	gsd_run	yes		yes	gsd-core/gsd-core/workflows/quick-batch/steps/planner-wave.md	142	gsd_run query frontmatter.get "${item_dir}/${quick_id}-PLAN.md" depends_on
+frontmatter.get	gsd_run	yes		yes	gsd-core/gsd-core/workflows/thread.md	34	gsd_run query frontmatter.get .planning/threads/{file} status
+frontmatter.get	gsd_run	yes		yes	gsd-core/gsd-core/workflows/thread.md	234	gsd_run query frontmatter.get — never eval'd or shell-expanded
+frontmatter.get	gsd_run	yes		yes	gsd-core/skills/gsd-quick/SKILL.md	81	gsd_run query frontmatter.get .planning/quick/{dir}/SUMMARY.md status
+frontmatter.get	gsd_run	yes		yes	gsd-core/skills/gsd-quick/SKILL.md	183	gsd_run query frontmatter.get
+frontmatter.set	gsd_run	yes	--field --value	yes	gsd-core/gsd-core/workflows/thread.md	75	gsd_run query frontmatter.set .planning/threads/{SLUG}.md --field status --value resolved
+frontmatter.set	gsd_run	yes	--field --value	yes	gsd-core/gsd-core/workflows/thread.md	76	gsd_run query frontmatter.set .planning/threads/{SLUG}.md --field updated --value YYYY-MM-DD
+frontmatter.set	gsd_run	yes	--field --value	yes	gsd-core/gsd-core/workflows/thread.md	137	gsd_run query frontmatter.set .planning/threads/{SLUG}.md --field status --value in_progress
+frontmatter.set	gsd_run	yes	--field --value	yes	gsd-core/gsd-core/workflows/thread.md	138	gsd_run query frontmatter.set .planning/threads/{SLUG}.md --field updated --value YYYY-MM-DD
+frontmatter.set	gsd_run	yes	--field --value	yes	gsd-core/gsd-core/workflows/verify-work.md	665	gsd_run query frontmatter.set "$VERIFICATION_FILE" --field status --value passed
+frontmatter.validate	gsd_run	yes	--schema	yes	gsd-core/agents/gsd-planner.md	851	gsd_run query frontmatter.validate "$PLAN_PATH" --schema "$SCHEMA"
+generate-claude-md	gsd_run	yes	--output	yes	gsd-core/gsd-core/workflows/new-project.md	1113	gsd_run query generate-claude-md --output "$INSTRUCTION_FILE"
+generate-claude-profile	gsd_run	yes	--analysis --json	yes	gsd-core/gsd-core/workflows/profile-user.md	376	gsd_run query generate-claude-profile --analysis "$ANALYSIS_PATH" --json
+generate-claude-profile	gsd_run	yes	--analysis --global --json	yes	gsd-core/gsd-core/workflows/profile-user.md	384	gsd_run query generate-claude-profile --analysis "$ANALYSIS_PATH" --global --json
+generate-dev-preferences	gsd_run	yes	--analysis --json	yes	gsd-core/gsd-core/workflows/profile-user.md	368	gsd_run query generate-dev-preferences --analysis "$ANALYSIS_PATH" --json
+generate-slug	gsd_run	yes	--raw	yes	gsd-core/gsd-core/references/decimal-phase-calculation.md	59	gsd_run query generate-slug "$DESCRIPTION" --raw
+generate-slug	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/add-backlog.md	62	gsd_run query generate-slug "$GSD_ARGS" --raw
+generate-slug	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/add-todo.md	125	gsd_run query generate-slug "$title" --raw
+generate-slug	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/quick-batch/steps/research-phase.md	23	gsd_run query generate-slug "$description" --raw
+generate-slug	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/quick-batch/steps/worktree-dispatch.md	87	gsd_run query generate-slug "$description" --raw
+generate-slug	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/thread.md	155	gsd_run query generate-slug "$GSD_ARGS" --raw
+git.base-branch	gsd_run	yes	--is-protected	yes	gsd-core/agents/gsd-executor.md	493	gsd_run query git.base-branch --is-protected "$ACTUAL_BRANCH" 2>/dev/null
+git.base-branch	gsd_run	yes		yes	gsd-core/gsd-core/workflows/complete-milestone.md	527	gsd_run query git.base-branch
+git.base-branch	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase.md	306	gsd_run query git.base-branch 2>/dev/null \
+git.base-branch	gsd_run	yes	--is-protected	yes	gsd-core/gsd-core/workflows/execute-phase/steps/protected-branch.md	10	gsd_run query git.base-branch --is-protected "$CURRENT_BRANCH"
+git.base-branch	gsd_run	yes		yes	gsd-core/gsd-core/workflows/pr-branch.md	30	gsd_run query git.base-branch
+git.base-branch	gsd_run	yes		yes	gsd-core/gsd-core/workflows/quick.md	203	gsd_run query git.base-branch 2>/dev/null \
+git.base-branch	gsd_run	yes		yes	gsd-core/gsd-core/workflows/ship.md	52	gsd_run query git.base-branch
+git.base-branch	gsd_run	yes	--is-protected	yes	gsd-core/gsd-core/workflows/ship.md	97	gsd_run query git.base-branch --is-protected "$CURRENT_BRANCH"
+graphify	node	no		yes	gsd-core/commands/gsd/graphify.md	18	node <runtime-home>/gsd-core/bin/gsd-tools.cjs graphify …
+graphify	node	no		yes	gsd-core/skills/gsd-graphify/SKILL.md	18	node <runtime-home>/gsd-core/bin/gsd-tools.cjs graphify …
+graphify build	gsd_run	no		yes	gsd-core/commands/gsd/graphify.md	149	gsd_run graphify build
+graphify build	gsd_run	no		yes	gsd-core/commands/gsd/graphify.md	173	gsd_run graphify build snapshot \
+graphify build	gsd_run	no		yes	gsd-core/skills/gsd-graphify/SKILL.md	149	gsd_run graphify build
+graphify build	gsd_run	no		yes	gsd-core/skills/gsd-graphify/SKILL.md	173	gsd_run graphify build snapshot \
+graphify diff	gsd_run	no		yes	gsd-core/commands/gsd/graphify.md	130	gsd_run graphify diff
+graphify diff	gsd_run	no		yes	gsd-core/skills/gsd-graphify/SKILL.md	130	gsd_run graphify diff
+graphify query	gsd_run	no	--budget	yes	gsd-core/agents/gsd-phase-researcher.md	589	gsd_run graphify query "<capability-keyword>" --budget 1500
+graphify query	gsd_run	no		yes	gsd-core/commands/gsd/graphify.md	88	gsd_run graphify query <term>
+graphify query	gsd_run	no	--budget	yes	gsd-core/gsd-core/references/planner-load-graph-context.md	27	gsd_run graphify query "<phase-goal-keyword>" --budget 2000
+graphify query	gsd_run	no		yes	gsd-core/skills/gsd-graphify/SKILL.md	88	gsd_run graphify query <term>
+graphify status	gsd_run	no		yes	gsd-core/agents/gsd-phase-researcher.md	574	gsd_run graphify status
+graphify status	gsd_run	no		yes	gsd-core/commands/gsd/graphify.md	105	gsd_run graphify status
+graphify status	gsd_run	no		yes	gsd-core/commands/gsd/graphify.md	174	gsd_run graphify status
+graphify status	gsd_run	no		yes	gsd-core/gsd-core/references/planner-load-graph-context.md	11	gsd_run graphify status
+graphify status	gsd_run	no		yes	gsd-core/skills/gsd-graphify/SKILL.md	105	gsd_run graphify status
+graphify status	gsd_run	no		yes	gsd-core/skills/gsd-graphify/SKILL.md	174	gsd_run graphify status
+history-digest	gsd_run	yes		yes	gsd-core/agents/gsd-planner.md	651	gsd_run query history-digest
+init ingest-docs	gsd_run	no		yes	gsd-core/gsd-core/workflows/ingest-docs.md	55	gsd_run init ingest-docs
+init phase-op	gsd_run	no		yes	gsd-core/gsd-core/workflows/spec-phase.md	60	gsd_run init phase-op "${PHASE}"
+init plan-phase	gsd_run	no		yes	gsd-core/gsd-core/workflows/plan-review-convergence.md	144	gsd_run init plan-phase "$PHASE"
+init.autonomous	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/autonomous.md	84	gsd_run query init.autonomous ${GSD_WS:+--ws=${GSD_WS##* }} $CONVERGE_PARAM $CROSS_AI_PARAM
+init.code-review	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/code-review.md	67	gsd_run query init.code-review ${GSD_WS:+--ws=${GSD_WS##* }} "${PHASE_ARG}" $FIX_PARAM
+init.complete-milestone	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/complete-milestone.md	255	gsd_run query init.complete-milestone ${GSD_WS:+--ws=${GSD_WS##* }}
+init.complete-milestone	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/complete-milestone.md	340	gsd_run query init.complete-milestone ${GSD_WS:+--ws=${GSD_WS##* }}
+init.complete-milestone	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/complete-milestone.md	362	gsd_run query init.complete-milestone ${GSD_WS:+--ws=${GSD_WS##* }}
+init.complete-milestone	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/complete-milestone.md	405	gsd_run query init.complete-milestone ${GSD_WS:+--ws=${GSD_WS##* }}
+init.complete-milestone	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/complete-milestone.md	431	gsd_run query init.complete-milestone ${GSD_WS:+--ws=${GSD_WS##* }}
+init.complete-milestone	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/complete-milestone/detail/elaboration.md	156	gsd_run query init.complete-milestone ${GSD_WS:+--ws=${GSD_WS##* }}
+init.debug	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/debug.md	25	gsd_run query init.debug ${GSD_WS:+--ws=${GSD_WS##* }}
+init.discuss-phase-assumptions	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/discuss-phase-assumptions.md	73	gsd_run query init.discuss-phase-assumptions ${GSD_WS:+--ws=${GSD_WS##* }} "${PHASE}" $AUTO_PARAM
+init.docs-update	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/docs-update.md	30	gsd_run query init.docs-update ${GSD_WS:+--ws=${GSD_WS##* }}
+init.execute-phase	gsd_run	yes		yes	gsd-core/agents/gsd-executor.md	82	gsd_run query init.execute-phase "${PHASE}"
+init.execute-phase	gsd-tools	yes		yes	gsd-core/commands/gsd/execute-phase.md	64	gsd-tools query init.execute-phase
+init.execute-phase	gsd_run	yes		yes	gsd-core/gsd-core/references/planning-config.md	99	gsd_run query init.execute-phase "1"
+init.execute-phase	gsd_run	yes		yes	gsd-core/gsd-core/references/planning-config.md	199	gsd_run query init.execute-phase "1"
+init.execute-phase	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/complete-milestone/detail/elaboration.md	154	gsd_run query init.execute-phase ${GSD_WS:+--ws=${GSD_WS##* }} "1"
+init.execute-phase	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/execute-phase.md	96	gsd_run query init.execute-phase ${GSD_WS:+--ws=${GSD_WS##* }} "${PHASE_ARG}" $WAVE_PARAM
+init.execute-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase/steps/verify-phase-goal.md	15	gsd_run query init.execute-phase "${PHASE_NUMBER}"
+init.execute-phase	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/execute-plan.md	53	gsd_run query init.execute-phase ${GSD_WS:+--ws=${GSD_WS##* }} "${PHASE}"
+init.execute-phase	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/verify-work.md	691	gsd_run query init.execute-phase "{phase}" ${GSD_WS:+--ws=${GSD_WS##* }}
+init.execute-phase	gsd-tools	yes		yes	gsd-core/skills/gsd-execute-phase/SKILL.md	63	gsd-tools query init.execute-phase
+init.list-workspaces	gsd_run	yes		yes	gsd-core/gsd-core/workflows/list-workspaces.md	17	gsd_run query init.list-workspaces
+init.manager	gsd-tools	yes		yes	gsd-core/commands/gsd/manager.md	41	gsd-tools query init.manager
+init.manager	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/autonomous.md	164	gsd_run query init.manager ${GSD_WS:+--ws=${GSD_WS##* }}
+init.manager	gsd_run	yes		yes	gsd-core/gsd-core/workflows/autonomous.md	603	gsd_run query init.manager
+init.manager	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/autonomous.md	611	gsd_run query init.manager ${GSD_WS:+--ws=${GSD_WS##* }}
+init.manager	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/autonomous.md	737	gsd_run query init.manager ${GSD_WS:+--ws=${GSD_WS##* }}
+init.manager	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/complete-milestone.md	85	gsd_run query init.manager ${GSD_WS:+--ws=${GSD_WS##* }}
+init.manager	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/manager.md	28	gsd_run query init.manager ${GSD_WS:+--ws=${GSD_WS##* }}
+init.manager	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/manager.md	75	gsd_run query init.manager ${GSD_WS:+--ws=${GSD_WS##* }}
+init.manager	gsd-tools	yes		yes	gsd-core/skills/gsd-manager/SKILL.md	41	gsd-tools query init.manager
+init.map-codebase	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/map-codebase.md	81	gsd_run query init.map-codebase ${GSD_WS:+--ws=${GSD_WS##* }}
+init.map-codebase	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/scan.md	50	gsd_run query init.map-codebase ${GSD_WS:+--ws=${GSD_WS##* }} 2>/dev/null
+init.milestone-op	gsd-tools	yes		yes	gsd-core/commands/gsd/autonomous.md	50	gsd-tools query init.milestone-op
+init.milestone-op	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/audit-milestone.md	27	gsd_run query init.milestone-op ${GSD_WS:+--ws=${GSD_WS##* }}
+init.milestone-op	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/autonomous.md	82	gsd_run query init.milestone-op ${GSD_WS:+--ws=${GSD_WS##* }}
+init.milestone-op	gsd-tools	yes		yes	gsd-core/skills/gsd-autonomous/SKILL.md	49	gsd-tools query init.milestone-op
+init.new-milestone	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/new-milestone.md	59	gsd_run query init.new-milestone ${GSD_WS:+--ws=${GSD_WS##* }}
+init.new-milestone	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/new-milestone.md	276	gsd_run query init.new-milestone ${GSD_WS_ARG:+--ws=${GSD_WS_ARG##* }}
+init.new-milestone	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/new-milestone.md	292	gsd_run query init.new-milestone ${GSD_WS_ARG:+--ws=${GSD_WS_ARG##* }}
+init.new-milestone	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/new-milestone.md	309	gsd_run query init.new-milestone $RESET_PHASE_NUMBERS_PARAM ${GSD_WS_ARG:+--ws=${GSD_WS_ARG##* }}
+init.new-milestone	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/new-milestone.md	534	gsd_run query init.new-milestone ${GSD_WS_ARG:+--ws=${GSD_WS_ARG##* }}
+init.new-milestone	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/new-milestone.md	623	gsd_run query init.new-milestone ${GSD_WS_ARG:+--ws=${GSD_WS_ARG##* }}
+init.new-project	gsd_run	yes		yes	gsd-core/gsd-core/workflows/new-project.md	39	gsd_run query init.new-project $AUTO_PARAM
+init.new-project	gsd_run	yes		yes	gsd-core/gsd-core/workflows/new-project.md	654	gsd_run query init.new-project
+init.new-workspace	gsd_run	yes		yes	gsd-core/gsd-core/workflows/new-workspace.md	17	gsd_run query init.new-workspace
+init.phase-op	gsd_run	yes		yes	gsd-core/agents/gsd-phase-researcher.md	540	gsd_run query init.phase-op "${PHASE}"
+init.phase-op	gsd_run	yes		yes	gsd-core/agents/gsd-plan-checker.md	732	gsd_run query init.phase-op "${PHASE_ARG}"
+init.phase-op	gsd-tools	yes		yes	gsd-core/commands/gsd/code-review.md	50	gsd-tools query init.phase-op
+init.phase-op	gsd_run	yes	--ws	yes	gsd-core/gsd-core/references/autonomous-smart-discuss.md	9	gsd_run query init.phase-op ${GSD_WS:+--ws=${GSD_WS##* }} ${PHASE_NUM}
+init.phase-op	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/add-phase.md	40	gsd_run query init.phase-op ${GSD_WS:+--ws=${GSD_WS##* }} "0"
+init.phase-op	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/add-tests.md	42	gsd_run query init.phase-op ${GSD_WS:+--ws=${GSD_WS##* }} "${PHASE_ARG}"
+init.phase-op	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/autonomous.md	262	gsd_run query init.phase-op ${GSD_WS:+--ws=${GSD_WS##* }} ${PHASE_NUM}
+init.phase-op	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/autonomous.md	324	gsd_run query init.phase-op ${GSD_WS:+--ws=${GSD_WS##* }} ${PHASE_NUM}
+init.phase-op	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/code-review-fix.md	29	gsd_run query init.phase-op ${GSD_WS:+--ws=${GSD_WS##* }} "${PHASE_ARG}"
+init.phase-op	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/discuss-phase.md	124	gsd_run query init.phase-op ${GSD_WS:+--ws=${GSD_WS##* }} "${PHASE}"
+init.phase-op	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/edit-phase.md	45	gsd_run query init.phase-op ${GSD_WS:+--ws=${GSD_WS##* }} "${target}"
+init.phase-op	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/eval-review.md	24	gsd_run query init.phase-op ${GSD_WS:+--ws=${GSD_WS##* }} "${PHASE_ARG}"
+init.phase-op	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/extract-learnings.md	28	gsd_run query init.phase-op ${GSD_WS:+--ws=${GSD_WS##* }} "${PHASE_ARG}"
+init.phase-op	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/import.md	186	gsd_run query init.phase-op ${GSD_WS:+--ws=${GSD_WS##* }} "{NN}"
+init.phase-op	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/insert-phase.md	45	gsd_run query init.phase-op ${GSD_WS:+--ws=${GSD_WS##* }} "${after_phase}"
+init.phase-op	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/remove-phase.md	40	gsd_run query init.phase-op ${GSD_WS:+--ws=${GSD_WS##* }} "${target}"
+init.phase-op	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/secure-phase.md	27	gsd_run query init.phase-op ${GSD_WS:+--ws=${GSD_WS##* }} "${PHASE_ARG}"
+init.phase-op	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/ship.md	35	gsd_run query init.phase-op ${GSD_WS:+--ws=${GSD_WS##* }} "${PHASE_ARG}"
+init.phase-op	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/ui-review.md	27	gsd_run query init.phase-op ${GSD_WS:+--ws=${GSD_WS##* }} "${PHASE_ARG}"
+init.phase-op	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/validate-phase.md	27	gsd_run query init.phase-op ${GSD_WS:+--ws=${GSD_WS##* }} "${PHASE_ARG}"
+init.phase-op	gsd-tools	yes		yes	gsd-core/skills/gsd-code-review/SKILL.md	50	gsd-tools query init.phase-op
+init.plan-phase	gsd_run	yes		yes	gsd-core/agents/gsd-planner.md	574	gsd_run query init.plan-phase "${PHASE}"
+init.plan-phase	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/ai-integration-phase.md	29	gsd_run query init.plan-phase ${GSD_WS:+--ws=${GSD_WS##* }} "$PHASE"
+init.plan-phase	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/plan-phase.md	93	gsd_run query init.plan-phase ${GSD_WS:+--ws=${GSD_WS##* }} "$PHASE" $GRAN_PARAM $PRD_PARAM $INGEST_PARAM $RESEARCH_PHASE_PARAM $REVIEWS_PARAM $CHUNKED_PARAM
+init.plan-phase	gsd_run	yes	--ws --pick	yes	gsd-core/gsd-core/workflows/plan-phase.md	1469	gsd_run query init.plan-phase ${GSD_WS:+--ws=${GSD_WS##* }} "$PHASE" --pick phase_req_ids 2>/dev/null
+init.plan-phase	gsd_run	yes	--ws --pick	yes	gsd-core/gsd-core/workflows/plan-phase/steps/plan-pre-dispatch.md	25	gsd_run query init.plan-phase ${GSD_WS:+--ws=${GSD_WS##* }} "$PHASE" --pick phase_number 2>/dev/null
+init.plan-phase	gsd_run	yes	--ws --pick	yes	gsd-core/gsd-core/workflows/plan-phase/steps/plan-pre-dispatch.md	26	gsd_run query init.plan-phase ${GSD_WS:+--ws=${GSD_WS##* }} "$PHASE" --pick phase_dir 2>/dev/null
+init.plan-phase	gsd_run	yes	--ws --pick	yes	gsd-core/gsd-core/workflows/plan-phase/steps/plan-pre-dispatch.md	27	gsd_run query init.plan-phase ${GSD_WS:+--ws=${GSD_WS##* }} "$PHASE" --pick expected_phase_dir 2>/dev/null
+init.plan-phase	gsd_run	yes	--ws --pick	yes	gsd-core/gsd-core/workflows/plan-phase/steps/plan-pre-dispatch.md	28	gsd_run query init.plan-phase ${GSD_WS:+--ws=${GSD_WS##* }} "$PHASE" --pick phase_req_ids 2>/dev/null
+init.plan-phase	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/ui-phase.md	28	gsd_run query init.plan-phase ${GSD_WS:+--ws=${GSD_WS##* }} "$PHASE"
+init.plan-phase	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/ultraplan-phase.md	73	gsd_run query init.plan-phase ${GSD_WS:+--ws=${GSD_WS##* }} "$PHASE"
+init.progress	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/milestone-summary.md	68	gsd_run query init.progress ${GSD_WS:+--ws=${GSD_WS##* }}
+init.progress	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/progress.md	24	gsd_run query init.progress ${GSD_WS:+--ws=${GSD_WS##* }} $FORENSIC_PARAM
+init.quick	gsd-tools	yes		yes	gsd-core/commands/gsd/quick.md	157	gsd-tools query init.quick
+init.quick	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/quick.md	129	gsd_run query init.quick ${GSD_WS:+--ws=${GSD_WS##* }} "$DESCRIPTION" $DISCUSS_PARAM $RESEARCH_PARAM $VALIDATE_PARAM $FULL_PARAM
+init.quick	gsd_run	yes		yes	gsd-core/skills/gsd-quick/SKILL.md	158	gsd_run query init.quick
+init.quick-batch	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/quick-batch.md	68	gsd_run query init.quick-batch ${GSD_WS:+--ws=${GSD_WS##* }} $VALIDATE_PARAM $RESEARCH_PARAM
+init.remove-workspace	gsd_run	yes		yes	gsd-core/gsd-core/workflows/remove-workspace.md	18	gsd_run query init.remove-workspace "$WORKSPACE_NAME"
+init.resume	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/resume-project.md	31	gsd_run query init.resume ${GSD_WS:+--ws=${GSD_WS##* }}
+init.review	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/review.md	156	gsd_run query init.review ${GSD_WS:+--ws=${GSD_WS##* }} "${PHASE_ARG}"
+init.todos	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/add-todo.md	21	gsd_run query init.todos ${GSD_WS:+--ws=${GSD_WS##* }}
+init.todos	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/add-todo.md	153	gsd_run query init.todos ${GSD_WS:+--ws=${GSD_WS##* }}
+init.todos	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/check-todos.md	21	gsd_run query init.todos ${GSD_WS:+--ws=${GSD_WS##* }}
+init.todos	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/check-todos.md	160	gsd_run query init.todos ${GSD_WS:+--ws=${GSD_WS##* }}
+init.transition	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/transition.md	454	gsd_run query init.transition ${GSD_WS:+--ws=${GSD_WS##* }}
+init.verify-work	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/verify-work.md	51	gsd_run query init.verify-work "${PHASE_ARG}" ${GSD_WS:+--ws=${GSD_WS##* }}
+inspect-dispatch-isolation	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/health.md	107	gsd_run query inspect-dispatch-isolation --raw 2>/dev/null
+inspect-dispatch-isolation	gsd_run	yes		yes	gsd-core/gsd-core/workflows/health.md	126	gsd_run query inspect-dispatch-isolation' failed or returned nothing
+inspect-dispatch-isolation	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/settings.md	100	gsd_run query inspect-dispatch-isolation --raw 2>/dev/null
+intel	gsd-tools	no		yes	gsd-core/agents/gsd-intel-updater.compact.md	32	gsd-tools intel <subcommand>
+intel	gsd-tools	no		yes	gsd-core/agents/gsd-intel-updater.compact.md	124	gsd-tools intel
+intel	gsd-tools	no		yes	gsd-core/agents/gsd-intel-updater.md	40	gsd-tools intel <subcommand>
+intel	gsd-tools	no		yes	gsd-core/agents/gsd-intel-updater.md	185	gsd-tools intel
+intel	gsd-tools	no		yes	gsd-core/capabilities/intel/capability.json	6	gsd-tools intel
+intel api-surface	gsd_run	no		yes	gsd-core/gsd-core/workflows/plan-phase.md	724	gsd_run intel api-surface
+intel extract-exports	gsd_run	no		yes	gsd-core/agents/gsd-intel-updater.compact.md	84	gsd_run intel extract-exports <file>
+intel extract-exports	gsd_run	no		yes	gsd-core/agents/gsd-intel-updater.md	126	gsd_run intel extract-exports <file>
+intel patch-meta	gsd_run	no		yes	gsd-core/agents/gsd-intel-updater.compact.md	148	gsd_run intel patch-meta .planning/intel/stack.json
+intel patch-meta	gsd_run	no		yes	gsd-core/agents/gsd-intel-updater.compact.md	150	gsd_run intel patch-meta ...
+intel patch-meta	gsd_run	no		yes	gsd-core/agents/gsd-intel-updater.compact.md	153	gsd_run intel patch-meta .planning/intel/file-roles.json
+intel patch-meta	gsd_run	no		yes	gsd-core/agents/gsd-intel-updater.compact.md	157	gsd_run intel patch-meta .planning/intel/api-map.json
+intel patch-meta	gsd_run	no		yes	gsd-core/agents/gsd-intel-updater.compact.md	160	gsd_run intel patch-meta .planning/intel/dependency-graph.json
+intel patch-meta	gsd_run	no		yes	gsd-core/agents/gsd-intel-updater.compact.md	163	gsd_run intel patch-meta .planning/intel/arch-decisions.json
+intel patch-meta	gsd_run	no		yes	gsd-core/agents/gsd-intel-updater.md	216	gsd_run intel patch-meta .planning/intel/stack.json
+intel patch-meta	gsd_run	no		yes	gsd-core/agents/gsd-intel-updater.md	225	gsd_run intel patch-meta .planning/intel/file-roles.json
+intel patch-meta	gsd_run	no		yes	gsd-core/agents/gsd-intel-updater.md	236	gsd_run intel patch-meta .planning/intel/api-map.json
+intel patch-meta	gsd_run	no		yes	gsd-core/agents/gsd-intel-updater.md	245	gsd_run intel patch-meta .planning/intel/dependency-graph.json
+intel patch-meta	gsd_run	no		yes	gsd-core/agents/gsd-intel-updater.md	253	gsd_run intel patch-meta .planning/intel/arch-decisions.json
+intel query	gsd_run	no		yes	gsd-core/gsd-core/references/agent-contracts.md	44	gsd_run intel query
+intel snapshot	gsd_run	no		yes	gsd-core/agents/gsd-intel-updater.compact.md	169	gsd_run intel snapshot
+intel snapshot	gsd_run	no		yes	gsd-core/agents/gsd-intel-updater.md	270	gsd_run intel snapshot
+intel validate	gsd_run	no		yes	gsd-core/agents/gsd-intel-updater.compact.md	166	gsd_run intel validate
+intel validate	gsd_run	no		yes	gsd-core/agents/gsd-intel-updater.md	258	gsd_run intel validate
+learnings.copy	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase.md	1358	gsd_run query learnings.copy 2>/dev/null
+learnings.query	gsd_run	yes	--tag --limit	yes	gsd-core/agents/gsd-planner.md	697	gsd_run query learnings.query --tag <tag> --limit 5
+list-seeds	gsd_run	no		yes	gsd-core/gsd-core/workflows/list-seeds.md	18	gsd_run list-seeds "$STATUS_FILTER"
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/references/autonomous-ui-design-contract.md	11	gsd_run loop render-hooks plan:pre --raw
+loop render-hooks	gsd_run	no		yes	gsd-core/gsd-core/references/loop-hook-dispatch.md	3	gsd_run loop render-hooks <point>
+loop render-hooks	gsd_run	no		yes	gsd-core/gsd-core/references/loop-hook-dispatch.md	136	gsd_run loop render-hooks <point>
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/audit-milestone.md	167	gsd_run loop render-hooks verify:post --raw
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/autonomous.md	427	gsd_run loop render-hooks execute:post --raw
+loop render-hooks	gsd_run	no	--after-fingerprint --raw	yes	gsd-core/gsd-core/workflows/autonomous.md	550	gsd_run loop render-hooks verify:post --after-fingerprint "${PHASE_DIR}" --raw
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/code-review.md	813	gsd_run loop render-hooks "${REVIEWER_POINT}" --raw 2>/dev/null
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/discuss-phase.md	298	gsd_run loop render-hooks discuss:pre --raw
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/discuss-phase.md	417	gsd_run loop render-hooks discuss:post --raw
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/execute-phase.md	207	gsd_run loop render-hooks execute:post --raw
+loop render-hooks	gsd_run	no	--active-cap	yes	gsd-core/gsd-core/workflows/execute-phase.md	208	gsd_run loop render-hooks execute:post --active-cap tdd
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/execute-phase.md	619	gsd_run loop render-hooks execute:wave:pre --raw
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/execute-phase.md	984	gsd_run loop render-hooks execute:wave:post --raw
+loop render-hooks	gsd_run	no	--active-cap	yes	gsd-core/gsd-core/workflows/execute-phase/steps/verify-phase-goal.md	29	gsd_run loop render-hooks execute:post --active-cap tdd
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/execute-phase/steps/verify-phase-goal.md	45	gsd_run loop render-hooks verify:post --raw
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/execute-phase/steps/verify-phase-goal.md	72	gsd_run loop render-hooks execute:post --raw
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/plan-phase.md	318	gsd_run loop render-hooks plan:pre --raw
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/plan-phase.md	416	gsd_run loop render-hooks plan:pre --raw
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/plan-phase.md	482	gsd_run loop render-hooks plan:pre --raw
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/plan-phase.md	514	gsd_run loop render-hooks plan:pre --raw
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/plan-phase.md	1467	gsd_run loop render-hooks plan:post --raw
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/quick-batch/steps/planner-wave.md	27	gsd_run loop render-hooks plan:pre --raw
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/quick.md	303	gsd_run loop render-hooks plan:pre --raw
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/quick.md	583	gsd_run loop render-hooks execute:post --raw
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/secure-phase.md	38	gsd_run loop render-hooks verify:post --raw
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/ship.md	124	gsd_run loop render-hooks ship:pre --raw
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/ship.md	548	gsd_run loop render-hooks ship:post --raw
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/validate-phase.md	38	gsd_run loop render-hooks verify:post --raw
+loop render-hooks	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/verify-work.md	76	gsd_run loop render-hooks verify:pre --raw
+loop render-hooks	gsd_run	no	--after-fingerprint --raw	yes	gsd-core/gsd-core/workflows/verify-work.md	606	gsd_run loop render-hooks verify:post --after-fingerprint "$PHASE_DIR" --raw
+milestone complete	gsd_run	yes	--no-archive-phases --confirm	yes	gsd-core/gsd-core/workflows/complete-milestone.md	311	gsd_run query milestone complete v[X.Y] --no-archive-phases --confirm
+milestone release-tags	gsd_run	yes	--map --dry-run	yes	gsd-core/gsd-core/references/git-integration.md	302	gsd_run query milestone release-tags --map <tags.json> --dry-run
+milestone release-tags	gsd_run	yes	--map	yes	gsd-core/gsd-core/references/git-integration.md	303	gsd_run query milestone release-tags --map <tags.json>
+milestone release-tags	gsd_run	yes	--map --dry-run	yes	gsd-core/gsd-core/workflows/complete-milestone/steps/release-map.md	28	gsd_run query milestone release-tags --map "$RELEASE_MAP_DIR/tags.json" --dry-run
+milestone release-tags	gsd_run	yes	--map	yes	gsd-core/gsd-core/workflows/complete-milestone/steps/release-map.md	49	gsd_run query milestone release-tags --map "$RELEASE_MAP_DIR/tags.json"
+milestone.archive-quick	gsd_run	yes		yes	gsd-core/gsd-core/workflows/cleanup.md	198	gsd_run query milestone.archive-quick "v{X.Y}"
+milestone.complete	gsd_run	yes		yes	gsd-core/gsd-core/workflows/complete-milestone.md	241	gsd_run query milestone.complete
+milestone.complete	gsd_run	yes		yes	gsd-core/gsd-core/workflows/complete-milestone.md	278	gsd_run query milestone.complete
+milestone.complete	gsd_run	yes	--name --confirm	yes	gsd-core/gsd-core/workflows/complete-milestone.md	281	gsd_run query milestone.complete "v[X.Y]" --name "[Milestone Name]" --confirm $ARCHIVE_QUICK_FLAG
+milestone.complete	gsd_run	yes	--dry-run --release-map	yes	gsd-core/gsd-core/workflows/complete-milestone/steps/release-map.md	29	gsd_run query milestone.complete "v[X.Y]" --dry-run --release-map "$RELEASE_MAP_DIR/release-map.json"
+normalize-test-command	gsd_run	yes	--cwd	yes	gsd-core/gsd-core/workflows/audit-fix.md	145	gsd_run query normalize-test-command "$AUDIT_TEST_CMD" --cwd . 2>/dev/null
+normalize-test-command	gsd_run	yes	--cwd	yes	gsd-core/gsd-core/workflows/execute-phase/steps/post-merge-gate.md	145	gsd_run query normalize-test-command "$TEST_CMD" --cwd . 2>/dev/null
+normalize-test-command	gsd_run	yes	--cwd	yes	gsd-core/gsd-core/workflows/execute-phase/steps/regression-gate-run.md	53	gsd_run query normalize-test-command "$REG_TEST_CMD" --cwd . 2>/dev/null
+package-legitimacy check	gsd-tools	yes		yes	gsd-core/agents/gsd-phase-researcher.md	33	gsd-tools query package-legitimacy check
+package-legitimacy check	gsd_run	yes	--ecosystem	yes	gsd-core/agents/gsd-phase-researcher.md	217	gsd_run query package-legitimacy check --ecosystem <npm
+phase uat-passed	gsd_run	no	--uat-only	yes	gsd-core/gsd-core/workflows/verify-work.md	661	gsd_run phase uat-passed "{phase}" --uat-only
+phase uat-passed	gsd_run	no	--require-verification	yes	gsd-core/gsd-core/workflows/verify-work.md	715	gsd_run phase uat-passed "{phase}" --require-verification
+phase-plan-index	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase.md	344	gsd_run query phase-plan-index "${PHASE_NUMBER}"
+phase-plan-index	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase/steps/partial-wave.md	6	gsd_run query phase-plan-index "${PHASE_NUMBER}"
+phase.add	gsd-tools	yes	--raw	yes	gsd-core/commands/gsd/review-backlog.md	40	gsd-tools query phase.add "${DESCRIPTION}" --raw
+phase.add	gsd_run	yes		yes	gsd-core/gsd-core/workflows/add-phase.md	53	gsd_run query phase.add
+phase.add	gsd_run	yes		yes	gsd-core/gsd-core/workflows/add-phase.md	56	gsd_run query phase.add "${description}"
+phase.add	gsd_run	yes		yes	gsd-core/gsd-core/workflows/add-phase.md	117	gsd_run query phase.add
+phase.add	gsd_run	yes	--raw	yes	gsd-core/skills/gsd-review-backlog/SKILL.md	41	gsd_run query phase.add "${DESCRIPTION}" --raw
+phase.complete	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase.md	1309	gsd_run query phase.complete "${PHASE_NUMBER}"
+phase.complete	gsd_run	yes		yes	gsd-core/gsd-core/workflows/transition.md	47	gsd_run query phase.complete
+phase.complete	gsd_run	yes		yes	gsd-core/gsd-core/workflows/transition.md	126	gsd_run query phase.complete
+phase.complete	gsd_run	yes		yes	gsd-core/gsd-core/workflows/transition.md	191	gsd_run query phase.complete
+phase.complete	gsd_run	yes		yes	gsd-core/gsd-core/workflows/transition.md	194	gsd_run query phase.complete "${current_phase}"
+phase.complete	gsd_run	yes		yes	gsd-core/gsd-core/workflows/transition.md	327	gsd_run query phase.complete
+phase.complete	gsd_run	yes		yes	gsd-core/gsd-core/workflows/transition.md	431	gsd_run query phase.complete
+phase.insert	gsd_run	yes		yes	gsd-core/gsd-core/workflows/insert-phase.md	57	gsd_run query phase.insert
+phase.insert	gsd_run	yes		yes	gsd-core/gsd-core/workflows/insert-phase.md	60	gsd_run query phase.insert "${after_phase}" "${description}"
+phase.insert	gsd_run	yes		yes	gsd-core/gsd-core/workflows/insert-phase.md	153	gsd_run query phase.insert
+phase.list-artifacts	gsd_run	yes	--type	yes	gsd-core/agents/gsd-plan-checker.md	746	gsd_run query phase.list-artifacts "$phase_number" --type research
+phase.list-artifacts	gsd_run	yes	--type	yes	gsd-core/agents/gsd-plan-checker.md	748	gsd_run query phase.list-artifacts "$phase_number" --type summary
+phase.list-plans	gsd_run	yes		yes	gsd-core/agents/gsd-plan-checker.md	744	gsd_run query phase.list-plans "$phase_number"
+phase.mvp-mode	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/execute-phase.md	206	gsd_run query phase.mvp-mode "${PHASE_NUMBER}" $MVP_FLAG_ARG --pick active
+phase.mvp-mode	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/plan-phase.md	235	gsd_run query phase.mvp-mode "${PHASE}" $MVP_FLAG_ARG --pick active
+phase.mvp-mode	gsd_run	yes		yes	gsd-core/gsd-core/workflows/progress/steps/mvp-display.md	4	gsd_run query phase.mvp-mode
+phase.mvp-mode	gsd_run	yes	--ws --pick	yes	gsd-core/gsd-core/workflows/verify-work.md	65	gsd_run query phase.mvp-mode "${phase_number}" ${GSD_WS:+--ws=${GSD_WS##* }} --pick active
+phase.next-decimal	gsd_run	yes		yes	gsd-core/gsd-core/references/decimal-phase-calculation.md	9	gsd_run query phase.next-decimal 6
+phase.next-decimal	gsd_run	yes	--pick	yes	gsd-core/gsd-core/references/decimal-phase-calculation.md	35	gsd_run query phase.next-decimal "${AFTER_PHASE}" --pick next
+phase.next-decimal	gsd_run	yes	--pick	yes	gsd-core/gsd-core/references/decimal-phase-calculation.md	36	gsd_run query phase.next-decimal "${AFTER_PHASE}" --pick base_phase
+phase.next-decimal	gsd_run	yes	--raw	yes	gsd-core/gsd-core/references/decimal-phase-calculation.md	41	gsd_run query phase.next-decimal "${AFTER_PHASE}" --raw
+phase.next-decimal	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/add-backlog.md	25	gsd_run query phase.next-decimal 999 --raw
+phase.remove	gsd_run	yes		yes	gsd-core/gsd-core/workflows/remove-phase.md	88	gsd_run query phase.remove
+phase.remove	gsd_run	yes		yes	gsd-core/gsd-core/workflows/remove-phase.md	91	gsd_run query phase.remove "${target}"
+phase.remove	gsd_run	yes	--force	yes	gsd-core/gsd-core/workflows/remove-phase.md	97	gsd_run query phase.remove "${target}" --force
+phase.remove	gsd_run	yes		yes	gsd-core/gsd-core/workflows/remove-phase.md	151	gsd_run query phase.remove
+phase.remove	gsd_run	yes		yes	gsd-core/gsd-core/workflows/remove-phase.md	160	gsd_run query phase.remove
+phase.tdd-applicable	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/execute-phase/steps/executor-isolation-dispatch.md	182	gsd_run query phase.tdd-applicable "{phase_dir}/{plan_file}" --pick applicable 2>/dev/null
+phase.tdd-applicable	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase/steps/executor-isolation-dispatch.md	185	gsd_run query phase.tdd-applicable' failed. Refusing to guess whether this dispatch needs the TDD procedure. Halting." >
+phase.tdd-applicable	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/execute-phase/steps/tdd-applicability-resolution.md	11	gsd_run query phase.tdd-applicable "{phase_dir}/{plan_file}" --pick applicable 2>/dev/null
+phase.tdd-applicable	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase/steps/tdd-applicability-resolution.md	14	gsd_run query phase.tdd-applicable' failed. Refusing to guess whether this dispatch needs the TDD procedure. Halting." >
+phases.clear	gsd_run	yes	--confirm --archive-version	yes	gsd-core/gsd-core/workflows/new-milestone.md	258	gsd_run query phases.clear --confirm --archive-version "$OUTGOING_MILESTONE" $GSD_WS_ARG
+phases.clear	gsd_run	yes	--confirm	yes	gsd-core/gsd-core/workflows/new-milestone.md	260	gsd_run query phases.clear --confirm $GSD_WS_ARG
+phases.list	gsd_run	yes		yes	gsd-core/gsd-core/workflows/audit-milestone.md	43	gsd_run query phases.list
+phases.list	gsd_run	yes	--type --raw	yes	gsd-core/gsd-core/workflows/execute-plan.md	216	gsd_run query phases.list --type summaries --raw
+phases.list	gsd_run	yes	--type --pick	yes	gsd-core/gsd-core/workflows/plan-phase.md	181	gsd_run query phases.list --type summaries --pick count 2>/dev/null
+plan.task-structure	gsd_run	yes		yes	gsd-core/agents/gsd-plan-checker.md	851	gsd_run query plan.task-structure "$PLAN_PATH"
+plan.task-structure	gsd_run	yes		yes	gsd-core/agents/gsd-plan-checker.md	881	gsd_run query plan.task-structure "$PHASE_DIR/$PHASE-01-PLAN.md"
+planning inspect	gsd_run	yes	--pick --raw	yes	gsd-core/gsd-core/workflows/undo.md	92	gsd_run query planning inspect --pick generated_from.cwd --raw 2>/dev/null
+planning inspect	gsd_run	yes	--pick --raw	yes	gsd-core/gsd-core/workflows/undo.md	268	gsd_run query planning inspect --pick generated_from.cwd --raw 2>/dev/null
+planning inspect	gsd_run	yes	--pick --raw	yes	gsd-core/gsd-core/workflows/undo.md	435	gsd_run query planning inspect --pick generated_from.planning_root --raw 2>/dev/null
+pr-subrepo	gsd_run	yes		yes	gsd-core/gsd-core/workflows/pr-branch.md	162	gsd_run query pr-subrepo "$COMMIT_MSG" \
+profile-questionnaire	gsd_run	yes	--json	yes	gsd-core/gsd-core/workflows/profile-user.md	215	gsd_run query profile-questionnaire --json 2>/dev/null
+profile-questionnaire	gsd_run	yes	--answers --json	yes	gsd-core/gsd-core/workflows/profile-user.md	240	gsd_run query profile-questionnaire --answers "$ANSWERS_PATH" --json 2>/dev/null
+profile-sample	gsd_run	yes	--json	yes	gsd-core/gsd-core/workflows/profile-user.md	156	gsd_run query profile-sample --json 2>/dev/null
+progress	gsd_run	yes		yes	gsd-core/gsd-core/workflows/progress.md	126	gsd_run query progress
+progress.bar	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/progress.md	130	gsd_run query progress.bar --raw
+progress.bar	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/transition.md	332	gsd_run query progress.bar --raw
+project-instruction-file	gsd_run	yes		yes	gsd-core/gsd-core/workflows/new-project.md	94	gsd_run query project-instruction-file
+project-instruction-file	gsd_run	yes	--runtime	yes	gsd-core/gsd-core/workflows/new-project.md	96	gsd_run query project-instruction-file --runtime "$RUNTIME"
+quick-batch cleanup-entry	gsd_run	no		yes	gsd-core/gsd-core/workflows/quick-batch/steps/merge-wave.md	37	gsd_run quick-batch cleanup-entry \
+quick-batch complete	gsd_run	no		yes	gsd-core/gsd-core/workflows/quick-batch/steps/completion.md	12	gsd_run quick-batch complete \
+quick-batch create	gsd_run	no	--file --base-revision	yes	gsd-core/gsd-core/workflows/quick-batch/steps/batch-init.md	14	gsd_run quick-batch create --file "$TASK_FILE" --base-revision "$(git rev-parse HEAD
+quick-batch create	gsd_run	no	--file --base-revision	yes	gsd-core/gsd-core/workflows/quick-batch/steps/batch-init.md	25	gsd_run quick-batch create --file "$TASK_FILE" --base-revision "$(git rev-parse HEAD
+quick-batch effective-concurrency	gsd_run	no	--jobs --task-count --capacity --isolation --raw	yes	gsd-core/gsd-core/workflows/quick-batch/steps/planner-wave.md	38	gsd_run quick-batch effective-concurrency --jobs "$JOBS" --task-count "${#LAYER_ITEMS[@]}" --capacity "$CAPACITY" --isolation "$ISOLATION" --raw
+quick-batch effective-concurrency	gsd_run	no	--jobs --task-count --capacity --isolation --raw	yes	gsd-core/gsd-core/workflows/quick-batch/steps/research-phase.md	13	gsd_run quick-batch effective-concurrency --jobs "$JOBS" --task-count "$ITEM_COUNT" --capacity "$CAPACITY" --isolation "$ISOLATION" --raw
+quick-batch effective-concurrency	gsd_run	no	--jobs --task-count --capacity --isolation --mutating --raw	yes	gsd-core/gsd-core/workflows/quick-batch/steps/worktree-dispatch.md	25	gsd_run quick-batch effective-concurrency --jobs "$JOBS" --task-count "$ITEM_COUNT" --capacity "$CAPACITY" --isolation "$ISOLATION" --mutating --raw
+quick-batch filter-executed	gsd_run	no	--eligible --executed --raw	yes	gsd-core/gsd-core/workflows/quick-batch/steps/worktree-dispatch.md	55	gsd_run quick-batch filter-executed --eligible "$ELIGIBLE_IDS_JSON" --executed "$EXECUTED_IDS_JSON" --raw
+quick-batch merge-eligible	gsd_run	no	--wave-order --ready --raw	yes	gsd-core/gsd-core/workflows/quick-batch/steps/merge-wave.md	23	gsd_run quick-batch merge-eligible --wave-order "$WAVE_ORDER_JSON" --ready "$READY_JSON" --raw
+quick-batch merge-routing	gsd_run	no	--kind --detail --raw	yes	gsd-core/gsd-core/workflows/quick-batch/steps/merge-wave.md	90	gsd_run quick-batch merge-routing --kind merge_failed --detail "$reason" --raw
+quick-batch parse-args	gsd_run	no	--raw --stdin	yes	gsd-core/commands/gsd/quick-batch.md	78	gsd_run quick-batch parse-args --raw --stdin > "$QUICK_BATCH_PARSE_FILE" 2>
+quick-batch parse-args	gsd_run	no	--raw --stdin	yes	gsd-core/gsd-core/workflows/quick-batch.md	44	gsd_run quick-batch parse-args --raw --stdin > "$QB_PARSE_FILE" 2>
+quick-batch parse-args	gsd_run	no	--raw --stdin	yes	gsd-core/skills/gsd-quick-batch/SKILL.md	78	gsd_run quick-batch parse-args --raw --stdin > "$QUICK_BATCH_PARSE_FILE" 2>
+quick-batch resume	gsd_run	no	--batch	yes	gsd-core/gsd-core/workflows/quick-batch/steps/completion.md	42	gsd_run quick-batch resume --batch
+quick-batch resume	gsd_run	no	--batch --current-base-revision --raw	yes	gsd-core/gsd-core/workflows/quick-batch/steps/resume-mode.md	13	gsd_run quick-batch resume --batch "$RESUME_BATCH_ID" --current-base-revision "$CURRENT_BASE" --raw
+quick-batch resume	gsd_run	no	--batch --raw	yes	gsd-core/gsd-core/workflows/quick-batch/steps/worktree-dispatch.md	35	gsd_run quick-batch resume --batch "$BATCH_ID" --raw
+quick-batch spawn-plan	gsd_run	no	--eligible --capacity --in-flight --raw	yes	gsd-core/gsd-core/workflows/quick-batch/steps/worktree-dispatch.md	74	gsd_run quick-batch spawn-plan --eligible "$ELIGIBLE_IDS_JSON" --capacity "$EXEC_CONCURRENCY" --in-flight "$IN_FLIGHT_COUNT" --raw
+quick-batch update	gsd_run	no	--batch --updates	yes	gsd-core/gsd-core/workflows/quick-batch/steps/merge-wave.md	86	gsd_run quick-batch update --batch "$BATCH_ID" --updates '[{"quickId":"'"$quick_id"'","dispatchedWorktree":null,"dispatchedBranch":null,"dispatchedBase":null}]'
+quick-batch update	gsd_run	no	--batch --updates --raw	yes	gsd-core/gsd-core/workflows/quick-batch/steps/planner-wave.md	145	gsd_run quick-batch update --batch "$BATCH_ID" --updates "$LAYER_UPDATES_JSON" --raw
+quick-batch update	gsd_run	no	--batch --updates	yes	gsd-core/gsd-core/workflows/quick-batch/steps/worktree-dispatch.md	152	gsd_run quick-batch update --batch "$BATCH_ID" --updates '[{"quickId":"'"$quick_id"'","dispatchedWorktree":"'"$worktree_path"'","dispatchedBranch":"'"$branch"'","dispatchedBase":"'"$expected_base"'"}]
+quick-batch verification-routing	gsd_run	no	--status --raw	yes	gsd-core/gsd-core/workflows/quick-batch/steps/verification-wave.md	64	gsd_run quick-batch verification-routing --status "$STATUS" --raw
+quick-tasks-append	gsd_run	no	--task	yes	gsd-core/gsd-core/workflows/fast.md	92	gsd_run quick-tasks-append --task "$TASK"
+quick-tasks-append	gsd_run	no		yes	gsd-core/gsd-core/workflows/quick.md	670	gsd_run quick-tasks-append
+quick-tasks-append	gsd_run	no	--quick-id --slug --task --status	yes	gsd-core/gsd-core/workflows/quick.md	679	gsd_run quick-tasks-append --quick-id "${quick_id}" --slug "${slug}" --task "${DESCRIPTION}" --status "${VERIFICATION_STATUS}"
+quick-tasks-append	gsd_run	no	--quick-id --slug --task	yes	gsd-core/gsd-core/workflows/quick.md	684	gsd_run quick-tasks-append --quick-id "${quick_id}" --slug "${slug}" --task "${DESCRIPTION}"
+quick-tasks-append	gsd_run	no	--task	yes	gsd-core/gsd-core/workflows/quick.md	692	gsd_run quick-tasks-append --task <text>
+quick-tasks-append	gsd_run	no		yes	gsd-core/gsd-core/workflows/quick.md	702	gsd_run quick-tasks-append
+quick-tasks-migrate	gsd_run	no		yes	gsd-core/gsd-core/workflows/fast.md	91	gsd_run quick-tasks-migrate
+quick-tasks-migrate	gsd_run	no		yes	gsd-core/gsd-core/workflows/quick.md	666	gsd_run quick-tasks-migrate
+refactor	gsd-tools	no		yes	gsd-core/capabilities/refactor-trigger/capability.json	40	gsd-tools refactor accept
+requirements.mark-complete	gsd_run	yes		yes	gsd-core/agents/gsd-executor.md	805	gsd_run query requirements.mark-complete ${REQ_IDS}
+requirements.mark-complete	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-plan.md	524	gsd_run query requirements.mark-complete ${READY_IDS}
+requirements.ready-ids	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-plan.md	521	gsd_run query requirements.ready-ids "${PLAN_PATH}" ${REQ_IDS}
+requirements.revert-phase	gsd_run	yes		yes	gsd-core/gsd-core/references/execute-phase-requirement-revert.md	5	gsd_run query requirements.revert-phase ${PHASE_REQ_IDS} >/dev/null 2>
+research-plan	gsd_run	yes	--input	yes	gsd-core/agents/gsd-phase-researcher.md	122	gsd_run query research-plan --input /tmp/research-plan-input.json
+research-plan	gsd_run	yes		yes	gsd-core/agents/gsd-phase-researcher.md	731	gsd_run query research-plan
+research-plan	gsd_run	yes	--input	yes	gsd-core/agents/gsd-project-researcher.compact.md	83	gsd_run query research-plan --input /tmp/research-plan-input.json
+research-plan	gsd_run	yes		yes	gsd-core/agents/gsd-project-researcher.compact.md	486	gsd_run query research-plan
+research-plan	gsd_run	yes	--input	yes	gsd-core/agents/gsd-project-researcher.md	84	gsd_run query research-plan --input /tmp/research-plan-input.json
+research-plan	gsd_run	yes		yes	gsd-core/agents/gsd-project-researcher.md	493	gsd_run query research-plan
+research-store put	gsd_run	yes		yes	gsd-core/agents/gsd-phase-researcher.md	157	gsd_run query research-store put <key> \
+research-store put	gsd_run	yes		yes	gsd-core/agents/gsd-project-researcher.compact.md	118	gsd_run query research-store put <key> \
+research-store put	gsd_run	yes		yes	gsd-core/agents/gsd-project-researcher.md	119	gsd_run query research-store put <key> \
+resolve-agent	gsd_run	yes	--name --raw	yes	gsd-core/gsd-core/workflows/execute-phase/steps/per-plan-executor-routing.md	31	gsd_run query resolve-agent --name "$PLAN_HINT" --raw 2>/dev/null
+resolve-agent	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase/steps/per-plan-executor-routing.md	43	gsd_run query resolve-agent
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/audit-fix.md	101	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/audit-milestone.md	98	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/code-review-fix.md	208	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/code-review.md	825	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/debug.md	137	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/diagnose-issues.md	193	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/discuss-phase-assumptions.md	284	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/docs-update.md	403	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/execute-phase.md	18	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/execute-phase/steps/codebase-drift-gate.md	86	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/execute-plan.md	148	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/explore.md	76	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/import.md	214	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/ingest-docs.md	201	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/map-codebase.md	165	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/new-milestone.md	402	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/new-project/detail/elaboration.md	83	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/quick/steps/research-phase.md	20	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/scan.md	88	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/secure-phase.md	115	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/ship.md	565	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/ui-phase.md	174	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/ui-review.md	123	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/validate-phase.md	110	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-dispatch-type	gsd_run	yes	--requested --raw	yes	gsd-core/gsd-core/workflows/verify-work/detail/elaboration.md	125	gsd_run query resolve-dispatch-type --requested <role> --raw
+resolve-execution	gsd_run	yes	--attempt --failure-class	yes	gsd-core/gsd-core/references/execute-phase-quota-recovery.md	13	gsd_run query resolve-execution gsd-executor --attempt "${QUOTA_ATTEMPT:-1}" --failure-class quota-exceeded
+resolve-model	gsd_run	yes		yes	gsd-core/agents/gsd-debug-session-manager.compact.md	123	gsd_run query resolve-model gsd-debugger 2>/dev/null
+resolve-model	gsd_run	yes		yes	gsd-core/agents/gsd-debug-session-manager.md	129	gsd_run query resolve-model gsd-debugger 2>/dev/null
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/references/model-profile-resolution.md	21	gsd_run query resolve-model "<agent-type>" --raw
+resolve-model	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/ai-integration-phase.md	41	gsd_run query resolve-model gsd-framework-selector --pick model 2>/dev/null
+resolve-model	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/ai-integration-phase.md	42	gsd_run query resolve-model gsd-ai-researcher --pick model 2>/dev/null
+resolve-model	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/ai-integration-phase.md	43	gsd_run query resolve-model gsd-domain-researcher --pick model 2>/dev/null
+resolve-model	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/ai-integration-phase.md	44	gsd_run query resolve-model gsd-eval-planner --pick model 2>/dev/null
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/audit-fix.md	104	gsd_run query resolve-model gsd-executor --raw
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/audit-milestone.md	36	gsd_run query resolve-model gsd-integration-checker --raw
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/code-review-fix.md	35	gsd_run query resolve-model gsd-code-reviewer --raw
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/code-review-fix.md	36	gsd_run query resolve-model gsd-code-fixer --raw
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/code-review.md	72	gsd_run query resolve-model gsd-code-reviewer --raw
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/diagnose-issues.md	136	gsd_run query resolve-model gsd-debugger --raw
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/discuss-phase-assumptions.md	78	gsd_run query resolve-model gsd-assumptions-analyzer --raw
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/discuss-phase/modes/advisor.md	43	gsd_run query resolve-model gsd-advisor-researcher --raw
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/docs-update.md	32	gsd_run query resolve-model gsd-doc-verifier --raw
+resolve-model	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/eval-review.md	37	gsd_run query resolve-model gsd-eval-auditor --pick model 2>/dev/null
+resolve-model	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/explore.md	85	gsd_run query resolve-model gsd-phase-researcher --pick tier 2>/dev/null
+resolve-model	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/explore.md	86	gsd_run query resolve-model gsd-phase-researcher --pick model 2>/dev/null
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/import.md	209	gsd_run query resolve-model gsd-plan-checker --raw
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/ingest-docs.md	57	gsd_run query resolve-model gsd-doc-classifier --raw
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/ingest-docs.md	58	gsd_run query resolve-model gsd-doc-synthesizer --raw
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/ingest-docs.md	59	gsd_run query resolve-model gsd-roadmapper --raw
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/profile-user.md	166	gsd_run query resolve-model gsd-user-profiler --raw
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/secure-phase.md	37	gsd_run query resolve-model gsd-security-auditor --raw
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/ship.md	576	gsd_run query resolve-model "<agent>" --raw 2>/dev/null
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/ui-phase.md	48	gsd_run query resolve-model gsd-ui-researcher --raw
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/ui-phase.md	49	gsd_run query resolve-model gsd-ui-checker --raw
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/ui-review.md	41	gsd_run query resolve-model gsd-ui-auditor --raw
+resolve-model	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/validate-phase.md	37	gsd_run query resolve-model gsd-nyquist-auditor --raw
+resolve-package-manager	gsd_run	yes	--cwd	yes	gsd-core/gsd-core/workflows/audit-fix.md	131	gsd_run query resolve-package-manager test --cwd . 2>/dev/null
+resolve-package-manager	gsd_run	yes	--cwd	yes	gsd-core/gsd-core/workflows/execute-phase/steps/post-merge-gate.md	59	gsd_run query resolve-package-manager build --cwd . 2>/dev/null
+resolve-package-manager	gsd_run	yes	--cwd	yes	gsd-core/gsd-core/workflows/execute-phase/steps/post-merge-gate.md	129	gsd_run query resolve-package-manager test --cwd . 2>/dev/null
+resolve-package-manager	gsd_run	yes	--cwd	yes	gsd-core/gsd-core/workflows/execute-phase/steps/regression-gate-run.md	32	gsd_run query resolve-package-manager test --cwd . 2>/dev/null
+restore-custom-files	node	no		yes	gsd-core/gsd-core/workflows/update.md	584	node <config-dir>/gsd-core/bin/gsd-tools.cjs restore-custom-files \
+review-lane availability	gsd_run	no		yes	gsd-core/gsd-core/workflows/review.md	32	gsd_run review-lane availability
+review-lane dispatch-step	gsd_run	no	--repo-root --depth	yes	gsd-core/commands/gsd/code-review.md	55	gsd_run review-lane dispatch-step --repo-root <root> --depth <quick
+review-lane dispatch-step	gsd_run	no	--cap-id --point	yes	gsd-core/gsd-core/references/loop-hook-dispatch.md	62	gsd_run review-lane dispatch-step --cap-id <capId> --point
+review-lane dispatch-step	gsd_run	no		yes	gsd-core/gsd-core/workflows/code-review.md	684	gsd_run review-lane dispatch-step \
+review-lane dispatch-step	gsd_run	no	--repo-root --depth	yes	gsd-core/skills/gsd-code-review/SKILL.md	55	gsd_run review-lane dispatch-step --repo-root <root> --depth <quick
+review-lane explicit-from-argv	gsd_run	no		yes	gsd-core/gsd-core/workflows/code-review.md	648	gsd_run review-lane explicit-from-argv -- "$@" 2>"$EXPLICIT_JOINED_STDERR"
+review-lane flags	gsd_run	no		yes	gsd-core/commands/gsd/code-review.md	34	gsd_run review-lane flags
+review-lane flags	gsd_run	no		yes	gsd-core/gsd-core/workflows/autonomous.md	102	gsd_run review-lane flags
+review-lane flags	gsd_run	no		yes	gsd-core/gsd-core/workflows/next.md	286	gsd_run review-lane flags
+review-lane flags	gsd_run	no		yes	gsd-core/gsd-core/workflows/plan-review-convergence.md	94	gsd_run review-lane flags
+review-lane flags	gsd_run	no		yes	gsd-core/skills/gsd-code-review/SKILL.md	34	gsd_run review-lane flags
+review-lane invoke	gsd_run	yes		yes	gsd-core/gsd-core/references/reviewer-instances.md	76	gsd_run query review-lane invoke \
+review-lane invoke	gsd_run	yes	--slug	yes	gsd-core/gsd-core/workflows/review.md	396	gsd_run query review-lane invoke --slug "$SLUG" \
+review-lane plan	gsd_run	yes		yes	gsd-core/gsd-core/workflows/review.md	370	gsd_run query review-lane plan \
+review-lane sections	gsd_run	no		yes	gsd-core/commands/gsd/code-review.md	57	gsd_run review-lane sections
+review-lane sections	gsd_run	yes	--selected	yes	gsd-core/gsd-core/workflows/review.md	689	gsd_run query review-lane sections --selected "$SELECTED_REVIEWERS"
+review-lane sections	gsd_run	no		yes	gsd-core/skills/gsd-code-review/SKILL.md	57	gsd_run review-lane sections
+roadmap analyze	gsd_run	yes		yes	gsd-core/gsd-core/workflows/edit-phase.md	89	gsd_run query roadmap analyze
+roadmap analyze	gsd_run	yes		yes	gsd-core/gsd-core/workflows/edit-phase.md	191	gsd_run query roadmap analyze
+roadmap get-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/edit-phase.md	61	gsd_run query roadmap get-phase "${target}"
+roadmap get-phase	gsd_run	no		yes	gsd-core/gsd-core/workflows/plan-review-convergence.md	157	gsd_run roadmap get-phase "${PHASE}"
+roadmap milestone-scope	gsd_run	yes		yes	gsd-core/gsd-core/workflows/edit-phase.md	246	gsd_run query roadmap milestone-scope
+roadmap milestone-scope	gsd_run	yes		yes	gsd-core/gsd-core/workflows/edit-phase.md	256	gsd_run query roadmap milestone-scope
+roadmap.analyze	gsd-tools	yes		yes	gsd-core/agents/gsd-roadmapper.compact.md	363	gsd-tools query roadmap.analyze
+roadmap.analyze	gsd-tools	yes		yes	gsd-core/agents/gsd-roadmapper.md	660	gsd-tools query roadmap.analyze
+roadmap.analyze	gsd_run	yes	--raw	yes	gsd-core/agents/gsd-verifier.md	589	gsd_run query roadmap.analyze --raw
+roadmap.analyze	gsd-tools	yes		yes	gsd-core/commands/gsd/autonomous.md	50	gsd-tools query roadmap.analyze
+roadmap.analyze	gsd_run	yes		yes	gsd-core/gsd-core/workflows/ai-integration-phase.md	62	gsd_run query roadmap.analyze
+roadmap.analyze	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase.md	367	gsd_run query roadmap.analyze
+roadmap.analyze	gsd_run	yes		yes	gsd-core/gsd-core/workflows/mvp-phase.md	44	gsd_run query roadmap.analyze
+roadmap.analyze	gsd_run	yes		yes	gsd-core/gsd-core/workflows/next.md	100	gsd_run query roadmap.analyze
+roadmap.analyze	gsd_run	yes		yes	gsd-core/gsd-core/workflows/next.md	108	gsd_run query roadmap.analyze
+roadmap.analyze	gsd_run	yes		yes	gsd-core/gsd-core/workflows/plan-phase.md	197	gsd_run query roadmap.analyze
+roadmap.analyze	gsd_run	yes		yes	gsd-core/gsd-core/workflows/progress.md	77	gsd_run query roadmap.analyze
+roadmap.analyze	gsd_run	yes		yes	gsd-core/gsd-core/workflows/progress.md	87	gsd_run query roadmap.analyze
+roadmap.analyze	gsd_run	yes	--ws	yes	gsd-core/gsd-core/workflows/ship.md	78	gsd_run query roadmap.analyze ${GSD_WS:+--ws=${GSD_WS##* }}
+roadmap.analyze	gsd_run	yes		yes	gsd-core/gsd-core/workflows/stats.md	58	gsd_run query roadmap.analyze
+roadmap.analyze	gsd_run	yes		yes	gsd-core/gsd-core/workflows/stats.md	61	gsd_run query roadmap.analyze
+roadmap.analyze	gsd_run	yes		yes	gsd-core/gsd-core/workflows/transition.md	441	gsd_run query roadmap.analyze
+roadmap.analyze	gsd-tools	yes		yes	gsd-core/skills/gsd-autonomous/SKILL.md	49	gsd-tools query roadmap.analyze
+roadmap.annotate-dependencies	gsd_run	yes		yes	gsd-core/gsd-core/workflows/plan-phase.md	1440	gsd_run query roadmap.annotate-dependencies "${PHASE_NUMBER}"
+roadmap.get-phase	gsd_run	yes		yes	gsd-core/agents/gsd-plan-checker.md	747	gsd_run query roadmap.get-phase "$phase_number"
+roadmap.get-phase	gsd_run	yes		yes	gsd-core/agents/gsd-verifier.md	115	gsd_run query roadmap.get-phase "$PHASE_NUM"
+roadmap.get-phase	gsd_run	yes	--raw	yes	gsd-core/agents/gsd-verifier.md	128	gsd_run query roadmap.get-phase "$PHASE_NUM" --raw
+roadmap.get-phase	gsd_run	yes		yes	gsd-core/capabilities/ai-integration/fragments/api-coverage-plan-pre.md	24	gsd_run query roadmap.get-phase "${PHASE}" 2>/dev/null
+roadmap.get-phase	gsd_run	yes	--pick	yes	gsd-core/capabilities/schema-gate/fragments/plan-pre.md	8	gsd_run query roadmap.get-phase "${PHASE}" --pick section 2>/dev/null
+roadmap.get-phase	gsd-tools	yes	--pick	yes	gsd-core/commands/gsd/graphify.md	192	gsd-tools query roadmap.get-phase --pick mode
+roadmap.get-phase	gsd_run	yes		yes	gsd-core/gsd-core/references/autonomous-smart-discuss.md	98	gsd_run query roadmap.get-phase ${PHASE_NUM}
+roadmap.get-phase	gsd_run	yes	--pick	yes	gsd-core/gsd-core/references/phase-argument-parsing.md	50	gsd_run query roadmap.get-phase "${PHASE}" --pick found
+roadmap.get-phase	gsd_run	yes	--pick	yes	gsd-core/gsd-core/references/verify-mvp-mode.md	17	gsd_run query roadmap.get-phase --pick mode
+roadmap.get-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/ai-integration-phase.md	65	gsd_run query roadmap.get-phase "${PHASE}"
+roadmap.get-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/autonomous.md	233	gsd_run query roadmap.get-phase ${PHASE_NUM}
+roadmap.get-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/autonomous.md	290	gsd_run query roadmap.get-phase ${PHASE_NUM}
+roadmap.get-phase	gsd_run	yes	--ws --pick	yes	gsd-core/gsd-core/workflows/execute-phase/steps/verify-phase-goal.md	34	gsd_run query roadmap.get-phase "${PHASE_NUMBER}" ${GSD_WS:+--ws} ${GSD_WS:+"${GSD_WS##*[[:space:]]}"} --pick goal
+roadmap.get-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/mvp-phase.md	39	gsd_run query roadmap.get-phase "${PHASE}"
+roadmap.get-phase	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/mvp-phase.md	193	gsd_run query roadmap.get-phase "${PHASE}" --pick mode
+roadmap.get-phase	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/mvp-phase.md	194	gsd_run query roadmap.get-phase "${PHASE}" --pick goal
+roadmap.get-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/new-project.md	1158	gsd_run query roadmap.get-phase 1 2>/dev/null
+roadmap.get-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/plan-phase.md	228	gsd_run query roadmap.get-phase "${PHASE}"
+roadmap.get-phase	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/plan-phase.md	414	gsd_run query roadmap.get-phase "${PHASE}" --pick section
+roadmap.get-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/progress.md	377	gsd_run query roadmap.get-phase "${CURRENT_PHASE}" 2>/dev/null
+roadmap.get-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/progress.md	583	gsd_run query roadmap.get-phase "$((Z+1
+roadmap.get-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/ui-phase.md	71	gsd_run query roadmap.get-phase "${PHASE}"
+roadmap.get-phase	gsd_run	yes	--ws --pick	yes	gsd-core/gsd-core/workflows/verify-work/steps/mvp-uat-framing.md	18	gsd_run query roadmap.get-phase "${phase_number}" ${GSD_WS:+--ws=${GSD_WS##* }} --pick goal
+roadmap.get-phase	gsd-tools	yes	--pick	yes	gsd-core/skills/gsd-graphify/SKILL.md	192	gsd-tools query roadmap.get-phase --pick mode
+roadmap.update-plan-progress	gsd_run	yes		yes	gsd-core/agents/gsd-executor.md	773	gsd_run query roadmap.update-plan-progress "${PHASE_NUMBER}"
+roadmap.update-plan-progress	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase.md	961	gsd_run query roadmap.update-plan-progress "${PHASE_NUMBER}" "${plan_id}" "complete"
+roadmap.update-plan-progress	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-plan.md	507	gsd_run query roadmap.update-plan-progress "${PHASE}"
+run-with-timeout	gsd_run	no		yes	gsd-core/agents/gsd-verifier.md	504	gsd_run run-with-timeout 30 -- bash "$probe"
+run-with-timeout	gsd_run	no		yes	gsd-core/gsd-core/references/checkpoints.md	497	gsd_run run-with-timeout 30 -- bash -c 'until node -e "fetch(\"http://localhost:3000\"
+run-with-timeout	gsd_run	no		yes	gsd-core/gsd-core/workflows/audit-fix.md	147	gsd_run run-with-timeout "$TEST_GATE_TIMEOUT" -- bash -c "$AUDIT_TEST_CMD" 2>
+run-with-timeout	gsd_run	no	--format --quiet --max-crap	yes	gsd-core/gsd-core/workflows/code-review/steps/structural-pre-pass.md	74	gsd_run run-with-timeout 120 -- \"$FALLOW_BIN\" audit --format json --quiet --max-crap \"$FALLOW_MAX_CRAP\" \"${FALLOW_SCOPE_ARGS[@]+\"${FALLOW_SCOPE_ARGS[@]}\"}\" > \"${FALLOW_JSON_PATH}.tmp\" 2>\"$F
+run-with-timeout	gsd_run	no		yes	gsd-core/gsd-core/workflows/execute-phase.md	440	gsd_run run-with-timeout "${CROSS_AI_TIMEOUT}"
+run-with-timeout	gsd_run	no		yes	gsd-core/gsd-core/workflows/execute-phase/detail/elaboration.md	99	gsd_run run-with-timeout "${CROSS_AI_TIMEOUT}" -- ${CROSS_AI_CMD} > "$CANDIDATE_SUMMARY" 2>"$ERROR_LOG"
+run-with-timeout	gsd_run	no		yes	gsd-core/gsd-core/workflows/execute-phase/steps/post-merge-gate.md	70	gsd_run run-with-timeout 300 -- bash -c "$BUILD_CMD" 2>
+run-with-timeout	gsd_run	no		yes	gsd-core/gsd-core/workflows/execute-phase/steps/post-merge-gate.md	148	gsd_run run-with-timeout "$TEST_GATE_TIMEOUT" -- bash -c "$TEST_CMD" 2>
+run-with-timeout	gsd_run	no		yes	gsd-core/gsd-core/workflows/execute-phase/steps/regression-gate-run.md	55	gsd_run run-with-timeout "$TEST_GATE_TIMEOUT" -- bash -c "$REG_TEST_CMD" 2>
+run-with-timeout	gsd_run	no		yes	gsd-core/gsd-core/workflows/ship.md	429	gsd_run run-with-timeout 120 -- ${REVIEW_CMD} 2>"${REVIEW_STDERR_FILE}"
+scan-sessions	gsd_run	yes	--json	yes	gsd-core/gsd-core/workflows/profile-user.md	136	gsd_run query scan-sessions --json 2>/dev/null
+select-revert-commits	gsd_run	yes	--phase --range --raw	yes	gsd-core/gsd-core/workflows/undo.md	243	gsd_run query select-revert-commits --phase "${TARGET_PHASE}" --range "${UNDO_RANGE}" --raw
+select-revert-commits	gsd_run	yes	--plan --range --raw	yes	gsd-core/gsd-core/workflows/undo.md	327	gsd_run query select-revert-commits --plan "${TARGET_PLAN}" --range "${UNDO_RANGE}" --raw
+skills-root	gsd_run	yes		yes	gsd-core/gsd-core/workflows/sync-skills.md	115	gsd_run query skills-root
+skills-root	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/sync-skills.md	119	gsd_run query skills-root "$FROM_RUNTIME" --raw
+skills-root	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/sync-skills.md	121	gsd_run query skills-root $FROM_RUNTIME --raw
+skills-root	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/sync-skills.md	126	gsd_run query skills-root "$DEST_RUNTIME" --raw
+skills-root	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/sync-skills.md	128	gsd_run query skills-root $DEST_RUNTIME --raw
+skills-root	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/sync-skills.md	144	gsd_run query skills-root <runtime> --raw
+skills-root	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/sync-skills.md	147	gsd_run query skills-root <runtime> --raw
+skills-root	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/sync-skills.md	165	gsd_run query skills-root "$DEST_RUNTIME" --raw
+skills-root	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/sync-skills.md	167	gsd_run query skills-root $DEST_RUNTIME --raw
+skills-root	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/sync-skills.md	228	gsd_run query skills-root "$DEST_RUNTIME" --raw
+smart-entry	gsd-tools	no	--json	yes	gsd-core/commands/gsd/next.md	21	gsd-tools smart-entry --json
+smart-entry	gsd-tools	no		yes	gsd-core/gsd-core/workflows/help/modes/full.compact.md	22	gsd-tools smart-entry
+smart-entry	gsd-tools	no		yes	gsd-core/gsd-core/workflows/help/modes/full.md	25	gsd-tools smart-entry
+smart-entry	gsd_run	no	--json	yes	gsd-core/gsd-core/workflows/smart-entry.md	2	gsd_run smart-entry --json
+smart-entry	gsd_run	no	--json	yes	gsd-core/gsd-core/workflows/smart-entry.md	34	gsd_run smart-entry --json 2>/dev/null
+smart-entry	gsd_run	no	--json	yes	gsd-core/gsd-core/workflows/smart-entry.md	114	gsd_run smart-entry --json
+smart-entry	gsd-tools	no	--json	yes	gsd-core/skills/gsd-next/SKILL.md	21	gsd-tools smart-entry --json
+stamp-codebase-map	gsd_run	no	--files	yes	gsd-core/gsd-core/workflows/execute-phase/steps/codebase-drift-gate.md	111	gsd_run stamp-codebase-map --files STRUCTURE.md,ARCHITECTURE.md
+stamp-codebase-map	gsd_run	no	--files	yes	gsd-core/gsd-core/workflows/map-codebase.md	375	gsd_run stamp-codebase-map ${UPDATED_DOCS:+--files "$UPDATED_DOCS"}
+state planned-phase	gsd_run	no	--phase --name --plans	yes	gsd-core/gsd-core/workflows/plan-review-convergence.md	492	gsd_run state planned-phase --phase "${PHASE}" --name "${phase_name}" --plans "${PLAN_COUNT}"
+state-snapshot	gsd_run	yes		yes	gsd-core/gsd-core/workflows/add-tests.md	306	gsd_run query state-snapshot
+state-snapshot	gsd_run	yes		yes	gsd-core/gsd-core/workflows/progress.md	78	gsd_run query state-snapshot
+state-snapshot	gsd_run	no		yes	gsd-core/gsd-core/workflows/smart-entry.md	58	gsd_run state-snapshot
+state.add-blocker	gsd_run	yes	--text	yes	gsd-core/agents/gsd-executor.md	823	gsd_run query state.add-blocker --text "Blocker description"
+state.add-blocker	gsd_run	yes	--text-file	yes	gsd-core/gsd-core/workflows/execute-plan.md	473	gsd_run query state.add-blocker --text-file "${BLOCKER_TEXT_FILE}"
+state.add-decision	gsd_run	yes	--phase --summary	yes	gsd-core/agents/gsd-executor.md	794	gsd_run query state.add-decision --phase "${PHASE}" --summary "${decision}"
+state.add-decision	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-plan.md	469	gsd_run query state.add-decision \
+state.add-roadmap-evolution	gsd_run	yes		yes	gsd-core/gsd-core/workflows/edit-phase.md	273	gsd_run query state.add-roadmap-evolution \
+state.add-roadmap-evolution	gsd_run	yes		yes	gsd-core/gsd-core/workflows/insert-phase.md	93	gsd_run query state.add-roadmap-evolution \
+state.add-roadmap-evolution	gsd_run	yes		yes	gsd-core/gsd-core/workflows/insert-phase.md	156	gsd_run query state.add-roadmap-evolution ...
+state.advance-plan	gsd_run	yes		yes	gsd-core/agents/gsd-executor.md	780	gsd_run query state.advance-plan
+state.advance-plan	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-plan.md	450	gsd_run query state.advance-plan
+state.begin-phase	gsd_run	yes	--phase --name --plans	yes	gsd-core/gsd-core/workflows/execute-phase.md	432	gsd_run query state.begin-phase --phase "${PHASE_NUMBER}" --name "${PHASE_NAME}" --plans "${PLAN_COUNT}"
+state.get	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/new-milestone.md	211	gsd_run query state.get milestone --raw $GSD_WS_ARG 2>/dev/null
+state.json	gsd_run	yes	--ws	yes	gsd-core/gsd-core/references/workstream-flag.md	143	gsd_run query state.json --ws feature-a
+state.json	gsd_run	yes		yes	gsd-core/gsd-core/references/workstream-flag.md	148	gsd_run query state.json
+state.json	gsd_run	yes		yes	gsd-core/gsd-core/references/workstream-flag.md	150	gsd_run query state.json
+state.json	gsd_run	yes		yes	gsd-core/gsd-core/workflows/next.md	20	gsd_run query state.json 2>/dev/null
+state.load	gsd_run	yes		yes	gsd-core/agents/gsd-debugger.md	962	gsd_run query state.load
+state.load	gsd_run	yes		yes	gsd-core/agents/gsd-executor.md	90	gsd_run query state.load 2>/dev/null
+state.load	gsd_run	yes		yes	gsd-core/agents/gsd-planner.md	582	gsd_run query state.load 2>/dev/null
+state.load	gsd-tools	yes		yes	gsd-core/agents/gsd-roadmapper.compact.md	363	gsd-tools query state.load
+state.load	gsd-tools	yes		yes	gsd-core/agents/gsd-roadmapper.md	660	gsd-tools query state.load
+state.load	gsd_run	yes		yes	gsd-core/gsd-core/references/planning-config.md	94	gsd_run query state.load
+state.load	gsd_run	yes		yes	gsd-core/gsd-core/references/planning-config.md	206	gsd_run query state.load
+state.load	gsd_run	yes		yes	gsd-core/gsd-core/workflows/do.md	35	gsd_run query state.load 2>/dev/null
+state.load	gsd_run	yes		yes	gsd-core/gsd-core/workflows/settings.md	18	gsd_run query state.load
+state.load	gsd_run	yes		yes	gsd-core/gsd-core/workflows/ship.md	45	gsd_run query state.load
+state.load	gsd_run	yes		yes	gsd-core/gsd-core/workflows/ship.md	418	gsd_run query state.load 2>/dev/null
+state.milestone-switch	gsd_run	yes	--milestone --name	yes	gsd-core/gsd-core/workflows/new-milestone.md	214	gsd_run query state.milestone-switch --milestone "v[X.Y]" --name "[Name]" $GSD_WS_ARG
+state.patch	gsd_run	yes		yes	gsd-core/gsd-core/workflows/insert-phase.md	82	gsd_run query state.patch '{"Current Phase":"{decimal_phase}","Next recommended run":"/gsd:plan-phase {decimal_phase}"}'
+state.patch	gsd_run	yes		yes	gsd-core/gsd-core/workflows/insert-phase.md	157	gsd_run query state.patch
+state.planned-phase	gsd_run	yes	--phase --name --plans	yes	gsd-core/gsd-core/workflows/plan-phase.md	1426	gsd_run query state.planned-phase --phase "${PHASE_NUMBER}" --name "${PHASE_NAME}" --plans "${PLAN_COUNT}"
+state.record-metric	gsd_run	yes		yes	gsd-core/agents/gsd-executor.md	786	gsd_run query state.record-metric \
+state.record-metric	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-plan.md	456	gsd_run query state.record-metric \
+state.record-session	gsd_run	yes		yes	gsd-core/agents/gsd-executor.md	798	gsd_run query state.record-session \
+state.record-session	gsd_run	yes		yes	gsd-core/gsd-core/workflows/discuss-phase-assumptions.md	615	gsd_run query state.record-session \
+state.record-session	gsd_run	yes		yes	gsd-core/gsd-core/workflows/discuss-phase.md	481	gsd_run query state.record-session \
+state.record-session	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-plan.md	481	gsd_run query state.record-session \
+state.record-session	gsd_run	yes		yes	gsd-core/gsd-core/workflows/forensics.md	282	gsd_run query state.record-session \
+state.record-session	gsd_run	yes		yes	gsd-core/gsd-core/workflows/milestone-summary.md	232	gsd_run query state.record-session \
+state.record-session	gsd_run	yes		yes	gsd-core/gsd-core/workflows/ui-phase.md	519	gsd_run query state.record-session \
+state.update	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase.md	256	gsd_run query state.update last_gate_trip "${PLAN_ID}/${TASK_ID}"
+state.update	gsd_run	yes		yes	gsd-core/gsd-core/workflows/extract-learnings.md	222	gsd_run query state.update "Last Activity" "$(date +%Y-%m-%d
+state.update	gsd_run	yes		yes	gsd-core/gsd-core/workflows/ship.md	495	gsd_run query state.update "Last Activity" "$(date +%Y-%m-%d
+state.update-progress	gsd_run	yes		yes	gsd-core/agents/gsd-executor.md	783	gsd_run query state.update-progress
+state.update-progress	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-plan.md	453	gsd_run query state.update-progress
+stats.json	gsd_run	yes		yes	gsd-core/gsd-core/workflows/stats.md	18	gsd_run query stats.json
+summary-extract	gsd_run	yes	--fields	yes	gsd-core/agents/gsd-verifier.md	389	gsd_run query summary-extract "$PHASE_DIR"/*-SUMMARY.md --fields key-files
+summary-extract	gsd_run	yes	--fields --pick	yes	gsd-core/gsd-core/workflows/audit-milestone.md	139	gsd_run query summary-extract "$summary" --fields requirements_completed --pick requirements_completed
+summary-extract	gsd_run	yes	--fields --pick	yes	gsd-core/gsd-core/workflows/complete-milestone.md	222	gsd_run query summary-extract "$summary" --fields one_liner --pick one_liner
+summary-extract	gsd_run	yes	--fields	yes	gsd-core/gsd-core/workflows/progress.md	106	gsd_run query summary-extract <path> --fields one_liner
+task resolve-content	gsd_run	no	--plan --task-id --raw	yes	gsd-core/gsd-core/references/loop-hook-dispatch.md	142	gsd_run task resolve-content --plan <path> --task-id <tracker-id> --raw
+task resolve-content	gsd_run	no	--plan --task-id --raw	yes	gsd-core/gsd-core/workflows/execute-plan.md	230	gsd_run task resolve-content --plan "<plan path>" --task-id "<tracker-id>" --raw
+task.is-behavior-adding	gsd_run	yes	--pick	yes	gsd-core/agents/gsd-executor.md	432	gsd_run query task.is-behavior-adding "$TASK_FILE" --pick is_behavior_adding
+task.is-behavior-adding	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/execute-phase.md	239	gsd_run query task.is-behavior-adding "$TASK_FILE" --pick is_behavior_adding
+teams-status	gsd_run	yes	--active	yes	gsd-core/gsd-core/workflows/plan-phase.md	408	gsd_run query teams-status --active >/dev/null 2>
+todo.match-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/discuss-phase-assumptions.md	200	gsd_run query todo.match-phase "${PHASE_NUMBER}"
+todo.match-phase	gsd_run	yes		yes	gsd-core/gsd-core/workflows/discuss-phase.md	275	gsd_run query todo.match-phase "${PHASE_NUMBER}"
+uat classify-coverage	gsd-tools	no	--summary	yes	gsd-core/gsd-core/templates/summary.compact.md	169	gsd-tools uat classify-coverage --summary <SUMMARY>
+uat classify-coverage	gsd-tools	no	--summary	yes	gsd-core/gsd-core/templates/summary.md	179	gsd-tools uat classify-coverage --summary <SUMMARY>
+uat classify-coverage	gsd-tools	no		yes	gsd-core/gsd-core/workflows/execute-plan.md	425	gsd-tools uat classify-coverage
+uat.classify-coverage	gsd_run	yes	--summary	yes	gsd-core/gsd-core/workflows/verify-work.md	228	gsd_run query uat.classify-coverage --summary "$SUMMARY_FILE"
+uat.complete-session	gsd_run	yes	--message	yes	gsd-core/gsd-core/workflows/verify-work.md	542	gsd_run query uat.complete-session "$uat_path" --message "test({phase_num}
+uat.render-checkpoint	gsd_run	yes	--file --raw	yes	gsd-core/gsd-core/workflows/verify-work.md	383	gsd_run query uat.render-checkpoint --file "$uat_path" --raw
+user-story.validate	gsd_run	yes	--story --pick	yes	gsd-core/agents/gsd-verifier.md	664	gsd_run query user-story.validate --story "$PHASE_GOAL" --pick valid
+user-story.validate	gsd_run	yes	--story	yes	gsd-core/gsd-core/workflows/mvp-phase.md	108	gsd_run query user-story.validate --story "$USER_STORY"
+user-story.validate	gsd_run	yes	--story --pick	yes	gsd-core/gsd-core/workflows/verify-work/steps/mvp-uat-framing.md	19	gsd_run query user-story.validate --story "$PHASE_GOAL" --pick valid
+validate.context	gsd-tools	yes		yes	gsd-core/commands/gsd/health.md	21	gsd-tools query validate.context
+validate.context	gsd_run	yes		yes	gsd-core/gsd-core/workflows/health.md	58	gsd_run query validate.context \
+validate.context	gsd-tools	yes		yes	gsd-core/skills/gsd-health/SKILL.md	21	gsd-tools query validate.context
+validate.health	gsd_run	yes		yes	gsd-core/gsd-core/workflows/health.md	73	gsd_run query validate.health $REPAIR_FLAG $BACKFILL_FLAG
+validate.health	gsd_run	yes		yes	gsd-core/gsd-core/workflows/health.md	207	gsd_run query validate.health
+verification status	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/execute-phase.md	364	gsd_run query verification status "${PHASE_DIR}" --pick status
+verification status	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/execute-phase.md	365	gsd_run query verification status "${PHASE_DIR}" --pick route
+verification status	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase.md	413	gsd_run query verification status
+verification.append-audit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/secure-phase.md	154	gsd_run query verification.append-audit "${PHASE_DIR}/${PADDED_PHASE}-SECURITY.md" \
+verification.append-audit	gsd_run	yes		yes	gsd-core/gsd-core/workflows/validate-phase.md	149	gsd_run query verification.append-audit "${PHASE_DIR}/${PADDED_PHASE}-VALIDATION.md" \
+verification.fingerprint	gsd_run	yes		yes	gsd-core/agents/gsd-verifier.md	681	gsd_run query verification.fingerprint {phaseDir} {file}...
+verification.fingerprint	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase/steps/verify-phase-goal.md	170	gsd_run query verification.fingerprint "${PHASE_DIR}" "${COVERED_FILES[@]}"
+verification.resolve-file	gsd_run	yes	--raw	yes	gsd-core/gsd-core/workflows/verify-work.md	650	gsd_run query verification.resolve-file "$PHASE_DIR" --raw 2>/dev/null
+verification.status	gsd_run	yes		yes	gsd-core/agents/gsd-verifier.md	567	gsd_run query verification.status
+verification.status	gsd_run	yes	--pick	yes	gsd-core/agents/gsd-verifier.md	833	gsd_run query verification.status "{phaseDir}" --pick status
+verification.status	gsd-tools	yes		yes	gsd-core/commands/gsd/quick-batch.md	116	gsd-tools query verification.status
+verification.status	gsd_run	yes		yes	gsd-core/gsd-core/references/agent-contracts.md	27	gsd_run query verification.status
+verification.status	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/autonomous.md	453	gsd_run query verification.status "${PHASE_DIR}" --pick status
+verification.status	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/autonomous.md	464	gsd_run query verification.status "${PHASE_DIR}" --pick next_action
+verification.status	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/autonomous.md	512	gsd_run query verification.status "${PHASE_DIR}" --pick status
+verification.status	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase/steps/verify-phase-goal.md	176	gsd_run query verification.status "$PHASE_DIR"
+verification.status	gsd_run	yes		yes	gsd-core/gsd-core/workflows/progress.md	324	gsd_run query verification.status "${PHASE_DIR}"
+verification.status	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/quick-batch/steps/verification-wave.md	52	gsd_run query verification.status "${ITEM_DIR}" --pick status
+verification.status	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/quick/steps/quick-verification.md	36	gsd_run query verification.status "${QUICK_DIR}" --pick status
+verification.status	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/ship.md	65	gsd_run query verification.status "${PHASE_DIR}" --pick status
+verification.status	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/ship.md	71	gsd_run query verification.status "${PHASE_DIR}" --pick next_action
+verification.status	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/ship.md	72	gsd_run query verification.status "${PHASE_DIR}" --pick next_command
+verification.status	gsd_run	yes	--pick	yes	gsd-core/gsd-core/workflows/transition.md	112	gsd_run query verification.status .planning/phases/XX-current --pick status
+verification.status	gsd_run	yes		yes	gsd-core/gsd-core/workflows/verify-work.md	652	gsd_run query verification.status "$PHASE_DIR"
+verification.status	gsd_run	yes		yes	gsd-core/gsd-core/workflows/verify-work.md	704	gsd_run query verification.status "$PHASE_DIR"
+verification.status	gsd-tools	yes		yes	gsd-core/skills/gsd-quick-batch/SKILL.md	116	gsd-tools query verification.status
+verify codebase-drift	gsd_run	no		yes	gsd-core/gsd-core/workflows/execute-phase/steps/codebase-drift-gate.md	23	gsd_run verify codebase-drift 2>/dev/null
+verify codebase-drift	gsd_run	no		yes	gsd-core/gsd-core/workflows/plan-phase.md	596	gsd_run verify codebase-drift 2>/dev/null
+verify context-drift	gsd_run	no		yes	gsd-core/gsd-core/workflows/plan-phase.md	329	gsd_run verify context-drift "${PHASE}" 2>/dev/null
+verify-summary	gsd_run	no		yes	gsd-core/gsd-core/workflows/new-milestone.md	448	gsd_run verify-summary .planning/research/SUMMARY.md
+verify-summary	gsd_run	no		yes	gsd-core/gsd-core/workflows/new-project.md	766	gsd_run verify-summary .planning/research/SUMMARY.md
+verify.artifacts	gsd_run	yes		yes	gsd-core/agents/gsd-verifier.md	253	gsd_run query verify.artifacts "$PLAN_PATH"
+verify.commits	gsd_run	yes		yes	gsd-core/agents/gsd-verifier.md	395	gsd_run query verify.commits $COMMIT_HASHES
+verify.key-links	gsd_run	yes		yes	gsd-core/agents/gsd-verifier.md	331	gsd_run query verify.key-links "$PLAN_PATH"
+verify.key-links	gsd_run	yes		yes	gsd-core/gsd-core/references/execute-phase-between-wave-reset.md	2	gsd_run query verify.key-links {phase_dir}/{plan}-PLAN.md
+verify.plan-structure	gsd_run	yes		yes	gsd-core/agents/gsd-plan-checker.md	770	gsd_run query verify.plan-structure "$plan"
+verify.plan-structure	gsd_run	yes		yes	gsd-core/agents/gsd-plan-checker.md	836	gsd_run query verify.plan-structure "$PLAN_PATH"
+verify.plan-structure	gsd_run	yes		yes	gsd-core/agents/gsd-planner.md	861	gsd_run query verify.plan-structure "$PLAN_PATH"
+websearch	gsd_run	yes		yes	gsd-core/agents/gsd-phase-researcher.md	143	gsd_run query websearch "<fetch.query>"
+websearch	gsd_run	yes		yes	gsd-core/agents/gsd-project-researcher.compact.md	104	gsd_run query websearch "<fetch.query>"
+websearch	gsd_run	yes		yes	gsd-core/agents/gsd-project-researcher.md	105	gsd_run query websearch "<fetch.query>"
+windows	gsd_run	no		yes	gsd-core/agents/gsd-executor.md	725	gsd_run windows append \
+windows	gsd_run	no		yes	gsd-core/agents/gsd-executor.md	735	gsd_run windows append
+windows	gsd-tools	no		yes	gsd-core/capabilities/broken-windows/capability.json	25	gsd-tools windows append
+windows	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/progress.md	167	gsd_run windows status --raw 2>/dev/null
+windows	gsd_run	no		yes	gsd-core/gsd-core/workflows/progress.md	172	gsd_run windows status
+windows	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/ship.md	151	gsd_run windows status --raw 2>/dev/null
+windows	gsd_run	no		yes	gsd-core/gsd-core/workflows/ship.md	160	gsd_run windows fixed <id>      # defect resolved
+windows	gsd_run	no		yes	gsd-core/gsd-core/workflows/ship.md	161	gsd_run windows waive <id> "<reason>"   # justified deferral (reason required
+windows	gsd_run	no	--raw	yes	gsd-core/gsd-core/workflows/ship.md	167	gsd_run windows status --raw
+windows	gsd_run	no		yes	gsd-core/gsd-core/workflows/ship.md	171	gsd_run windows status
+workstream.complete	gsd-tools	yes	--raw --cwd	yes	gsd-core/commands/gsd/workstreams.md	62	gsd-tools query workstream.complete <name> --raw --cwd "$CWD"
+workstream.complete	gsd_run	yes		yes	gsd-core/gsd-core/references/workstream-flag.md	156	gsd_run query workstream.complete <name>
+workstream.complete	gsd_run	yes	--raw --cwd	yes	gsd-core/skills/gsd-workstreams/SKILL.md	62	gsd_run query workstream.complete <name> --raw --cwd "$CWD"
+workstream.create	gsd-tools	yes	--raw --cwd	yes	gsd-core/commands/gsd/workstreams.md	43	gsd-tools query workstream.create <name> --raw --cwd "$CWD"
+workstream.create	gsd_run	yes		yes	gsd-core/gsd-core/references/workstream-flag.md	153	gsd_run query workstream.create <name>
+workstream.create	gsd_run	yes	--raw --cwd	yes	gsd-core/skills/gsd-workstreams/SKILL.md	43	gsd_run query workstream.create <name> --raw --cwd "$CWD"
+workstream.list	gsd-tools	yes	--raw --cwd	yes	gsd-core/commands/gsd/workstreams.md	39	gsd-tools query workstream.list --raw --cwd "$CWD"
+workstream.list	gsd_run	yes		yes	gsd-core/gsd-core/references/workstream-flag.md	154	gsd_run query workstream.list
+workstream.list	gsd_run	yes	--raw --cwd	yes	gsd-core/skills/gsd-workstreams/SKILL.md	39	gsd_run query workstream.list --raw --cwd "$CWD"
+workstream.progress	gsd-tools	yes	--raw --cwd	yes	gsd-core/commands/gsd/workstreams.md	58	gsd-tools query workstream.progress --raw --cwd "$CWD"
+workstream.progress	gsd_run	yes	--raw --cwd	yes	gsd-core/skills/gsd-workstreams/SKILL.md	58	gsd_run query workstream.progress --raw --cwd "$CWD"
+workstream.set	gsd-tools	yes	--raw --cwd	yes	gsd-core/commands/gsd/workstreams.md	52	gsd-tools query workstream.set <name> --raw --cwd "$CWD"
+workstream.set	gsd_run	yes		yes	gsd-core/gsd-core/references/workstream-flag.md	147	gsd_run query workstream.set feature-a
+workstream.set	gsd_run	yes		yes	gsd-core/gsd-core/references/workstream-flag.md	149	gsd_run query workstream.set feature-b
+workstream.set	gsd_run	yes	--raw --cwd	yes	gsd-core/skills/gsd-workstreams/SKILL.md	52	gsd_run query workstream.set <name> --raw --cwd "$CWD"
+workstream.status	gsd-tools	yes	--raw --cwd	yes	gsd-core/commands/gsd/workstreams.md	48	gsd-tools query workstream.status <name> --raw --cwd "$CWD"
+workstream.status	gsd_run	yes		yes	gsd-core/gsd-core/references/workstream-flag.md	155	gsd_run query workstream.status <name>
+workstream.status	gsd_run	yes	--raw --cwd	yes	gsd-core/skills/gsd-workstreams/SKILL.md	48	gsd_run query workstream.status <name> --raw --cwd "$CWD"
+worktree set-baseref	gsd_run	no		yes	gsd-core/gsd-core/references/planning-config.md	445	gsd_run worktree set-baseref
+worktree.base-check	gsd_run	yes	--mode --pick	yes	gsd-core/gsd-core/references/execute-phase-between-wave-reset.md	38	gsd_run query worktree.base-check --mode "$ISOLATION" --pick shouldDegrade 2>/dev/null
+worktree.base-check	gsd_run	yes	--mode --pick	yes	gsd-core/gsd-core/references/execute-phase-between-wave-reset.md	40	gsd_run query worktree.base-check --mode "$ISOLATION" --pick message 2>/dev/null
+worktree.base-check	gsd_run	yes	--mode --pick	yes	gsd-core/gsd-core/references/execute-phase-wave-guard.md	16	gsd_run query worktree.base-check --mode "$ISOLATION" --pick shouldDegrade 2>/dev/null
+worktree.base-check	gsd_run	yes	--mode --pick	yes	gsd-core/gsd-core/references/execute-phase-wave-guard.md	18	gsd_run query worktree.base-check --mode "$ISOLATION" --pick message 2>/dev/null
+worktree.base-check	gsd_run	yes	--mode --pick	yes	gsd-core/gsd-core/workflows/diagnose-issues.md	121	gsd_run query worktree.base-check --mode "$ISOLATION" --pick shouldDegrade 2>/dev/null
+worktree.base-check	gsd_run	yes	--mode --pick	yes	gsd-core/gsd-core/workflows/diagnose-issues.md	123	gsd_run query worktree.base-check --mode "$ISOLATION" --pick message 2>/dev/null
+worktree.base-check	gsd_run	yes	--mode --pick	yes	gsd-core/gsd-core/workflows/execute-phase/steps/executor-isolation-dispatch.md	62	gsd_run query worktree.base-check --mode "$ISOLATION" --pick shouldDegrade 2>/dev/null
+worktree.base-check	gsd_run	yes	--mode --pick	yes	gsd-core/gsd-core/workflows/execute-phase/steps/executor-isolation-dispatch.md	64	gsd_run query worktree.base-check --mode "$ISOLATION" --pick message 2>/dev/null
+worktree.base-check	gsd_run	yes	--mode --pick	yes	gsd-core/gsd-core/workflows/execute-plan.md	150	gsd_run query worktree.base-check --mode "$ISOLATION" --pick shouldDegrade
+worktree.base-check	gsd_run	yes	--mode --pick	yes	gsd-core/gsd-core/workflows/quick-batch/steps/worktree-dispatch.md	12	gsd_run query worktree.base-check --mode "$ISOLATION" --pick shouldDegrade 2>/dev/null
+worktree.base-check	gsd_run	yes	--mode --pick	yes	gsd-core/gsd-core/workflows/quick.md	395	gsd_run query worktree.base-check --mode "$ISOLATION" --pick shouldDegrade 2>/dev/null
+worktree.base-check	gsd_run	yes	--mode --pick	yes	gsd-core/gsd-core/workflows/quick.md	397	gsd_run query worktree.base-check --mode "$ISOLATION" --pick message 2>/dev/null
+worktree.cleanup-wave	gsd_run	yes	--manifest	yes	gsd-core/gsd-core/workflows/execute-phase.md	883	gsd_run query worktree.cleanup-wave --manifest "$WAVE_WORKTREE_MANIFEST"
+worktree.cleanup-wave	gsd_run	yes	--manifest	yes	gsd-core/gsd-core/workflows/execute-phase/steps/executor-isolation-dispatch.md	332	gsd_run query worktree.cleanup-wave --manifest \"$WAVE_WORKTREE_MANIFEST\"' to merge/clean it." >
+worktree.cleanup-wave	gsd_run	yes	--manifest --raw	yes	gsd-core/gsd-core/workflows/quick-batch/steps/merge-wave.md	70	gsd_run query worktree.cleanup-wave --manifest "$MERGE_MANIFEST_PATH" --raw
+worktree.cleanup-wave	gsd_run	yes	--manifest	yes	gsd-core/gsd-core/workflows/quick.md	559	gsd_run query worktree.cleanup-wave --manifest "$QUICK_WORKTREE_MANIFEST"
+worktree.create	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase/steps/executor-isolation-dispatch.md	303	gsd_run query worktree.create \
+worktree.create	gsd_run	yes	--manifest --agent-id --path --branch --base --files --deletions	yes	gsd-core/gsd-core/workflows/quick-batch/steps/worktree-dispatch.md	134	gsd_run query worktree.create --manifest "$QUICK_BATCH_WORKTREE_MANIFEST" --agent-id ... --path ... --branch ... --base ... --files "$PLAN_FILES" --deletions "$PLAN_DELETIONS"
+worktree.reap-orphans	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase/steps/executor-isolation-dispatch.md	59	gsd_run query worktree.reap-orphans 2>/dev/null
+worktree.reap-orphans	gsd_run	yes		yes	gsd-core/gsd-core/workflows/quick-batch.md	121	gsd_run query worktree.reap-orphans 2>/dev/null
+worktree.reap-orphans	gsd_run	yes		yes	gsd-core/gsd-core/workflows/quick.md	163	gsd_run query worktree.reap-orphans 2>/dev/null
+worktree.record-agent	gsd_run	yes	--manifest	yes	gsd-core/capabilities/claude-orchestration/docs/workflow-backend-dispatch.md	220	gsd_run query worktree.record-agent --manifest "$WAVE_WORKTREE_MANIFEST" \
+worktree.record-agent	gsd_run	yes	--manifest --agent-id --path --branch --base --files --deletions	yes	gsd-core/gsd-core/workflows/execute-phase.md	765	gsd_run query worktree.record-agent --manifest "$WAVE_WORKTREE_MANIFEST" --agent-id … --path … --branch … --base … --files "$PLAN_FILES" --deletions "$PLAN_DELETIONS"
+worktree.worker-complete	gsd_run	yes	--path --exit-code	yes	gsd-core/gsd-core/workflows/execute-phase/steps/executor-isolation-dispatch.md	363	gsd_run query worktree.worker-complete --path "$WT_PATH" --exit-code "$WORKER_EXIT" \
+worktree.worker-record	gsd_run	yes		yes	gsd-core/gsd-core/workflows/execute-phase/steps/executor-isolation-dispatch.md	349	gsd_run query worktree.worker-record \
+worktree.worker-status	gsd_run	yes	--root	yes	gsd-core/gsd-core/workflows/execute-phase/steps/executor-isolation-dispatch.md	132	gsd_run query worktree.worker-status --root "${ORCH_ROOT}/.claude/worktrees" 2>/dev/null
+write-profile	gsd_run	yes	--input --json	yes	gsd-core/gsd-core/workflows/profile-user.md	289	gsd_run query write-profile --input "$ANALYSIS_PATH" --json
