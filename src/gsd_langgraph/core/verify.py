@@ -66,6 +66,7 @@ from gsd_langgraph.core.state import PhaseRef, StageState
 from gsd_langgraph.hooks import (
     BlockedInfo,
     Gate,
+    GateVerdict,
     HookInput,
     HookRegistry,
     Step,
@@ -394,6 +395,18 @@ code_review_gate = build_code_review_gate()
 """The code-review gate with no overrides (the node of the default graph)."""
 
 
+def _blocking_under_tdd(gate: Gate) -> Gate:
+    """The TDD review gate under ``workflow.tdd_mode``: its advisory verdict with ``block`` true is a block (``verify-phase-goal.md``)."""
+
+    async def check(hook_input: Any, runtime: Runtime[GSDContext]) -> GateVerdict:
+        verdict = await gate.check(hook_input, runtime)
+        if verdict.outcome == "advisory" and verdict.data.get("block") is True:
+            return GateVerdict("block", verdict.message, verdict.data)
+        return verdict
+
+    return dataclasses.replace(gate, check=check, blocking=True)
+
+
 async def execute_post_gates(state: Mapping[str, Any], runtime: Runtime[GSDContext]) -> dict[str, Any]:
     """Run the gate hooks of ``execute:post``; the TDD review checkpoint is blocking under ``workflow.tdd_mode``."""
     ctx = runtime.context
@@ -402,9 +415,7 @@ async def execute_post_gates(state: Mapping[str, Any], runtime: Runtime[GSDConte
     gates: list[Gate] = []
     for hook in ctx.hooks.active("execute:post", config):
         if isinstance(hook, Gate):
-            gates.append(
-                dataclasses.replace(hook, blocking=True) if tdd and hook.capability == "tdd" else hook
-            )
+            gates.append(_blocking_under_tdd(hook) if tdd and hook.capability == "tdd" else hook)
     if not gates:
         return {}
     registry = HookRegistry([("execute:post", g) for g in gates])

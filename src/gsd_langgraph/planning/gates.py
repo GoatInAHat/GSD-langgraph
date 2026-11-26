@@ -8,8 +8,6 @@ returning a :class:`~gsd_langgraph.hooks.GateVerdict`.  Upstream's verdict outco
 
 :data:`QUERIES` is the registry the capability manifests name in ``check.query``: each entry is an async
 callable ``(HookInput, Runtime[GSDContext]) -> GateVerdict`` (see :mod:`gsd_langgraph.capabilities`).
-``tdd.review-checkpoint`` and the interactive checks are registered as
-gates that answer ``unavailable`` with the reason, so that they are visible and never silently pass.
 """
 
 from __future__ import annotations
@@ -917,6 +915,24 @@ async def check_tdd_red_evidence(record: Mapping[str, Any] | None) -> GateVerdic
     )
 
 
+async def check_tdd_review_checkpoint(
+    tree: PlanningTree, hook_input: HookInput, phase_dir: str | None
+) -> GateVerdict:
+    """The TDD review checkpoint: ``skip`` with no ``type: tdd`` plan, ``pass``, ``advisory`` (``block`` true) on a RED/GREEN violation, ``unavailable`` when unreadable."""
+    from gsd_langgraph.planning.tdd_review import tdd_review_checkpoint
+
+    config = hook_input.config
+    review = await tdd_review_checkpoint(
+        tree,
+        hook_input.phase or "",
+        phase_dir,
+        project_code=config.project_code,
+        sub_repos=config.planning.sub_repos,
+    )
+    outcome = "unavailable" if review.outcome == "unreadable" else review.outcome
+    return _verdict(outcome, review.message, **review.payload())
+
+
 # -- execute-phase gates --------------------------------------------------------------------
 
 
@@ -974,13 +990,6 @@ async def _api_coverage(tree: PlanningTree, phase: str, phase_dir: str | None) -
     return await check_api_coverage(tree, phase, phase_dir)
 
 
-def _not_ported(name: str, why: str) -> Query:
-    async def run(hook_input: HookInput, runtime: Any) -> GateVerdict:
-        return _unavailable(f"{name}: {why}")
-
-    return run
-
-
 async def _q_decision_plan(hi: HookInput, rt: Any, tree: PlanningTree, phase_dir: str | None) -> GateVerdict:
     context = hi.paths.get("context") or (await _find(tree, phase_dir, "-CONTEXT.md"))
     return await check_decision_coverage_plan(tree, phase_dir or "", context or "", hi.config)
@@ -1028,10 +1037,7 @@ QUERIES: dict[str, Query] = {
     "verify.schema-drift": _query(lambda hi, rt, tree, d: check_schema_drift_gate(tree, hi.phase or "")),
     "post-merge": _query(lambda hi, rt, tree, d: check_post_merge(rt.context.workspace, hi.config)),
     "regression": _query(lambda hi, rt, tree, d: check_regression(tree, d or "", hi.config)),
-    "tdd.review-checkpoint": _not_ported(
-        "tdd.review-checkpoint",
-        "not ported: the review-checkpoint gate reads RED/GREEN commit history that the package does not model",
-    ),
+    "tdd.review-checkpoint": _query(lambda hi, rt, tree, d: check_tdd_review_checkpoint(tree, hi, d)),
     "api-coverage.verify-pre": _query(lambda hi, rt, tree, d: _api_coverage(tree, hi.phase or "", d)),
 }
 """The check queries a capability manifest may name in ``check.query`` (dotted and hyphenated names)."""

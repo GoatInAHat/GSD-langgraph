@@ -316,6 +316,25 @@ async def test_an_unavailable_gate_is_never_a_pass(make_ctx: Any, workspace: Any
     assert out["status"] == "blocked"
 
 
+async def test_an_advisory_tdd_verdict_with_block_true_blocks_under_tdd_mode(
+    make_ctx: Any, workspace: Any
+) -> None:
+    async def checkpoint(hook_input: Any, runtime: Any) -> GateVerdict:
+        return GateVerdict("advisory", "plan 01 has no GREEN", {"block": True, "violations": 2})
+
+    hooks = HookRegistry.empty().register(
+        "execute:post", Gate("tdd.review-checkpoint", checkpoint, blocking=False, capability="tdd")
+    )
+    script = {"gsd-verifier": verifier_script(report("passed"))}
+    config = GSDConfig.from_mapping({"workflow": {"tdd_mode": True}})
+    off = GSDConfig.from_mapping({"workflow": {"tdd_mode": False}})
+    advisory = (await run(make_ctx, workspace, script, hooks=hooks, config=off)).output
+    assert advisory["status"] == "passed"
+    blocked = (await run(make_ctx, workspace, dict(script), hooks=hooks, config=config)).output
+    assert blocked["status"] == "blocked"
+    assert blocked["blocked"].message.startswith("Phase blocked: 2 TDD plan(s) violate")
+
+
 async def test_tdd_checkpoint_is_blocking_only_under_tdd_mode(make_ctx: Any, workspace: Any) -> None:
     async def red_green(hook_input: Any, runtime: Any) -> GateVerdict:
         return GateVerdict("block", "plan 01 has no RED commit", {"violations": ["01"]})

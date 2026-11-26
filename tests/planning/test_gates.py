@@ -103,8 +103,7 @@ async def test_queries_resolve_the_phase_directory_and_never_pass_on_an_exceptio
     assert (
         await QUERIES["verify-command-paths"](hook_input("1"), broken)
     ).outcome == "unavailable"  # could not look: never a pass
-    ni = await QUERIES["tdd.review-checkpoint"](hook_input(), rt)
-    assert ni.outcome == "unavailable" and "not ported" in ni.message
+    assert (await QUERIES["tdd.review-checkpoint"](hook_input(), broken)).outcome == "unavailable"
 
 
 async def test_the_registry_wires_into_the_capability_loader(project: tuple[Path, PlanningTree]) -> None:
