@@ -264,3 +264,20 @@ async def test_policy_answers_a_tool_question_by_id(make_ctx: Any) -> None:
     model = ctx.models.roles["gsd-toy"]
     answer = next(m for m in model.calls[1] if isinstance(m, ToolMessage))
     assert "Postgres (Recommended)" in str(answer.content)
+
+
+async def test_a_policy_answer_that_does_not_fit_goes_on_to_the_interrupt(make_ctx: Any) -> None:
+    async def unusable(question: Question, **_: Any) -> Answer | None:
+        return Answer() if question.id == "t.q1" else Answer(choice="C")
+
+    graph = build([Q1, STRICT])
+    cfg = {"configurable": {"thread_id": "unusable"}}
+    out = await graph.ainvoke({}, cfg, context=make_ctx(policy=CallablePolicy(unusable)))
+    [pending] = out["__interrupt__"]
+    assert [q["proposed"] for q in pending.value["questions"]] == [None, None]
+    out = await graph.ainvoke(
+        Command(resume={pending.id: {"t.q1": "Skip", "t.strict": "B"}}),
+        cfg,
+        context=make_ctx(policy=CallablePolicy(unusable)),
+    )
+    assert out["seen"] == ["t.q1=Skip/person", "t.strict=B/person"]

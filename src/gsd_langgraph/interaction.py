@@ -290,7 +290,11 @@ async def ask_many(
     *,
     rules: Sequence[Rule] = (),
 ) -> list[Answer]:
-    """Ask several questions in one step: rules, then the policy, then at most one interrupt."""
+    """Ask several questions in one step: rules, then the policy, then at most one interrupt.
+
+    A policy answer that does not fit its question (an empty answer, a label that is not an option of a
+    question without free text) counts as no answer: the question goes on to the interrupt.
+    """
     if not questions:
         return []
     state = state or {}
@@ -314,9 +318,12 @@ async def ask_many(
             if answers[i] is None:
                 found = await policy.answer(q, state=state, workspace=context.workspace)
                 if found is not None:
-                    answers[i] = validate_answer(
-                        q, replace(found, by="policy" if found.by == "person" else found.by)
-                    )
+                    try:
+                        answers[i] = validate_answer(
+                            q, replace(found, by="policy" if found.by == "person" else found.by)
+                        )
+                    except InvalidAnswer:
+                        answers[i] = None
     if all(a is not None for a in answers):
         return [a for a in answers if a is not None]
     if policy is not None and cached is None:

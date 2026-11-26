@@ -215,8 +215,11 @@ def model_policy(model: Any, idea: str, log: Log) -> CallablePolicy:
         choice = result.choice if result.choice in labels else None
         if question.options and choice is None and not question.free_text:
             choice = question.recommended or question.options[0].label
-        if question.multi_select and choice:
-            found = Answer(choice=(choice,), text=result.text)
+        if question.multi_select:
+            found = Answer(choice=(choice,) if choice else (), text=result.text or None)
+        elif choice is None and not (result.text or "").strip():
+            log.event("policy", id=question.id, text=question.text[:300], answer=None)
+            return None
         else:
             found = Answer(choice=choice, text=result.text if (result.text or not choice) else None)
         log.event("policy", id=question.id, text=question.text[:300], answer=found.to_dict())
