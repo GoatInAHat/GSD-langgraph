@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import os
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -101,6 +101,8 @@ class Ctx:
     workstream: str | None = None
     stdout: list[str] = field(default_factory=list)
     stderr: list[str] = field(default_factory=list)
+    stdin: Callable[[], str] | None = None
+    """Reads the invocation's standard input (the console script's); ``None`` in process, where there is none."""
     _pending_degraded: bool = False
 
     # -- the workspace ---------------------------------------------------------------------
@@ -133,7 +135,12 @@ class Ctx:
         return text
 
     async def read(self, path: str) -> str | None:
-        """The text of ``path`` (workspace-relative or absolute inside the root), or ``None`` when absent."""
+        """The text of ``path`` (workspace-relative or absolute inside the root), or ``None`` when absent.
+
+        ``/dev/stdin`` is the invocation's standard input, as a file read of it is in node.
+        """
+        if path == "/dev/stdin":
+            return self.stdin() if self.stdin is not None else ""
         try:
             return await self.workspace.read_text(self.rel(path))
         except (FileNotFoundError, IsADirectoryError, NotADirectoryError):

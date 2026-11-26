@@ -26,7 +26,7 @@ from gsd_langgraph.planning.cli.surface import (
     REJECTED_TOKENS,
     spec_for,
 )
-from gsd_langgraph.workspace.protocol import CommandResult, Workspace
+from gsd_langgraph.workspace.protocol import CommandResult, Workspace, WorkspaceError
 
 Handler = Callable[[Ctx, list[str]], Awaitable[None]]
 
@@ -176,16 +176,20 @@ async def run(
     *,
     env: Mapping[str, str] | None = None,
     home: Path | None = None,
+    stdin: Callable[[], str] | None = None,
 ) -> CommandResult:
     """Run one ``gsd-tools`` invocation against ``workspace`` and return its exit code, stdout and stderr."""
     _load()
     args = list(argv)
-    ctx = Ctx(workspace=workspace, env=dict(env or {}), home=home)
+    ctx = Ctx(workspace=workspace, env=dict(env or {}), home=home, stdin=stdin)
     try:
         await _run(ctx, args)
         code = 0
     except core.CliExit as exit_:
         code = exit_.code
+    except (WorkspaceError, OSError) as failure:
+        ctx.stderr.append(f"Error: {failure}\n")
+        code = 1
     stdout = "".join(ctx.stdout)
     if code == 0 and ctx.contract == "v2" and ctx._pending_degraded:
         code = core.EXIT_CODES["DEGRADED"]

@@ -168,7 +168,11 @@ async def _in_process(argv: list[str], workspace: Workspace, env: dict[str, str]
 
 
 async def expand_calls(command: str, workspace: Workspace, env: dict[str, str] | None = None) -> str:
-    """``command`` with every ``gsd-tools`` call that can run in process replaced by the replay of its result."""
+    """``command`` with every ``gsd-tools`` call that can run in process replaced by the replay of its result.
+
+    A call whose input is piped or redirected (``| gsd_run``, ``gsd_run ... < file``, a here-document)
+    reads its standard input, which only the workspace's shell has; it is left to the shell.
+    """
     out: list[str] = []
     pos = 0
     for match in _CALL_RE.finditer(command):
@@ -181,6 +185,7 @@ async def expand_calls(command: str, workspace: Workspace, env: dict[str, str] |
             or "$" in args
             or "`" in args
             or _preceded_by_pipe(command, match.start())
+            or command[end : end + 1] == "<"
             or not _is_command_position(command, match.start())
         ):
             continue

@@ -367,3 +367,22 @@ async def test_reassess_after_remediation_clears_validation(ws: Any, scope: Any,
     )
     assert rows.milestones["M001"].validation is None and rows.milestones["M001"].remediation_rounds == 1
     assert [s.id for s in rows.milestone_slices("M001")] == ["S01", "S02"]
+
+
+def test_the_model_sees_every_field_of_upstreams_schema_under_its_name() -> None:
+    from langchain_core.utils.function_calling import convert_to_openai_tool
+
+    from gsd_langgraph import LocalWorkspace, PromptRegistry
+    from gsd_langgraph.config import PiConfig
+    from gsd_langgraph.pi.schemas import SCHEMAS
+    from gsd_langgraph.pi.state import PiRows
+    from gsd_langgraph.pi.tools import ToolScope, gsd_tools
+
+    scope = ToolScope(
+        workspace=LocalWorkspace("."), prompts=PromptRegistry.default(), config=PiConfig(), base_rows=PiRows()
+    )
+    for tool in gsd_tools(list(SCHEMAS), scope):
+        params = convert_to_openai_tool(tool)["function"]["parameters"]
+        schema = SCHEMAS[tool.name]
+        assert set(params.get("properties", {})) == set(schema.get("properties", {})), tool.name
+        assert set(params.get("required", [])) == set(schema.get("required", [])), tool.name

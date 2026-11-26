@@ -68,7 +68,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     workspace = LocalWorkspace(root)
     env = dict(os.environ)
     home = Path(env["GSD_HOME"]) if env.get("GSD_HOME") else Path.home()
-    result = asyncio.run(run(args, workspace, env=env, home=home))
+    result = asyncio.run(run(args, workspace, env=env, home=home, stdin=sys.stdin.read))
     if result.stdout:
         sys.stdout.write(result.stdout)
         sys.stdout.flush()

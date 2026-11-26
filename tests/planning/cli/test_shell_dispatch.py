@@ -56,3 +56,20 @@ async def test_a_call_the_shell_must_expand_reports_the_missing_script(project) 
     ws = _NoCliWorkspace(project)
     out = await run_command(ws, 'P=2; gsd_run query roadmap.get-phase "$P"')
     assert out.exit_code == 127 and "gsd-tools is not available in this workspace" in out.stderr
+
+
+async def test_a_call_whose_input_is_redirected_runs_in_the_shell(project) -> None:
+    out = await run_command(
+        project,
+        "gsd_run query research-plan --input /dev/stdin <<'EOF'\n"
+        '{"ecosystem": "pypi", "questions": [{"text": "Packaging?"}]}\n'
+        "EOF",
+    )
+    assert out.exit_code == 0, out
+    assert "path escapes" not in out.stderr
+
+
+async def test_an_in_process_call_that_the_workspace_refuses_fails_like_the_cli(project) -> None:
+    out = await run_command(project, "gsd_run query research-plan --input /etc/hostname")
+    assert out.exit_code == 1
+    assert out.stderr.startswith("Error: ")

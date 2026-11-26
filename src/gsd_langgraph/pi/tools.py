@@ -1279,7 +1279,7 @@ def _make(
         scope.recent[tool_call_id] = list(ops)
         return text, {ROW_OPS: list(ops)}
 
-    return StructuredTool.from_function(
+    tool = _RowTool.from_function(
         coroutine=run,
         name=name,
         description=description,
@@ -1287,6 +1287,23 @@ def _make(
         response_format="content_and_artifact",
         handle_tool_error=True,
     )
+    tool.call_schema = model
+    return tool
+
+
+class _RowTool(StructuredTool):
+    """A ``gsd_*`` tool whose schema for the model is its argument model itself.
+
+    LangChain derives a tool's call schema from the model's ``__init__`` signature, which leaves out a
+    field whose name is a Python keyword (upstream's ``class`` of ``gsd_requirement_save``); the
+    argument model's own JSON schema keeps every field under upstream's name.
+    """
+
+    call_schema: Any = None
+
+    @property
+    def tool_call_schema(self) -> Any:
+        return self.call_schema if self.call_schema is not None else super().tool_call_schema
 
 
 def gsd_tools(names: Sequence[str], scope: ToolScope) -> list[BaseTool]:
