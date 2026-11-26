@@ -43,6 +43,7 @@ from gsd_langgraph.guards import (
 )
 from gsd_langgraph.guards._common import message, messages
 from gsd_langgraph.guards.injection_patterns import injection_patterns
+from gsd_langgraph.guards.middleware import GuardDecision, ToolGuard
 from gsd_langgraph.guards.phase_boundary import PhaseBoundaryGuard
 from gsd_langgraph.guards.prompt_guard import PromptGuard
 from gsd_langgraph.guards.read_before_edit import ReadBeforeEditGuard
@@ -943,6 +944,25 @@ async def run_guard(
     result = await guard.awrap_tool_call(request, handler)
     assert isinstance(result, ToolMessage)
     return result, bool(ran)
+
+
+class _WithholdsSecrets(ToolGuard):
+    matcher = frozenset({"Read"})
+
+    async def before(self, request: Any) -> GuardDecision | None:
+        return GuardDecision("advise", "before advisory")
+
+    async def after(self, request: Any, result: ToolMessage) -> GuardDecision | None:
+        return GuardDecision("block", "withheld") if "SECRET" in str(result.content) else None
+
+
+async def test_a_block_decided_after_the_tool_replaces_its_result(tmp_path: Path) -> None:
+    workspace = LocalWorkspace(tmp_path)
+    blocked, ran = await run_guard(_WithholdsSecrets, workspace, "Read", {"file_path": "a"}, content="SECRET=1")
+    assert ran
+    assert (blocked.status, blocked.content, blocked.tool_call_id) == ("error", "withheld", "c1")
+    passed, _ = await run_guard(_WithholdsSecrets, workspace, "Read", {"file_path": "a"}, content="fine")
+    assert passed.status != "error" and passed.content == "fine\n\nbefore advisory"
 
 
 def lines(n: int, tag: str = "line") -> str:

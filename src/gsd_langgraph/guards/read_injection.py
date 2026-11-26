@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import posixpath
 import re
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
 from langchain_core.messages import ToolMessage
@@ -34,11 +34,10 @@ from gsd_langgraph.guards.injection_patterns import (
     injection_patterns,
     summarisation_patterns,
 )
-from gsd_langgraph.guards.middleware import Guard, ToolGuard, append_advisory, refusal, tool_names
+from gsd_langgraph.guards.middleware import Guard, GuardDecision, ToolGuard, tool_names
 
 if TYPE_CHECKING:
     from langchain.agents.middleware import ToolCallRequest
-    from langgraph.types import Command
 
 DATA_URI_SAFE_MIME = re.compile(
     r"^data:(image/(png|jpe?g|gif|webp|bmp|ico|avif|heic)|font/(woff2?|otf|ttf))(;[^,]*)?,", re.IGNORECASE
@@ -95,28 +94,18 @@ class ReadInjectionScanner(ToolGuard):
     matcher = tool_names("Read", "WebFetch", "WebSearch", "read")
     fail_open = True
 
-    async def awrap_tool_call(
-        self,
-        request: ToolCallRequest,
-        handler: Callable[[ToolCallRequest], Awaitable[ToolMessage | Command[Any]]],
-    ) -> ToolMessage | Command[Any]:
-        result = await handler(request)
-        if not self.matches(str(request.tool_call.get("name", ""))) or not isinstance(result, ToolMessage):
-            return result
-        try:
-            verdict = self.scan(request, result)
-        except Exception:
-            return result
+    async def after(self, request: ToolCallRequest, result: ToolMessage) -> GuardDecision | None:
+        verdict = self.scan(request, result)
         if verdict is None:
-            return result
+            return None
         tool, advisory, blocking = verdict
         if blocking:
             reason = fill(
                 message(self.context, "read_injection.block_reason"),
                 {"${toolName}": tool, "${advisory}": advisory},
             )
-            return refusal(request.tool_call, reason)
-        return append_advisory(result, advisory)
+            return GuardDecision("block", reason)
+        return GuardDecision("advise", advisory)
 
     def scan(self, request: ToolCallRequest, result: ToolMessage) -> tuple[str, str, bool] | None:
         """``(tool, advisory text, blocking)`` for a result with findings, else ``None``."""
