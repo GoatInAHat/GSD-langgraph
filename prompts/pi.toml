@@ -5358,12 +5358,6 @@ reason = "the tool's validation and persistence are ported in gsd_langgraph.pi.t
 module = "gsd_langgraph.pi.tools"
 
 [[omit]]
-path = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts"
-code = "C"
-reason = "the tool's validation and persistence are ported in gsd_langgraph.pi.tools over typed rows (D5); its parameter schema and descriptions come from bootstrap/db-tools.ts (X1, prompts/data/pi/tools.toml)"
-module = "gsd_langgraph.pi.tools"
-
-[[omit]]
 path = "gsd-pi/src/resources/extensions/gsd/tools/complete-task.ts"
 code = "C"
 reason = "the tool's validation and persistence are ported in gsd_langgraph.pi.tools over typed rows (D5); its parameter schema and descriptions come from bootstrap/db-tools.ts (X1, prompts/data/pi/tools.toml)"
@@ -5485,12 +5479,6 @@ module = "gsd_langgraph.pi.tools"
 
 [[omit]]
 path = "gsd-pi/src/resources/extensions/gsd/tools/skip-slice.ts"
-code = "C"
-reason = "the tool's validation and persistence are ported in gsd_langgraph.pi.tools over typed rows (D5); its parameter schema and descriptions come from bootstrap/db-tools.ts (X1, prompts/data/pi/tools.toml)"
-module = "gsd_langgraph.pi.tools"
-
-[[omit]]
-path = "gsd-pi/src/resources/extensions/gsd/tools/validate-milestone.ts"
 code = "C"
 reason = "the tool's validation and persistence are ported in gsd_langgraph.pi.tools over typed rows (D5); its parameter schema and descriptions come from bootstrap/db-tools.ts (X1, prompts/data/pi/tools.toml)"
 module = "gsd_langgraph.pi.tools"

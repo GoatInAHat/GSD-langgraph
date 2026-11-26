@@ -1,0 +1,1917 @@
+# The .gsd/ projection of the gsd-pi rows and the rationales of closed quality gates: the text that
+# markdown-renderer.ts and the renderers it projects through write into the files (roadmap, slice
+# and task plans in markdown-renderer.ts; the task SUMMARY and STATE.md in workflow-projections.ts;
+# the milestone SUMMARY in milestone-summary-projection.ts; the slice SUMMARY and UAT in
+# tools/complete-slice.ts; the VALIDATION in tools/validate-milestone.ts; DECISIONS.md and
+# REQUIREMENTS.md in db-writer.ts; CAPTURES.md and OVERRIDES.md in captures.ts and overrides.ts),
+# and the rationale and verdict a closed gate records (quality-gate-closure.ts,
+# milestone-validation-gates.ts).  The model reads these files when a prompt inlines them.
+#
+# Each [[x1]] carries one string literal verbatim as it stands in the source (TypeScript escapes and
+# `${...}` placeholders included); gsd_langgraph.pi.literals renders it.  A template literal that
+# runs over several lines is carried whole.  gsd_langgraph.pi.render and the gate closure of
+# gsd_langgraph.pi.gates emit no text of their own: tests/pi/test_prompt_literals.py checks that.
+
+# ---------------------------------------------------------------------------------------------
+# Adaptations of the projection and of the gate closure.
+# ---------------------------------------------------------------------------------------------
+[[adaptation]]
+title = "gsd-pi .gsd/ projection: a function of the rows"
+text = "Every projected file is rendered by upstream's renderer with upstream's literals (prompts/pi-render.toml) from the rows alone, and written when its text changes. Not carried: the state-version stamp that upstream appends to each projection (<!-- gsd:state-version=revision:epoch -->: the port has no project revision), the compat marker and the artifacts-table copy of each render (the rows are the only store). Since the render does not read the file it replaces, CAPTURES.md, OVERRIDES.md and DECISIONS.md are rendered as upstream renders them when no file exists: text a person added to such a file, override blocks not yet imported and the freeform part of a hand-written DECISIONS.md are not kept. A capture's 'Resolved' and 'Milestone' lines carry the time of the gsd_capture_resolve call and the unit's milestone; it has no 'Executed' line (the port does not execute captures) and an override no 'Rewrite-attempts' line (the port has no rewrite loop). STATE.md is renderStateContent over the port's derived position: the phase, next action, active slice and blockers are the position's; the milestone registry, its glyphs and the recent decisions are derived from the rows as upstream's deriveState derives them. Lost: hand edits to the register files survive only until the next render, as upstream's own render of the rows overwrites edits to the files it owns."
+
+[[adaptation]]
+title = "gsd-pi completion summaries: the time of the tool call"
+text = "The task SUMMARY is rendered at gsd_task_complete as upstream's staged completion renders it (renderSummaryContent over the staged row): its duration and completed_at are empty, since no writer sets a task's duration and the completion time is recorded after the render. The slice SUMMARY and UAT (renderSliceSummaryMarkdown, renderUatMarkdown) and the milestone SUMMARY (renderMilestoneSummaryMarkdown) take the completion time the tool call records on the row, in upstream's ISO 8601 form. Lost: nothing."
+
+[[adaptation]]
+title = "gsd-pi quality gates: when a gate is closed"
+text = "Each gate is closed with upstream's verdict, rationale and findings, at the closing tool of its owner unit. Q5 to Q7 at gsd_task_complete, as closeTaskQualityGates closes them when the task's completion is published. Q8 at gsd_slice_complete from the Operational Readiness section of the slice SUMMARY just rendered, as closeQualityGatesFromEvidence closes it from the slice summary at milestone closeout upstream (closureEvidence: 'evidence found in durable artifact'). MV01 to MV04 at gsd_validate_milestone as insertMilestoneValidationGates records them for a validation run (pass for a passing verdict, flag otherwise, with the verdict in the rationale), where upstream's closeout re-closes them from the canonical validation receipt. Not carried: the rationales of a milestone validation waiver, of a canonical validation receipt and of a task that will never run, since the port has neither receipts nor never-run tasks. Lost: nothing a gate row records for the paths the port has."
+
+# ---------------------------------------------------------------------------------------------
+# Upstream files whose logic is ported and none of whose strings is carried.
+# ---------------------------------------------------------------------------------------------
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/strip-id-prefix.ts"
+code = "C"
+reason = "stripIdPrefix removes a repeated '<id>: ' prefix from a title before a projection adds its own; ported as a function of gsd_langgraph.pi.render"
+module = "gsd_langgraph.pi.render"
+
+[[omit]]
+path = "gsd-pi/src/resources/extensions/gsd/requirements-backlog.ts"
+code = "C"
+reason = "summarizeRequirementsCoverage and the owner patterns that decide whether an active requirement is mapped to a milestone or a slice give the counts of the Coverage Summary of REQUIREMENTS.md; ported in gsd_langgraph.pi.render"
+module = "gsd_langgraph.pi.render"
+
+# --- generated x1 entries below ---
+
+[[x1]]
+target = "pi/render.toml"
+key = "plan.gate_findings"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 199
+end_line = 199
+parts = ["- **Verdict:** ${gate.verdict}\\n- **Rationale:** ${gate.rationale}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "plan.gate_flag"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 201
+end_line = 201
+parts = ["> **Warning:** Verdict: flag - concerns recorded below\\n\\n${findings}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "roadmap.heading"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 345
+end_line = 345
+parts = ["# ${milestone.id}: ${displayTitle}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "roadmap.vision"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 347
+end_line = 347
+parts = ["**Vision:** ${milestone.vision}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "roadmap.vision_empty"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 347
+end_line = 347
+parts = ["**Vision:**"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "roadmap.success_criteria"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 351
+end_line = 351
+parts = ["## Success Criteria"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "roadmap.criterion"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 354
+end_line = 354
+parts = ["- ${criterion}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "roadmap.slices"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 359
+end_line = 359
+parts = ["## Slices"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "roadmap.done"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 362
+end_line = 362
+parts = ["x"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "roadmap.open"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 362
+end_line = 362
+parts = [" "]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "roadmap.depends"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 364
+end_line = 364
+parts = ["[${cleanDepends.join(\",\")}]"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "roadmap.sketch_badge"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 371
+end_line = 371
+parts = ["`[sketch]` "]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "roadmap.slice"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 372
+end_line = 372
+parts = ["- [${done}] **${slice.id}: ${safeTitle}** ${sketchBadge}\\`risk:${safeRisk}\\` \\`depends:${depends}\\`"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "roadmap.after_this"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 373
+end_line = 373
+parts = ["  > After this: ${slice.demo}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "roadmap.after_this_empty"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 373
+end_line = 373
+parts = ["  > After this:"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "roadmap.boundary_map"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 378
+end_line = 378
+parts = ["## Boundary Map"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.fence"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 400
+end_line = 400
+parts = ["---"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.estimated_steps"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 401
+end_line = 401
+parts = ["estimated_steps: ${estimatedSteps}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.estimated_files"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 402
+end_line = 402
+parts = ["estimated_files: ${estimatedFiles}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.skills_used"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 403
+end_line = 403
+parts = ["skills_used: []"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.required_workflow_tools"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 404
+end_line = 404
+parts = ["required_workflow_tools: ${JSON.stringify(task.required_workflow_tools ?? [])}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.heading"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 407
+end_line = 407
+parts = ["# ${task.id}: ${task.title || task.id}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.inputs"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 415
+end_line = 415
+parts = ["## Inputs"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.input"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 419
+end_line = 419
+parts = ["- \\`${input}\\`"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.inputs_empty"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 422
+end_line = 422
+parts = ["- None specified."]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.expected_output"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 426
+end_line = 426
+parts = ["## Expected Output"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.output"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 430
+end_line = 430
+parts = ["- \\`${output}\\`"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.file"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 434
+end_line = 434
+parts = ["- \\`${file}\\`"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.expected_output_empty"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 437
+end_line = 437
+parts = ["- Update the implementation and proof artifacts needed for this task."]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.verification"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 441
+end_line = 441
+parts = ["## Verification"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.verification_empty"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 443
+end_line = 443
+parts = ["- Verify the task outcome with the slice-level checks."]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.observability_impact"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 447
+end_line = 447
+parts = ["## Observability Impact"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.gate_label.Q5"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 454
+end_line = 454
+parts = ["Failure Modes"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.gate_label.Q6"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 454
+end_line = 454
+parts = ["Load Profile"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.gate_label.Q7"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 454
+end_line = 454
+parts = ["Negative Tests"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_plan.gate_heading"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 458
+end_line = 458
+parts = ["## ${label}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.heading"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 471
+end_line = 471
+parts = ["# ${slice.id}: ${slice.title || slice.id}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.milestone"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 477
+end_line = 477
+parts = ["**Milestone:** ${slice.milestone_id}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.slice"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 478
+end_line = 478
+parts = ["**Slice:** ${slice.id}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.goal"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 480
+end_line = 480
+parts = ["**Goal:** ${slice.goal}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.demo"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 481
+end_line = 481
+parts = ["**Demo:** ${slice.demo}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.must_haves"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 484
+end_line = 484
+parts = ["## Must-Haves"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.bullet_mark"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 489
+end_line = 489
+parts = ["-"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.must_have"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 489
+end_line = 489
+parts = ["- ${line}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.must_haves_empty"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 492
+end_line = 492
+parts = ["- Complete the planned slice outcomes."]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.threat_surface"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 499
+end_line = 499
+parts = ["## Threat Surface"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.requirement_impact"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 507
+end_line = 507
+parts = ["## Requirement Impact"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.proof_level"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 515
+end_line = 515
+parts = ["## Proof Level"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.proves"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 517
+end_line = 517
+parts = ["- This slice proves: ${proofLevel}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.integration_closure"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 523
+end_line = 523
+parts = ["## Integration Closure"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.verification"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 529
+end_line = 529
+parts = ["## Verification"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.verification_line"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 538
+end_line = 538
+parts = ["- ${line}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.verification_empty"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 541
+end_line = 541
+parts = ["- Run the task and slice verification checks for this slice."]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.tasks_open"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 548
+end_line = 548
+parts = ["<tasks>"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.done"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 550
+end_line = 550
+parts = ["x"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.open"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 550
+end_line = 550
+parts = [" "]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.estimate"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 551
+end_line = 551
+parts = [" _(${task.estimate.trim()})_"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.task"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 552
+end_line = 552
+parts = ["- [${done}] **${task.id}**: ${task.title || task.id}${estimate}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.files"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 558
+end_line = 558
+parts = ["  - Files: ${task.files.map((file) => `\\`${file}\\``).join(\", \")}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.file"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 558
+end_line = 558
+parts = ["\\`${file}\\`"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.verify"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 561
+end_line = 561
+parts = ["  - Verify: ${task.verify.trim()}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.tasks_close"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 564
+end_line = 564
+parts = ["</tasks>"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.files_likely_touched"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 569
+end_line = 569
+parts = ["## Files Likely Touched"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_plan.file_touched"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts"
+line = 572
+end_line = 572
+parts = ["- ${file}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_summary.list_item"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 201
+end_line = 201
+parts = ["  - ${f}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_summary.list_empty"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 202
+end_line = 202
+parts = ["  - (none)"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_summary.passed"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 215
+end_line = 215
+parts = ["passed"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_summary.untested"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 215
+end_line = 215
+parts = ["untested"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_summary.mixed"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 215
+end_line = 215
+parts = ["mixed"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_summary.evidence_head"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 219
+end_line = 219
+parts = ["| # | Command | Exit Code | Verdict | Duration |\\n|---|---------|-----------|---------|----------|\\n"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_summary.evidence_row"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 224
+end_line = 224
+parts = ["| ${i + 1} | \\`${e.command}\\` | ${code} | ${e.verdict} | ${dur}ms |\\n"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_summary.evidence_empty"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 227
+end_line = 227
+parts = ["| \\u2014 | No verification commands discovered | \\u2014 | \\u2014 | \\u2014 |\\n"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_summary.document"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 232
+end_line = 272
+parts = ["---\nid: ${taskRow.id}\nparent: ${sliceId}\nmilestone: ${milestoneId}\nkey_files:\n${keyFilesYaml}\nkey_decisions:\n${keyDecisionsYaml}\nduration:${taskRow.duration ? ` ${taskRow.duration}` : \"\"}\nverification_result: ${verificationResult}\ncompleted_at:${taskRow.completed_at ? ` ${taskRow.completed_at}` : \"\"}\nblocker_discovered: ${taskRow.blocker_discovered ? \"true\" : \"false\"}\n---\n\n# ${taskRow.id}: ${title}\n\n**${taskRow.one_liner || \"\"}**\n\n## What Happened\n\n${taskRow.narrative || \"No summary recorded.\"}\n\n## Verification\n\n${taskRow.verification_result || \"No verification recorded.\"}\n\n## Verification Evidence\n\n${evidenceTable}\n## Deviations\n\n${taskRow.deviations || \"None.\"}\n\n## Known Issues\n\n${taskRow.known_issues || \"None.\"}\n\n## Files Created/Modified\n\n${taskRow.key_files && taskRow.key_files.length > 0 ? taskRow.key_files.map(f => `- \\`${f}\\``).join(\"\\n\") : \"None.\"}\n"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_summary.true"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 243
+end_line = 243
+parts = ["true"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_summary.false"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 243
+end_line = 243
+parts = ["false"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_summary.no_narrative"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 252
+end_line = 252
+parts = ["No summary recorded."]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_summary.no_verification"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 256
+end_line = 256
+parts = ["No verification recorded."]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_summary.deviations_empty"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 263
+end_line = 263
+parts = ["None."]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_summary.known_issues_empty"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 267
+end_line = 267
+parts = ["None."]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_summary.file"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 271
+end_line = 271
+parts = ["- \\`${f}\\`"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "task_summary.files_empty"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 271
+end_line = 271
+parts = ["None."]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.heading"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 283
+end_line = 283
+parts = ["# GSD State"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.active_slice"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 286
+end_line = 286
+parts = ["${state.activeSlice.id}: ${stripIdPrefix(state.activeSlice.title, state.activeSlice.id)}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.none"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 287
+end_line = 287
+parts = ["None"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.last_completed"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 290
+end_line = 290
+parts = ["**Last Completed Milestone:** ${state.lastCompletedMilestone.id}: ${state.lastCompletedMilestone.title}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.active_ref"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 293
+end_line = 293
+parts = ["${state.activeMilestone.id}: ${stripIdPrefix(state.activeMilestone.title, state.activeMilestone.id)}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.active_milestone"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 295
+end_line = 295
+parts = ["**Active Milestone:** ${activeMilestone}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.active_slice_line"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 297
+end_line = 297
+parts = ["**Active Slice:** ${activeSlice}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.phase"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 298
+end_line = 298
+parts = ["**Phase:** ${state.phase}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.requirements"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 300
+end_line = 300
+parts = ["**Requirements Status:** ${state.requirements.active} active \\u00b7 ${state.requirements.validated} validated \\u00b7 ${state.requirements.deferred} deferred \\u00b7 ${state.requirements.outOfScope} out of scope"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.registry"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 303
+end_line = 303
+parts = ["## Milestone Registry"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.glyph.complete"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 306
+end_line = 306
+parts = ["\\u2705"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.glyph.active"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 306
+end_line = 306
+parts = ["\\uD83D\\uDD04"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.glyph.parked"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 306
+end_line = 306
+parts = ["\\u23F8\\uFE0F"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.glyph.pending"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 306
+end_line = 306
+parts = ["\\u2B1C"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.registry_entry"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 307
+end_line = 307
+parts = ["- ${glyph} **${entry.id}:** ${stripIdPrefix(entry.title, entry.id)}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.recent_decisions"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 311
+end_line = 311
+parts = ["## Recent Decisions"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.decision"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 313
+end_line = 313
+parts = ["- ${decision}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.decisions_empty"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 315
+end_line = 315
+parts = ["- None recorded"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.blockers"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 319
+end_line = 319
+parts = ["## Blockers"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.blocker"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 321
+end_line = 321
+parts = ["- ${blocker}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.blockers_empty"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 323
+end_line = 323
+parts = ["- None"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.next_action"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 327
+end_line = 327
+parts = ["## Next Action"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.next_action_empty"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts"
+line = 328
+end_line = 328
+parts = ["None"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "state.recent_decision"
+source = "gsd-pi/src/resources/extensions/gsd/state/derive/from-db.ts"
+line = 140
+end_line = 140
+parts = ["${d.id} (${d.when_context}): ${d.decision} -> ${d.choice}"]
+reason = "the line deriveState writes for each of the last five decisions"
+
+[[x1]]
+target = "pi/render.toml"
+key = "milestone_summary.prefix"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts"
+line = 28
+end_line = 28
+parts = ["${milestoneId}: "]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "milestone_summary.yaml_list"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts"
+line = 94
+end_line = 94
+parts = ["\\n${closeout.keyDecisions.map((decision) => `  - ${decision}`).join(\"\\n\")}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "milestone_summary.yaml_item"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts"
+line = 94
+end_line = 94
+parts = ["  - ${decision}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "milestone_summary.yaml_empty"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts"
+line = 95
+end_line = 95
+parts = [" []"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "milestone_summary.lesson"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts"
+line = 100
+end_line = 100
+parts = ["  - ${lesson}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "milestone_summary.lessons_empty"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts"
+line = 101
+end_line = 101
+parts = ["  - (none)"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "milestone_summary.document"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts"
+line = 103
+end_line = 141
+parts = ["---\nid: ${milestoneId}\ntitle: \"${displayTitle}\"\nstatus: complete\ncompleted_at: ${completedAt}\nkey_decisions:${keyDecisionsYaml}\nkey_files:${keyFilesYaml}\nlessons_learned:\n${lessonsYaml}\n---\n\n# ${milestoneId}: ${displayTitle}\n\n**${closeout.oneLiner}**\n\n## What Happened\n\n${closeout.narrative}\n\n## Success Criteria Results\n\n${closeout.successCriteriaResults || \"Not provided.\"}\n\n## Definition of Done Results\n\n${closeout.definitionOfDoneResults || \"Not provided.\"}\n\n## Requirement Outcomes\n\n${closeout.requirementOutcomes || \"Not provided.\"}\n\n## Deviations\n\n${closeout.deviations || \"None.\"}\n\n## Follow-ups\n\n${closeout.followUps || \"None.\"}\n"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "milestone_summary.not_provided"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts"
+line = 124
+end_line = 124
+parts = ["Not provided."]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "milestone_summary.none"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts"
+line = 136
+end_line = 136
+parts = ["None."]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_summary.item"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts"
+line = 92
+end_line = 92
+parts = ["  - ${p}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_summary.list_none"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts"
+line = 93
+end_line = 93
+parts = ["  - (none)"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_summary.requires"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts"
+line = 96
+end_line = 96
+parts = ["  - slice: ${r.slice}\\n    provides: ${r.provides}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_summary.list_empty"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts"
+line = 97
+end_line = 97
+parts = ["  []"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_summary.yaml_list"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts"
+line = 104
+end_line = 104
+parts = ["\\n${keyFiles.map(f => `  - ${f}`).join(\"\\n\")}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_summary.yaml_empty"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts"
+line = 105
+end_line = 105
+parts = [" []"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_summary.observability_none"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts"
+line = 117
+end_line = 117
+parts = ["  - none"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_summary.requirement"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts"
+line = 125
+end_line = 125
+parts = ["- ${r.id} — ${r.how}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_summary.none"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts"
+line = 126
+end_line = 126
+parts = ["None."]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_summary.surfaced"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts"
+line = 133
+end_line = 133
+parts = ["- ${r}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_summary.file_modified"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts"
+line = 142
+end_line = 142
+parts = ["- \\`${f.path}\\` — ${f.description}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "slice_summary.document"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts"
+line = 145
+end_line = 216
+parts = ["---\nid: ${params.sliceId}\nparent: ${params.milestoneId}\nmilestone: ${params.milestoneId}\nprovides:\n${providesYaml}\nrequires:\n${requiresYaml}\naffects:\n${affectsYaml}\nkey_files:${keyFilesYaml}\nkey_decisions:${keyDecisionsYaml}\npatterns_established:\n${patternsYaml}\nobservability_surfaces:\n${observabilityYaml}\ndrill_down_paths:\n${drillDownYaml}\nduration: \"\"\nverification_result: passed\ncompleted_at: ${completedAt}\nblocker_discovered: false\n---\n\n# ${params.sliceId}: ${params.sliceTitle}\n\n**${params.oneLiner}**\n\n## What Happened\n\n${params.narrative}\n\n## Verification\n\n${params.verification ?? \"\"}\n\n## Requirements Advanced\n\n${reqAdvanced}\n\n## Requirements Validated\n\n${reqValidated}\n\n## New Requirements Surfaced\n\n${reqSurfaced}\n\n## Requirements Invalidated or Re-scoped\n\n${reqInvalidated}\n\n## Operational Readiness\n\n${params.operationalReadiness?.trim() || \"None.\"}\n\n## Deviations\n\n${params.deviations || \"None.\"}\n\n## Known Limitations\n\n${params.knownLimitations || \"None.\"}\n\n## Follow-ups\n\n${params.followUps || \"None.\"}\n\n## Files Created/Modified\n\n${filesMod}\n"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "uat.document"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts"
+line = 223
+end_line = 229
+parts = ["# ${params.sliceId}: ${params.sliceTitle} — UAT\n\n**Milestone:** ${params.milestoneId}\n**Written:** ${completedAt}\n\n${params.uatContent}\n"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "validation.document"
+source = "gsd-pi/src/resources/extensions/gsd/tools/validate-milestone.ts"
+line = 152
+end_line = 177
+parts = ["---\nverdict: ${params.verdict}\nremediation_round: ${params.remediationRound}\n---\n\n# Milestone Validation: ${params.milestoneId}\n\n## Success Criteria Checklist\n${params.successCriteriaChecklist}\n\n## Slice Delivery Audit\n${params.sliceDeliveryAudit}\n\n## Cross-Slice Integration\n${params.crossSliceIntegration}\n\n## Requirement Coverage\n${params.requirementCoverage}\n\n${params.verificationClasses ? `## Verification Class Compliance\n${params.verificationClasses}\n\n` : \"\"}\n## Verdict Rationale\n${params.verdictRationale}\n"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "validation.classes"
+source = "gsd-pi/src/resources/extensions/gsd/tools/validate-milestone.ts"
+line = 171
+end_line = 174
+parts = ["## Verification Class Compliance\n${params.verificationClasses}\n\n"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "validation.remediation"
+source = "gsd-pi/src/resources/extensions/gsd/tools/validate-milestone.ts"
+line = 180
+end_line = 180
+parts = ["\\n## Remediation Plan\\n${params.remediationPlan}\\n"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "decisions.amends"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 76
+end_line = 76
+parts = ["${d.decision} (amends ${d.amends})"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "decisions.heading"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 124
+end_line = 124
+parts = ["# Decisions Register"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "decisions.comment.1"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 126
+end_line = 126
+parts = ["<!-- Append-only. Never edit or remove existing rows."]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "decisions.comment.2"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 127
+end_line = 127
+parts = ["     To reverse a decision, add a new row that supersedes it."]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "decisions.comment.3"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 128
+end_line = 128
+parts = ["     Read this file at the start of any planning or research phase. -->"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "decisions.columns"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 130
+end_line = 130
+parts = ["| # | When | Scope | Decision | Choice | Rationale | Revisable? | Made By |"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "decisions.rule"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 131
+end_line = 131
+parts = ["| --- | --- | --- | --- | --- | --- | --- | --- |"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "decisions.pipe"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 145
+end_line = 145
+parts = ["\\\\|"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "decisions.break"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 146
+end_line = 146
+parts = ["<br>"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "decisions.row"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 148
+end_line = 148
+parts = ["| ${cells.join(' | ')} |"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "decisions.cell_sep"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 148
+end_line = 148
+parts = [" | "]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.status_active"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 187
+end_line = 187
+parts = ["active"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.section.active"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 158
+end_line = 158
+parts = ["Active"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.section.validated"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 159
+end_line = 159
+parts = ["Validated"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.section.deferred"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 160
+end_line = 160
+parts = ["Deferred"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.section.out-of-scope"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 161
+end_line = 161
+parts = ["Out of Scope"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.indent"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 166
+end_line = 166
+parts = ["\\n  "]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.heading"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 179
+end_line = 179
+parts = ["# Requirements"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.intro"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 181
+end_line = 181
+parts = ["This file is the explicit capability and coverage contract for the project."]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.section"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 195
+end_line = 195
+parts = ["## ${heading}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.requirement"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 199
+end_line = 199
+parts = ["### ${r.id} — ${r.description || 'Untitled'}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.untitled"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 199
+end_line = 199
+parts = ["Untitled"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.class"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 202
+end_line = 202
+parts = ["- Class: ${r.class}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.status"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 203
+end_line = 203
+parts = ["- Status: ${r.status}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.description"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 204
+end_line = 204
+parts = ["- Description: ${indentLaterLines(r.description)}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.why"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 205
+end_line = 205
+parts = ["- Why it matters: ${indentLaterLines(r.why)}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.source"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 206
+end_line = 206
+parts = ["- Source: ${r.source}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.primary_owner"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 207
+end_line = 207
+parts = ["- Primary owning slice: ${r.primary_owner}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.supporting_slices"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 208
+end_line = 208
+parts = ["- Supporting slices: ${r.supporting_slices}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.validation"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 209
+end_line = 209
+parts = ["- Validation: ${indentLaterLines(r.validation)}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.notes"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 210
+end_line = 210
+parts = ["- Notes: ${indentLaterLines(r.notes)}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.traceability"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 216
+end_line = 216
+parts = ["## Traceability"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.trace_columns"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 218
+end_line = 218
+parts = ["| ID | Class | Status | Primary owner | Supporting | Proof |"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.trace_rule"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 219
+end_line = 219
+parts = ["| --- | --- | --- | --- | --- | --- |"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.unmapped"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 222
+end_line = 222
+parts = ["unmapped"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.trace_row"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 224
+end_line = 224
+parts = ["| ${r.id} | ${r.class || ''} | ${r.status || ''} | ${r.primary_owner || 'none'} | ${r.supporting_slices || 'none'} | ${proof} |"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.trace_none"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 224
+end_line = 224
+parts = ["none"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.coverage"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 235
+end_line = 235
+parts = ["## Coverage Summary"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.active"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 237
+end_line = 237
+parts = ["- Active requirements: ${coverage.active}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.mapped"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 238
+end_line = 238
+parts = ["- Mapped to slices: ${coverage.mappedToSlice}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.validated"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 239
+end_line = 239
+parts = ["- Validated: ${validatedReqs.length}${validatedIds ? ` (${validatedIds})` : ''}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.validated_ids"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 239
+end_line = 239
+parts = [" (${validatedIds})"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "requirements.unmapped_active"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts"
+line = 240
+end_line = 240
+parts = ["- Unmapped active requirements: ${coverage.unmappedActive}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "captures.field"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts"
+line = 330
+end_line = 330
+parts = ["**${key}:** ${value.replace(/\\s*\\n\\s*/g, \" \")}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "captures.heading"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts"
+line = 345
+end_line = 345
+parts = ["# Captures"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "captures.note"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts"
+line = 345
+end_line = 345
+parts = ["Rendered from the GSD database; edits to the captures below are not read."]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "captures.Text"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts"
+line = 348
+end_line = 348
+parts = ["Text"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "captures.Captured"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts"
+line = 349
+end_line = 349
+parts = ["Captured"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "captures.Status"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts"
+line = 350
+end_line = 350
+parts = ["Status"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "captures.Classification"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts"
+line = 351
+end_line = 351
+parts = ["Classification"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "captures.Resolution"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts"
+line = 352
+end_line = 352
+parts = ["Resolution"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "captures.Rationale"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts"
+line = 353
+end_line = 353
+parts = ["Rationale"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "captures.Resolved"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts"
+line = 354
+end_line = 354
+parts = ["Resolved"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "captures.Milestone"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts"
+line = 355
+end_line = 355
+parts = ["Milestone"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "captures.Executed"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts"
+line = 356
+end_line = 356
+parts = ["Executed"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "captures.capture"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts"
+line = 363
+end_line = 363
+parts = ["### ${capture.id}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "overrides.heading"
+source = "gsd-pi/src/resources/extensions/gsd/overrides.ts"
+line = 162
+end_line = 162
+parts = ["# GSD Overrides"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "overrides.intro"
+source = "gsd-pi/src/resources/extensions/gsd/overrides.ts"
+line = 164
+end_line = 164
+parts = ["User-issued overrides that supersede plan document content."]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "overrides.note"
+source = "gsd-pi/src/resources/extensions/gsd/overrides.ts"
+line = 165
+end_line = 165
+parts = ["Rendered from the GSD database; edits to the overrides below are not read."]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "overrides.rule"
+source = "gsd-pi/src/resources/extensions/gsd/overrides.ts"
+line = 167
+end_line = 167
+parts = ["---"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "overrides.override"
+source = "gsd-pi/src/resources/extensions/gsd/overrides.ts"
+line = 170
+end_line = 170
+parts = ["## Override: ${override.timestamp}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "overrides.change"
+source = "gsd-pi/src/resources/extensions/gsd/overrides.ts"
+line = 172
+end_line = 172
+parts = ["**Change:** ${override.change}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "overrides.scope"
+source = "gsd-pi/src/resources/extensions/gsd/overrides.ts"
+line = 173
+end_line = 173
+parts = ["**Scope:** ${override.scope}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "overrides.applied_at"
+source = "gsd-pi/src/resources/extensions/gsd/overrides.ts"
+line = 174
+end_line = 174
+parts = ["**Applied-at:** ${override.appliedAt}"]
+reason = "text that the projection writes into a rendered .gsd/ file"
+
+[[x1]]
+target = "pi/render.toml"
+key = "closure.evidence_found"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts"
+line = 116
+end_line = 116
+parts = ["${def.promptSection} evidence found in durable artifact"]
+reason = "the rationale a gate closed from a section of a durable artifact records"
+
+[[x1]]
+target = "pi/render.toml"
+key = "closure.task_populated"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts"
+line = 178
+end_line = 178
+parts = ["${definition.promptSection} section populated in task summary"]
+reason = "the rationale a task gate closed from a populated task-summary field records"
+
+[[x1]]
+target = "pi/render.toml"
+key = "closure.task_empty"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts"
+line = 179
+end_line = 179
+parts = ["${definition.promptSection} section left empty — recorded as omitted"]
+reason = "the rationale a task gate closed from an empty task-summary field records"
+
+[[x1]]
+target = "pi/render.toml"
+key = "closure.validation"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-validation-gates.ts"
+line = 46
+end_line = 46
+parts = ["${def.promptSection} — milestone validation verdict: ${verdict}"]
+reason = "the rationale a milestone validation gate records for the validation run"
+
+[[x1]]
+target = "pi/render.toml"
+key = "closure.validation_pass"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-validation-gates.ts"
+line = 34
+end_line = 34
+parts = ["pass"]
+reason = "the verdict a milestone validation gate records for a passing validation"
+
+[[x1]]
+target = "pi/render.toml"
+key = "closure.validation_flag"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-validation-gates.ts"
+line = 34
+end_line = 34
+parts = ["flag"]
+reason = "the verdict a milestone validation gate records for a validation that does not pass"
+
+[[x1]]
+target = "pi/render.toml"
+key = "closure.heading.Q3.1"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts"
+line = 51
+end_line = 51
+parts = ["Threat Surface"]
+reason = "a heading whose section in a durable artifact closes the gate"
+
+[[x1]]
+target = "pi/render.toml"
+key = "closure.heading.Q3.2"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts"
+line = 51
+end_line = 51
+parts = ["Abuse Surface"]
+reason = "a heading whose section in a durable artifact closes the gate"
+
+[[x1]]
+target = "pi/render.toml"
+key = "closure.heading.Q4.1"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts"
+line = 52
+end_line = 52
+parts = ["Requirement Impact"]
+reason = "a heading whose section in a durable artifact closes the gate"
+
+[[x1]]
+target = "pi/render.toml"
+key = "closure.heading.Q4.2"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts"
+line = 52
+end_line = 52
+parts = ["Broken Promises"]
+reason = "a heading whose section in a durable artifact closes the gate"
+
+[[x1]]
+target = "pi/render.toml"
+key = "closure.heading.Q5.1"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts"
+line = 53
+end_line = 53
+parts = ["Failure Modes"]
+reason = "a heading whose section in a durable artifact closes the gate"
+
+[[x1]]
+target = "pi/render.toml"
+key = "closure.heading.Q6.1"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts"
+line = 54
+end_line = 54
+parts = ["Load Profile"]
+reason = "a heading whose section in a durable artifact closes the gate"
+
+[[x1]]
+target = "pi/render.toml"
+key = "closure.heading.Q7.1"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts"
+line = 55
+end_line = 55
+parts = ["Negative Tests"]
+reason = "a heading whose section in a durable artifact closes the gate"
+
+[[x1]]
+target = "pi/render.toml"
+key = "closure.heading.Q8.1"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts"
+line = 56
+end_line = 56
+parts = ["Operational Readiness"]
+reason = "a heading whose section in a durable artifact closes the gate"
