@@ -193,6 +193,18 @@ autoCommitUnit is ported as the commit_unit node of the auto loop: after a unit 
 
 buildDiscussPrompt gets upstream's preamble ('New project, milestone M001. ...' for a project without milestones, 'New milestone M00N.' otherwise). A vision the caller passes in the input is sent as the person's first message of the conversation, the answer to the prompt's opening question, in place of being typed by a person. Lost: nothing.
 
+### gsd-pi .gsd/ projection: a function of the rows
+
+Every projected file is rendered by upstream's renderer with upstream's literals (prompts/pi-render.toml) from the rows alone, and written when its text changes. Not carried: the state-version stamp that upstream appends to each projection (<!-- gsd:state-version=revision:epoch -->: the port has no project revision), the compat marker and the artifacts-table copy of each render (the rows are the only store). Since the render does not read the file it replaces, CAPTURES.md, OVERRIDES.md and DECISIONS.md are rendered as upstream renders them when no file exists: text a person added to such a file, override blocks not yet imported and the freeform part of a hand-written DECISIONS.md are not kept. A capture's 'Resolved' and 'Milestone' lines carry the time of the gsd_capture_resolve call and the unit's milestone; it has no 'Executed' line (the port does not execute captures) and an override no 'Rewrite-attempts' line (the port has no rewrite loop). STATE.md is renderStateContent over the port's derived position: the phase, next action, active slice and blockers are the position's; the milestone registry, its glyphs and the recent decisions are derived from the rows as upstream's deriveState derives them. Lost: hand edits to the register files survive only until the next render, as upstream's own render of the rows overwrites edits to the files it owns.
+
+### gsd-pi completion summaries: the time of the tool call
+
+The task SUMMARY is rendered at gsd_task_complete as upstream's staged completion renders it (renderSummaryContent over the staged row): its duration and completed_at are empty, since no writer sets a task's duration and the completion time is recorded after the render. The slice SUMMARY and UAT (renderSliceSummaryMarkdown, renderUatMarkdown) and the milestone SUMMARY (renderMilestoneSummaryMarkdown) take the completion time the tool call records on the row, in upstream's ISO 8601 form. Lost: nothing.
+
+### gsd-pi quality gates: when a gate is closed
+
+Each gate is closed with upstream's verdict, rationale and findings, at the closing tool of its owner unit. Q5 to Q7 at gsd_task_complete, as closeTaskQualityGates closes them when the task's completion is published. Q8 at gsd_slice_complete from the Operational Readiness section of the slice SUMMARY just rendered, as closeQualityGatesFromEvidence closes it from the slice summary at milestone closeout upstream (closureEvidence: 'evidence found in durable artifact'). MV01 to MV04 at gsd_validate_milestone as insertMilestoneValidationGates records them for a validation run (pass for a passing verdict, flag otherwise, with the verdict in the rationale), where upstream's closeout re-closes them from the canonical validation receipt. Not carried: the rationales of a milestone validation waiver, of a canonical validation receipt and of a task that will never run, since the port has neither receipts nor never-run tasks. Lost: nothing a gate row records for the paths the port has.
+
 ## Carried files
 
 479 upstream files are carried, with 1137 declared changes. For each file: the upstream path, the package path under `src/gsd_langgraph/prompts/data/`, its codes, and every change with its reason.
@@ -3855,7 +3867,7 @@ Codes: V.
 
 ## Text extracted from code
 
-1050 strings that reach a model have their home in an upstream code file. Each is carried into package data with its file and lines.
+1258 strings that reach a model have their home in an upstream code file. Each is carried into package data with its file and lines.
 
 | Package data | Key | Upstream | Reason |
 |---|---|---|---|
@@ -4430,6 +4442,214 @@ Codes: V.
 | `pi/recoveries.toml` | `ready_reject.stop.1` | `gsd-pi/src/resources/extensions/gsd/guided-unit-completion.ts:159-159` | notice when the cap is exceeded, piece 1 |
 | `pi/recoveries.toml` | `ready_reject.stop.2` | `gsd-pi/src/resources/extensions/gsd/guided-unit-completion.ts:159-159` | piece 2 |
 | `pi/recoveries.toml` | `ready_reject.stop.3` | `gsd-pi/src/resources/extensions/gsd/guided-unit-completion.ts:159-160` | piece 3 |
+| `pi/render.toml` | `captures.Captured` | `gsd-pi/src/resources/extensions/gsd/captures.ts:349-349` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `captures.Classification` | `gsd-pi/src/resources/extensions/gsd/captures.ts:351-351` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `captures.Executed` | `gsd-pi/src/resources/extensions/gsd/captures.ts:356-356` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `captures.Milestone` | `gsd-pi/src/resources/extensions/gsd/captures.ts:355-355` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `captures.Rationale` | `gsd-pi/src/resources/extensions/gsd/captures.ts:353-353` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `captures.Resolution` | `gsd-pi/src/resources/extensions/gsd/captures.ts:352-352` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `captures.Resolved` | `gsd-pi/src/resources/extensions/gsd/captures.ts:354-354` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `captures.Status` | `gsd-pi/src/resources/extensions/gsd/captures.ts:350-350` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `captures.Text` | `gsd-pi/src/resources/extensions/gsd/captures.ts:348-348` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `captures.capture` | `gsd-pi/src/resources/extensions/gsd/captures.ts:363-363` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `captures.field` | `gsd-pi/src/resources/extensions/gsd/captures.ts:330-330` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `captures.heading` | `gsd-pi/src/resources/extensions/gsd/captures.ts:345-345` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `captures.note` | `gsd-pi/src/resources/extensions/gsd/captures.ts:345-345` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `closure.evidence_found` | `gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:116-116` | the rationale a gate closed from a section of a durable artifact records |
+| `pi/render.toml` | `closure.heading.Q3.1` | `gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:51-51` | a heading whose section in a durable artifact closes the gate |
+| `pi/render.toml` | `closure.heading.Q3.2` | `gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:51-51` | a heading whose section in a durable artifact closes the gate |
+| `pi/render.toml` | `closure.heading.Q4.1` | `gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:52-52` | a heading whose section in a durable artifact closes the gate |
+| `pi/render.toml` | `closure.heading.Q4.2` | `gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:52-52` | a heading whose section in a durable artifact closes the gate |
+| `pi/render.toml` | `closure.heading.Q5.1` | `gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:53-53` | a heading whose section in a durable artifact closes the gate |
+| `pi/render.toml` | `closure.heading.Q6.1` | `gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:54-54` | a heading whose section in a durable artifact closes the gate |
+| `pi/render.toml` | `closure.heading.Q7.1` | `gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:55-55` | a heading whose section in a durable artifact closes the gate |
+| `pi/render.toml` | `closure.heading.Q8.1` | `gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:56-56` | a heading whose section in a durable artifact closes the gate |
+| `pi/render.toml` | `closure.task_empty` | `gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:179-179` | the rationale a task gate closed from an empty task-summary field records |
+| `pi/render.toml` | `closure.task_populated` | `gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:178-178` | the rationale a task gate closed from a populated task-summary field records |
+| `pi/render.toml` | `closure.validation` | `gsd-pi/src/resources/extensions/gsd/milestone-validation-gates.ts:46-46` | the rationale a milestone validation gate records for the validation run |
+| `pi/render.toml` | `closure.validation_flag` | `gsd-pi/src/resources/extensions/gsd/milestone-validation-gates.ts:34-34` | the verdict a milestone validation gate records for a validation that does not pass |
+| `pi/render.toml` | `closure.validation_pass` | `gsd-pi/src/resources/extensions/gsd/milestone-validation-gates.ts:34-34` | the verdict a milestone validation gate records for a passing validation |
+| `pi/render.toml` | `decisions.amends` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:76-76` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `decisions.break` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:146-146` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `decisions.cell_sep` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:148-148` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `decisions.columns` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:130-130` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `decisions.comment.1` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:126-126` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `decisions.comment.2` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:127-127` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `decisions.comment.3` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:128-128` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `decisions.heading` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:124-124` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `decisions.pipe` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:145-145` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `decisions.row` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:148-148` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `decisions.rule` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:131-131` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `milestone_summary.document` | `gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts:103-141` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `milestone_summary.lesson` | `gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts:100-100` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `milestone_summary.lessons_empty` | `gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts:101-101` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `milestone_summary.none` | `gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts:136-136` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `milestone_summary.not_provided` | `gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts:124-124` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `milestone_summary.prefix` | `gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts:28-28` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `milestone_summary.yaml_empty` | `gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts:95-95` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `milestone_summary.yaml_item` | `gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts:94-94` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `milestone_summary.yaml_list` | `gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts:94-94` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `overrides.applied_at` | `gsd-pi/src/resources/extensions/gsd/overrides.ts:174-174` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `overrides.change` | `gsd-pi/src/resources/extensions/gsd/overrides.ts:172-172` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `overrides.heading` | `gsd-pi/src/resources/extensions/gsd/overrides.ts:162-162` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `overrides.intro` | `gsd-pi/src/resources/extensions/gsd/overrides.ts:164-164` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `overrides.note` | `gsd-pi/src/resources/extensions/gsd/overrides.ts:165-165` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `overrides.override` | `gsd-pi/src/resources/extensions/gsd/overrides.ts:170-170` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `overrides.rule` | `gsd-pi/src/resources/extensions/gsd/overrides.ts:167-167` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `overrides.scope` | `gsd-pi/src/resources/extensions/gsd/overrides.ts:173-173` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `plan.gate_findings` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:199-199` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `plan.gate_flag` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:201-201` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.active` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:237-237` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.class` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:202-202` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.coverage` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:235-235` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.description` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:204-204` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.heading` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:179-179` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.indent` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:166-166` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.intro` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:181-181` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.mapped` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:238-238` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.notes` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:210-210` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.primary_owner` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:207-207` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.requirement` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:199-199` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.section` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:195-195` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.section.active` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:158-158` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.section.deferred` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:160-160` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.section.out-of-scope` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:161-161` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.section.validated` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:159-159` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.source` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:206-206` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.status` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:203-203` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.status_active` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:187-187` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.supporting_slices` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:208-208` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.trace_columns` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:218-218` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.trace_none` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:224-224` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.trace_row` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:224-224` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.trace_rule` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:219-219` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.traceability` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:216-216` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.unmapped` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:222-222` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.unmapped_active` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:240-240` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.untitled` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:199-199` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.validated` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:239-239` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.validated_ids` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:239-239` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.validation` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:209-209` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `requirements.why` | `gsd-pi/src/resources/extensions/gsd/db-writer.ts:205-205` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `roadmap.after_this` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:373-373` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `roadmap.after_this_empty` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:373-373` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `roadmap.boundary_map` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:378-378` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `roadmap.criterion` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:354-354` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `roadmap.depends` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:364-364` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `roadmap.done` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:362-362` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `roadmap.heading` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:345-345` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `roadmap.open` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:362-362` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `roadmap.sketch_badge` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:371-371` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `roadmap.slice` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:372-372` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `roadmap.slices` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:359-359` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `roadmap.success_criteria` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:351-351` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `roadmap.vision` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:347-347` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `roadmap.vision_empty` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:347-347` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.bullet_mark` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:489-489` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.demo` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:481-481` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.done` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:550-550` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.estimate` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:551-551` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.file` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:558-558` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.file_touched` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:572-572` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.files` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:558-558` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.files_likely_touched` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:569-569` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.goal` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:480-480` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.heading` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:471-471` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.integration_closure` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:523-523` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.milestone` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:477-477` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.must_have` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:489-489` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.must_haves` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:484-484` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.must_haves_empty` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:492-492` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.open` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:550-550` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.proof_level` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:515-515` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.proves` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:517-517` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.requirement_impact` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:507-507` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.slice` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:478-478` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.task` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:552-552` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.tasks_close` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:564-564` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.tasks_open` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:548-548` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.threat_surface` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:499-499` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.verification` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:529-529` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.verification_empty` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:541-541` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.verification_line` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:538-538` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_plan.verify` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:561-561` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_summary.document` | `gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:145-216` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_summary.file_modified` | `gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:142-142` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_summary.item` | `gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:92-92` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_summary.list_empty` | `gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:97-97` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_summary.list_none` | `gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:93-93` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_summary.none` | `gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:126-126` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_summary.observability_none` | `gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:117-117` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_summary.requirement` | `gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:125-125` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_summary.requires` | `gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:96-96` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_summary.surfaced` | `gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:133-133` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_summary.yaml_empty` | `gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:105-105` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `slice_summary.yaml_list` | `gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:104-104` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.active_milestone` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:295-295` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.active_ref` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:293-293` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.active_slice` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:286-286` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.active_slice_line` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:297-297` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.blocker` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:321-321` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.blockers` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:319-319` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.blockers_empty` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:323-323` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.decision` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:313-313` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.decisions_empty` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:315-315` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.glyph.active` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:306-306` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.glyph.complete` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:306-306` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.glyph.parked` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:306-306` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.glyph.pending` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:306-306` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.heading` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:283-283` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.last_completed` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:290-290` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.next_action` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:327-327` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.next_action_empty` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:328-328` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.none` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:287-287` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.phase` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:298-298` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.recent_decision` | `gsd-pi/src/resources/extensions/gsd/state/derive/from-db.ts:140-140` | the line deriveState writes for each of the last five decisions |
+| `pi/render.toml` | `state.recent_decisions` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:311-311` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.registry` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:303-303` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.registry_entry` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:307-307` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `state.requirements` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:300-300` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.estimated_files` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:402-402` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.estimated_steps` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:401-401` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.expected_output` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:426-426` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.expected_output_empty` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:437-437` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.fence` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:400-400` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.file` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:434-434` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.gate_heading` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:458-458` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.gate_label.Q5` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:454-454` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.gate_label.Q6` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:454-454` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.gate_label.Q7` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:454-454` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.heading` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:407-407` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.input` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:419-419` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.inputs` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:415-415` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.inputs_empty` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:422-422` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.observability_impact` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:447-447` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.output` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:430-430` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.required_workflow_tools` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:404-404` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.skills_used` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:403-403` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.verification` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:441-441` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_plan.verification_empty` | `gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:443-443` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_summary.deviations_empty` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:263-263` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_summary.document` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:232-272` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_summary.evidence_empty` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:227-227` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_summary.evidence_head` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:219-219` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_summary.evidence_row` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:224-224` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_summary.false` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:243-243` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_summary.file` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:271-271` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_summary.files_empty` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:271-271` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_summary.known_issues_empty` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:267-267` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_summary.list_empty` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:202-202` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_summary.list_item` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:201-201` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_summary.mixed` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:215-215` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_summary.no_narrative` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:252-252` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_summary.no_verification` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:256-256` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_summary.passed` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:215-215` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_summary.true` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:243-243` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `task_summary.untested` | `gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:215-215` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `uat.document` | `gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:223-229` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `validation.classes` | `gsd-pi/src/resources/extensions/gsd/tools/validate-milestone.ts:171-174` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `validation.document` | `gsd-pi/src/resources/extensions/gsd/tools/validate-milestone.ts:152-177` | text that the projection writes into a rendered .gsd/ file |
+| `pi/render.toml` | `validation.remediation` | `gsd-pi/src/resources/extensions/gsd/tools/validate-milestone.ts:180-180` | text that the projection writes into a rendered .gsd/ file |
 | `pi/skills.toml` | `activation.read` | `gsd-pi/src/resources/extensions/gsd/skill-activation.ts:180-180` | one activation read instruction; the path follows in backticks |
 | `pi/skills.toml` | `activation.read_policy.1` | `gsd-pi/src/resources/extensions/gsd/skill-activation.ts:146-146` | SKILL_ACTIVATION_READ_POLICY, joined with spaces |
 | `pi/skills.toml` | `activation.read_policy.2` | `gsd-pi/src/resources/extensions/gsd/skill-activation.ts:147-147` | SKILL_ACTIVATION_READ_POLICY, joined with spaces |
@@ -5198,6 +5418,10 @@ Codes: V.
   - `gsd-core/gsd-core/workflows/smart-entry.md`
 - state-aware routing; `core.flow` router derives the next stage from the planning files. 1 file(s):
   - `gsd-core/gsd-core/workflows/next.md`
+- stripIdPrefix removes a repeated '<id>: ' prefix from a title before a projection adds its own; ported as a function of gsd_langgraph.pi.render (module `gsd_langgraph.pi.render`). 1 file(s):
+  - `gsd-pi/src/resources/extensions/gsd/strip-id-prefix.ts`
+- summarizeRequirementsCoverage and the owner patterns that decide whether an active requirement is mapped to a milestone or a slice give the counts of the Coverage Summary of REQUIREMENTS.md; ported in gsd_langgraph.pi.render (module `gsd_langgraph.pi.render`). 1 file(s):
+  - `gsd-pi/src/resources/extensions/gsd/requirements-backlog.ts`
 - tag through `Workspace.run`; skipped when the caller's git policy refuses. 1 file(s):
   - `gsd-core/gsd-core/workflows/complete-milestone/steps/git-tag.md`
 - the agent to phase-type table; ported as PHASE_TYPES (module `gsd_langgraph.models`). 1 file(s):
@@ -5228,10 +5452,9 @@ Codes: V.
   - `gsd-pi/packages/pi-coding-agent/src/core/tools/read.ts`
 - the subagent tool: single, parallel and chain modes ported as child agent runs (module `gsd_langgraph.tools.delegate`). 1 file(s):
   - `gsd-pi/src/resources/extensions/subagent/index.ts`
-- the tool's validation and persistence are ported in gsd_langgraph.pi.tools over typed rows (D5); its parameter schema and descriptions come from bootstrap/db-tools.ts (X1, prompts/data/pi/tools.toml) (module `gsd_langgraph.pi.tools`). 26 file(s):
+- the tool's validation and persistence are ported in gsd_langgraph.pi.tools over typed rows (D5); its parameter schema and descriptions come from bootstrap/db-tools.ts (X1, prompts/data/pi/tools.toml) (module `gsd_langgraph.pi.tools`). 24 file(s):
   - `gsd-pi/src/resources/extensions/gsd/tools/capture-tools.ts`
   - `gsd-pi/src/resources/extensions/gsd/tools/complete-milestone.ts`
-  - `gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts`
   - `gsd-pi/src/resources/extensions/gsd/tools/complete-task.ts`
   - `gsd-pi/src/resources/extensions/gsd/tools/context-mode-tool-result.ts`
   - `gsd-pi/src/resources/extensions/gsd/tools/exec-search-tool.ts`
@@ -5253,7 +5476,6 @@ Codes: V.
   - `gsd-pi/src/resources/extensions/gsd/tools/rework-brief.ts`
   - `gsd-pi/src/resources/extensions/gsd/tools/save-gate-result-args.ts`
   - `gsd-pi/src/resources/extensions/gsd/tools/skip-slice.ts`
-  - `gsd-pi/src/resources/extensions/gsd/tools/validate-milestone.ts`
   - `gsd-pi/src/resources/extensions/gsd/tools/workflow-tool-executors.ts`
 - the twelve loop points and their steps; ported as LoopPoint and LOOP_HOST_CONTRACT (module `gsd_langgraph.hooks`). 1 file(s):
   - `gsd-core/gsd-core/bin/lib/loop-host-contract.cjs`

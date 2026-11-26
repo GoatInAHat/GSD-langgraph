@@ -1,0 +1,628 @@
+// Project/App: gsd-pi
+// File Purpose: DB-backed GSD state derivation pipeline stage.
+// Post-cutover (T007) this module is the sole state authority on the live
+// derive path: DB rows decide phase/registry/progress. Item status answers
+// (done, parked, discarded, dependency satisfaction) come from the read
+// interface db/lifecycle-read.ts, which answers from canonical lifecycle rows
+// after the Authority Epoch Cutover and from legacy rows before it.
+// Markdown state projections on disk (STATE.md, roadmaps, plans, summaries)
+// are never parsed as authority here; DB-unavailable fails closed in db-open.ts.
+// The validation verdict (handleAllSlicesDone +
+// resolveMilestoneValidationVerdict) still reads the legacy assessment (D005).
+
+import type { ActiveRef, GSDState, MilestoneRegistryEntry, Phase } from '../../types.js';
+import {
+  queryDecisions,
+  queryDecisionsFromMemories,
+} from '../../context-store.js';
+import {
+  getDb,
+  getMilestoneScopedArtifacts,
+  getPlanMilestoneRecoveryBlock,
+  getPendingGateCountForTurn,
+  getReplanHistory,
+  getRequirementCounts,
+  getSlice,
+} from '../../gsd-db.js';
+import {
+  readMilestones,
+  readSliceTasks,
+  readSlicesByMilestoneIds,
+  type MilestoneRead,
+  type SliceRead,
+  type TaskRead,
+} from '../../db/lifecycle-read.js';
+import { readProjectMilestoneSequence } from '../../db/writers/project-milestone-sequence.js';
+import {
+  readinessNeedsDiscussion,
+  selectActiveMilestone,
+} from '../../milestone-readiness.js';
+import {
+  needsAttentionBlockerGuidance as formatNeedsAttentionBlocker,
+  needsRemediationBlockerGuidance as formatNeedsRemediationBlocker,
+} from '../../guidance.js';
+import {
+  outOfSurfaceBlockerGuidance,
+  routeBlockerCategory,
+} from '../../out-of-surface-blocker.js';
+import { detectPendingEscalation } from '../../escalation.js';
+import { countUnmappedActiveRequirements, formatCompletePhaseNextAction } from '../../requirements-backlog.js';
+import { logWarning } from '../../workflow-logger.js';
+import {
+  buildDbUnavailableState,
+  ensureExistingWorkflowDbOpen,
+  getRequestedMilestoneLock,
+} from './db-open.js';
+import { resolveMilestoneValidationVerdict } from '../../milestone-validation-verdict.js';
+
+type MilestoneProgress = { done: number; total: number };
+type SliceProgress = { done: number; total: number };
+type TaskProgress = { done: number; total: number };
+
+interface DerivedStateContext {
+  activeMilestone: ActiveRef | null;
+  activeSlice?: ActiveRef | null;
+  activeTask?: ActiveRef | null;
+  registry: MilestoneRegistryEntry[];
+  requirements: GSDState["requirements"];
+  milestoneProgress: MilestoneProgress;
+  sliceProgress?: SliceProgress;
+  taskProgress?: TaskProgress;
+}
+
+interface DerivedStateOptions {
+  blockers?: string[];
+  lastCompletedMilestone?: ActiveRef | null;
+  includeActiveWorkspace?: boolean;
+}
+
+function buildProgress(context: DerivedStateContext): NonNullable<GSDState["progress"]> {
+  return {
+    milestones: context.milestoneProgress,
+    ...(context.sliceProgress ? { slices: context.sliceProgress } : {}),
+    ...(context.taskProgress ? { tasks: context.taskProgress } : {}),
+  };
+}
+
+function buildDerivedState(
+  context: DerivedStateContext,
+  phase: Phase,
+  nextAction: string,
+  options: DerivedStateOptions = {},
+): GSDState {
+  return {
+    activeMilestone: context.activeMilestone,
+    activeSlice: context.activeSlice ?? null,
+    activeTask: context.activeTask ?? null,
+    phase,
+    recentDecisions: loadRecentDecisionsFromDb(),
+    blockers: options.blockers ?? [],
+    nextAction,
+    ...(options.lastCompletedMilestone !== undefined
+      ? { lastCompletedMilestone: options.lastCompletedMilestone }
+      : {}),
+    ...(options.includeActiveWorkspace ? { activeWorkspace: undefined } : {}),
+    registry: context.registry,
+    requirements: context.requirements,
+    progress: buildProgress(context),
+  };
+}
+
+function stripMilestonePrefix(title: string): string {
+  return title.replace(/^M\d+(?:-[a-z0-9]{6})?[^:]*:\s*/, '') || title;
+}
+
+function buildCompletenessSet(basePath: string, milestones: MilestoneRead[]) {
+  const completeMilestoneIds = new Set<string>();
+  const parkedMilestoneIds = new Set<string>();
+
+  // DB-authoritative: a milestone is only "complete" when its DB row says so.
+  // SUMMARY-file presence is NOT a completion signal here — an orphan SUMMARY
+  // (crashed complete-milestone turn, partial merge, manual edit) must not
+  // flip derived state to complete and cascade into a false auto-merge (#4179).
+  for (const m of milestones) {
+    if (m.parked) {
+      parkedMilestoneIds.add(m.id);
+      continue;
+    }
+    if (m.done) {
+      completeMilestoneIds.add(m.id);
+      continue;
+    }
+  }
+  return { completeMilestoneIds, parkedMilestoneIds };
+}
+
+function loadRecentDecisionsFromDb(): string[] {
+  const fromMemories = queryDecisionsFromMemories();
+  const rows = fromMemories.length > 0 ? fromMemories : queryDecisions();
+  return rows.slice(-5).map(
+    (d) => `${d.id} (${d.when_context}): ${d.decision} -> ${d.choice}`,
+  );
+}
+
+// The IDs the user actually committed to as their roadmap: the Milestone
+// Sequence rows that the save of the PROJECT artifact stores. A content-less
+// queued milestone that appears here is a real, not-yet-planned roadmap stage
+// (e.g. the first milestone right after deep-project setup) and is safe to
+// promote to active. A content-less queued row that is NOT listed here is a
+// phantom left by gsd_milestone_generate_id that was never made part of the
+// roadmap (#1524) and must not be promoted. No row keeps phantom-only repos
+// out of the promotion path. PROJECT.md text is not parsed here, on disk or
+// in the artifact row.
+function loadProjectSequenceIds(): Set<string> {
+  return new Set(readProjectMilestoneSequence(getDb()));
+}
+
+async function buildRegistryAndFindActive(
+  milestones: MilestoneRead[],
+  completeMilestoneIds: Set<string>,
+  parkedMilestoneIds: Set<string>
+) {
+  const activeMilestoneIds = milestones
+    .filter((m) => !parkedMilestoneIds.has(m.id))
+    .map((m) => m.id);
+  const slicesByMilestone = readSlicesByMilestoneIds(activeMilestoneIds);
+
+  // DB-authoritative completeness (#4179): only trust completeMilestoneIds,
+  // which is itself derived from DB status. SUMMARY-file presence alone must
+  // not imply completion.
+  const candidates = milestones.map((m) => {
+    const parked = parkedMilestoneIds.has(m.id);
+    const done = completeMilestoneIds.has(m.id);
+    const artifacts = parked || done ? [] : getMilestoneScopedArtifacts(m.id);
+    return {
+      id: m.id,
+      status: m.status,
+      dependsOn: m.depends_on,
+      queuedShell: m.queuedShell,
+      done,
+      parked,
+      sliceCount: slicesByMilestone.get(m.id)?.length ?? 0,
+      hasContext: artifacts.some((a) => a.artifact_type === "CONTEXT"),
+      hasDraftContext: artifacts.some((a) => a.artifact_type === "CONTEXT-DRAFT"),
+    };
+  });
+  const selected = selectActiveMilestone(candidates, loadProjectSequenceIds());
+  const activeId = selected?.milestone.id;
+
+  const registry: MilestoneRegistryEntry[] = [];
+  let activeMilestone: ActiveRef | null = null;
+  for (const m of milestones) {
+    const title = stripMilestonePrefix(m.title) || m.id;
+    if (parkedMilestoneIds.has(m.id)) {
+      registry.push({ id: m.id, title, status: 'parked' });
+      continue;
+    }
+    if (completeMilestoneIds.has(m.id)) {
+      registry.push({ id: m.id, title, status: 'complete' });
+      continue;
+    }
+    const deps = m.depends_on;
+    const active = m.id === activeId;
+    if (active) activeMilestone = { id: m.id, title };
+    registry.push({ id: m.id, title, status: active ? 'active' : 'pending', ...(deps.length > 0 ? { dependsOn: deps } : {}) });
+  }
+
+  const activeMilestoneSlices: SliceRead[] = (activeId ? slicesByMilestone.get(activeId) : undefined) ?? [];
+  const allSlicesDone = activeMilestoneSlices.length > 0 && activeMilestoneSlices.every(s => s.done);
+  // A draft-bearing milestone resumes discussion (needs-discussion); a promoted
+  // in-sequence shell with no draft goes to pre-planning.
+  const activeMilestoneHasDraft = selected !== null && !allSlicesDone && readinessNeedsDiscussion(selected.readiness);
+
+  return { registry, activeMilestone, activeMilestoneSlices, activeMilestoneHasDraft };
+}
+
+function handleNoActiveMilestone(
+  registry: MilestoneRegistryEntry[],
+  requirements: any,
+  milestoneProgress: { done: number, total: number }
+): GSDState {
+  const pendingEntries = registry.filter(e => e.status === 'pending');
+  const parkedEntries = registry.filter(e => e.status === 'parked');
+
+  const context: DerivedStateContext = {
+    activeMilestone: null,
+    registry,
+    requirements,
+    milestoneProgress,
+  };
+
+  if (pendingEntries.length > 0) {
+    const blockerDetails = pendingEntries
+      .filter(e => e.dependsOn && e.dependsOn.length > 0)
+      .map(e => `${e.id} is waiting on unmet deps: ${e.dependsOn!.join(', ')}`);
+
+    // Genuine dependency block: at least one pending milestone is waiting on an
+    // unmet dependency, so directing the user at those deps is accurate.
+    if (blockerDetails.length > 0) {
+      return buildDerivedState(context, 'blocked', 'Resolve milestone dependencies before proceeding.', {
+        blockers: blockerDetails,
+      });
+    }
+
+    // No pending milestone has unmet deps, yet none could be promoted to
+    // active. These are content-less queued shells — phantom rows left by
+    // gsd_milestone_generate_id with no CONTEXT/CONTEXT-DRAFT/slices — so the
+    // old "resolve dependencies" blocker was misleading and offered no recovery
+    // path (#1524). Point the user at the doctor (which now flags these as
+    // orphan milestone rows) or at planning a real milestone.
+    const phantomIds = pendingEntries.map(e => e.id).join(', ');
+    return buildDerivedState(
+      context,
+      'pre-planning',
+      `Found queued milestone(s) with no planning content and no dependencies (${phantomIds}) — likely orphaned rows. Run /gsd doctor fix to repair them, or /gsd to plan a milestone.`,
+    );
+  }
+
+  if (parkedEntries.length > 0) {
+    const parkedIds = parkedEntries.map(e => e.id).join(', ');
+    return buildDerivedState(
+      context,
+      'pre-planning',
+      `All remaining milestones are parked (${parkedIds}). Run /gsd unpark <id> or create a new milestone.`,
+    );
+  }
+
+  if (registry.length === 0) {
+    return buildDerivedState(
+      { ...context, registry: [], milestoneProgress: { done: 0, total: 0 } },
+      'pre-planning',
+      'No milestones found. Run /gsd to create one.',
+    );
+  }
+
+  const lastEntry = registry[registry.length - 1];
+  const unmappedActive = countUnmappedActiveRequirements();
+  const completionNote = formatCompletePhaseNextAction(unmappedActive);
+  return buildDerivedState(context, 'complete', completionNote, {
+    lastCompletedMilestone: lastEntry ? { id: lastEntry.id, title: lastEntry.title } : null,
+  });
+}
+
+async function handleAllSlicesDone(
+  basePath: string,
+  activeMilestone: ActiveRef,
+  registry: MilestoneRegistryEntry[],
+  requirements: any,
+  milestoneProgress: { done: number, total: number },
+  sliceProgress: { done: number, total: number }
+): Promise<GSDState> {
+  const verdict = await resolveMilestoneValidationVerdict(basePath, activeMilestone.id);
+
+  const context: DerivedStateContext = {
+    activeMilestone,
+    registry,
+    requirements,
+    milestoneProgress,
+    sliceProgress,
+  };
+
+  if (verdict === undefined) {
+    return buildDerivedState(
+      context,
+      'validating-milestone',
+      `Validate milestone ${activeMilestone.id} before completion.`,
+    );
+  }
+
+  // All roadmap slices are done (enforced by caller) and verdict is
+  // needs-remediation — remediation cannot progress without new slices.
+  // Return blocked instead of re-dispatching validate-milestone (#4506).
+  if (verdict === 'needs-attention') {
+    return buildDerivedState(
+      context,
+      'blocked',
+      `Resolve ${activeMilestone.id} validation attention before proceeding.`,
+      { blockers: [formatNeedsAttentionBlocker(activeMilestone.id)] },
+    );
+  }
+
+  if (verdict === 'needs-remediation') {
+    return buildDerivedState(
+      context,
+      'blocked',
+      `Resolve ${activeMilestone.id} remediation before proceeding.`,
+      { blockers: [formatNeedsRemediationBlocker(activeMilestone.id)] },
+    );
+  }
+
+  return buildDerivedState(
+    context,
+    'completing-milestone',
+    `All slices complete in ${activeMilestone.id}. Write milestone summary.`,
+  );
+}
+
+function resolveSliceDependencies(activeMilestoneSlices: SliceRead[]): { activeSlice: ActiveRef | null, activeSliceRow: SliceRead | null } {
+  const satisfiedDependencyIds = new Set(
+    activeMilestoneSlices.filter(s => s.satisfiesDependents).map(s => s.id)
+  );
+
+  const sliceLock = process.env.GSD_PARALLEL_WORKER ? process.env.GSD_SLICE_LOCK : undefined;
+  if (sliceLock) {
+    const lockedSlice = activeMilestoneSlices.find(s => s.id === sliceLock);
+    if (lockedSlice) {
+      return { activeSlice: { id: lockedSlice.id, title: lockedSlice.title }, activeSliceRow: lockedSlice };
+    } else {
+      logWarning("state", `GSD_SLICE_LOCK=${sliceLock} not found in active slices — worker has no assigned work`);
+      return { activeSlice: null, activeSliceRow: null };
+    }
+  }
+
+  for (const s of activeMilestoneSlices) {
+    if (s.done) continue;
+    if (s.depends.every(dep => satisfiedDependencyIds.has(dep))) {
+      return { activeSlice: { id: s.id, title: s.title }, activeSliceRow: s };
+    }
+  }
+
+  return { activeSlice: null, activeSliceRow: null };
+}
+
+async function detectBlockers(basePath: string, milestoneId: string, sliceId: string, tasks: TaskRead[]): Promise<string | null> {
+  const completedTasks = tasks.filter(t => t.done);
+  for (const ct of completedTasks) {
+    if (ct.blocker_discovered) {
+      return ct.id;
+    }
+  }
+  return null;
+}
+
+function checkReplanTrigger(basePath: string, milestoneId: string, sliceId: string): boolean {
+  const sliceRow = getSlice(milestoneId, sliceId);
+  return !!sliceRow?.replan_triggered_at;
+}
+
+export async function deriveStateFromDb(
+  basePath: string,
+  _artifactReadRoot: string = basePath,
+): Promise<GSDState> {
+  // Use the canonical read root (matches the caller's DB-open call in
+  // derive/index.ts) — a worktree basePath can resolve to a different (or
+  // nonexistent) DB path than the canonical project root.
+  if (!ensureExistingWorkflowDbOpen(_artifactReadRoot)) {
+    return buildDbUnavailableState();
+  }
+
+  const requirements = getRequirementCounts();
+
+  const allMilestones = readMilestones()
+    .filter(m => !m.discarded);
+
+  const milestoneLock = getRequestedMilestoneLock();
+  const milestones = milestoneLock
+    ? allMilestones.filter(m => m.id === milestoneLock)
+    : allMilestones;
+
+  if (milestones.length === 0) {
+    return buildDerivedState(
+      {
+        activeMilestone: null,
+        registry: [],
+        requirements,
+        milestoneProgress: { done: 0, total: 0 },
+      },
+      'pre-planning',
+      'No milestones found. Run /gsd to create one.',
+    );
+  }
+
+  const { completeMilestoneIds, parkedMilestoneIds } = buildCompletenessSet(basePath, milestones);
+  
+  const registryContext = await buildRegistryAndFindActive(milestones, completeMilestoneIds, parkedMilestoneIds);
+  const { registry, activeMilestone, activeMilestoneSlices, activeMilestoneHasDraft } = registryContext;
+  
+  const milestoneProgress = {
+    done: registry.filter(e => e.status === 'complete').length,
+    total: registry.length,
+  };
+
+  if (!activeMilestone) {
+    return handleNoActiveMilestone(registry, requirements, milestoneProgress);
+  }
+
+  if (activeMilestoneSlices.length === 0) {
+    const planningBlocker = getPlanMilestoneRecoveryBlock(activeMilestone.id);
+    if (planningBlocker) {
+      return buildDerivedState(
+        { activeMilestone, registry, requirements, milestoneProgress },
+        'blocked',
+        `Milestone ${activeMilestone.id} planning is blocked. Resolve the planning failure before resuming auto-mode.`,
+        { blockers: [planningBlocker.reason] },
+      );
+    }
+    const phase = activeMilestoneHasDraft ? 'needs-discussion' as const : 'pre-planning' as const;
+    const nextAction = activeMilestoneHasDraft
+      ? `Discuss draft context for milestone ${activeMilestone.id}.`
+      : `Plan milestone ${activeMilestone.id}.`;
+    return buildDerivedState(
+      { activeMilestone, registry, requirements, milestoneProgress },
+      phase,
+      nextAction,
+    );
+  }
+
+  const allSlicesDone = activeMilestoneSlices.every(s => s.done);
+  const sliceProgress = {
+    done: activeMilestoneSlices.filter(s => s.done).length,
+    total: activeMilestoneSlices.length,
+  };
+  const sliceStateContext: DerivedStateContext = {
+    activeMilestone,
+    registry,
+    requirements,
+    milestoneProgress,
+    sliceProgress,
+  };
+
+  if (allSlicesDone) {
+    return handleAllSlicesDone(basePath, activeMilestone, registry, requirements, milestoneProgress, sliceProgress);
+  }
+
+  const activeSliceContext = resolveSliceDependencies(activeMilestoneSlices);
+  if (!activeSliceContext.activeSlice) {
+    // If locked slice wasn't found, it returns null but logs warning, we need to return 'blocked'
+    const sliceLock = process.env.GSD_PARALLEL_WORKER ? process.env.GSD_SLICE_LOCK : undefined;
+    if (sliceLock) {
+      return buildDerivedState(
+        sliceStateContext,
+        'blocked',
+        'Slice lock references a non-existent slice — check orchestrator dispatch.',
+        { blockers: [`GSD_SLICE_LOCK=${sliceLock} not found in active milestone slices`] },
+      );
+    }
+    return buildDerivedState(
+      sliceStateContext,
+      'blocked',
+      'Resolve dependency blockers or plan next slice.',
+      { blockers: ['No slice eligible — check dependency ordering'] },
+    );
+  }
+  const { activeSlice } = activeSliceContext;
+  const activeSliceRow = activeSliceContext.activeSliceRow;
+
+  // ADR-011: DB slice metadata is authoritative for sketch refinement. Only
+  // gsd_plan_slice and gsd_plan_task clear is_sketch, inside their Domain
+  // Operation. PLAN.md and preference flags are projections/configuration and are
+  // deliberately not used to infer whether the slice itself is a sketch.
+  if (activeSliceRow?.is_sketch === 1) {
+    return buildDerivedState(
+      { ...sliceStateContext, activeSlice },
+      'refining',
+      `Refine sketch slice ${activeSlice.id} (${activeSlice.title}) using prior slice context.`,
+    );
+  }
+
+  const tasks = readSliceTasks(activeMilestone.id, activeSlice.id);
+  
+  const taskProgress = {
+    done: tasks.filter(t => t.done).length,
+    total: tasks.length,
+  };
+  const taskStateContext: DerivedStateContext = {
+    ...sliceStateContext,
+    activeSlice,
+    taskProgress,
+  };
+
+  const activeTaskRow = tasks.find(t => !t.done);
+
+  if (!activeTaskRow && tasks.length > 0) {
+    return buildDerivedState(
+      taskStateContext,
+      'summarizing',
+      `All tasks done in ${activeSlice.id}. Write slice summary and complete slice.`,
+    );
+  }
+
+  if (!activeTaskRow) {
+    return buildDerivedState(
+      taskStateContext,
+      'planning',
+      `Slice ${activeSlice.id} has no DB tasks. Plan slice tasks before execution.`,
+    );
+  }
+
+  const activeTask: ActiveRef = { id: activeTaskRow.id, title: activeTaskRow.title };
+  const activeTaskStateContext: DerivedStateContext = {
+    ...taskStateContext,
+    activeTask,
+  };
+
+  // ── Quality gate evaluation check ──────────────────────────────────
+  // Pause before execution only when gates owned by the `gate-evaluate`
+  // turn (Q3/Q4) are still pending. Q8 is also `scope:"slice"` but is
+  // owned by `complete-slice`, so it must NOT block the evaluating-gates
+  // phase — otherwise auto-loop stalls forever waiting for a gate that
+  // this turn never evaluates. See gate-registry.ts for the ownership map.
+  // Slices with zero gate rows (pre-feature or simple) skip straight through.
+  const pendingGateCount = getPendingGateCountForTurn(
+    activeMilestone.id,
+    activeSlice.id,
+    "gate-evaluate",
+  );
+  if (pendingGateCount > 0) {
+    return buildDerivedState(
+      taskStateContext,
+      'evaluating-gates',
+      `Evaluate ${pendingGateCount} quality gate(s) for ${activeSlice.id} before execution.`,
+    );
+  }
+
+  const blockerTaskId = await detectBlockers(basePath, activeMilestone.id, activeSlice.id, tasks);
+  if (blockerTaskId) {
+    const blockerTask = tasks.find((task) => task.id === blockerTaskId);
+    if (routeBlockerCategory(blockerTask?.blocker_source) === "surface-widen") {
+      return buildDerivedState(
+        activeTaskStateContext,
+        "escalating-task",
+        outOfSurfaceBlockerGuidance(blockerTaskId, activeSlice.id),
+        {
+          blockers: [outOfSurfaceBlockerGuidance(blockerTaskId, activeSlice.id)],
+          includeActiveWorkspace: true,
+        },
+      );
+    }
+    const replanHistory = getReplanHistory(activeMilestone.id, activeSlice.id);
+    if (replanHistory.length === 0) {
+      return buildDerivedState(
+        activeTaskStateContext,
+        'replanning-slice',
+        `Task ${blockerTaskId} reported blocker_discovered. Replan slice ${activeSlice.id} before continuing.`,
+        {
+          blockers: [`Task ${blockerTaskId} discovered a blocker requiring slice replan`],
+          includeActiveWorkspace: true,
+        },
+      );
+    }
+  }
+
+  // ADR-011 Phase 2: pause-on-escalation takes precedence over dispatching the
+  // next task. `awaiting_review` tasks (continueWithDefault=true) still pause
+  // here so silence is never treated as consent.
+  //
+  // We do NOT gate this on `phases.mid_execution_escalation` — creation of
+  // new escalations is gated at the write site (tools/complete-task.ts:315),
+  // but any escalation_pending row already persisted in the DB must be
+  // honored even if the user later toggles the flag off. Otherwise those
+  // rows would silently orphan, the loop would advance past the paused task,
+  // and the user's prior resolution never lands.
+  const escalatingTaskId = detectPendingEscalation(tasks);
+  if (escalatingTaskId) {
+    return buildDerivedState(
+      activeTaskStateContext,
+      'escalating-task',
+      `Run /gsd escalate show ${escalatingTaskId} to review, then /gsd escalate resolve ${escalatingTaskId} <choice> to proceed.`,
+      {
+        blockers: [`Task ${escalatingTaskId} requires a user decision before the loop can proceed`],
+        includeActiveWorkspace: true,
+      },
+    );
+  }
+
+  if (!blockerTaskId) {
+    const isTriggered = checkReplanTrigger(basePath, activeMilestone.id, activeSlice.id);
+    if (isTriggered) {
+      const replanHistory = getReplanHistory(activeMilestone.id, activeSlice.id);
+      if (replanHistory.length === 0) {
+        return buildDerivedState(
+          activeTaskStateContext,
+          'replanning-slice',
+          `Triage replan triggered for slice ${activeSlice.id}. Replan before continuing.`,
+          {
+            blockers: ['Triage replan trigger detected — slice replan required'],
+            includeActiveWorkspace: true,
+          },
+        );
+      }
+    }
+  }
+
+  return buildDerivedState(
+    activeTaskStateContext,
+    'executing',
+    `Execute ${activeTask.id}: ${activeTask.title} in slice ${activeSlice.id}.`,
+  );
+}

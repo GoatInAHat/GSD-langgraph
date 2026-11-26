@@ -1,9 +1,10 @@
-"""The gsd-pi prompt assembly writes no text of its own: every heading and sentence is an upstream literal.
+"""The gsd-pi prompt assembly and ``.gsd/`` projection write no text of their own: every string is an upstream literal.
 
-The builders render upstream's string literals from ``prompts/data/pi/builders.toml`` (each carried
-verbatim with its file and line, ``prompts/pi-builders.toml``).  These tests fail when a builder emits
-a heading or sentence that is not one of them, and check the blocks that an earlier version had
-paraphrased against upstream's wording.
+The builders render upstream's string literals from ``prompts/data/pi/builders.toml``, the projection
+and the gate closure from ``prompts/data/pi/render.toml`` (each carried verbatim with its file and line,
+``prompts/pi-builders.toml`` and ``prompts/pi-render.toml``).  These tests fail when a builder, a
+renderer or the gate closure emits a heading or sentence that is not one of them, and check the blocks
+that an earlier version had paraphrased against upstream's wording.
 """
 
 from __future__ import annotations
@@ -39,6 +40,7 @@ WORDS = re.compile(r"[A-Za-z]{2,}\s+[A-Za-z]{2,}")
 # Calls whose string arguments are keys, patterns or search needles, never emitted text.
 KEY_CALLS = {
     "lit",
+    "projection_lit",
     "t",
     "data",
     "text",
@@ -50,9 +52,11 @@ KEY_CALLS = {
 }
 # Search needles and regex patterns that are matched against text, never emitted.
 NEEDLES = {"### Output Template:", "### Task Summary:", "### Output Template: Slice Summary"}
+# A token a renderer may hold in its code: a key, a field name, a gate id or a status value.
+TOKEN = re.compile(r"[A-Za-z_.][A-Za-z0-9_.\-]*")
 
 
-def _emitted_constants(path: Path) -> list[tuple[int, str]]:
+def _emitted_constants(path: Path, *, strict: bool = False) -> list[tuple[int, str]]:
     tree = ast.parse(path.read_text(encoding="utf-8"))
     skip: set[int] = set()
     for node in ast.walk(tree):
@@ -86,13 +90,13 @@ def _emitted_constants(path: Path) -> list[tuple[int, str]]:
     out = []
     for node in ast.walk(tree):
         emitted = isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in skip
-        if (
-            emitted
-            and WORDS.search(node.value)
-            and node.value not in NEEDLES
-            and not node.value.startswith("^")
-        ):
-            out.append((node.lineno, node.value))
+        if not emitted:
+            continue
+        value = node.value
+        prose = WORDS.search(value) and value not in NEEDLES and not value.startswith("^")
+        text = strict and re.search(r"[A-Za-z]", value) and not TOKEN.fullmatch(value)
+        if prose or text:
+            out.append((node.lineno, value))
     return out
 
 
@@ -100,6 +104,21 @@ def _emitted_constants(path: Path) -> list[tuple[int, str]]:
 def test_the_builders_write_no_text_of_their_own(module: str) -> None:
     found = _emitted_constants(SRC / module)
     assert not found, f"text in {module} that is not an upstream literal: {found[:10]}"
+
+
+@pytest.mark.parametrize("module", ["render.py", "gates.py"])
+def test_the_projection_and_the_gate_closure_write_no_text_of_their_own(module: str) -> None:
+    found = _emitted_constants(SRC / module, strict=True)
+    assert not found, f"text in {module} that is not an upstream literal: {found[:10]}"
+
+
+def test_the_strict_check_catches_a_heading_of_a_renderers_own(tmp_path: Path) -> None:
+    own = tmp_path / "own.py"
+    own.write_text(
+        'def f(t, rows):\n    return [t("roadmap.slices"), "## Slices", rows.get("oneLiner"), "pass"]\n',
+        encoding="utf-8",
+    )
+    assert _emitted_constants(own, strict=True) == [(2, "## Slices")]
 
 
 def test_the_gate_renderers_write_no_text_of_their_own() -> None:
@@ -118,8 +137,9 @@ def test_the_gate_renderers_write_no_text_of_their_own() -> None:
             assert not texts, (node.name, texts)
 
 
-def test_every_literal_names_its_upstream_line() -> None:
-    manifest = tomllib.loads((ROOT / "prompts" / "pi-builders.toml").read_text(encoding="utf-8"))
+@pytest.mark.parametrize("manifest_name", ["pi-builders.toml", "pi-render.toml"])
+def test_every_literal_names_its_upstream_line(manifest_name: str) -> None:
+    manifest = tomllib.loads((ROOT / "prompts" / manifest_name).read_text(encoding="utf-8"))
     upstream = ROOT / "upstream"
     for entry in manifest["x1"]:
         lines = (upstream / entry["source"]).read_text(encoding="utf-8").splitlines()
@@ -135,6 +155,19 @@ def test_render_literal_fills_placeholders_in_order_and_resolves_escapes() -> No
         render_literal(raw, ("only one",))
     nested = '${s.blocker ? "yes" : "no"} and ${`x${y}`}'
     assert render_literal(nested, ("A", "B")) == "A and B"
+    assert render_literal("| \\u2014 | \\uD83D\\uDD04 \\u00b7", ()) == "| \u2014 | \U0001f504 \u00b7"
+
+
+def test_every_projection_literal_is_used() -> None:
+    source = "\n".join((SRC / m).read_text(encoding="utf-8") for m in ("render.py", "gates.py"))
+    data = tomllib.loads((ROOT / "src/gsd_langgraph/prompts/data/pi/render.toml").read_text(encoding="utf-8"))
+
+    def used(key: str) -> bool:
+        parts = key.split(".")
+        prefixes = [".".join(parts[:i]) + "." for i in range(1, len(parts))]
+        return f'"{key}"' in source or any(f'f"{p}{{' in source for p in prefixes)
+
+    assert not [k for k in data if not used(k)]
 
 
 # -- the blocks that had been paraphrased ------------------------------------------------------------------------

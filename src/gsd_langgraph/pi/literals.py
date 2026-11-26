@@ -1,13 +1,16 @@
-"""The upstream string literals of the gsd-pi prompt assembly, rendered.
+"""The upstream string literals of the gsd-pi prompt assembly and of the ``.gsd/`` projection, rendered.
 
-``prompts/data/pi/builders.toml`` holds each literal as it stands in the TypeScript source
-(``prompts/pi-builders.toml`` names the file and line of each).  A literal keeps its escapes
-(``\\n``, ``\\```) and its ``${...}`` placeholders; :func:`lit` fills the placeholders in the order
-they occur and resolves the escapes, so the text the model sees is the text upstream's code built.
+``prompts/data/pi/builders.toml`` holds each literal of the prompt assembly and
+``prompts/data/pi/render.toml`` each literal of the projection and of the gate closure, as it stands
+in the TypeScript source (``prompts/pi-builders.toml`` and ``prompts/pi-render.toml`` name the file
+and line of each).  A literal keeps its escapes (``\\n``, ``\\```, ``\\u2014``) and its ``${...}``
+placeholders; :func:`lit` and :func:`projection_lit` fill the placeholders in the order they occur and
+resolve the escapes, so the text the model sees is the text upstream's code built.
 """
 
 from __future__ import annotations
 
+import re
 import weakref
 from collections.abc import Mapping
 from typing import Any
@@ -15,15 +18,17 @@ from typing import Any
 from gsd_langgraph.prompts.registry import PromptRegistry
 
 DATA_KEY = "pi/builders.toml"
+RENDER_KEY = "pi/render.toml"
 _ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "0": "\0"}
-_CACHE: weakref.WeakKeyDictionary[PromptRegistry, Mapping[str, Any]] = weakref.WeakKeyDictionary()
+_CACHE: weakref.WeakKeyDictionary[PromptRegistry, dict[str, Mapping[str, Any]]] = weakref.WeakKeyDictionary()
 
 
-def _table(prompts: PromptRegistry) -> Mapping[str, Any]:
-    table = _CACHE.get(prompts)
+def _table(prompts: PromptRegistry, data_key: str = DATA_KEY) -> Mapping[str, Any]:
+    tables = _CACHE.setdefault(prompts, {})
+    table = tables.get(data_key)
     if table is None:
-        table = prompts.data(DATA_KEY)
-        _CACHE[prompts] = table
+        table = prompts.data(data_key)
+        tables[data_key] = table
     return table
 
 
@@ -56,6 +61,10 @@ def render_literal(raw: str, values: tuple[object, ...], *, key: str = "") -> st
         c = raw[i]
         if c == "\\" and i + 1 < len(raw):
             nxt = raw[i + 1]
+            if nxt == "u" and re.fullmatch(r"[0-9A-Fa-f]{4}", raw[i + 2 : i + 6]):
+                out.append(chr(int(raw[i + 2 : i + 6], 16)))
+                i += 6
+                continue
             out.append(_ESCAPES.get(nxt, nxt))
             i += 2
             continue
@@ -70,7 +79,7 @@ def render_literal(raw: str, values: tuple[object, ...], *, key: str = "") -> st
         i += 1
     if n != len(values):
         raise ValueError(f"literal {key!r} has {n} placeholders, {len(values)} values given")
-    return "".join(out)
+    return "".join(out).encode("utf-16", "surrogatepass").decode("utf-16")
 
 
 def lit(prompts: PromptRegistry, key: str, *values: object) -> str:
@@ -79,4 +88,10 @@ def lit(prompts: PromptRegistry, key: str, *values: object) -> str:
     return render_literal(str(entry["text"]), values, key=key)
 
 
-__all__ = ["DATA_KEY", "lit", "render_literal"]
+def projection_lit(prompts: PromptRegistry, key: str, *values: object) -> str:
+    """The literal ``key`` of ``pi/render.toml`` in ``prompts``, with ``values`` in its placeholders."""
+    entry = _table(prompts, RENDER_KEY)[key]
+    return render_literal(str(entry["text"]), values, key=key)
+
+
+__all__ = ["DATA_KEY", "RENDER_KEY", "lit", "projection_lit", "render_literal"]

@@ -146,7 +146,7 @@ async def derive(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any]:
     position = derive_position(rows, config)
     iteration = int(state.get("iteration") or 0) + 1
     with contextlib.suppress(OSError):
-        await ctx.workspace.write_text(paths.root_file("STATE"), render_state(rows, position))
+        await ctx.workspace.write_text(paths.root_file("STATE"), render_state(rows, position, ctx.prompts))
     if iteration > ctx.limits.flow_iterations:
         return Command(
             goto=END,
@@ -217,7 +217,7 @@ def _stop(
 async def heal(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any]:
     """The projection heal: re-render the slice PLAN from the rows, then match again (``auto-dispatch.ts:1443``)."""
     mid, sid = (state.get("unit_outcome") or {}).get("heal", [None, None])
-    await render_plan_projection(runtime.context.workspace, state["rows"], mid, sid)
+    await render_plan_projection(runtime.context.workspace, state["rows"], mid, sid, runtime.context.prompts)
     return Command(goto="dispatch")
 
 
@@ -318,7 +318,7 @@ async def post_unit(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any
                         set_meta(f"retry/verification/{mid}/{sid}/{tid}", context),
                     ]
                     after = apply_ops(rows, ops)
-                    await write_projection(ws, rows, after)
+                    await write_projection(ws, rows, after, prompts=ctx.prompts)
                     return Command(goto="derive", update={"rows": ops})
                 return _stop(
                     f"Verification failed for {mid}/{sid}/{tid} after {limit} retries.\n{context}",
@@ -343,7 +343,7 @@ async def post_unit(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any
     if unit.unit_type in ANCHOR_PHASES and mid:
         ops.append(set_meta(f"anchor/{mid}/{unit.unit_type}", anchor_row(ctx.prompts, unit)))
     if ops:
-        await write_projection(ws, rows, apply_ops(rows, ops))
+        await write_projection(ws, rows, apply_ops(rows, ops), prompts=ctx.prompts)
     return Command(goto="commit_unit", update={"rows": ops})
 
 
@@ -544,7 +544,7 @@ async def commit_unit(state: PiState, runtime: Runtime[GSDContext]) -> dict[str,
             set_meta(f"retry/execute-task/{mid}/{sid}", tid),
             set_meta(f"retry/verification/{mid}/{sid}/{tid}", str(error)),
         ]
-        await write_projection(ws, rows, apply_ops(rows, ops))
+        await write_projection(ws, rows, apply_ops(rows, ops), prompts=ctx.prompts)
         return {"rows": ops}
     emit(runtime, "commit", stage="pi", message=message.split("\n", 1)[0], sha=sha, unit=unit.unit_id)
     return {"rows": [add(key, -rows.counters[key])] if rows.counters.get(key) else []}

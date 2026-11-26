@@ -21,6 +21,7 @@ port records them as not carried (section 5 of the design, item 8).
 
 from __future__ import annotations
 
+import datetime
 import hashlib
 import json
 import re
@@ -37,13 +38,15 @@ from gsd_langgraph.config import PiConfig
 from gsd_langgraph.pi import paths
 from gsd_langgraph.pi.args import args_model, tool_description
 from gsd_langgraph.pi.gates import (
-    close_gates_from_fields,
+    close_gates_from_evidence,
+    close_task_gates,
+    close_validation_gates,
     owner_of,
     pending_gates,
     seed_slice_gates,
     seed_task_gates,
 )
-from gsd_langgraph.pi.render import render_slice_summary, render_task_summary, write_projection
+from gsd_langgraph.pi.render import render_slice_summary, render_task_summary, render_uat, write_projection
 from gsd_langgraph.pi.state import (
     Artifact,
     Capture,
@@ -73,6 +76,11 @@ from gsd_langgraph.workspace.protocol import Workspace
 ROW_OPS = "gsd_row_ops"
 
 
+def iso_now() -> str:
+    """The current UTC time as JavaScript's ``Date.prototype.toISOString`` writes it (upstream's completion times)."""
+    return datetime.datetime.now(datetime.UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
 @dataclass
 class ToolScope:
     """What the ``gsd_*`` tools of one agent run are bound to."""
@@ -87,6 +95,7 @@ class ToolScope:
     task: str | None = None
     command_timeout: float = 600.0
     recent: dict[str, list[RowOp]] = field(default_factory=dict)
+    now: Callable[[], str] = iso_now
 
 
 class Refusal(ToolException):
@@ -271,6 +280,8 @@ async def _capture_resolve(args: Any, rows: PiRows, scope: ToolScope) -> tuple[s
             classification=args.classification,
             resolution=args.resolution,
             rationale=args.rationale,
+            resolved_at=scope.now(),
+            resolved_in_milestone=scope.milestone or "",
         )
     ]
     if args.classification == "replan" and scope.milestone and scope.slice:
@@ -548,16 +559,10 @@ async def _task_complete(args: Any, rows: PiRows, scope: ToolScope) -> tuple[str
             "reopen_reason": "",
         }
     )
-    updated = updated.model_copy(update={"full_summary_md": render_task_summary(updated)})
+    updated = updated.model_copy(update={"full_summary_md": render_task_summary(updated, scope.prompts)})
     ops: list[RowOp] = [put("tasks", key, updated)]
-    gates = pending_gates(rows, mid, sid, "execute-task", tid)
-    ops += close_gates_from_fields(rows, gates, summary, closer="gsd_task_complete")
+    ops += close_task_gates(scope.prompts, pending_gates(rows, mid, sid, "execute-task", tid), summary)
     return f"Completed task {tid} ({sid}/{mid})", ops
-
-
-def _section(markdown: str, heading: str) -> str:
-    match = re.search(rf"^#+\s*{re.escape(heading)}\s*$(.*?)(?=^#+\s|\Z)", markdown, re.MULTILINE | re.DOTALL)
-    return match.group(1).strip() if match else ""
 
 
 @_handler("gsd_slice_complete")
@@ -578,17 +583,22 @@ async def _slice_complete(args: Any, rows: PiRows, scope: ToolScope) -> tuple[st
         raise Refusal(f"Error completing slice: tasks not complete: {', '.join(open_tasks)}")
     summary = _dump(args)
     updated = slice_.model_copy(
-        update={"status": "complete", "summary": summary, "uat_content": args.uatContent}
+        update={
+            "status": "complete",
+            "summary": summary,
+            "uat_content": args.uatContent,
+            "completed_at": scope.now(),
+        }
     )
-    updated = updated.model_copy(update={"full_summary_md": render_slice_summary(updated)})
+    updated = updated.model_copy(
+        update={
+            "full_summary_md": render_slice_summary(updated, scope.prompts),
+            "full_uat_md": render_uat(updated, scope.prompts),
+        }
+    )
     ops: list[RowOp] = [put("slices", key, updated)]
-    readiness = ""
-    for value in (args.narrative, args.verification or "", args.followUps or ""):
-        readiness = readiness or _section(value, "Operational Readiness")
     gates = pending_gates(rows, mid, sid, "complete-slice")
-    ops += close_gates_from_fields(
-        rows, gates, {**summary, "operationalReadiness": readiness}, closer="gsd_slice_complete"
-    )
+    ops += close_gates_from_evidence(scope.prompts, gates, updated.full_summary_md)
     for entry in args.requirementsValidated or []:
         if entry.id in rows.requirements:
             ops.append(patch("requirements", entry.id, status="validated", validation=entry.proof))
@@ -819,16 +829,8 @@ async def _validate(args: Any, rows: PiRows, scope: ToolScope) -> tuple[str, lis
     milestone = rows.milestones.get(mid)
     if milestone is None:
         raise Refusal(f"Error validating milestone: milestone not found: {mid}")
-    data = _dump(args)
-    ops: list[RowOp] = [patch("milestones", mid, validation=data)]
-    gates = [
-        Gate(milestone_id=mid, gate_id=gid, scope="milestone") for gid in ("MV01", "MV02", "MV03", "MV04")
-    ]
-    ops += close_gates_from_fields(rows, gates, data, closer="gsd_validate_milestone")
-    if args.verdict != "pass":
-        for op in ops[1:]:
-            if op["op"] == "put" and op["row"].get("verdict") == "pass":
-                op["row"]["verdict"] = "flag"
+    ops: list[RowOp] = [patch("milestones", mid, validation=_dump(args))]
+    ops += close_validation_gates(scope.prompts, mid, "", args.verdict)
     return f"Validated milestone {mid}: verdict={args.verdict}", ops
 
 
@@ -853,7 +855,16 @@ async def _complete_milestone(args: Any, rows: PiRows, scope: ToolScope) -> tupl
         raise Refusal(f"Error completing milestone: slices not complete: {', '.join(open_slices)}")
     return (
         f"Milestone {mid} closeout recorded.",
-        [patch("milestones", mid, closed=True, status="complete", summary=_dump(args))],
+        [
+            patch(
+                "milestones",
+                mid,
+                closed=True,
+                status="complete",
+                summary=_dump(args),
+                completed_at=scope.now(),
+            )
+        ],
     )
 
 
@@ -1264,7 +1275,7 @@ def _make(
         text, ops = await handler(args, rows, scope)
         after = apply_ops(rows, ops)
         if ops:
-            await write_projection(scope.workspace, rows, after)
+            await write_projection(scope.workspace, rows, after, prompts=scope.prompts)
         scope.recent[tool_call_id] = list(ops)
         return text, {ROW_OPS: list(ops)}
 
@@ -1323,5 +1334,6 @@ __all__ = [
     "call_tool",
     "current_rows",
     "gsd_tools",
+    "iso_now",
     "new_capture",
 ]

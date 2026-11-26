@@ -137,6 +137,25 @@ BLOCKS: tuple[Block, ...] = (
             "packages/gsd-agent-core/src/system-prompt.ts",
         ),
     ),
+    # The .gsd/ projection of the rows and the closure of the quality gates: the renderers, the
+    # formatters whose text they write, and the code that records a closed gate's rationale.
+    Block(
+        "gsd-pi",
+        "code",
+        (
+            f"{PIX}/markdown-renderer.ts",
+            f"{PIX}/workflow-projections.ts",
+            f"{PIX}/milestone-summary-projection.ts",
+            f"{PIX}/db-writer.ts",
+            f"{PIX}/captures.ts",
+            f"{PIX}/overrides.ts",
+            f"{PIX}/state/derive/from-db.ts",
+            f"{PIX}/strip-id-prefix.ts",
+            f"{PIX}/requirements-backlog.ts",
+            f"{PIX}/quality-gate-closure.ts",
+            f"{PIX}/milestone-validation-gates.ts",
+        ),
+    ),
 )
 
 

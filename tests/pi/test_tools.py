@@ -218,7 +218,72 @@ async def test_task_complete_closes_its_gates(ws: Any, scope: Any, rows_with: An
         and gates["Q6"].verdict == "omitted"
         and gates["Q7"].verdict == "omitted"
     )
+    assert gates["Q5"].rationale == "Failure Modes section populated in task summary"
+    assert gates["Q5"].findings == "disk full"
+    assert gates["Q6"].rationale == "Load Profile section left empty — recorded as omitted"
+    assert gates["Q6"].findings == ""
     assert rows.tasks["M001/S01/T01"].done and "made f1" in rows.tasks["M001/S01/T01"].full_summary_md
+
+
+async def test_slice_complete_renders_the_summary_and_uat_and_closes_q8(
+    ws: Any, scope: Any, rows_with: Any
+) -> None:
+    """``renderSliceSummaryMarkdown``/``renderUatMarkdown`` at the call's time; Q8 closed by ``closureEvidence``."""
+    from gsd_langgraph.pi.gates import seed_slice_gates
+
+    rows = rows_with(tasks=1, task_done=[True])
+    rows = apply_ops(rows, seed_slice_gates(rows, "M001", "S01", [], {"task_gates": False}))
+    text, ops = await call_tool(
+        "gsd_slice_complete",
+        {
+            "milestoneId": "M001",
+            "sliceId": "S01",
+            "sliceTitle": "Greeter",
+            "oneLiner": "prints hi",
+            "narrative": "built it",
+            "verification": "ran it",
+            "uatContent": "## UAT Type\n\nartifact-driven",
+        },
+        rows,
+        scope(ws, rows, now=lambda: "2026-03-04T05:06:07.890Z"),
+    )
+    assert text == "Completed slice S01 (M001)."
+    rows = apply_ops(rows, ops)
+    slice_ = rows.slices["M001/S01"]
+    assert slice_.completed_at == "2026-03-04T05:06:07.890Z"
+    assert "\ncompleted_at: 2026-03-04T05:06:07.890Z\n" in slice_.full_summary_md
+    assert "## Operational Readiness\n\nNone.\n" in slice_.full_summary_md
+    assert slice_.full_uat_md == (
+        "# S01: Greeter — UAT\n\n**Milestone:** M001\n**Written:** 2026-03-04T05:06:07.890Z\n\n"
+        "## UAT Type\n\nartifact-driven\n"
+    )
+    q8 = rows.gates["M001/S01/Q8"]
+    assert (q8.status, q8.verdict, q8.findings) == ("complete", "pass", "None.")
+    assert q8.rationale == "Operational Readiness evidence found in durable artifact"
+
+
+async def test_validate_milestone_records_upstreams_validation_gates(
+    ws: Any, scope: Any, rows_with: Any
+) -> None:
+    """``insertMilestoneValidationGates``: every MV gate takes the run's verdict, pass or flag."""
+    rows = rows_with(tasks=1, task_done=[True], slice_done=True)
+    args = {
+        "milestoneId": "M001",
+        "verdict": "needs-attention",
+        "remediationRound": 0,
+        "successCriteriaChecklist": "- [x] hi printed",
+        "sliceDeliveryAudit": "S01 delivered",
+        "crossSliceIntegration": "n/a",
+        "requirementCoverage": "none",
+        "verdictRationale": "minor gaps",
+    }
+    flagged = await run("gsd_validate_milestone", args, rows, scope, ws)
+    mv = [g for g in flagged.gates.values() if g.gate_id.startswith("MV")]
+    assert [g.gate_id for g in mv] == ["MV01", "MV02", "MV03", "MV04"]
+    assert all(g.verdict == "flag" and g.findings == "" for g in mv)
+    assert mv[0].rationale == "Success Criteria Checklist — milestone validation verdict: needs-attention"
+    passed = await run("gsd_validate_milestone", {**args, "verdict": "pass"}, rows, scope, ws)
+    assert {g.verdict for g in passed.gates.values() if g.gate_id.startswith("MV")} == {"pass"}
 
 
 async def test_tools_in_an_agent_carry_row_ops(ws: Any, scope: Any) -> None:

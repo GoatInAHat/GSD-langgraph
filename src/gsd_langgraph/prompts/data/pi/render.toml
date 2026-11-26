@@ -1,0 +1,831 @@
+["captures.Captured"]
+text = "Captured"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts:349"
+
+["captures.Classification"]
+text = "Classification"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts:351"
+
+["captures.Executed"]
+text = "Executed"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts:356"
+
+["captures.Milestone"]
+text = "Milestone"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts:355"
+
+["captures.Rationale"]
+text = "Rationale"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts:353"
+
+["captures.Resolution"]
+text = "Resolution"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts:352"
+
+["captures.Resolved"]
+text = "Resolved"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts:354"
+
+["captures.Status"]
+text = "Status"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts:350"
+
+["captures.Text"]
+text = "Text"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts:348"
+
+["captures.capture"]
+text = "### ${capture.id}"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts:363"
+
+["captures.field"]
+text = "**${key}:** ${value.replace(/\\s*\\n\\s*/g, \" \")}"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts:330"
+
+["captures.heading"]
+text = "# Captures"
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts:345"
+
+["captures.note"]
+text = "Rendered from the GSD database; edits to the captures below are not read."
+source = "gsd-pi/src/resources/extensions/gsd/captures.ts:345"
+
+["closure.evidence_found"]
+text = "${def.promptSection} evidence found in durable artifact"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:116"
+
+["closure.heading.Q3.1"]
+text = "Threat Surface"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:51"
+
+["closure.heading.Q3.2"]
+text = "Abuse Surface"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:51"
+
+["closure.heading.Q4.1"]
+text = "Requirement Impact"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:52"
+
+["closure.heading.Q4.2"]
+text = "Broken Promises"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:52"
+
+["closure.heading.Q5.1"]
+text = "Failure Modes"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:53"
+
+["closure.heading.Q6.1"]
+text = "Load Profile"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:54"
+
+["closure.heading.Q7.1"]
+text = "Negative Tests"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:55"
+
+["closure.heading.Q8.1"]
+text = "Operational Readiness"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:56"
+
+["closure.task_empty"]
+text = "${definition.promptSection} section left empty — recorded as omitted"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:179"
+
+["closure.task_populated"]
+text = "${definition.promptSection} section populated in task summary"
+source = "gsd-pi/src/resources/extensions/gsd/quality-gate-closure.ts:178"
+
+["closure.validation"]
+text = "${def.promptSection} — milestone validation verdict: ${verdict}"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-validation-gates.ts:46"
+
+["closure.validation_flag"]
+text = "flag"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-validation-gates.ts:34"
+
+["closure.validation_pass"]
+text = "pass"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-validation-gates.ts:34"
+
+["decisions.amends"]
+text = "${d.decision} (amends ${d.amends})"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:76"
+
+["decisions.break"]
+text = "<br>"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:146"
+
+["decisions.cell_sep"]
+text = " | "
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:148"
+
+["decisions.columns"]
+text = "| # | When | Scope | Decision | Choice | Rationale | Revisable? | Made By |"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:130"
+
+["decisions.comment.1"]
+text = "<!-- Append-only. Never edit or remove existing rows."
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:126"
+
+["decisions.comment.2"]
+text = "     To reverse a decision, add a new row that supersedes it."
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:127"
+
+["decisions.comment.3"]
+text = "     Read this file at the start of any planning or research phase. -->"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:128"
+
+["decisions.heading"]
+text = "# Decisions Register"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:124"
+
+["decisions.pipe"]
+text = "\\\\|"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:145"
+
+["decisions.row"]
+text = "| ${cells.join(' | ')} |"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:148"
+
+["decisions.rule"]
+text = "| --- | --- | --- | --- | --- | --- | --- | --- |"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:131"
+
+["milestone_summary.document"]
+text = "---\nid: ${milestoneId}\ntitle: \"${displayTitle}\"\nstatus: complete\ncompleted_at: ${completedAt}\nkey_decisions:${keyDecisionsYaml}\nkey_files:${keyFilesYaml}\nlessons_learned:\n${lessonsYaml}\n---\n\n# ${milestoneId}: ${displayTitle}\n\n**${closeout.oneLiner}**\n\n## What Happened\n\n${closeout.narrative}\n\n## Success Criteria Results\n\n${closeout.successCriteriaResults || \"Not provided.\"}\n\n## Definition of Done Results\n\n${closeout.definitionOfDoneResults || \"Not provided.\"}\n\n## Requirement Outcomes\n\n${closeout.requirementOutcomes || \"Not provided.\"}\n\n## Deviations\n\n${closeout.deviations || \"None.\"}\n\n## Follow-ups\n\n${closeout.followUps || \"None.\"}\n"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts:103"
+
+["milestone_summary.lesson"]
+text = "  - ${lesson}"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts:100"
+
+["milestone_summary.lessons_empty"]
+text = "  - (none)"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts:101"
+
+["milestone_summary.none"]
+text = "None."
+source = "gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts:136"
+
+["milestone_summary.not_provided"]
+text = "Not provided."
+source = "gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts:124"
+
+["milestone_summary.prefix"]
+text = "${milestoneId}: "
+source = "gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts:28"
+
+["milestone_summary.yaml_empty"]
+text = " []"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts:95"
+
+["milestone_summary.yaml_item"]
+text = "  - ${decision}"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts:94"
+
+["milestone_summary.yaml_list"]
+text = "\\n${closeout.keyDecisions.map((decision) => `  - ${decision}`).join(\"\\n\")}"
+source = "gsd-pi/src/resources/extensions/gsd/milestone-summary-projection.ts:94"
+
+["overrides.applied_at"]
+text = "**Applied-at:** ${override.appliedAt}"
+source = "gsd-pi/src/resources/extensions/gsd/overrides.ts:174"
+
+["overrides.change"]
+text = "**Change:** ${override.change}"
+source = "gsd-pi/src/resources/extensions/gsd/overrides.ts:172"
+
+["overrides.heading"]
+text = "# GSD Overrides"
+source = "gsd-pi/src/resources/extensions/gsd/overrides.ts:162"
+
+["overrides.intro"]
+text = "User-issued overrides that supersede plan document content."
+source = "gsd-pi/src/resources/extensions/gsd/overrides.ts:164"
+
+["overrides.note"]
+text = "Rendered from the GSD database; edits to the overrides below are not read."
+source = "gsd-pi/src/resources/extensions/gsd/overrides.ts:165"
+
+["overrides.override"]
+text = "## Override: ${override.timestamp}"
+source = "gsd-pi/src/resources/extensions/gsd/overrides.ts:170"
+
+["overrides.rule"]
+text = "---"
+source = "gsd-pi/src/resources/extensions/gsd/overrides.ts:167"
+
+["overrides.scope"]
+text = "**Scope:** ${override.scope}"
+source = "gsd-pi/src/resources/extensions/gsd/overrides.ts:173"
+
+["plan.gate_findings"]
+text = "- **Verdict:** ${gate.verdict}\\n- **Rationale:** ${gate.rationale}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:199"
+
+["plan.gate_flag"]
+text = "> **Warning:** Verdict: flag - concerns recorded below\\n\\n${findings}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:201"
+
+["requirements.active"]
+text = "- Active requirements: ${coverage.active}"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:237"
+
+["requirements.class"]
+text = "- Class: ${r.class}"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:202"
+
+["requirements.coverage"]
+text = "## Coverage Summary"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:235"
+
+["requirements.description"]
+text = "- Description: ${indentLaterLines(r.description)}"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:204"
+
+["requirements.heading"]
+text = "# Requirements"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:179"
+
+["requirements.indent"]
+text = "\\n  "
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:166"
+
+["requirements.intro"]
+text = "This file is the explicit capability and coverage contract for the project."
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:181"
+
+["requirements.mapped"]
+text = "- Mapped to slices: ${coverage.mappedToSlice}"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:238"
+
+["requirements.notes"]
+text = "- Notes: ${indentLaterLines(r.notes)}"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:210"
+
+["requirements.primary_owner"]
+text = "- Primary owning slice: ${r.primary_owner}"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:207"
+
+["requirements.requirement"]
+text = "### ${r.id} — ${r.description || 'Untitled'}"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:199"
+
+["requirements.section"]
+text = "## ${heading}"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:195"
+
+["requirements.section.active"]
+text = "Active"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:158"
+
+["requirements.section.deferred"]
+text = "Deferred"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:160"
+
+["requirements.section.out-of-scope"]
+text = "Out of Scope"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:161"
+
+["requirements.section.validated"]
+text = "Validated"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:159"
+
+["requirements.source"]
+text = "- Source: ${r.source}"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:206"
+
+["requirements.status"]
+text = "- Status: ${r.status}"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:203"
+
+["requirements.status_active"]
+text = "active"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:187"
+
+["requirements.supporting_slices"]
+text = "- Supporting slices: ${r.supporting_slices}"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:208"
+
+["requirements.trace_columns"]
+text = "| ID | Class | Status | Primary owner | Supporting | Proof |"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:218"
+
+["requirements.trace_none"]
+text = "none"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:224"
+
+["requirements.trace_row"]
+text = "| ${r.id} | ${r.class || ''} | ${r.status || ''} | ${r.primary_owner || 'none'} | ${r.supporting_slices || 'none'} | ${proof} |"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:224"
+
+["requirements.trace_rule"]
+text = "| --- | --- | --- | --- | --- | --- |"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:219"
+
+["requirements.traceability"]
+text = "## Traceability"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:216"
+
+["requirements.unmapped"]
+text = "unmapped"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:222"
+
+["requirements.unmapped_active"]
+text = "- Unmapped active requirements: ${coverage.unmappedActive}"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:240"
+
+["requirements.untitled"]
+text = "Untitled"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:199"
+
+["requirements.validated"]
+text = "- Validated: ${validatedReqs.length}${validatedIds ? ` (${validatedIds})` : ''}"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:239"
+
+["requirements.validated_ids"]
+text = " (${validatedIds})"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:239"
+
+["requirements.validation"]
+text = "- Validation: ${indentLaterLines(r.validation)}"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:209"
+
+["requirements.why"]
+text = "- Why it matters: ${indentLaterLines(r.why)}"
+source = "gsd-pi/src/resources/extensions/gsd/db-writer.ts:205"
+
+["roadmap.after_this"]
+text = "  > After this: ${slice.demo}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:373"
+
+["roadmap.after_this_empty"]
+text = "  > After this:"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:373"
+
+["roadmap.boundary_map"]
+text = "## Boundary Map"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:378"
+
+["roadmap.criterion"]
+text = "- ${criterion}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:354"
+
+["roadmap.depends"]
+text = "[${cleanDepends.join(\",\")}]"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:364"
+
+["roadmap.done"]
+text = "x"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:362"
+
+["roadmap.heading"]
+text = "# ${milestone.id}: ${displayTitle}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:345"
+
+["roadmap.open"]
+text = " "
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:362"
+
+["roadmap.sketch_badge"]
+text = "`[sketch]` "
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:371"
+
+["roadmap.slice"]
+text = "- [${done}] **${slice.id}: ${safeTitle}** ${sketchBadge}\\`risk:${safeRisk}\\` \\`depends:${depends}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:372"
+
+["roadmap.slices"]
+text = "## Slices"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:359"
+
+["roadmap.success_criteria"]
+text = "## Success Criteria"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:351"
+
+["roadmap.vision"]
+text = "**Vision:** ${milestone.vision}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:347"
+
+["roadmap.vision_empty"]
+text = "**Vision:**"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:347"
+
+["slice_plan.bullet_mark"]
+text = "-"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:489"
+
+["slice_plan.demo"]
+text = "**Demo:** ${slice.demo}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:481"
+
+["slice_plan.done"]
+text = "x"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:550"
+
+["slice_plan.estimate"]
+text = " _(${task.estimate.trim()})_"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:551"
+
+["slice_plan.file"]
+text = "\\`${file}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:558"
+
+["slice_plan.file_touched"]
+text = "- ${file}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:572"
+
+["slice_plan.files"]
+text = "  - Files: ${task.files.map((file) => `\\`${file}\\``).join(\", \")}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:558"
+
+["slice_plan.files_likely_touched"]
+text = "## Files Likely Touched"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:569"
+
+["slice_plan.goal"]
+text = "**Goal:** ${slice.goal}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:480"
+
+["slice_plan.heading"]
+text = "# ${slice.id}: ${slice.title || slice.id}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:471"
+
+["slice_plan.integration_closure"]
+text = "## Integration Closure"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:523"
+
+["slice_plan.milestone"]
+text = "**Milestone:** ${slice.milestone_id}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:477"
+
+["slice_plan.must_have"]
+text = "- ${line}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:489"
+
+["slice_plan.must_haves"]
+text = "## Must-Haves"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:484"
+
+["slice_plan.must_haves_empty"]
+text = "- Complete the planned slice outcomes."
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:492"
+
+["slice_plan.open"]
+text = " "
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:550"
+
+["slice_plan.proof_level"]
+text = "## Proof Level"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:515"
+
+["slice_plan.proves"]
+text = "- This slice proves: ${proofLevel}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:517"
+
+["slice_plan.requirement_impact"]
+text = "## Requirement Impact"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:507"
+
+["slice_plan.slice"]
+text = "**Slice:** ${slice.id}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:478"
+
+["slice_plan.task"]
+text = "- [${done}] **${task.id}**: ${task.title || task.id}${estimate}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:552"
+
+["slice_plan.tasks_close"]
+text = "</tasks>"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:564"
+
+["slice_plan.tasks_open"]
+text = "<tasks>"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:548"
+
+["slice_plan.threat_surface"]
+text = "## Threat Surface"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:499"
+
+["slice_plan.verification"]
+text = "## Verification"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:529"
+
+["slice_plan.verification_empty"]
+text = "- Run the task and slice verification checks for this slice."
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:541"
+
+["slice_plan.verification_line"]
+text = "- ${line}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:538"
+
+["slice_plan.verify"]
+text = "  - Verify: ${task.verify.trim()}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:561"
+
+["slice_summary.document"]
+text = "---\nid: ${params.sliceId}\nparent: ${params.milestoneId}\nmilestone: ${params.milestoneId}\nprovides:\n${providesYaml}\nrequires:\n${requiresYaml}\naffects:\n${affectsYaml}\nkey_files:${keyFilesYaml}\nkey_decisions:${keyDecisionsYaml}\npatterns_established:\n${patternsYaml}\nobservability_surfaces:\n${observabilityYaml}\ndrill_down_paths:\n${drillDownYaml}\nduration: \"\"\nverification_result: passed\ncompleted_at: ${completedAt}\nblocker_discovered: false\n---\n\n# ${params.sliceId}: ${params.sliceTitle}\n\n**${params.oneLiner}**\n\n## What Happened\n\n${params.narrative}\n\n## Verification\n\n${params.verification ?? \"\"}\n\n## Requirements Advanced\n\n${reqAdvanced}\n\n## Requirements Validated\n\n${reqValidated}\n\n## New Requirements Surfaced\n\n${reqSurfaced}\n\n## Requirements Invalidated or Re-scoped\n\n${reqInvalidated}\n\n## Operational Readiness\n\n${params.operationalReadiness?.trim() || \"None.\"}\n\n## Deviations\n\n${params.deviations || \"None.\"}\n\n## Known Limitations\n\n${params.knownLimitations || \"None.\"}\n\n## Follow-ups\n\n${params.followUps || \"None.\"}\n\n## Files Created/Modified\n\n${filesMod}\n"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:145"
+
+["slice_summary.file_modified"]
+text = "- \\`${f.path}\\` — ${f.description}"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:142"
+
+["slice_summary.item"]
+text = "  - ${p}"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:92"
+
+["slice_summary.list_empty"]
+text = "  []"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:97"
+
+["slice_summary.list_none"]
+text = "  - (none)"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:93"
+
+["slice_summary.none"]
+text = "None."
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:126"
+
+["slice_summary.observability_none"]
+text = "  - none"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:117"
+
+["slice_summary.requirement"]
+text = "- ${r.id} — ${r.how}"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:125"
+
+["slice_summary.requires"]
+text = "  - slice: ${r.slice}\\n    provides: ${r.provides}"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:96"
+
+["slice_summary.surfaced"]
+text = "- ${r}"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:133"
+
+["slice_summary.yaml_empty"]
+text = " []"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:105"
+
+["slice_summary.yaml_list"]
+text = "\\n${keyFiles.map(f => `  - ${f}`).join(\"\\n\")}"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:104"
+
+["state.active_milestone"]
+text = "**Active Milestone:** ${activeMilestone}"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:295"
+
+["state.active_ref"]
+text = "${state.activeMilestone.id}: ${stripIdPrefix(state.activeMilestone.title, state.activeMilestone.id)}"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:293"
+
+["state.active_slice"]
+text = "${state.activeSlice.id}: ${stripIdPrefix(state.activeSlice.title, state.activeSlice.id)}"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:286"
+
+["state.active_slice_line"]
+text = "**Active Slice:** ${activeSlice}"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:297"
+
+["state.blocker"]
+text = "- ${blocker}"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:321"
+
+["state.blockers"]
+text = "## Blockers"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:319"
+
+["state.blockers_empty"]
+text = "- None"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:323"
+
+["state.decision"]
+text = "- ${decision}"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:313"
+
+["state.decisions_empty"]
+text = "- None recorded"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:315"
+
+["state.glyph.active"]
+text = "\\uD83D\\uDD04"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:306"
+
+["state.glyph.complete"]
+text = "\\u2705"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:306"
+
+["state.glyph.parked"]
+text = "\\u23F8\\uFE0F"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:306"
+
+["state.glyph.pending"]
+text = "\\u2B1C"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:306"
+
+["state.heading"]
+text = "# GSD State"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:283"
+
+["state.last_completed"]
+text = "**Last Completed Milestone:** ${state.lastCompletedMilestone.id}: ${state.lastCompletedMilestone.title}"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:290"
+
+["state.next_action"]
+text = "## Next Action"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:327"
+
+["state.next_action_empty"]
+text = "None"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:328"
+
+["state.none"]
+text = "None"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:287"
+
+["state.phase"]
+text = "**Phase:** ${state.phase}"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:298"
+
+["state.recent_decision"]
+text = "${d.id} (${d.when_context}): ${d.decision} -> ${d.choice}"
+source = "gsd-pi/src/resources/extensions/gsd/state/derive/from-db.ts:140"
+
+["state.recent_decisions"]
+text = "## Recent Decisions"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:311"
+
+["state.registry"]
+text = "## Milestone Registry"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:303"
+
+["state.registry_entry"]
+text = "- ${glyph} **${entry.id}:** ${stripIdPrefix(entry.title, entry.id)}"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:307"
+
+["state.requirements"]
+text = "**Requirements Status:** ${state.requirements.active} active \\u00b7 ${state.requirements.validated} validated \\u00b7 ${state.requirements.deferred} deferred \\u00b7 ${state.requirements.outOfScope} out of scope"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:300"
+
+["task_plan.estimated_files"]
+text = "estimated_files: ${estimatedFiles}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:402"
+
+["task_plan.estimated_steps"]
+text = "estimated_steps: ${estimatedSteps}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:401"
+
+["task_plan.expected_output"]
+text = "## Expected Output"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:426"
+
+["task_plan.expected_output_empty"]
+text = "- Update the implementation and proof artifacts needed for this task."
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:437"
+
+["task_plan.fence"]
+text = "---"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:400"
+
+["task_plan.file"]
+text = "- \\`${file}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:434"
+
+["task_plan.gate_heading"]
+text = "## ${label}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:458"
+
+["task_plan.gate_label.Q5"]
+text = "Failure Modes"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:454"
+
+["task_plan.gate_label.Q6"]
+text = "Load Profile"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:454"
+
+["task_plan.gate_label.Q7"]
+text = "Negative Tests"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:454"
+
+["task_plan.heading"]
+text = "# ${task.id}: ${task.title || task.id}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:407"
+
+["task_plan.input"]
+text = "- \\`${input}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:419"
+
+["task_plan.inputs"]
+text = "## Inputs"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:415"
+
+["task_plan.inputs_empty"]
+text = "- None specified."
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:422"
+
+["task_plan.observability_impact"]
+text = "## Observability Impact"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:447"
+
+["task_plan.output"]
+text = "- \\`${output}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:430"
+
+["task_plan.required_workflow_tools"]
+text = "required_workflow_tools: ${JSON.stringify(task.required_workflow_tools ?? [])}"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:404"
+
+["task_plan.skills_used"]
+text = "skills_used: []"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:403"
+
+["task_plan.verification"]
+text = "## Verification"
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:441"
+
+["task_plan.verification_empty"]
+text = "- Verify the task outcome with the slice-level checks."
+source = "gsd-pi/src/resources/extensions/gsd/markdown-renderer.ts:443"
+
+["task_summary.deviations_empty"]
+text = "None."
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:263"
+
+["task_summary.document"]
+text = "---\nid: ${taskRow.id}\nparent: ${sliceId}\nmilestone: ${milestoneId}\nkey_files:\n${keyFilesYaml}\nkey_decisions:\n${keyDecisionsYaml}\nduration:${taskRow.duration ? ` ${taskRow.duration}` : \"\"}\nverification_result: ${verificationResult}\ncompleted_at:${taskRow.completed_at ? ` ${taskRow.completed_at}` : \"\"}\nblocker_discovered: ${taskRow.blocker_discovered ? \"true\" : \"false\"}\n---\n\n# ${taskRow.id}: ${title}\n\n**${taskRow.one_liner || \"\"}**\n\n## What Happened\n\n${taskRow.narrative || \"No summary recorded.\"}\n\n## Verification\n\n${taskRow.verification_result || \"No verification recorded.\"}\n\n## Verification Evidence\n\n${evidenceTable}\n## Deviations\n\n${taskRow.deviations || \"None.\"}\n\n## Known Issues\n\n${taskRow.known_issues || \"None.\"}\n\n## Files Created/Modified\n\n${taskRow.key_files && taskRow.key_files.length > 0 ? taskRow.key_files.map(f => `- \\`${f}\\``).join(\"\\n\") : \"None.\"}\n"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:232"
+
+["task_summary.evidence_empty"]
+text = "| \\u2014 | No verification commands discovered | \\u2014 | \\u2014 | \\u2014 |\\n"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:227"
+
+["task_summary.evidence_head"]
+text = "| # | Command | Exit Code | Verdict | Duration |\\n|---|---------|-----------|---------|----------|\\n"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:219"
+
+["task_summary.evidence_row"]
+text = "| ${i + 1} | \\`${e.command}\\` | ${code} | ${e.verdict} | ${dur}ms |\\n"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:224"
+
+["task_summary.false"]
+text = "false"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:243"
+
+["task_summary.file"]
+text = "- \\`${f}\\`"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:271"
+
+["task_summary.files_empty"]
+text = "None."
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:271"
+
+["task_summary.known_issues_empty"]
+text = "None."
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:267"
+
+["task_summary.list_empty"]
+text = "  - (none)"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:202"
+
+["task_summary.list_item"]
+text = "  - ${f}"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:201"
+
+["task_summary.mixed"]
+text = "mixed"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:215"
+
+["task_summary.no_narrative"]
+text = "No summary recorded."
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:252"
+
+["task_summary.no_verification"]
+text = "No verification recorded."
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:256"
+
+["task_summary.passed"]
+text = "passed"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:215"
+
+["task_summary.true"]
+text = "true"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:243"
+
+["task_summary.untested"]
+text = "untested"
+source = "gsd-pi/src/resources/extensions/gsd/workflow-projections.ts:215"
+
+["uat.document"]
+text = "# ${params.sliceId}: ${params.sliceTitle} — UAT\n\n**Milestone:** ${params.milestoneId}\n**Written:** ${completedAt}\n\n${params.uatContent}\n"
+source = "gsd-pi/src/resources/extensions/gsd/tools/complete-slice.ts:223"
+
+["validation.classes"]
+text = "## Verification Class Compliance\n${params.verificationClasses}\n\n"
+source = "gsd-pi/src/resources/extensions/gsd/tools/validate-milestone.ts:171"
+
+["validation.document"]
+text = "---\nverdict: ${params.verdict}\nremediation_round: ${params.remediationRound}\n---\n\n# Milestone Validation: ${params.milestoneId}\n\n## Success Criteria Checklist\n${params.successCriteriaChecklist}\n\n## Slice Delivery Audit\n${params.sliceDeliveryAudit}\n\n## Cross-Slice Integration\n${params.crossSliceIntegration}\n\n## Requirement Coverage\n${params.requirementCoverage}\n\n${params.verificationClasses ? `## Verification Class Compliance\n${params.verificationClasses}\n\n` : \"\"}\n## Verdict Rationale\n${params.verdictRationale}\n"
+source = "gsd-pi/src/resources/extensions/gsd/tools/validate-milestone.ts:152"
+
+["validation.remediation"]
+text = "\\n## Remediation Plan\\n${params.remediationPlan}\\n"
+source = "gsd-pi/src/resources/extensions/gsd/tools/validate-milestone.ts:180"
