@@ -43,6 +43,7 @@ from gsd_langgraph.interaction import Question, ask, record
 from gsd_langgraph.planning import PlanningTree, analyze_roadmap
 from gsd_langgraph.planning.frontmatter import extract_frontmatter, splice_frontmatter_field
 from gsd_langgraph.planning.gates import check_ui_plan_gate
+from gsd_langgraph.planning.milestone import milestone_archived
 from gsd_langgraph.planning.phase import find_phase
 from gsd_langgraph.planning.phase_id import (
     compare_phase_num,
@@ -960,8 +961,11 @@ def build_project_graph(
     ``audit`` -> ``complete`` -> ``cleanup`` -> ``offer_next`` -> (``new_milestone`` -> ``next``).  The
     queue is the roadmap's incomplete phases, minus those outside ``from_phase`` / ``to_phase`` /
     ``only_phase``, those recorded under Deferred Verification in STATE.md, and those the person skipped in
-    this run.  The loop is bounded by ``limits.flow_iterations``.  ``phase_overrides`` configure the phase
-    graph when ``overrides.phase`` is not given.
+    this run.  A current milestone that is already archived (``milestones/<version>-ROADMAP.md``, or the
+    newest shipped entry of MILESTONES.md) queues nothing: with ``next_milestone`` the run starts
+    ``new_milestone``, else it ends with ``nothing_to_do``.  The loop is bounded by
+    ``limits.flow_iterations``.  ``phase_overrides`` configure the phase graph when ``overrides.phase`` is
+    not given.
     """
     ov = overrides or FlowOverrides()
     phase_graph = (
@@ -1016,16 +1020,21 @@ def build_project_graph(
         roadmap = await tree.read_planning("ROADMAP.md") or ""
         milestones = parse_roadmap(roadmap).milestones
         current_milestone = dict(milestones[-1]) if milestones else {}
-        update["milestone"] = current_milestone.get("version")
-        update["milestone_name"] = current_milestone.get("name") or current_milestone.get("heading")
-        if not update["milestone"]:
-            # A roadmap without milestone headings (the initial template): the milestone is STATE.md's, as
-            # the audit and complete stages resolve it, so that the driver reads the report they write.
-            from gsd_langgraph.core.milestone import milestone_info
+        # A roadmap without milestone headings (the initial template): the milestone is STATE.md's, as the
+        # audit and complete stages resolve it, so that the driver reads the report they write.  The name is
+        # STATE.md's for that version, else the heading's without its version and markers.
+        from gsd_langgraph.core.milestone import milestone_info
 
-            version, name = await milestone_info(tree)
-            update["milestone"] = version
-            update["milestone_name"] = update["milestone_name"] or name
+        version, name = await milestone_info(tree, current_milestone.get("version") or None)
+        update["milestone"] = version
+        update["milestone_name"] = name
+        if update["milestone"] and await milestone_archived(tree, update["milestone"]):
+            # The milestone was completed and archived: its phases and lifecycle are done.  A named or
+            # wanted next milestone starts here (progress.md Route F); otherwise there is nothing to do.
+            if state.get("next_milestone"):
+                return Command(goto="new_milestone", update=update)
+            _say(runtime, "all_complete", stage="flow")
+            return end("nothing_to_do", "All phases complete! Nothing left to do.", **update)
         state_md = await tree.read_planning("STATE.md") or ""
         deferred_keys = {phase_key(p) for p in parse_deferred_verification(state_md)}
         # A phase that this run already ran is not queued again, even if the disk still reads it as incomplete
@@ -1361,7 +1370,7 @@ def build_project_graph(
         builder.add_node(node_name, fn, destinations=dests)
     code_nodes: dict[str, tuple[Any, tuple[str, ...]]] = {
         "route_entry": (route_entry, ("onboard_project", "new_project", "new_milestone", "next", END)),
-        "next": (next_phase, ("run_phase", "flow_blocker", "audit", END)),
+        "next": (next_phase, ("run_phase", "flow_blocker", "audit", "new_milestone", END)),
     }
     for node_name, (fn, dests) in code_nodes.items():
         builder.add_node(node_name, fn, retry_policy=DEFAULT_CODE_RETRY, destinations=dests)

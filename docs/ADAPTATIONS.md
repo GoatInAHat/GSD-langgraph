@@ -143,7 +143,7 @@ Under --interactive, upstream dispatches plan and execute as background agents a
 
 ### Autonomous driver: a run that starts with every phase complete goes to the lifecycle
 
-Upstream's discovery exits with 'All phases complete! Nothing left to do.' when no incomplete phase remains at the start, and runs the lifecycle only after finishing phases in the same run. The whole-flow graph goes to the lifecycle in both cases, so that a run resumed after the last phase still audits and completes the milestone; the audit, completion and cleanup are each idempotent in their own stage. With --only or --to the upstream messages are kept: 'Phase N is already complete. Nothing to do.' and 'All phases through N are already completed. Nothing to do.'.
+Upstream's discovery exits with 'All phases complete! Nothing left to do.' when no incomplete phase remains at the start, and runs the lifecycle only after finishing phases in the same run. The whole-flow graph goes to the lifecycle in both cases, so that a run resumed after the last phase still audits and completes the milestone; the audit, completion and cleanup are each idempotent in their own stage. With --only or --to the upstream messages are kept: 'Phase N is already complete. Nothing to do.' and 'All phases through N are already completed. Nothing to do.'. A milestone that is already archived (its roadmap under milestones/, the proof of completion that step 5b checks, or the newest shipped entry of MILESTONES.md, which init.cts reads as the latest completed milestone) has neither phases nor a lifecycle left: the run ends with upstream's 'All phases complete! Nothing left to do.', or starts the next milestone when one is named.
 
 ### Autonomous driver: deferred phases that remain stop the run
 
@@ -167,7 +167,7 @@ Step 3d.5 re-dispatches the verify:post step hooks whose declared artefact is no
 
 ### Autonomous driver: the next milestone
 
-Upstream's driver ends at the lifecycle. The whole-flow graph then offers the next milestone (core.flow.next_milestone, not asked under auto) and, when the person accepts or a caller names one, runs the new-milestone stage and continues with its phases. Lost: nothing; with auto and no named milestone the run ends where upstream's does.
+Upstream's driver ends at the lifecycle. The whole-flow graph then offers the next milestone (core.flow.next_milestone, not asked under auto) and, when the person accepts or a caller names one, runs the new-milestone stage and continues with its phases. A run started with next_milestone on a project whose current milestone is archived (or whose ROADMAP.md is gone, progress.md's Route F, between milestones) starts there: the new-milestone stage with milestone_documents, then the new milestone's phases; the archived milestone's phases are never queued again. Lost: nothing; with auto and no named milestone the run ends where upstream's does.
 
 ### Entry routing of the front doors
 

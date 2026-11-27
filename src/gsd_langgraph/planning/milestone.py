@@ -54,6 +54,31 @@ class MilestoneResult(BaseModel):
     state_updated: bool = False
 
 
+_SHIPPED_ENTRY = re.compile(r"^##\s+(v[\d.]+)\s+(.+?)\s+\(Shipped:", re.M)
+
+
+def _version_label(version: str) -> str:
+    return version if version.startswith("v") else f"v{version}"
+
+
+async def latest_completed_milestone(tree: PlanningTree) -> tuple[str, str] | None:
+    """The version and name of the newest shipped entry of MILESTONES.md (upstream ``getLatestCompletedMilestone``)."""
+    content = await tree.read_planning("MILESTONES.md")
+    if content is None:
+        return None
+    m = _SHIPPED_ENTRY.search(content)
+    return (m.group(1), m.group(2).strip()) if m else None
+
+
+async def milestone_archived(tree: PlanningTree, version: str) -> bool:
+    """Whether ``version`` was completed: its roadmap is archived, or MILESTONES.md's newest entry shipped it."""
+    label = _version_label(version)
+    if await tree.exists(tree.path("milestones", f"{label}-ROADMAP.md")):
+        return True
+    latest = await latest_completed_milestone(tree)
+    return latest is not None and latest[0].lower() == label.lower()
+
+
 async def milestone_phase_dirs(tree: PlanningTree, version: str) -> list[str]:
     """The phase directories whose phases the ROADMAP lists under ``version``'s window (sentinels excluded)."""
     roadmap = await tree.read_planning("ROADMAP.md") or ""

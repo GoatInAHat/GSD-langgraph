@@ -133,3 +133,13 @@ async def test_resolvers_and_small_readers(project, gsd) -> None:
     assert (await gsd(project, "verify-path-exists", "src/a.py", "--pick", "type")).stdout == "file"
     assert parsed(await gsd(project, "verify-path-exists", "nope"))["exists"] is False
     assert (await gsd(project, "project-instruction-file")).stdout == "CLAUDE.md\n"
+
+
+async def test_state_milestone_switch_rewrites_the_frontmatter_and_the_current_position(project, gsd) -> None:
+    out = parsed(await gsd(project, "state", "milestone-switch", "--milestone", "v1.1", "--name", "Albums"))
+    assert out == {"switched": True, "version": "v1.1", "name": "Albums", "status": "planning"}
+    assert parsed(await gsd(project, "state", "get", "milestone"))["milestone"] == "v1.1"
+    text = await project.read_text(".planning/STATE.md")
+    assert "milestone_name: Albums" in text and "status: planning" in text
+    assert "Phase: Not started (defining requirements)" in text and "Status: Defining requirements" in text
+    assert "completed_phases: 0" in text

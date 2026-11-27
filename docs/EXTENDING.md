@@ -85,7 +85,9 @@ out = await graph.ainvoke(
 A later milestone takes its goals from upstream's `.planning/MILESTONE-CONTEXT.md`, which new-milestone reads in its
 first steps and consumes. `build_new_milestone_graph` takes `documents` (paths or text) and writes them to that file;
 `build_project_graph` gives the next milestone `milestone_documents`, with `auto`, when `next_milestone` is set or the
-person starts it; the entry's `documents` go to the first milestone only.
+person starts it; the entry's `documents` go to the first milestone only. A run on a project whose milestone is already
+completed and archived starts with the next milestone when `next_milestone` is set, and never runs an archived phase
+again; without it, the run ends with the status `nothing_to_do`.
 
 ```python
 out = await graph.ainvoke(

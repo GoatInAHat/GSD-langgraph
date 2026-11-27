@@ -201,7 +201,10 @@ step ends in `needs_human` with a row in `STATE.md`. The output is the phase's `
 *`build_project_graph`* is the whole flow: `route_entry` (no project: new project, or onboard; no roadmap: stop) → `next` →
 `run_phase` → `next` … → `audit` → `complete` → `cleanup` → `finish` → `offer_next`. `next` re-reads the roadmap after every
 phase, applies `from_phase`, `to_phase` and `only_phase`, drops the phases that `STATE.md` records as deferred and the phases
-skipped in this run, and checks `STATE.md` for blockers. The run is bounded by `limits.flow_iterations`.
+skipped in this run, and checks `STATE.md` for blockers. A current milestone that is already archived (its roadmap under
+`milestones/`, or the newest shipped entry of `MILESTONES.md`) queues nothing: with `next_milestone` the run goes to
+`new_milestone` and then the new milestone's phases, else it ends with `nothing_to_do`. The run is bounded by
+`limits.flow_iterations`.
 
 Each stage is called from a node with `ainvoke` and the run's context, so an interrupt inside it reaches the caller and a
 resume continues the stage from its own checkpoint. Every stage of the drivers can be replaced by a compiled graph

@@ -534,3 +534,155 @@ class _Policy:
             if "choice" in value
             else Answer(text=value["text"], by="policy")
         )
+
+
+ROADMAP_V11 = """# Roadmap: Photo Renamer
+
+## Milestones
+
+- ✅ **v1.0 Photo Renamer** — Phases 1-2 (shipped 2026-01-03)
+- 🚧 **v1.1 Albums** — Phase 3 (in progress)
+
+## Phases
+
+<details>
+<summary>✅ v1.0 Photo Renamer (Phases 1-2) — SHIPPED 2026-01-03</summary>
+
+- [x] Phase 1: Rename (1/1 plans) — completed 2026-01-02
+- [x] Phase 2: Preview (1/1 plans) — completed 2026-01-02
+
+</details>
+
+### 🚧 v1.1 Albums (In Progress)
+
+- [ ] **Phase 3: Albums** - group photos
+
+## Phase Details
+
+### Phase 3: Albums
+**Goal**: Photos are grouped into albums
+**Depends on**: Phase 2
+**Requirements**: ALB-01
+**Success Criteria** (what must be TRUE):
+  1. User can group photos by month
+**Plans**: 1 plan
+
+Plans:
+- [ ] 03-01: Albums
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 3. Albums | 0/1 | Not started | - |
+"""
+REQUIREMENTS_V11 = (
+    "# Requirements: Photo Renamer\n\n## v1.1 Requirements\n\n### Albums\n\n"
+    "- [ ] **ALB-01**: User can group photos by month\n\n"
+    "## Traceability\n\n| Requirement | Phase | Status |\n|-------------|-------|--------|\n"
+    "| ALB-01 | Phase 3 | Pending |\n"
+)
+SECOND = {
+    **GIVEN,
+    "core.new_milestone.research_enabled": "Skip research for this milestone",
+    "core.new_milestone.research_disabled": "Skip research (current default)",
+}
+
+
+def second_milestone_roles(context_seen: list[str], root: Path) -> dict[str, list[Any]]:
+    """The roles of new-milestone for v1.1, then of its one phase and its lifecycle (the lifecycle of v1.1)."""
+    first = roles()
+
+    def goals(messages: list[BaseMessage]) -> AIMessage:
+        context = root / ".planning/MILESTONE-CONTEXT.md"
+        context_seen.append(context.read_text(encoding="utf-8") if context.exists() else "")
+        return returns(
+            P.MilestoneGoals(version="v1.1", name="Albums", goal="Group photos", features=["Albums"])
+        )
+
+    per_run = {role: scripts[: max(1, len(scripts) // 2)] for role, scripts in first.items()}
+    return {
+        **per_run,
+        "new-milestone:goals": [goals],
+        "new-milestone:project-write": [
+            tool_call("Read", file_path=".planning/PROJECT.md"),
+            write_file(".planning/PROJECT.md", PROJECT_MD + "\n## Current Milestone: v1.1 Albums\n"),
+            says("updated"),
+        ],
+        "new-milestone:requirements": [
+            tool_call("Read", file_path=".planning/REQUIREMENTS.md"),
+            write_file(".planning/REQUIREMENTS.md", REQUIREMENTS_V11),
+            returns(P.RequirementsWritten(summary="ok")),
+        ],
+        "new-milestone:link-todos": [says("linked")],
+        "gsd-roadmapper": [
+            steps(
+                tool_call("Read", file_path=".planning/ROADMAP.md"),
+                write_file(".planning/ROADMAP.md", ROADMAP_V11),
+                returns(P.RoadmapCreated(body="v1.1")),
+            )
+        ]
+        * 3,
+        "audit-milestone": [
+            write_file(".planning/v1.1-MILESTONE-AUDIT.md", audit_md().replace("v1.0", "v1.1")),
+            glued("AuditDone", "result_audit", "written"),
+        ],
+    }
+
+
+async def test_a_run_on_an_archived_milestone_with_a_next_milestone_starts_it_and_never_reruns_an_archived_phase(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = context(tmp_path)
+    root = tmp_path / "app"
+    first = await run_until_interrupt(
+        build_project_graph(checkpointer=InMemorySaver(serde=serializer())), {"idea": IDEA}, ctx, answer
+    )
+    assert_completed(first.output, root)
+    (root / "docs").mkdir()
+    (root / "docs/v1.1.md").write_text("# v1.1\n\nAlbums by month.\n", encoding="utf-8")
+    monkeypatch.setitem(PHASES, "3", ("03-albums", "ALB-01"))
+    context_seen: list[str] = []
+    second_ctx = ctx.evolve(models=scripted_models(second_milestone_roles(context_seen, root)))
+
+    def second_answer(question: Mapping[str, Any]) -> Any:
+        qid = str(question["id"])
+        return {"choice": SECOND[qid]} if qid in SECOND else answer(question)
+
+    second = await run_until_interrupt(
+        build_project_graph(checkpointer=InMemorySaver(serde=serializer())),
+        {"next_milestone": "v1.1", "milestone_documents": ["docs/v1.1.md"]},
+        second_ctx,
+        second_answer,
+    )
+    out = second.output
+    assert out["status"] == "complete", out
+    assert out["milestone"] == "v1.1" and out["completed"] == ["3"]
+    assert context_seen == ["# v1.1\n\nAlbums by month.\n"]  # the milestone documents reached new-milestone
+    used = calls(second_ctx)
+    assert used["new-milestone:goals"] == 1
+    for role in ("autonomous-smart-discuss", "gsd-planner", "gsd-executor", "gsd-verifier", "transition"):
+        assert used[role] == EXPECTED_CALLS[role] // 2, role  # one phase ran: phase 3, and no archived phase
+    log = git(root, "log", "--format=%s").splitlines()
+    assert log.count("feat(01-01): part 1") == 1 and log.count("feat(02-01): part 2") == 1
+    assert log.count("feat(03-01): part 3") == 1
+    assert (root / ".planning/milestones/v1.1-ROADMAP.md").exists()
+    assert "## v1.1 Albums (Shipped:" in (root / ".planning/MILESTONES.md").read_text(encoding="utf-8")
+
+
+async def test_a_run_on_an_archived_milestone_without_a_next_milestone_has_nothing_to_do(
+    tmp_path: Path,
+) -> None:
+    ctx = context(tmp_path)
+    root = tmp_path / "app"
+    first = await run_until_interrupt(
+        build_project_graph(checkpointer=InMemorySaver(serde=serializer())), {"idea": IDEA}, ctx, answer
+    )
+    assert_completed(first.output, root)
+    before = calls(ctx)
+    again = await run_until_interrupt(
+        build_project_graph(checkpointer=InMemorySaver(serde=serializer())), {}, ctx, answer
+    )
+    assert again.output["status"] == "nothing_to_do"
+    assert again.output["message"] == "All phases complete! Nothing left to do."
+    assert calls(ctx) == before and again.question_ids == []

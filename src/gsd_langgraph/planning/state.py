@@ -21,6 +21,7 @@ from gsd_langgraph.planning.frontmatter import (
     extract_frontmatter,
     frontmatter_block,
     is_unparseable,
+    render_field,
     splice_frontmatter_field,
     strip_frontmatter,
 )
@@ -248,6 +249,46 @@ def state_replace_field_with_fallback(content: str, primary: str, fallback: str 
         if out is not None:
             return out
     return content
+
+
+def milestone_switch(content: str, version: str, name: str, *, today: str, now: str) -> str:
+    """STATE.md reset for a new milestone (upstream ``milestoneSwitchCore``).
+
+    The frontmatter is rebuilt (``gsd_state_version`` kept; ``milestone``, ``milestone_name``,
+    ``status: planning``, ``last_updated``, ``last_activity`` and zeroed ``progress``) and the body of
+    ``## Current Position`` becomes the defining-requirements start; the rest of the body is kept.
+    """
+    existing = extract_frontmatter(content) if frontmatter_block(content) else {}
+    body = strip_frontmatter(content) if frontmatter_block(content) else content
+    resolved = name.strip() or "milestone"
+    reset = (
+        "\nPhase: Not started (defining requirements)\nPlan: —\nStatus: Defining requirements\n"
+        f"Last activity: {today} — Milestone {version} started\n\n"
+    )
+    span = current_position_slice(body)
+    if span is not None:
+        new_body = body[: span[0]] + reset + body[span[1] :]
+    else:
+        preface = body if body.strip() else "# Project State\n"
+        new_body = f"{preface.rstrip()}\n\n## Current Position\n{reset}"
+    version_field = existing.get("gsd_state_version") or "1.0"
+    fields: dict[str, Any] = {
+        "gsd_state_version": version_field,
+        "milestone": version,
+        "milestone_name": resolved,
+        "status": "planning",
+        "last_updated": now,
+        "last_activity": today,
+        "progress": {
+            "total_phases": 0,
+            "completed_phases": 0,
+            "total_plans": 0,
+            "completed_plans": 0,
+            "percent": 0,
+        },
+    }
+    yaml_text = "\n".join(render_field(k, v) for k, v in fields.items())
+    return f"---\n{yaml_text}\n---\n\n{new_body.lstrip(chr(10))}"
 
 
 def current_position_slice(body: str) -> tuple[int, int] | None:

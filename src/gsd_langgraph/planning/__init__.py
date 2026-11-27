@@ -14,7 +14,7 @@ An asynchronous library over the :class:`~gsd_langgraph.workspace.protocol.Works
 ``requirements`` REQUIREMENTS traceability, completion and revert
 ``uat``          UAT files: merge, never reset
 ``phase``        find a phase, decimal insertion, the completion transaction
-``milestone``    ``milestone complete``: archive
+``milestone``    ``milestone complete``: archive, and whether a milestone is archived
 ``decisions``    CONTEXT.md decisions and coverage rules
 ``probes``       verify-command paths and failing directions
 ``edge_probe``, ``prohibition``   the edge and prohibition probes

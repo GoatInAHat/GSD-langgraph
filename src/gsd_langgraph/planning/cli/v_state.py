@@ -18,6 +18,7 @@ from gsd_langgraph.planning.state import (
     begin_phase,
     complete_phase,
     is_unfilled_field_value,
+    milestone_switch,
     planned_phase,
     render_progress_line,
     state_extract_field,
@@ -851,26 +852,21 @@ async def _sync(ctx: Ctx, args: list[str]) -> None:
 
 async def _milestone_switch(ctx: Ctx, args: list[str]) -> None:
     a = parse_spec(ctx, args, _spec(("milestone", "name"), 2))
-    content = await _require_state(ctx)
-    if content is None:
-        return
     version = a["milestone"]
-    if not version:
-        ctx.error("milestone required (--milestone <vX.Y>)")
-    body = strip_frontmatter(content)
-    head = content[: len(content) - len(body)]
-    updated: list[str] = []
-    for label, value in (
-        ("Milestone", f"{version} {a['name'] or ''}".strip()),
-        ("Status", "Ready to plan"),
-        ("Last Activity", ctx.local_today()),
-    ):
-        out = state_replace_field(body, label, value)
-        if out is not None:
-            body = out
-            updated.append(label)
-    await _write_state(ctx, head + body)
-    ctx.output({"updated": updated, "milestone": version}, "true" if updated else "false")
+    if not version or not str(version).strip():
+        ctx.output({"error": "milestone required (--milestone <vX.Y>)"})
+        return
+    name = (a["name"] or "").strip() or "milestone"
+    content = await read_state(ctx) or ""
+    switched = milestone_switch(
+        content,
+        version,
+        name,
+        today=ctx.local_today(),
+        now=ctx.now().strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+    )
+    await _write_state(ctx, switched, resync=False)
+    ctx.output({"switched": True, "version": version, "name": name, "status": "planning"}, "true")
 
 
 family(

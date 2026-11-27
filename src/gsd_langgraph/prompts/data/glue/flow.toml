@@ -60,6 +60,10 @@ source = "autonomous.md:783 (the unmet items are the blocker descriptions)"
 text = "No ROADMAP.md found. Run /gsd:new-milestone first."
 source = "autonomous.md:128"
 
+[all_complete]
+text = "### GSD ► AUTONOMOUS ▸ COMPLETE 🎉\n\n All phases complete! Nothing left to do."
+source = "autonomous.md:205-211"
+
 [startup_banner]
 text = "### GSD ► AUTONOMOUS\n\n Milestone: {{version}} — {{name}}\n Phases: {{total}} total, {{complete}} complete"
 source = "autonomous.md:134-138"
