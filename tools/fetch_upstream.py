@@ -136,6 +136,7 @@ BLOCKS: tuple[Block, ...] = (
             f"{PIX}/auto/unit-phase.ts",
             f"{PIX}/verification-gate.ts",
             f"{PIX}/auto-verification.ts",
+            f"{PIX}/auto/phase-helpers.ts",
             "packages/gsd-agent-core/src/system-prompt.ts",
         ),
     ),
