@@ -38,7 +38,7 @@ from langgraph.types import Send
 
 from gsd_langgraph.agents import AgentSpec, Recovery, conversation_graph, invoke_agent, last_ai_text
 from gsd_langgraph.context import GSDContext
-from gsd_langgraph.core.nodes import add_hook_point
+from gsd_langgraph.core.nodes import add_hook_point, hook_point
 from gsd_langgraph.core.state import AnsweredQuestion
 from gsd_langgraph.pi import paths
 from gsd_langgraph.pi.agent import FILE_TOOLS, unit_catalog, unit_system_prompt
@@ -62,9 +62,11 @@ from gsd_langgraph.pi.state import (
     PiState,
     RowOp,
     UnitRequest,
+    add,
     apply_ops,
     artifact_key,
     ops_from_messages,
+    patch,
     put,
     set_meta,
 )
@@ -448,7 +450,7 @@ def _agent_unit(unit_type: str) -> Any:
         ws = runtime.context.workspace
         inp = await _inputs(state, runtime, ws)
         if unit_type == "discuss-headless":
-            prompt = await build_discuss_headless(inp, state.get("spec", "") or unit.params.get("spec", ""))
+            prompt = await build_discuss_headless(inp, unit.params.get("spec") or state.get("spec", ""))
             prompt = apply_language_directive(
                 workflow_dispatch(runtime.context.prompts, prompt),
                 await _language(runtime),
@@ -733,7 +735,14 @@ async def research_join(state: PiState, runtime: Runtime[GSDContext]) -> dict[st
 
 
 async def reactive_child(state: PiState, runtime: Runtime[GSDContext]) -> dict[str, Any]:
-    """One task of ``reactive-execute``: execute-task in the workspace its key isolates (idempotent per key)."""
+    """One task of ``reactive-execute``: execute-task in the workspace its key isolates (idempotent per key).
+
+    The task has execute-task's points in its own workspace: the contributions and steps of
+    ``unit:execute-task:pre``, then the agent, then the hooks of ``unit:execute-task:post``, whose
+    retry gate sends the task back as it does after an execute-task unit.  Then its work is
+    committed in that workspace with the loop's message, unless a step replaces ``pi_commit``, so
+    that the integration carries it.  What the task ended with is kept in ``reviews`` under its id.
+    """
     ctx = runtime.context
     parent: UnitRequest = state["unit"]
     tid = state["child"]["task"]
@@ -746,10 +755,19 @@ async def reactive_child(state: PiState, runtime: Runtime[GSDContext]) -> dict[s
         slice=parent.slice,
         task=tid,
     )
+    hooks_runtime = runtime.override(context=ctx.with_workspace(ws))
+    rows: PiRows = state.get("rows") or PiRows()
+    report: dict[str, Any] = {"workspace_key": key}
+    stage = "pi:execute-task"
+    pre = await hook_point("unit:execute-task:pre", stage=stage)({**state, "unit": unit}, hooks_runtime)
+    reports = list(pre["hook_reports"])
+    if pre["blocked"] is not None:
+        report["blocked"] = pre["blocked"].model_dump()
+        return {"reviews": {tid: report}, "hook_reports": reports}
     inp = await _inputs(state, runtime, ws, unit)
     prompt = await build_prompt(inp, await _language(runtime))
     ops, _text, _limit, _calls = await _agent(
-        state,
+        {**state, "contributions": pre["contributions"]},
         runtime,
         unit_type="execute-task",
         prompt=prompt,
@@ -757,7 +775,93 @@ async def reactive_child(state: PiState, runtime: Runtime[GSDContext]) -> dict[s
         model_role="pi:execute-task",
         unit=unit,
     )
-    return {"rows": ops, "reviews": {tid: key}}
+    after = apply_ops(rows, ops)
+    post = await hook_point("unit:execute-task:post", stage=stage)(
+        {**state, "unit": unit, "rows": after}, hooks_runtime
+    )
+    reports += post["hook_reports"]
+    if post["blocked"] is not None:
+        handed_back = await _caller_retry(runtime, unit, after, post["blocked"])
+        if handed_back is None:
+            report["blocked"] = post["blocked"].model_dump()
+        elif "stop" in handed_back:
+            report["stop"] = handed_back["stop"]
+        else:
+            ops += handed_back["rows"]
+            report["retry"] = True
+    committed = await _commit_isolated(runtime, unit, after, ws)
+    if committed is not None:
+        ops += committed["rows"]
+        report.update({k: v for k, v in committed.items() if k != "rows"})
+    return {"rows": ops, "reviews": {tid: report}, "hook_reports": reports}
+
+
+async def _caller_retry(
+    runtime: Runtime[GSDContext], unit: UnitRequest, rows: PiRows, blocked: Any
+) -> dict[str, Any] | None:
+    """A retry gate's block on a reactive task: the hand-back of the post-unit step, or ``None`` (a pause).
+
+    ``{"rows": ops}`` sends the task back with the gate's message as its failure context, counted
+    against the verification retries; ``{"stop": reason}`` once they are spent or auto-fix is off;
+    ``{}`` when the task did not complete or reported a blocker, where no verification runs.
+    """
+    from gsd_langgraph.pi.auto import caller_verdict, verification_limit
+
+    finding = caller_verdict(unit, {"blocked": blocked.model_dump()})
+    if finding is None:
+        return None
+    mid, sid, tid = unit.milestone or "", unit.slice or "", unit.task or ""
+    task = rows.tasks.get(f"{mid}/{sid}/{tid}")
+    if task is None or not task.done or task.blocker_discovered:
+        return {}
+    config = await runtime.context.gsd_pi_config()
+    key = f"verification_retries:{mid}/{sid}/{tid}"
+    attempts = rows.counters.get(key, 0) + 1
+    limit = verification_limit(config)
+    if config.verification_auto_fix is False or attempts > limit:
+        return {"stop": f"Verification failed for {mid}/{sid}/{tid} after {limit} retries.\n{finding}"}
+    return {
+        "rows": [
+            add(key),
+            patch("tasks", f"{mid}/{sid}/{tid}", status="pending", summary=None, full_summary_md=""),
+            set_meta(f"retry/execute-task/{mid}/{sid}", tid),
+            set_meta(
+                f"retry/verification/{mid}/{sid}/{tid}", {"failureContext": finding, "attempt": attempts}
+            ),
+        ]
+    }
+
+
+async def _commit_isolated(
+    runtime: Runtime[GSDContext], unit: UnitRequest, rows: PiRows, ws: Workspace
+) -> dict[str, Any] | None:
+    """Commit a reactive task's work in its isolated workspace (``autoCommitUnit``, per task).
+
+    Nothing when the task ran in the base workspace (the loop commits after the unit) or a step
+    replaces ``pi_commit``.  A refused commit takes the commit-hook remediation of an execute-task
+    unit: the isolation is discarded and the task goes back with the hook's output; once the
+    remediation retries are spent the isolation is kept, out of the integration, and the loop pauses.
+    """
+    from gsd_langgraph.core.nodes import emit
+    from gsd_langgraph.pi.auto import commit_refusal, commit_unit_work, unit_commit_message
+    from gsd_langgraph.workspace.protocol import WorkspaceError
+
+    ctx = runtime.context
+    if ws.id == ctx.workspace.id or ctx.hooks.replacing("pi_commit", await ctx.gsd_config()):
+        return None
+    try:
+        sha = await commit_unit_work(unit, rows, ws, ctx.prompts)
+    except WorkspaceError as error:
+        detail = str(error).strip().splitlines()[0] if str(error).strip() else type(error).__name__
+        emit(runtime, "commit_failed", stage="pi", message=detail, unit=unit.unit_id)
+        refused = commit_refusal(ctx.prompts, rows, unit, error) or {"rows": []}
+        if "stop" in refused:
+            return {"rows": refused["rows"], "keep": True, "stop": refused["stop"]["reason"]}
+        return {"rows": refused["rows"], "discard": True, "retry": True}
+    if sha is not None:
+        subject = unit_commit_message(rows, unit, ctx.prompts).split("\n", 1)[0]
+        emit(runtime, "commit", stage="pi", message=subject, sha=sha, unit=unit.unit_id)
+    return None
 
 
 def _reactive_sends(state: PiState) -> list[Send]:
@@ -776,18 +880,31 @@ def _reactive_sends(state: PiState) -> list[Send]:
 
 
 async def reactive_join(state: PiState, runtime: Runtime[GSDContext]) -> dict[str, Any]:
-    """Integrate the tasks' workspaces in task order; a failed task without a summary gets a failure summary."""
+    """Integrate the tasks' workspaces in task order; a failed task without a summary gets a failure summary.
+
+    A task sent back by a retry gate or a refused commit is not a failure: it is dispatched again
+    with its failure context.  A task whose commit was refused has its isolation discarded.  A
+    block or a stop of a task becomes the unit's outcome, so the loop pauses after the integration.
+    """
     ctx = runtime.context
     unit: UnitRequest = state["unit"]
     rows: PiRows = state.get("rows") or PiRows()
-    keys = [f"{unit.milestone}-{unit.slice}-{t}" for t in unit.params.get("tasks", [])]
+    tasks = list(unit.params.get("tasks", []))
+    ended: dict[str, Any] = {t: (state.get("reviews") or {}).get(t) or {} for t in tasks}
+    keys = []
+    for t in tasks:
+        key = f"{unit.milestone}-{unit.slice}-{t}"
+        if ended[t].get("discard"):
+            await ctx.workspaces.discard(ctx.workspace, key)
+        elif not ended[t].get("keep"):
+            keys.append(key)
     report = await ctx.workspaces.integrate(ctx.workspace, keys)
     ops: list[RowOp] = []
     failed = []
     mid, sid = unit.milestone or "", unit.slice or ""
-    for tid in unit.params.get("tasks", []):
+    for tid in tasks:
         task = rows.tasks.get(f"{mid}/{sid}/{tid}")
-        if task is not None and task.done:
+        if (task is not None and task.done) or ended[tid].get("retry"):
             continue
         failed.append(tid)
         if rows.artifact(mid, sid, tid, "SUMMARY") is None:
@@ -812,7 +929,19 @@ async def reactive_join(state: PiState, runtime: Runtime[GSDContext]) -> dict[st
             ops.extend(result[1])
     after = apply_ops(rows, ops)
     await write_projection(ctx.workspace, None, after, prompts=ctx.prompts)
-    return {"rows": ops, "unit_outcome": _outcome(unit, "", failed=failed, integration=_report(report))}
+    extra: dict[str, Any] = {}
+    stops = [str(ended[t]["stop"]) for t in tasks if ended[t].get("stop")]
+    blocks = [ended[t]["blocked"] for t in tasks if ended[t].get("blocked")]
+    if stops:
+        extra = {"stopped": True}
+    elif blocks:
+        extra = {"blocked": blocks[0]}
+    return {
+        "rows": ops,
+        "unit_outcome": _outcome(
+            unit, "\n\n".join(stops), failed=failed, integration=_report(report), **extra
+        ),
+    }
 
 
 def _report(report: Any) -> dict[str, Any]:

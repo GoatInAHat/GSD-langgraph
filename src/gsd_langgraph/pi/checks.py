@@ -107,7 +107,12 @@ def verify_unit_artifacts(unit: UnitRequest, rows: PiRows) -> list[str]:
     elif t == "reactive-execute":
         for task_id in unit.params.get("tasks", []):
             task = rows.tasks.get(f"{mid}/{sid}/{task_id}")
-            if (task is None or not task.done) and rows.artifact(mid, sid, task_id, "SUMMARY") is None:
+            handed_back = rows.meta.get(f"retry/verification/{mid}/{sid}/{task_id}") is not None
+            if (
+                (task is None or not task.done)
+                and rows.artifact(mid, sid, task_id, "SUMMARY") is None
+                and not handed_back
+            ):
                 missing.append(f"{mid}/{sid}/{task_id} summary")
     elif t == "complete-slice":
         s = rows.slices.get(f"{mid}/{sid}")
