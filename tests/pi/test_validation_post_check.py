@@ -18,6 +18,7 @@ from gsd_langgraph.pi.units import retry_prompt
 from gsd_langgraph.prompts.registry import PromptRegistry
 from gsd_langgraph.serde import serializer
 from gsd_langgraph.testing import ScriptExhausted, run_until_interrupt, tool_call
+from gsd_langgraph.testing.harness import UnansweredQuestion
 from tests.pi.test_auto_whole import CONFIG, SPEC, scripts
 from tests.pi.test_retry import _runtime
 
@@ -37,18 +38,16 @@ async def _state(graph: Any, thread: str) -> Any:
     return (await graph.aget_state({"configurable": {"thread_id": thread}})).values
 
 
-async def test_a_needs_attention_verdict_stores_one_re_validation_and_runs_the_unit_again(
+async def test_a_needs_attention_verdict_stores_one_re_validation_then_the_derived_block_stops(
     ws: Any, pictx: Any
 ) -> None:
-    """auto-verification.ts:607-623: the first needs-attention verdict spends the budget, stores the retry, and the
-    unit runs again from the blocked state its verdict derives."""
+    """auto-verification.ts:607-623: the first needs-attention verdict spends the budget and stores the retry."""
     script = scripts()
     script["pi:validate-milestone"][0].tool_calls[0]["args"]["verdict"] = "needs-attention"
     ctx = pictx(ws, script, pi_config=CONFIG)
     graph = build_auto_graph(checkpointer=InMemorySaver(serde=serializer()))
-    with pytest.raises(ScriptExhausted) as raised:
+    with pytest.raises(UnansweredQuestion, match=r"Resolve M001 validation attention before proceeding\."):
         await run_until_interrupt(graph, {"spec": SPEC}, ctx, {}, thread_id="attention")
-    assert raised.value.role == "pi:reviewer"
     rows: PiRows = (await _state(graph, "attention"))["rows"]
     assert rows.meta[RETRY_KEY] == {"failureContext": FRESH, "attempt": 1}
     assert rows.counters["verification_retries:M001"] == 1

@@ -267,9 +267,11 @@ repair routes instead: a blocking gate that blocks with `GateVerdict("block", me
   task that completed without reporting a blocker, as the verification gate is.
 * At `unit:validate-milestone:post` the recorded verdict becomes `needs-remediation` and the message joins its
   `remediationPlan`, which `VALIDATION.md` renders and the next validation reads as the previous one. A verdict is
-  lowered and never raised: a `needs-remediation` stays and gains the finding. With no open slice, validate-milestone
-  goes back with upstream's failure context to add remediation slices with `gsd_reassess_roadmap`; those slices are
-  planned and executed, and the milestone is validated again, where the gate is asked again.
+  lowered and never raised: a `needs-remediation` stays and gains the finding. Upstream's post-unit check then reads
+  the lowered verdict: with no open slice it stores the re-validation ("call `gsd_reassess_roadmap` to add remediation
+  slices") and the loop stops on the blocked milestone, as upstream does, because upstream adds remediation slices only
+  from inside a validate-milestone unit. The milestone does not complete; after the owner's re-validation (withdraw the
+  verdict and run the loop again) the stored retry carries the finding to the validator.
 
 ```python
 async def acceptance(hook_input, runtime):

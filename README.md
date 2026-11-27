@@ -261,7 +261,8 @@ and `Limits(compact_content=True)` selects upstream's compact agent texts.
   package's own point `verify:verdict` takes a caller's acceptance verdict after verification: a gate that blocks
   there turns its gaps into the report's gaps, and the phase goes through upstream's gap closure. In the gsd-pi
   edition a gate at `unit:execute-task:post` or `unit:validate-milestone:post` that blocks with `{"retry": True}`
-  sends the task back as a failed verification, or the milestone to remediation, instead of pausing the loop.
+  sends the task back as a failed verification instead of pausing the loop, or lowers the milestone's verdict to
+  `needs-remediation`, which stops the loop on upstream's remediation block instead of completing the milestone.
 * **Replacing a stage.** Every factory takes `overrides`, compiled graphs with the stage's input and output schema.
 * **A plan's own executor.** The plan's `agent_hint` frontmatter and `GSDContext.executors`.
 * **Prompt text.** `PromptRegistry.default().with_override(key, text)`, entry by entry.

@@ -4,13 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
 from gsd_langgraph import Gate, GateVerdict, HookRegistry
 from gsd_langgraph.pi import build_auto_graph
 from gsd_langgraph.serde import serializer
-from gsd_langgraph.testing import ScriptExhausted, run_until_interrupt, says, tool_call
+from gsd_langgraph.testing import run_until_interrupt
 
 from .test_auto_whole import CONFIG, SPEC, scripts
 
@@ -88,60 +87,26 @@ async def test_a_gate_without_retry_still_pauses_the_loop(ws: Any, pictx: Any) -
     assert ctx.models.for_role("pi:execute-task").remaining == 0
 
 
-async def test_a_retry_gate_at_validation_sends_the_milestone_to_remediation(ws: Any, pictx: Any) -> None:
+async def test_a_retry_gate_at_validation_lowers_the_verdict_and_upstreams_post_check_stops(
+    ws: Any, pictx: Any
+) -> None:
     hooks, seen = _gate("unit:validate-milestone:post", [GateVerdict("block", FINDING, {"retry": True})])
     script = scripts()
-    script["pi:reviewer"] = script["pi:reviewer"] * 2
-    first = script["pi:validate-milestone"]
-    script["pi:validate-milestone"] = [
-        *first,
-        tool_call(
-            "gsd_validate_milestone",
-            milestoneId="M001",
-            verdict="needs-remediation",
-            remediationRound=0,
-            successCriteriaChecklist="- [ ] hello.txt ends with a newline",
-            sliceDeliveryAudit="S01 delivered",
-            crossSliceIntegration="single slice",
-            requirementCoverage="R001 partial",
-            verdictRationale="the acceptance check fails",
-            remediationPlan="add a newline",
-        ),
-        tool_call(
-            "gsd_reassess_roadmap",
-            milestoneId="M001",
-            completedSliceId="S01",
-            verdict="roadmap-adjusted",
-            assessment="remediation",
-            sliceChanges={
-                "modified": [],
-                "removed": [],
-                "added": [
-                    {"sliceId": "S02", "title": "Newline", "risk": "low", "depends": ["S01"], "demo": "fixed"}
-                ],
-            },
-        ),
-        says("Milestone M001 validation complete — verdict: needs-remediation."),
-    ]
     ctx = pictx(ws, script, pi_config=CONFIG, hooks=hooks)
     graph = build_auto_graph(checkpointer=InMemorySaver(serde=serializer()))
     cfg: Any = {"configurable": {"thread_id": "validation"}, "recursion_limit": 10_000}
-    with pytest.raises(ScriptExhausted) as raised:  # the remediation slice S02 goes to plan-slice
-        await graph.ainvoke({"spec": SPEC}, cfg, context=ctx, durability="sync")
-    assert raised.value.role == "pi:plan-slice"
-    assert seen == ["unit:validate-milestone:post", "unit:validate-milestone:post"]
-    validator = ctx.models.for_role("pi:validate-milestone")
-    retry = str(validator.calls[2][1].content)
-    assert retry.startswith(f"{HEADER} 1**")
-    assert (
-        "\n\nMilestone M001 needs remediation. Call gsd_reassess_roadmap to add remediation slices, then re-run "
-        "validation.\n\n---\n\n" in retry
-    )
-    assert "verdict: needs-remediation" in retry and f"## Remediation Plan\n{FINDING}" in retry
+    out = await graph.ainvoke({"spec": SPEC}, cfg, context=ctx, durability="sync")
+    assert seen == ["unit:validate-milestone:post"]
+    assert out["phase"] == "blocked"
+    payload = out["__interrupt__"][0].value
+    assert payload["id"] == "pi.blocked"
+    assert payload["text"].startswith("Resolve M001 remediation before proceeding.")
     rows = (await graph.aget_state(cfg)).values["rows"]
     m = rows.milestones["M001"]
-    assert m.validation is None and m.remediation_rounds == 1
-    assert [s.id for s in rows.milestone_slices("M001")] == ["S01", "S02"]
+    assert m.validation["verdict"] == "needs-remediation"
+    assert FINDING in m.validation["remediationPlan"]
+    stored = rows.meta.get("retry/unit/validate-milestone/M001")
+    assert stored and "Milestone M001 needs remediation. Call gsd_reassess_roadmap" in str(stored)
     assert {g.gate_id: g.verdict for g in rows.gates.values() if g.gate_id.startswith("MV")} == {
         "MV01": "flag",
         "MV02": "flag",
