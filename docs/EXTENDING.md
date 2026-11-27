@@ -17,6 +17,7 @@ exported by `gsd_langgraph`; the stage factories are in `gsd_langgraph.core`.
 | Prompt text | `PromptRegistry.with_override`, and `Contribution` |
 | Tool guards | `GSDContext.guards` |
 | Skills | `GSDContext.skills` and the project's skill directories |
+| Reading the planning files | the readers of `gsd_langgraph.planning` |
 | Models | `ModelRegistry` |
 | Limits for slow or small models | `Limits` |
 | Persistence and resume | the checkpointer and store, and `durability` |
@@ -52,9 +53,12 @@ ctx = GSDContext(
 ```
 
 The order is fixed: upstream's mode rules, then the policy, then one interrupt for what is left. An answer given by the
-policy is recorded with `by="policy"`. On a resume the resume value is authoritative: an answer that the policy would give
-differently the second time is never used, so answers are stable across replay. A call with several questions asks the
-policy for each and interrupts once, with the policy's answers as `proposed`.
+policy is recorded with `by="policy"`. `validate_answer(question, value)` is the check the graph applies to an answer
+and to a resume value: it returns the `Answer` that is recorded (a label is matched to its option regardless of case) or
+raises `InvalidAnswer`; a policy answer that it refuses goes on to the interrupt. On a resume the resume value is
+authoritative: an answer that the policy would give differently the second time is never used, so answers are stable
+across replay. A call with several questions asks the policy for each and interrupts once, with the policy's answers as
+`proposed`.
 
 The blocker of the phase driver (`core.flow.blocker`) offers Fix and retry, Skip this phase and Stop. Where no person
 fixes anything, an answer can carry the fix: `Answer(choice="Fix and retry", text=...)` contributes the text, verbatim,
@@ -130,7 +134,8 @@ ctx = GSDContext(models=models, workspace=LocalWorkspace("./app"), workspaces=My
 ```
 
 A container or a remote sandbox is another implementation of `Workspace` (and of the factory that creates one per key);
-`BackendWorkspace` adapts a Deep Agents sandbox backend.
+`BackendWorkspace` adapts a Deep Agents sandbox backend. A workspace raises `WorkspaceError` for an operation it refuses,
+such as a path outside its root.
 
 The carried prompts tell agents to run `gsd-tools` (as `gsd_run query …`, often inside `$(…)` with `2>/dev/null || echo …`).
 The shell tools serve those calls in process against the workspace, so they work in a sandbox that has no Python: a plain
@@ -334,6 +339,36 @@ ctx = GSDContext(
 directory. Project skills under `.agents/skills/`, `.claude/skills/` and `.gsd/skills/` of the workspace are found as well.
 The `Skill` tool serves them to the agents of the gsd-core edition, and the gsd-pi edition lists them in its
 `<available_skills>` catalogue.
+
+## Reading the planning files
+
+A policy, a gate or an adapter that decides from the project's state reads `.planning/` with the readers that
+`gsd_langgraph.planning` exports. They only read, through any `Workspace`, and return the same types the graphs use.
+
+| Reader | Returns |
+|---|---|
+| `PlanningTree(workspace, planning=".planning")` | the handle every reader takes |
+| `await analyze_roadmap(tree, *, state_milestone=None)` | `RoadmapAnalysis`: per phase an `AnalyzedPhase` with its `disk_status` (`no_directory`, `empty`, `discussed`, `researched`, `planned`, `partial`, `executed` or `complete`), the current and the next phase, the progress |
+| `parse_roadmap(text, *, state_milestone=None)` | `Roadmap`: the active milestone's `RoadmapPhase` sections, checklist and progress rows |
+| `phase_key(number)` | the canonical key of a phase number (`"5"`, `"05"` and `"005"` are one key) |
+| `parse_deferred_verification(state_text)` | the phases of STATE.md's Deferred Verification, phase to state |
+| `await milestone_info(tree, version=None)` | the current milestone's version label and name, from STATE.md or the open roadmap milestone, or `(None, None)` |
+
+```python
+from gsd_langgraph import Gate, GateVerdict
+from gsd_langgraph.planning import PlanningTree, parse_deferred_verification
+
+
+async def nothing_awaits_verification(hook_input, runtime):
+    tree = PlanningTree(runtime.context.workspace)
+    deferred = parse_deferred_verification(await tree.read_planning("STATE.md") or "")
+    if deferred:
+        return GateVerdict("block", f"phases await verification: {', '.join(deferred)}")
+    return GateVerdict("pass")
+
+
+hooks = hooks.register("ship:pre", Gate(name="nothing-deferred", check=nothing_awaits_verification))
+```
 
 ## Models
 

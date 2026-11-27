@@ -182,7 +182,10 @@ A value is an answer dict (`{"choice": label}` or `{"text": words}`), a label or
 labels for a multi-select. When one call asks several questions at once (an agent's `AskUserQuestion` with a list),
 the payload is `{"questions": [question, ...]}`, each with the answer a rule or the policy proposed under `proposed`,
 and the resume value is a mapping from question id to answer; `gsd_langgraph.testing.resume_value(payload, answers)`
-builds it from a mapping or a callable, for either form.
+builds it from a mapping or a callable, for either form. `validate_answer(question, value)` turns a value into the
+`Answer` the graph would record, and raises `InvalidAnswer` when the value does not answer the question (a label that is
+not an option of a question without free text, several labels for a single choice), so a caller can check an answer
+before it resumes.
 
 Roles that upstream lets talk to the person in plain text (questioning, discussion, UAT) run in a conversation loop:
 one agent turn per node, and when a turn ends in plain text the text goes to the person as a free-text question and the
@@ -203,7 +206,8 @@ Agents read and write files and run commands through a small protocol, `Workspac
 `glob`, `remove`, `run`). `LocalWorkspace(root)` is the default. A workspace may also implement `GitWorkspace` (`head`,
 `diff`, `commit`) and `ShipWorkspace` (`push`, `open_pull_request`); a step that needs git reports that it was skipped
 when the workspace has none. `BackendWorkspace` adapts a Deep Agents sandbox backend (extra `deepagents`), and any
-class that implements the protocol, over a container or a remote sandbox, works the same.
+class that implements the protocol, over a container or a remote sandbox, works the same. A workspace refuses an
+operation (a path outside its root, a failed git command) by raising `WorkspaceError`.
 
 Parallel work (the plans of a wave) is isolated by key through a `WorkspaceFactory` (`isolate`, `integrate`,
 `discard`, all idempotent). `SharedWorkspaceFactory` runs plans one at a time in the shared workspace;
@@ -258,6 +262,10 @@ and `Limits(compact_content=True)` selects upstream's compact agent texts.
 * **Prompt text.** `PromptRegistry.default().with_override(key, text)`, entry by entry.
 * **Tool guards.** `GSDContext.guards`: `GuardSet.default()`, `.without(name)`, `.none()`, or your own middleware.
 * **Skills.** `GSDContext.skills` and the project's skill directories.
+* **Reading the planning files.** `gsd_langgraph.planning` exports the stable readers of `.planning/` for a policy, a
+  hook or an adapter: `PlanningTree(workspace)`, `analyze_roadmap(tree)` (a `RoadmapAnalysis` of `AnalyzedPhase`),
+  `parse_roadmap(text)` (a `Roadmap` of `RoadmapPhase`), `phase_key(number)`, `parse_deferred_verification(text)` and
+  `milestone_info(tree)`.
 
 ## Persistence and resume
 

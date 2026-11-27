@@ -1,6 +1,7 @@
 """The public interface: what the package exports, that every factory compiles alone and mounted, and the quick start.
 
-* every name of the public interface is exported by ``gsd_langgraph``;
+* every name of the public interface is exported by ``gsd_langgraph``, and the planning readers by
+  ``gsd_langgraph.planning``;
 * every factory of ``gsd_langgraph.core`` returns a compiled graph, alone with a checkpointer and mounted as a
   subgraph of a parent graph that supplies the checkpointer, with the input and output schemas documented;
 * the whole flow's schemas carry the keys of the README;
@@ -21,6 +22,7 @@ from langgraph.graph import END, START, StateGraph
 
 import gsd_langgraph
 import gsd_langgraph.core as core
+import gsd_langgraph.planning
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -46,6 +48,7 @@ PUBLIC_NAMES = [
     "HookInput",
     "HookRegistry",
     "IntegrationReport",
+    "InvalidAnswer",
     "Limits",
     "LocalWorkspace",
     "LoopPoint",
@@ -63,8 +66,23 @@ PUBLIC_NAMES = [
     "StaticPolicy",
     "Step",
     "Workspace",
+    "WorkspaceError",
     "WorkspaceFactory",
     "__version__",
+    "validate_answer",
+]
+
+PLANNING_NAMES = [
+    "AnalyzedPhase",
+    "PlanningTree",
+    "Roadmap",
+    "RoadmapAnalysis",
+    "RoadmapPhase",
+    "analyze_roadmap",
+    "milestone_info",
+    "parse_deferred_verification",
+    "parse_roadmap",
+    "phase_key",
 ]
 
 
@@ -76,6 +94,51 @@ def test_the_package_exports_the_public_interface(name: str) -> None:
 def test_the_core_exports_the_34_factories() -> None:
     assert len(core.__all__) == 34
     assert all(n.startswith("build_") and n.endswith("_graph") for n in core.__all__)
+
+
+def test_the_package_lists_exactly_the_public_interface() -> None:
+    assert sorted(gsd_langgraph.__all__) == sorted(PUBLIC_NAMES)
+
+
+@pytest.mark.parametrize("name", PLANNING_NAMES)
+def test_the_planning_namespace_exports_its_readers_with_docstrings(name: str) -> None:
+    assert name in gsd_langgraph.planning.__all__
+    assert (inspect.getdoc(getattr(gsd_langgraph.planning, name)) or "").strip(), name
+
+
+async def test_the_planning_readers_read_a_project_through_a_workspace(tmp_path: Path) -> None:
+    from gsd_langgraph import LocalWorkspace
+    from gsd_langgraph.planning import (
+        AnalyzedPhase,
+        PlanningTree,
+        RoadmapAnalysis,
+        RoadmapPhase,
+        analyze_roadmap,
+        milestone_info,
+        parse_deferred_verification,
+        parse_roadmap,
+        phase_key,
+    )
+
+    roadmap = (
+        "# Roadmap\n\n## v1.0 Demo\n\n- [ ] **Phase 1: Base** - base\n\n### Phase 1: Base\n**Goal**: a base\n"
+    )
+    state = (
+        "---\nmilestone: v1.0\nmilestone_name: Demo\n---\n\n# Project State\n\n## Deferred Verification\n\n"
+        "| Phase | State | Resume |\n|---|---|---|\n| 01 | verification_deferred_human | /gsd:verify-work 1 |\n"
+    )
+    (tmp_path / ".planning").mkdir()
+    (tmp_path / ".planning/ROADMAP.md").write_text(roadmap, encoding="utf-8")
+    (tmp_path / ".planning/STATE.md").write_text(state, encoding="utf-8")
+    tree = PlanningTree(LocalWorkspace(tmp_path))
+    analysis = await analyze_roadmap(tree)
+    assert isinstance(analysis, RoadmapAnalysis) and isinstance(analysis.phases[0], AnalyzedPhase)
+    assert analysis.phases[0].disk_status == "no_directory"
+    parsed = parse_roadmap(roadmap)
+    assert isinstance(parsed.phases[0], RoadmapPhase) and parsed.phases[0].goal == "a base"
+    assert phase_key("01") == phase_key("1") == phase_key("001")
+    assert {phase_key(p) for p in parse_deferred_verification(state)} == {phase_key("1")}
+    assert await milestone_info(tree) == ("v1.0", "Demo")
 
 
 def test_the_public_names_have_docstrings() -> None:

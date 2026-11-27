@@ -59,12 +59,17 @@ from gsd_langgraph.hooks import BlockedInfo
 from gsd_langgraph.interaction import Answer, Question
 from gsd_langgraph.planning import PlanningTree, analyze_roadmap
 from gsd_langgraph.planning.frontmatter import extract_frontmatter
-from gsd_langgraph.planning.milestone import MilestoneError, MilestoneResult, complete_milestone
+from gsd_langgraph.planning.milestone import (
+    MilestoneError,
+    MilestoneResult,
+    complete_milestone,
+    milestone_info,
+)
 from gsd_langgraph.planning.milestone import milestone_phase_dirs as _planning_milestone_phase_dirs
 from gsd_langgraph.planning.phase import PhaseCompleteRefused, complete_phase, find_phase
 from gsd_langgraph.planning.phase_id import match_phase_dirs
 from gsd_langgraph.planning.plans import scan_phase_plans
-from gsd_langgraph.planning.roadmap import PHASE_HEADING_RE, list_milestone_headings
+from gsd_langgraph.planning.roadmap import PHASE_HEADING_RE
 from gsd_langgraph.planning.summary import parse_summary
 from gsd_langgraph.planning.verification import VerificationStatusError, read_verification_status
 from gsd_langgraph.prompts.registry import PromptRegistry
@@ -174,36 +179,6 @@ def _auto_rule(rule_for: set[str]) -> Callable[[Question, Mapping[str, Any]], An
 
 def _version_label(version: str) -> str:
     return version if version.startswith("v") else f"v{version}"
-
-
-async def milestone_info(tree: PlanningTree, version: str | None = None) -> tuple[str | None, str | None]:
-    """The version label and name of the milestone, from the argument, STATE.md or the open ROADMAP milestone."""
-    name: str | None = None
-    state = await tree.read_planning("STATE.md")
-    fm = extract_frontmatter(state) if state else {}
-    if version is None:
-        raw = fm.get("milestone")
-        version = str(raw) if raw else None
-        name = str(fm["milestone_name"]) if fm.get("milestone_name") else None
-    elif str(fm.get("milestone") or "") == version and fm.get("milestone_name"):
-        name = str(fm["milestone_name"])
-    roadmap = await tree.read_planning("ROADMAP.md") or ""
-    headings = list_milestone_headings(roadmap)
-    if version is None:
-        open_ones = [h for h in headings if h["version"] and h["closed"] == "false"]
-        if open_ones:
-            version = open_ones[0]["version"]
-    if version is None:
-        return None, None
-    version = _version_label(str(version))
-    if name is None:
-        for h in headings:
-            if h["version"].lower() == version.lower():
-                name = (
-                    re.sub(r"^[^\w]*v\d+(?:\.\d+)*\s*[-:—]*\s*", "", h["heading"], flags=re.I).strip() or None
-                )
-                break
-    return version, name or version
 
 
 async def milestone_phase_dirs(tree: PlanningTree, version: str) -> list[str]:

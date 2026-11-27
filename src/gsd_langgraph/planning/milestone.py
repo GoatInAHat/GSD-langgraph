@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 from gsd_langgraph.planning.frontmatter import extract_frontmatter
 from gsd_langgraph.planning.phase_id import is_sentinel_phase_id, match_phase_dirs
 from gsd_langgraph.planning.plans import scan_phase_plans
-from gsd_langgraph.planning.roadmap import PHASE_HEADING_RE, current_milestone_scope
+from gsd_langgraph.planning.roadmap import PHASE_HEADING_RE, current_milestone_scope, list_milestone_headings
 from gsd_langgraph.planning.state import replace_body_fields, state_extract_field, sync_state_frontmatter
 from gsd_langgraph.planning.summary import extract_one_liner_from_body
 from gsd_langgraph.planning.tree import PlanningTree
@@ -77,6 +77,36 @@ async def milestone_archived(tree: PlanningTree, version: str) -> bool:
         return True
     latest = await latest_completed_milestone(tree)
     return latest is not None and latest[0].lower() == label.lower()
+
+
+async def milestone_info(tree: PlanningTree, version: str | None = None) -> tuple[str | None, str | None]:
+    """The version label and name of the milestone, from the argument, STATE.md or the open ROADMAP milestone."""
+    name: str | None = None
+    state = await tree.read_planning("STATE.md")
+    fm = extract_frontmatter(state) if state else {}
+    if version is None:
+        raw = fm.get("milestone")
+        version = str(raw) if raw else None
+        name = str(fm["milestone_name"]) if fm.get("milestone_name") else None
+    elif str(fm.get("milestone") or "") == version and fm.get("milestone_name"):
+        name = str(fm["milestone_name"])
+    roadmap = await tree.read_planning("ROADMAP.md") or ""
+    headings = list_milestone_headings(roadmap)
+    if version is None:
+        open_ones = [h for h in headings if h["version"] and h["closed"] == "false"]
+        if open_ones:
+            version = open_ones[0]["version"]
+    if version is None:
+        return None, None
+    version = _version_label(str(version))
+    if name is None:
+        for h in headings:
+            if h["version"].lower() == version.lower():
+                name = (
+                    re.sub(r"^[^\w]*v\d+(?:\.\d+)*\s*[-:—]*\s*", "", h["heading"], flags=re.I).strip() or None
+                )
+                break
+    return version, name or version
 
 
 async def milestone_phase_dirs(tree: PlanningTree, version: str) -> list[str]:

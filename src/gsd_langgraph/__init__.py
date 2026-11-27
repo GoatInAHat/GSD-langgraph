@@ -1,7 +1,8 @@
 """gsd_langgraph: a LangGraph port of GSD (Open GSD's method for coding agents).
 
-The core names are re-exported here; the graph factories of the two editions live in
-:mod:`gsd_langgraph.core` (gsd-core's phase loop) and :mod:`gsd_langgraph.pi` (gsd-pi's auto loop).
+The core names are re-exported here; the stable readers of ``.planning/`` are in :mod:`gsd_langgraph.planning`,
+and the graph factories of the two editions live in :mod:`gsd_langgraph.core` (gsd-core's phase loop) and
+:mod:`gsd_langgraph.pi` (gsd-pi's auto loop).
 """
 
 from gsd_langgraph.agents import AgentLimitReached, AgentReply, AgentResult, AgentSpec, Recovery
@@ -23,10 +24,12 @@ from gsd_langgraph.interaction import (
     AnswerPolicy,
     CallablePolicy,
     ChainPolicy,
+    InvalidAnswer,
     Option,
     Question,
     RecommendedPolicy,
     StaticPolicy,
+    validate_answer,
 )
 from gsd_langgraph.models import ModelRegistry
 from gsd_langgraph.prompts.registry import PromptRegistry
@@ -40,6 +43,7 @@ from gsd_langgraph.workspace import (
     SharedWorkspaceFactory,
     ShipWorkspace,
     Workspace,
+    WorkspaceError,
     WorkspaceFactory,
 )
 
@@ -67,6 +71,7 @@ __all__ = [
     "HookInput",
     "HookRegistry",
     "IntegrationReport",
+    "InvalidAnswer",
     "Limits",
     "LocalWorkspace",
     "LoopPoint",
@@ -84,6 +89,8 @@ __all__ = [
     "StaticPolicy",
     "Step",
     "Workspace",
+    "WorkspaceError",
     "WorkspaceFactory",
     "__version__",
+    "validate_answer",
 ]

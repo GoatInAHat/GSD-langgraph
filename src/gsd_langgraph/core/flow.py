@@ -43,7 +43,7 @@ from gsd_langgraph.interaction import Question, ask, record
 from gsd_langgraph.planning import PlanningTree, analyze_roadmap
 from gsd_langgraph.planning.frontmatter import extract_frontmatter, splice_frontmatter_field
 from gsd_langgraph.planning.gates import check_ui_plan_gate
-from gsd_langgraph.planning.milestone import milestone_archived
+from gsd_langgraph.planning.milestone import milestone_archived, milestone_info
 from gsd_langgraph.planning.phase import find_phase
 from gsd_langgraph.planning.phase_id import (
     compare_phase_num,
@@ -1023,8 +1023,6 @@ def build_project_graph(
         # A roadmap without milestone headings (the initial template): the milestone is STATE.md's, as the
         # audit and complete stages resolve it, so that the driver reads the report they write.  The name is
         # STATE.md's for that version, else the heading's without its version and markers.
-        from gsd_langgraph.core.milestone import milestone_info
-
         version, name = await milestone_info(tree, current_milestone.get("version") or None)
         update["milestone"] = version
         update["milestone_name"] = name
