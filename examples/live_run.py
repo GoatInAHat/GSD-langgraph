@@ -22,6 +22,8 @@ Everything comes from the environment:
 ``GSD_IDEA``               the idea document
 ``GSD_THREAD``             the thread id
 ``GSD_LOG_DIR``            where the event log, the call log and the stats go
+``GSD_OWNER_REVALIDATE``   gsd-pi only: on a thread whose loop stopped, withdraw the milestone's recorded
+                           validation verdict and continue (the owner's ``/gsd validate-milestone``)
 ``LANGFUSE_*``             optional: traces through Langfuse's LangChain handler, session ``gsd-live-<thread>``
 
 The key, the database URL and the Langfuse keys are removed from the environment once the clients hold
@@ -364,6 +366,14 @@ async def main() -> int:
 
         snapshot = await graph.aget_state(config)
         payload: Any = None if snapshot.next or snapshot.interrupts else first
+        position = (snapshot.values or {}).get("position")
+        if edition == "pi" and payload is first and os.environ.get("GSD_OWNER_REVALIDATE") and position:
+            # The owner's step that gsd-pi asks for when validation blocks the loop ("After fixing the
+            # issue, run /gsd validate-milestone"): the recorded verdict is withdrawn and the loop goes on.
+            from gsd_langgraph.pi.state import patch
+
+            payload = {"rows": [patch("milestones", position.milestone, validation=None)]}
+            log.event("owner", action="revalidate", milestone=position.milestone)
         log.event("start", edition=edition, resume=payload is None, pending=list(snapshot.next))
         print(f"RUN START edition={edition} resume={payload is None}", flush=True)
         rounds = 0
