@@ -10,7 +10,10 @@ operators needs the package installed in the sandbox, so that the console script
 
 from __future__ import annotations
 
+import asyncio
 import math
+import re
+import time
 from collections.abc import Mapping
 from typing import Any
 
@@ -25,13 +28,52 @@ def _virtual(path: str) -> str:
     return "/" + "/".join(parts)
 
 
+_TIMEOUT_GRACE = 5.0
+
+
+def _segment(part: str) -> str:
+    out: list[str] = []
+    i = 0
+    while i < len(part):
+        c = part[i]
+        if c == "*":
+            out.append("[^/]*")
+        elif c == "?":
+            out.append("[^/]")
+        elif c == "[" and (end := part.find("]", i + 2)) != -1:
+            body = part[i + 1 : end]
+            body = "^" + body[1:] if body.startswith("!") else body
+            out.append(f"[{body.replace(chr(92), chr(92) * 2)}]")
+            i = end
+        else:
+            out.append(re.escape(c))
+        i += 1
+    return "".join(out)
+
+
+def _glob_pattern(pattern: str) -> re.Pattern[str]:
+    """The root-relative paths ``pattern`` matches, as the protocol reads it: only ``**`` crosses ``/``."""
+    parts = [p for p in pattern.strip("/").split("/") if p] or ["*"]
+    out = ""
+    for i, part in enumerate(parts):
+        last = i == len(parts) - 1
+        if part == "**":
+            out += "(?:[^/]+/)*[^/]+" if last else "(?:[^/]+/)*"
+        else:
+            out += _segment(part) + ("" if last else "/")
+    return re.compile(out + r"\Z")
+
+
 class BackendWorkspace:
     """A workspace over any Deep Agents backend.
 
     Paths are mapped to the backend's virtual absolute form (``a/b`` becomes ``/a/b``).
-    ``run`` needs a sandbox backend (one with ``aexecute``); with another backend it answers
-    exit code 127 and says why.  Environment variables are passed by prefixing the command
-    with ``export`` statements, since the backend protocol has no environment argument.
+    ``glob`` keeps the protocol's reading of a pattern (only ``**`` crosses directories) whatever
+    the backend's own glob matches.  ``run`` needs a sandbox backend (one with ``aexecute``); with
+    another backend it answers exit code 127 and says why.  Environment variables are passed by
+    prefixing the command with ``export`` statements, since the backend protocol has no environment
+    argument.  A command with a timeout that fails once the timeout has passed, or whose backend
+    does not answer within it, is reported as timed out.
     """
 
     def __init__(self, backend: Any, *, workspace_id: str | None = None) -> None:
@@ -82,13 +124,14 @@ class BackendWorkspace:
     async def glob(self, pattern: str) -> list[str]:
         result = await self.backend.aglob(pattern.lstrip("/"), "/")
         matches = result.get("matches") if isinstance(result, dict) else getattr(result, "matches", None)
+        wanted = _glob_pattern(pattern)
         out: set[str] = set()
         for info in matches or []:
             if info.get("is_dir") if isinstance(info, dict) else getattr(info, "is_dir", False):
                 continue
             raw = info.get("path") if isinstance(info, dict) else getattr(info, "path", "")
             rel = str(raw).lstrip("/")
-            if rel:
+            if rel and wanted.match(rel):
                 out.add(rel)
         return sorted(out)
 
@@ -112,10 +155,20 @@ class BackendWorkspace:
             prefix = " ".join(f"export {k}={shlex.quote(v)};" for k, v in env.items())
             command = f"{prefix} {command}"
         seconds = None if timeout is None else max(1, math.ceil(timeout))
-        response = await execute(command, timeout=seconds) if seconds is not None else await execute(command)
+        started = time.monotonic()
+        if seconds is None:
+            response = await execute(command)
+        else:
+            try:
+                response = await asyncio.wait_for(
+                    execute(command, timeout=seconds), timeout=seconds + _TIMEOUT_GRACE
+                )
+            except TimeoutError:
+                return CommandResult(-1, "", f"the command did not end within {timeout} s", timed_out=True)
+        elapsed = time.monotonic() - started
         output = response.get("output") if isinstance(response, dict) else getattr(response, "output", "")
         code = (
             response.get("exit_code") if isinstance(response, dict) else getattr(response, "exit_code", None)
         )
-        timed_out = code is None
+        timed_out = code is None or (timeout is not None and code != 0 and elapsed >= timeout)
         return CommandResult(code if code is not None else -1, str(output or ""), "", timed_out=timed_out)

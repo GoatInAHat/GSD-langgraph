@@ -9,6 +9,7 @@ exported by `gsd_langgraph`; the stage factories are in `gsd_langgraph.core`.
 | Answers in place of a person | `GSDContext.policy`, an asynchronous `AnswerPolicy` |
 | The idea and the requirements from documents | the `documents` input of the project and milestone graphs |
 | Parallel isolation per plan or task | `GSDContext.workspaces`, a `WorkspaceFactory` |
+| A workspace of your own, and proof that it keeps the contract | `Workspace`, and `gsd_langgraph.testing.contract` |
 | Who owns history | the factory's `integrate`, and `commit_docs` and `sub_repos` |
 | Gates between steps | `Gate` at a loop point |
 | Extra work between steps | `Step` at a loop point |
@@ -136,6 +137,39 @@ ctx = GSDContext(models=models, workspace=LocalWorkspace("./app"), workspaces=My
 A container or a remote sandbox is another implementation of `Workspace` (and of the factory that creates one per key);
 `BackendWorkspace` adapts a Deep Agents sandbox backend. A workspace raises `WorkspaceError` for an operation it refuses,
 such as a path outside its root.
+
+### Proving a workspace of your own
+
+`gsd_langgraph.testing.contract` ships the tests of what the protocols promise and the graphs rely on, and nothing
+about one host: the six core methods (text written reads back, a missing file raises `FileNotFoundError`, `exists` for
+files and directories, `glob` sorted and root-relative with only `**` crossing directories, `remove` of an absent file
+is no error, a path that escapes the root raises `WorkspaceError`, `run` in the root with its exit code, output,
+environment and a timeout that ends as `timed_out`), `head`, `diff` and `commit` of a `GitWorkspace`, and the factory's
+idempotent `isolate`, `integrate` (in the order given, a second time a no-op, the first conflict reported and the rest
+pending) and `discard`. Each class takes one fixture that you supply: `workspace` (a writable `Workspace` for one
+test), `git_workspace` (a `GitWorkspace` on a repository with a commit and a clean tree) and `workspace_factory` (a
+`WorkspaceFactory`, which isolates from `workspace`). The tests work under `gsd-contract/` of the root and need
+`pytest-asyncio`.
+
+```python
+# tests/test_my_workspace.py
+import pytest
+
+from gsd_langgraph.testing.contract import TestWorkspaceContract, TestWorkspaceFactoryContract
+
+
+@pytest.fixture
+def workspace(tmp_path):
+    return MyContainerWorkspace.start(image="python:3.12", root=tmp_path)
+
+
+@pytest.fixture
+def workspace_factory():
+    return MyContainerFactory()
+```
+
+`from gsd_langgraph.testing.contract import *` imports all three classes and so needs all three fixtures. A factory that
+shares the base workspace (no isolation) skips the tests that need isolation.
 
 The carried prompts tell agents to run `gsd-tools` (as `gsd_run query …`, often inside `$(…)` with `2>/dev/null || echo …`).
 The shell tools serve those calls in process against the workspace, so they work in a sandbox that has no Python: a plain

@@ -207,7 +207,10 @@ Agents read and write files and run commands through a small protocol, `Workspac
 `diff`, `commit`) and `ShipWorkspace` (`push`, `open_pull_request`); a step that needs git reports that it was skipped
 when the workspace has none. `BackendWorkspace` adapts a Deep Agents sandbox backend (extra `deepagents`), and any
 class that implements the protocol, over a container or a remote sandbox, works the same. A workspace refuses an
-operation (a path outside its root, a failed git command) by raising `WorkspaceError`.
+operation (a path outside its root, a failed git command) by raising `WorkspaceError`. `gsd_langgraph.testing.contract`
+ships the contract tests of the protocols, for a workspace or factory of your own to run with its own fixtures
+([docs/EXTENDING.md](docs/EXTENDING.md)); the package runs them on `LocalWorkspace`, `SharedWorkspaceFactory`,
+`GitWorktreeFactory` and `BackendWorkspace`.
 
 Parallel work (the plans of a wave) is isolated by key through a `WorkspaceFactory` (`isolate`, `integrate`,
 `discard`, all idempotent). `SharedWorkspaceFactory` runs plans one at a time in the shared workspace;

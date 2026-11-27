@@ -1,4 +1,7 @@
-"""Test helpers: a scripted chat model, a run-until-interrupt harness, workspace fixtures."""
+"""Test helpers: a scripted chat model, a run-until-interrupt harness, workspace fixtures.
+
+:mod:`gsd_langgraph.testing.contract` holds the contract tests of the workspace protocols (it needs pytest).
+"""
 
 from gsd_langgraph.testing.fixtures import TOY_ROLE, git_init, make_context, seed, upstream_root
 from gsd_langgraph.testing.harness import HarnessRun, UnansweredQuestion, resume_value, run_until_interrupt
