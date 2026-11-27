@@ -200,6 +200,13 @@ escalation), `pi.slice_discussion` (a slice that requires discussion), `pi.block
 within its retry caps) and `<unit>.conversation` (a plain-text turn of a conversational unit). Preferences come from
 `.gsd/PREFERENCES.md` or `GSDContext.pi_config`.
 
+The input of `build_auto_graph` starts or resumes a project: `spec` (a headless start, or with `new_milestone=True`
+a further milestone of an existing project, as upstream's headless `new-milestone --context`), `vision`, `rows` (the
+rows, or a list of row operations applied to the thread's rows), `captures`, `overrides`, and `validate_milestone` (a
+milestone validated now, as upstream's `/gsd validate-milestone`). `park_milestone` and `unpark_milestone` return the
+row operations of upstream's `/gsd park` and `/gsd unpark`. `derive_position`, `milestone_order`,
+`milestone_complete` and `validation_verdict` read the rows as the loop does.
+
 ## Workspaces
 
 Agents read and write files and run commands through a small protocol, `Workspace` (`read_text`, `write_text`, `exists`,
@@ -224,7 +231,8 @@ ctx = GSDContext(models=..., workspace=LocalWorkspace("./myapp"), workspaces=Git
 
 Agents commit as upstream tells them to, inside the workspace they were given. `integrate` decides what reaches the base
 branch (merge, squash, rebase, a re-commit with your own messages): subclass the factory to own history. The gsd-pi
-loop commits after each unit as upstream's `autoCommitUnit` does; a `Step(replaces="pi_commit")` takes that over. An
+loop commits after each unit as upstream's `autoCommitUnit` does; a `Step(replaces="pi_commit")` takes that over, and
+`gsd_langgraph.pi.commit_unit_work` commits a unit's work with the loop's message (`unit_commit_message`) from a hook. An
 execute-plan graph built with `ExecutePlanOverrides(check_commits=False)` (or its own `self_check`) does not look for the
 executor's commits, for an orchestrator that commits itself.
 
@@ -262,7 +270,8 @@ and `Limits(compact_content=True)` selects upstream's compact agent texts.
   there turns its gaps into the report's gaps, and the phase goes through upstream's gap closure. In the gsd-pi
   edition a gate at `unit:execute-task:post` or `unit:validate-milestone:post` that blocks with `{"retry": True}`
   sends the task back as a failed verification instead of pausing the loop, or lowers the milestone's verdict to
-  `needs-remediation`, which stops the loop on upstream's remediation block instead of completing the milestone.
+  `needs-remediation`, which stops the loop on upstream's remediation block instead of completing the milestone
+  (`gsd_langgraph.pi.CALLER_RETRY_UNITS`). The tasks of `reactive-execute` have the points of `execute-task`.
 * **Replacing a stage.** Every factory takes `overrides`, compiled graphs with the stage's input and output schema.
 * **A plan's own executor.** The plan's `agent_hint` frontmatter and `GSDContext.executors`.
 * **Prompt text.** `PromptRegistry.default().with_override(key, text)`, entry by entry.

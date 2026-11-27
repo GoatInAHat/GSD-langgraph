@@ -5,6 +5,23 @@ All notable changes to this package are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- gsd-pi: `commit_unit_work` and `unit_commit_message`, the loop's commit of a unit's work and its message, for a hook
+  that judges committed work; `LIFECYCLE_ONLY_UNITS` and `CALLER_RETRY_UNITS`.
+- gsd-pi: a further milestone of an existing project from a specification (`new_milestone` with `spec`), as upstream's
+  headless `new-milestone --context`.
+- gsd-pi: the owner's re-validation (`validate_milestone`), as upstream's `/gsd validate-milestone`, which keeps the
+  recorded validation for the validator to read; `park_milestone` and `unpark_milestone`, as `/gsd park` and
+  `/gsd unpark`; the `rows` input accepts a list of row operations.
+- gsd-pi: `derive_position`'s helpers `milestone_order`, `milestone_complete` and `validation_verdict` from
+  `gsd_langgraph.pi`.
+
+### Fixed
+
+- gsd-pi: the tasks of `reactive-execute` get the contributions and hooks of `execute-task`, and each task's work is
+  committed in its isolated workspace before the integration, so that a git-worktree isolation no longer drops it.
+
 ## [0.1.0]
 
 First release: a LangGraph port of GSD, with the prompts adapted from

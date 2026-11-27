@@ -107,6 +107,27 @@ out = await graph.ainvoke(
 )
 ```
 
+### A further milestone, re-validation and park in the gsd-pi edition
+
+`build_auto_graph` starts a further milestone of an existing project from a specification, as upstream's headless
+`new-milestone --context` does: invoke the project's thread with `{"spec": text, "new_milestone": True}`. The headless
+discussion writes the next milestone, and the loop runs it. `spec`, `new_milestone` and `validate_milestone` act on the
+invocation that carries them only.
+
+`park_milestone(rows, milestone_id, reason=...)` and `unpark_milestone(rows, milestone_id)` return the row operations of
+upstream's `/gsd park` and `/gsd unpark` (a `ValueError` where upstream refuses). Pass them as the `rows` input, which
+applies a list of operations to the thread's rows; a parked milestone is skipped by the derivation. To read the rows
+as the loop does: `derive_position(rows)`, `milestone_order(rows)`, `milestone_complete(milestone)` and
+`validation_verdict(milestone)`, all from `gsd_langgraph.pi`.
+
+```python
+from gsd_langgraph.pi import park_milestone
+
+rows = (await graph.aget_state(config)).values["rows"]
+await graph.ainvoke({"rows": park_milestone(rows, "M002", "waits for the API")}, config, context=ctx)
+await graph.ainvoke({"spec": open("docs/v3.md").read(), "new_milestone": True}, config, context=ctx)
+```
+
 ## Parallel isolation per plan or task
 
 The plans of a wave run in parallel when the context's `workspaces` factory says so. A factory implements three
@@ -184,7 +205,12 @@ console scripts on `PATH`. The graph code itself calls `gsd-tools` only in proce
 Agents commit as upstream tells them to: the executor commits per task and commits its summary, inside the workspace it
 was given. In the gsd-pi edition the loop commits after each unit that changed files outside `.gsd/`, as upstream's
 `autoCommitUnit` does; register a `Step(replaces="pi_commit")` (at `unit:execute-task:post`, for example) to commit
-yourself instead. Planning files are committed when `commit_docs` holds (and with `planning.sub_repos`, in the sub-repository
+yourself instead. `commit_unit_work(unit, rows, workspace, prompts)` commits a unit's changes outside `.gsd/` with the
+loop's message (`unit_commit_message(rows, unit, prompts)`); it raises `WorkspaceError` when a commit hook refuses, and
+the loop's own commit after the unit then finds nothing to commit. The tasks of `reactive-execute` run in the
+workspaces the factory isolates, and each task's work is committed there, through that workspace's
+`GitWorkspace.commit`, before `integrate`, so that a factory that merges branches carries it; a workspace that is not a
+`GitWorkspace` is integrated as the factory does it. Planning files are committed when `commit_docs` holds (and with `planning.sub_repos`, in the sub-repository
 that owns them), through `GitWorkspace.commit`, which a workspace may implement as it likes. What reaches the base branch is
 decided by the factory's `integrate`: merge, squash, rebase, or re-commit each plan's branch with your own messages.
 
@@ -270,8 +296,27 @@ repair routes instead: a blocking gate that blocks with `GateVerdict("block", me
   lowered and never raised: a `needs-remediation` stays and gains the finding. Upstream's post-unit check then reads
   the lowered verdict: with no open slice it stores the re-validation ("call `gsd_reassess_roadmap` to add remediation
   slices") and the loop stops on the blocked milestone, as upstream does, because upstream adds remediation slices only
-  from inside a validate-milestone unit. The milestone does not complete; after the owner's re-validation (withdraw the
-  verdict and run the loop again) the stored retry carries the finding to the validator.
+  from inside a validate-milestone unit. The milestone does not complete. The owner's re-validation is upstream's
+  `/gsd validate-milestone`: invoke the graph with `{"validate_milestone": "M001"}` (`""` for the active milestone).
+  The lowered validation stays recorded, so the validator reads it, with the gate's finding, as the previous
+  validation; the stored retry and its budget are released. Withdrawing the verdict by hand discards that previous
+  validation.
+
+`gsd_langgraph.pi.CALLER_RETRY_UNITS` names the units whose retry gate is honoured. The tasks of `reactive-execute`
+have the points of `execute-task`: each task gets the contributions and steps of `unit:execute-task:pre` and the hooks
+of `unit:execute-task:post`, run with the task's isolated workspace as `runtime.context.workspace`, and a retry gate
+sends that task back as it does after an `execute-task` unit. A gate that wants committed work commits it first:
+
+```python
+from gsd_langgraph.pi import commit_unit_work
+
+
+async def acceptance_on_commits(hook_input, runtime):
+    state = hook_input.state
+    await commit_unit_work(state["unit"], state["rows"], runtime.context.workspace, runtime.context.prompts)
+    failures = await run_my_suite_on_head(runtime.context.workspace)
+    return GateVerdict("block", failures, {"retry": True}) if failures else GateVerdict("pass")
+```
 
 ```python
 async def acceptance(hook_input, runtime):
