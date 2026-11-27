@@ -629,7 +629,14 @@ async def executing(ctx: DispatchContext) -> Decision | None:
 
 
 async def validating(ctx: DispatchContext) -> Decision | None:
-    """``validating-milestone → validate-milestone`` (a waiver when ``skip_milestone_validation``)."""
+    """``validating-milestone → validate-milestone`` (a waiver when ``skip_milestone_validation``).
+
+    A stored retry of validate-milestone is dispatched also from the blocked state its verdict derives,
+    as upstream's loop runs the unit again on a post-unit ``retry`` without deriving a new position.
+    """
+    stored = ctx.rows.meta.get(f"retry/unit/validate-milestone/{ctx.mid}") if ctx.mid else None
+    if ctx.position.phase == "blocked" and stored:
+        return _unit("validate-milestone", ctx, ctx.mid, rule="validating-milestone", retry=stored)
     if ctx.position.phase != "validating-milestone":
         return None
     if ctx.phases.get("skip_milestone_validation"):
@@ -639,7 +646,13 @@ async def validating(ctx: DispatchContext) -> Decision | None:
             "verdictRationale": "milestone validation waived by preference",
         }
         return Skip((patch("milestones", ctx.mid, validation=waiver),), rule="validating-waiver")
-    return _unit("validate-milestone", ctx, ctx.mid, rule="validating-milestone")
+    return _unit(
+        "validate-milestone",
+        ctx,
+        ctx.mid,
+        rule="validating-milestone",
+        retry=ctx.rows.meta.get(f"retry/unit/validate-milestone/{ctx.mid}") or {},
+    )
 
 
 async def closeout_preflight(workspace: Workspace, mid: str) -> Stop | None:

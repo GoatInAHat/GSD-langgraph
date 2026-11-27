@@ -18,9 +18,8 @@ dispatch, skip: derive, stop: ask → derive | END, complete: END}``
   retries through the stored-retry rule; after a task, the verification gate and the
   post-execution checks with ``verification_max_retries`` (default 2) retries; overrides resolved
   after ``rewrite-docs``; a same-unit repeat stop; the phase anchor of a verified research or planning
-  unit (``unit-phase.ts:1003-1019``); after ``validate-milestone``, the ``needs-remediation`` branch of
-  ``runValidateMilestonePostCheck``.  A blocking gate at ``unit:execute-task:post`` or
-  ``unit:validate-milestone:post`` whose data holds ``retry`` enters those routes in place of a pause:
+  unit (``unit-phase.ts:1003-1019``).  A blocking gate at ``unit:execute-task:post`` or
+  ``unit:validate-milestone:post`` whose data holds ``retry`` enters upstream's repair routes in place of a pause:
   a failed verification of the task with the gate's message as its failure context, or a validation
   lowered to ``needs-remediation`` with the message in its remediation plan.
 * ``commit_unit`` ports ``autoCommitUnit`` (``auto-post-unit.ts:1300``): after a unit that changed
@@ -265,6 +264,12 @@ async def post_unit(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any
             update={"params": {**unit.params, "files": {k.upper(): v for k, v in files.items()}}}
         )
     missing = verify_unit_artifacts(unit, rows)
+    if (
+        missing
+        and unit.unit_type == "validate-milestone"
+        and _reassessment_invalidated_validation(rows, mid, outcome)
+    ):
+        missing = []
     retry_key = f"artifact_retries:{unit.unit_id}"
     if missing and unit.unit_type != "research-project":
         attempts = rows.counters.get(retry_key, 0) + 1
@@ -283,6 +288,16 @@ async def post_unit(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any
     zero_key = f"zero_tool_retries:{unit.unit_id}"
     if rows.counters.get(zero_key):
         ops.append(add(zero_key, -rows.counters[zero_key]))
+    if unit.unit_type == "validate-milestone" and mid:
+        lowered = lowered_validation(ctx.prompts, rows, mid, gate_failure)
+        if lowered:
+            ops += lowered
+            await write_projection(ws, rows, apply_ops(rows, ops), prompts=ctx.prompts)
+        validated = _validate_milestone_post_check(
+            runtime, unit, apply_ops(rows, lowered), outcome, ops, state.get("position")
+        )
+        if validated is not None:
+            return validated
     if unit.unit_type in ("plan-slice", "refine-slice") and sid:
         report = await pre_execution_checks(rows, mid, sid, ws)
         key = f"pre_exec_retries:{mid}/{sid}"
@@ -359,16 +374,6 @@ async def post_unit(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any
                 set_meta(f"retry/execute-task/{mid}/{sid}", None),
                 set_meta(f"retry/verification/{mid}/{sid}/{tid}", None),
             ]
-    if unit.unit_type == "validate-milestone" and mid:
-        ops += lowered_validation(ctx.prompts, rows, mid, gate_failure)
-        retry = remediation_retry(ctx.prompts, apply_ops(rows, ops), unit, config)
-        if retry is not None:
-            retry_unit, retry_ops = retry
-            ops += retry_ops
-            await write_projection(ws, rows, apply_ops(rows, ops), prompts=ctx.prompts)
-            return Command(
-                goto=_node(unit.unit_type), update={"rows": ops, "unit": retry_unit, "unit_outcome": {}}
-            )
     if unit.unit_type == "triage-captures":
         ops.append(set_meta("triage-in-progress", None))
         stop = apply_ops(rows, ops).meta.get("stop_requested")
@@ -433,32 +438,6 @@ def lowered_validation(prompts: Any, rows: PiRows, mid: str, finding: str | None
     ]
 
 
-def remediation_retry(
-    prompts: Any, rows: PiRows, unit: UnitRequest, config: Any
-) -> tuple[UnitRequest, list[RowOp]] | None:
-    """The ``needs-remediation`` branch of ``runValidateMilestonePostCheck`` (``auto-verification.ts:653-690``).
-
-    A ``needs-remediation`` verdict with no open slice sends validate-milestone back with upstream's
-    failure context, so that it adds remediation slices with ``gsd_reassess_roadmap``; within the
-    verification retries, after which the derived blocked state stops the loop.
-    """
-    mid = unit.milestone or ""
-    milestone = rows.milestones.get(mid)
-    if milestone is None or validation_verdict(milestone) != "needs-remediation":
-        return None
-    if any(not s.done for s in rows.milestone_slices(mid)):
-        return None
-    key = f"verification_retries:{unit.unit_id}"
-    attempts = rows.counters.get(key, 0) + 1
-    if attempts > verification_limit(config):
-        return None
-    context = lit(prompts, "validation.needs_remediation", mid)
-    retry_unit = unit.model_copy(
-        update={"params": {**unit.params, "retry": {"failureContext": context, "attempt": attempts}}}
-    )
-    return retry_unit, [add(key)]
-
-
 LIFECYCLE_ONLY_UNITS = frozenset(
     {
         "research-milestone",
@@ -493,7 +472,6 @@ def task_commit_message(prompts: Any, rows: PiRows, mid: str, sid: str, tid: str
     """``buildTaskCommitContextForUnit`` + ``buildTaskCommitMessage`` (``git-service.ts:181``) over the rows."""
     import re
 
-    from gsd_langgraph.pi.literals import lit
     from gsd_langgraph.pi.prompts import parse_summary
 
     task = rows.tasks.get(f"{mid}/{sid}/{tid}")
@@ -611,6 +589,91 @@ async def _changed_paths(ws: Any) -> list[str]:
     return out
 
 
+def _incomplete_slices(rows: PiRows, mid: str) -> int:
+    """``countIncompleteSlices`` (``auto-verification.ts:697``): no slice rows count as one, so nothing pauses."""
+    slices = rows.milestone_slices(mid)
+    return len([s for s in slices if not s.done]) if slices else 1
+
+
+def _reassessment_invalidated_validation(rows: PiRows, mid: str, outcome: Mapping[str, Any]) -> bool:
+    """The unit reassessed the roadmap and left open slices: validation no longer applies (``auto-post-unit.ts:2203``)."""
+    return bool(outcome.get("roadmap_assessed")) and _incomplete_slices(rows, mid) > 0
+
+
+def stored_unit_retry_key(unit_type: str, unit_id: str) -> str:
+    """The meta key of a unit's stored retry (upstream keeps it on the unit's dispatch row)."""
+    return f"retry/unit/{unit_type}/{unit_id}"
+
+
+def _validate_milestone_post_check(
+    runtime: Runtime[GSDContext],
+    unit: UnitRequest,
+    rows: PiRows,
+    outcome: Mapping[str, Any],
+    ops: list[RowOp],
+    position: Any,
+) -> Command[Any] | None:
+    """``runValidateMilestonePostCheck`` (``auto-verification.ts:515``), with ``applyVerificationRetryPolicy``.
+
+    ``None`` continues the post-unit step; a retry stores the failure context and its attempt for the
+    unit's next dispatch and goes back to ``derive``; a pause stops the loop.
+    """
+    from gsd_langgraph.core.nodes import emit
+
+    prompts = runtime.context.prompts
+    mid = unit.milestone or ""
+    budget = f"verification_retries:{unit.unit_id}"
+    retry_key = stored_unit_retry_key(unit.unit_type, unit.unit_id)
+    used = rows.counters.get(budget, 0)
+
+    def clear() -> list[RowOp]:
+        return [*([add(budget, -used)] if used else []), set_meta(retry_key, None)]
+
+    def retry(message: str) -> Command[Any]:
+        previous = rows.meta.get(retry_key)
+        if (
+            isinstance(previous, Mapping)
+            and str(previous.get("failureContext", "")).strip() == message.strip()
+        ):
+            reason = lit(prompts, "retry.duplicate", unit.unit_type, unit.unit_id)
+            stop = _stop(reason, "pi.blocked", position)
+            return Command(
+                goto=stop.goto, update={**dict(stop.update or {}), "rows": [*ops, set_meta(retry_key, None)]}
+            )
+        retry_ops = [add(budget), set_meta(retry_key, {"failureContext": message, "attempt": used + 1})]
+        return Command(goto="derive", update={"rows": [*ops, *retry_ops]})
+
+    m = rows.milestones.get(mid)
+    verdict = validation_verdict(m) if m is not None else None
+    if verdict is None:
+        if _reassessment_invalidated_validation(rows, mid, outcome):
+            ops.extend(clear())
+            return None
+        return retry(lit(prompts, "validation.must_validate"))
+    if verdict == "needs-attention":
+        if used < 1:
+            return retry(lit(prompts, "validation.fresh_evidence", mid))
+        emit(
+            runtime, "validation_paused", stage="pi", message=lit(prompts, "validation.attention_notify", mid)
+        )
+        lines = [
+            lit(prompts, "validation.attention_pausing", mid),
+            lit(prompts, "validation.attention_review"),
+            lit(prompts, "validation.attention_after"),
+            lit(prompts, "validation.attention_override"),
+            lit(prompts, "validation.attention_defer", mid),
+            "",
+        ]
+        emit(runtime, "validation_paused", stage="pi", message="\n".join(lines))
+        stop = _stop(lit(prompts, "validation.attention_pause", mid), "pi.blocked", position)
+        return Command(goto=stop.goto, update={**dict(stop.update or {}), "rows": [*ops, *clear()]})
+    if verdict != "needs-remediation":
+        return None
+    if _incomplete_slices(rows, mid) > 0:
+        return None
+    return retry(lit(prompts, "validation.needs_remediation", mid))
+
+
 MAX_ZERO_TOOL_RETRIES = 1
 """``MAX_ZERO_TOOL_RETRIES`` (``auto/unit-phase.ts:168``): a unit that ends with no tool call is sent again once."""
 ZERO_TOOL_PSEUDO_TOOL_CALL_RE = re.compile(
@@ -632,7 +695,6 @@ def _zero_tool_guard(
     unit is sent again in a fresh context once, then the loop stops.
     """
     from gsd_langgraph.core.nodes import emit
-    from gsd_langgraph.pi.literals import lit
 
     if outcome.get("tool_calls") != 0:
         return None
@@ -663,7 +725,6 @@ def _zero_tool_guard(
 async def commit_unit(state: PiState, runtime: Runtime[GSDContext]) -> dict[str, Any]:
     """``autoCommitUnit`` with the bounded commit-hook remediation (module docstring)."""
     from gsd_langgraph.core.nodes import emit
-    from gsd_langgraph.pi.literals import lit
     from gsd_langgraph.workspace.protocol import GitWorkspace, WorkspaceError
 
     ctx = runtime.context

@@ -967,6 +967,7 @@ gsd-pi	src/resources/extensions/ask-user-questions.ts	code	20672	496	610028791a4
 gsd-pi	src/resources/extensions/gsd/auto-post-unit.ts	code	139009	3207	2de9fd0f01d7cc7a8b6261545f5cbfe8c4e44c7986182d1de62aef95f8a63532
 gsd-pi	src/resources/extensions/gsd/auto-prompts.ts	code	200481	4601	bccfcda4ba27ec5650e16accdc650fe31845d187d16e7f9ee80ed50e9fe5f995
 gsd-pi	src/resources/extensions/gsd/auto-verification.ts	code	66515	1618	4469d8106b4945b61f14fb97d0037a9648ab26a6f08de2df2838bd49bd294721
+gsd-pi	src/resources/extensions/gsd/auto/phase-helpers.ts	code	7633	207	e39a5bd46434ffd1a805178da460fa4440294738d3863826b5b471c319e32218
 gsd-pi	src/resources/extensions/gsd/auto/unit-phase.ts	code	51984	1174	cc903a670718b25235e3ee7ac288e68ed85db59603a6ab087dc08c4fd872eb96
 gsd-pi	src/resources/extensions/gsd/bootstrap/db-tools.ts	code	148728	3996	f9751fb52734f5184c8c3ae4aac5e07c3be0942bc31006a5df85d310e0c1d9f0
 gsd-pi	src/resources/extensions/gsd/bootstrap/system-context.ts	code	46504	963	830334d56fc835979391c1ae38eaed3d8deebcd425d5838c55bddd52aa4e4f1f

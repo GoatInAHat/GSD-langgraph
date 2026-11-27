@@ -73,3 +73,16 @@ async def test_an_in_process_call_that_the_workspace_refuses_fails_like_the_cli(
     out = await run_command(project, "gsd_run query research-plan --input /etc/hostname")
     assert out.exit_code == 1
     assert out.stderr.startswith("Error: ")
+
+
+async def test_a_word_in_argument_position_is_not_a_call(project) -> None:
+    from gsd_langgraph.tools.shell import expand_calls
+
+    for command in ("which gsd_run gsd-tools 2>&1; echo after", "echo gsd-tools state load", "type gsd_run"):
+        assert await expand_calls(command, project) == command
+    out = await run_command(project, "which gsd_run gsd-tools 2>&1; echo after")
+    assert out.stdout.rstrip().endswith("after"), out
+    called = await expand_calls("X=1 gsd_run query roadmap.analyze --pick phase_count; echo done", project)
+    assert called.startswith("X=1  (printf %s 2;"), called
+    after_and = await expand_calls("true && gsd_run query roadmap.analyze --pick phase_count", project)
+    assert "printf %s 2" in after_and

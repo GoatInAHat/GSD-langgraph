@@ -1214,6 +1214,10 @@ source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:64"
 text = " name the defective Verify command so the blocker can be surfaced for replanning instead of retried."
 source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:65"
 
+["retry.duplicate"]
+text = "Verification retry for ${unitType ?? \"unit\"} ${retryInfo?.unitId ?? \"unknown\"} produced the same failure context. Pausing auto-mode instead of re-dispatching."
+source = "gsd-pi/src/resources/extensions/gsd/auto/phase-helpers.ts:89"
+
 ["retry.truncated"]
 text = "\\n\\n[...failure context truncated]"
 source = "gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:298"
@@ -1853,6 +1857,42 @@ source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3730"
 ["validate.project_standard"]
 text = "validation evidence needs product/domain context that is not present in the roadmap or slice artifacts"
 source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3722"
+
+["validation.attention_after"]
+text = "After fixing the issue, run /gsd validate-milestone."
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts:633"
+
+["validation.attention_defer"]
+text = "To defer it, run /gsd park ${mid}."
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts:635"
+
+["validation.attention_notify"]
+text = "Milestone ${mid} validation returned verdict=needs-attention. Pausing for human review."
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts:626"
+
+["validation.attention_override"]
+text = "Canonical validation cannot be overridden; re-validate with current evidence."
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts:634"
+
+["validation.attention_pause"]
+text = "Milestone ${mid} validation needs attention."
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts:647"
+
+["validation.attention_pausing"]
+text = "validate-milestone: pausing — verdict=needs-attention for ${mid}."
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts:631"
+
+["validation.attention_review"]
+text = "Review details with /gsd status."
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts:632"
+
+["validation.fresh_evidence"]
+text = "Milestone ${mid} canonical validation needs fresh objective evidence. Repair or rerun verification, then call gsd_validate_milestone again."
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts:621"
+
+["validation.must_validate"]
+text = "You must call gsd_validate_milestone to persist the validation results. No current canonical validation result exists in the database."
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts:604"
 
 ["validation.needs_remediation"]
 text = "Milestone ${mid} needs remediation. Call gsd_reassess_roadmap to add remediation slices, then re-run validation."

@@ -799,10 +799,14 @@ async def _reassess(args: Any, rows: PiRows, scope: ToolScope) -> tuple[str, lis
             "boundaryMapMarkdown": "boundary_map_markdown",
         }
         ops.append(patch("milestones", mid, **{mapping[k]: v for k, v in m.items() if k in mapping}))
-    if changes.added and milestone.validation and milestone.validation.get("verdict") == "needs-remediation":
-        ops.append(
-            patch("milestones", mid, validation=None, remediation_rounds=milestone.remediation_rounds + 1)
-        )
+    structural = bool(changes.added or changes.modified or changes.removed)
+    # reassess-roadmap.ts:292: a structural change or a milestone metadata correction withdraws the validation.
+    if milestone.validation and (
+        structural or (corrections is not None and corrections.milestone is not None)
+    ):
+        remediated = changes.added and milestone.validation.get("verdict") == "needs-remediation"
+        rounds = milestone.remediation_rounds + (1 if remediated else 0)
+        ops.append(patch("milestones", mid, validation=None, remediation_rounds=rounds))
     done_slice = args.completedSliceId
     path = paths.slice_file(mid, done_slice, "ASSESSMENT")
     ops.append(

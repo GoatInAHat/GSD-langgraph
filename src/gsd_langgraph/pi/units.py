@@ -965,7 +965,13 @@ async def validation_synthesis(state: PiState, runtime: Runtime[GSDContext]) -> 
     ops, text, limit, calls = await _agent(
         state, runtime, unit_type="validate-milestone", prompt=prompt, workspace=ctx.workspace
     )
-    return {"rows": ops, "unit_outcome": _outcome(unit, text, limit, tool_calls=calls)}
+    assessed = any(
+        op["op"] == "add" and str(op["key"]).startswith(f"reassessed:{unit.milestone}/") for op in ops
+    )
+    return {
+        "rows": ops,
+        "unit_outcome": _outcome(unit, text, limit, tool_calls=calls, roadmap_assessed=assessed),
+    }
 
 
 def _fanout_graph(
