@@ -134,14 +134,35 @@ def _quote_state(command: str, end: int) -> str:
     return quote
 
 
+_COMMAND_KEYWORDS = frozenset({"then", "do", "else", "elif", "if", "while", "until", "!", "time"})
+_ASSIGNMENT = re.compile(r"(?:^|\s)[A-Za-z_]\w*=\S*$")
+
+
+def _starts_command(before: str) -> bool:
+    """Whether the text ``before`` a word leaves that word as the first word of a simple command."""
+    text = before.rstrip()
+    while True:
+        if not text or text.endswith((";", "&", "|", "(", "{", "\n", "`")):
+            return True
+        assignment = _ASSIGNMENT.search(text)
+        if assignment is None:
+            break
+        text = text[: assignment.start()].rstrip()
+    return text.rsplit(None, 1)[-1] in _COMMAND_KEYWORDS
+
+
 def _is_command_position(command: str, start: int) -> bool:
-    """Whether a call at ``start`` is a command the shell runs, not a word inside quoted text."""
+    """Whether a call at ``start`` is a command the shell runs: the first word of a simple command.
+
+    A word inside quoted text, or in argument position (``which gsd-tools``, ``echo gsd_run``), is
+    not a call.
+    """
     quote = _quote_state(command, start)
     if quote == "'":
         return False
     if quote == '"':
         return command[:start].rstrip().endswith("$(")
-    return True
+    return _starts_command(command[:start])
 
 
 def _replay(result: CommandResult) -> str:
