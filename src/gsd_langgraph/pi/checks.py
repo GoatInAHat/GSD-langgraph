@@ -134,7 +134,8 @@ def verify_unit_artifacts(unit: UnitRequest, rows: PiRows) -> list[str]:
             missing.append(f"{mid}/{sid}/{tid} replacement plan (gsd_replan_task)")
     elif t == "validate-milestone":
         m = rows.milestones.get(mid)
-        if m is None or not m.validation:
+        remediating = any(not s.done for s in rows.milestone_slices(mid))
+        if m is None or not (m.validation or remediating):
             missing.append(f"{mid} validation (gsd_validate_milestone)")
     elif t == "complete-milestone":
         m = rows.milestones.get(mid)

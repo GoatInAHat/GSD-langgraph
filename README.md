@@ -259,7 +259,9 @@ and `Limits(compact_content=True)` selects upstream's compact agent texts.
   `replaces="review_fix"` (the phase driver) takes the place of a built-in node, so a review of your own replaces
   upstream's code review. What a step returns is kept in the stage's `hook_outputs` channel under its name. The
   package's own point `verify:verdict` takes a caller's acceptance verdict after verification: a gate that blocks
-  there turns its gaps into the report's gaps, and the phase goes through upstream's gap closure.
+  there turns its gaps into the report's gaps, and the phase goes through upstream's gap closure. In the gsd-pi
+  edition a gate at `unit:execute-task:post` or `unit:validate-milestone:post` that blocks with `{"retry": True}`
+  sends the task back as a failed verification, or the milestone to remediation, instead of pausing the loop.
 * **Replacing a stage.** Every factory takes `overrides`, compiled graphs with the stage's input and output schema.
 * **A plan's own executor.** The plan's `agent_hint` frontmatter and `GSDContext.executors`.
 * **Prompt text.** `PromptRegistry.default().with_override(key, text)`, entry by entry.

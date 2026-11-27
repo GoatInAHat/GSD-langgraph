@@ -429,6 +429,7 @@ async def _blocked(state: PiState) -> dict[str, Any]:
     unit = state.get("unit")
     return {
         "unit_outcome": {
+            **(state.get("unit_outcome") or {}),
             "unit_type": unit.unit_type if unit else "",
             "unit_id": unit.unit_id if unit else "",
             "blocked": info.model_dump() if info is not None else {},

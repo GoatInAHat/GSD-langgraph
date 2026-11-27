@@ -205,6 +205,10 @@ buildDiscussPrompt gets upstream's preamble ('New project, milestone M001. ...' 
 
 A unit sent back with a stored failure context gets upstream's retry prompt (runUnitPhase): the VERIFICATION FAILED — AUTO-FIX ATTEMPT header, DEFECTIVE_VERIFY_GUIDANCE for execute-task, the context capped at MAX_RECOVERY_CHARS, the separator, then the unit prompt. The context is upstream's text: formatFailureContext of the failed checks of the verification gate, postExecFailureSummary of the first blocking post-execution finding, formatPreExecutionRetryContext for the planner and the git-commit remediation text. The findings in the last two are the port's own checks (pre-execution-checks.ts and post-execution-checks.ts are not carried), so the planner's context has no Evidence line (the port writes no PRE-EXEC-VERIFY.json) and never the unsafe-Verify guidance (the port's checks do not issue that rejection). Not carried: the crash-recovery briefing and the RETRY diagnostic of a re-dispatched unit, since the port has no crash briefing or deep diagnostic (each unit is a fresh agent run; an artifact retry re-dispatches the unit without a prefix).
 
+### gsd-pi caller gates in upstream's repair routes
+
+Upstream has no caller hook at a unit's end; the port's points unit:<type>:pre and unit:<type>:post are its own. A blocking Gate at unit:execute-task:post or unit:validate-milestone:post that blocks with data {'retry': True} does not pause the loop. At execute-task its message is the verdict's failure context of the verification gate (auto-verification.ts:1467, between postExecFailureSummary and formatFailureContext): the task goes back with upstream's retry prompt, counted against verification_max_retries, and the loop stops as for an exhausted verification gate once they are spent; the gate is not asked about a task that did not complete or that reported a blocker, as the verification gate does not run there. At validate-milestone a recorded verdict becomes needs-remediation and the message joins its remediationPlan (the section renderValidationMarkdown renders for that verdict, which the re-validation reads as the previous validation), and the MV gates close again with that verdict. The needs-remediation branch of runValidateMilestonePostCheck is ported for every such verdict: with no open slice, validate-milestone goes back with upstream's failure context to add remediation slices with gsd_reassess_roadmap, within the verification retries (upstream's unit budget is not carried), after which the derived blocked state stops the loop; a validate-milestone that left open slices passes its artifact check, as upstream's reassessmentInvalidatedValidation continues. Lost: nothing of upstream's flow; without retry a blocking gate pauses the loop.
+
 ### gsd-pi unit that ends with no tool call
 
 A unit that ran an agent and ended without a tool call goes through upstream's zero tool-call guard: a pseudo tool call left in its text (<arg_key>/<arg_value>/</tool_call>) stops the loop with the serialization-drift reason; otherwise the unit is sent again once in a fresh context, then the loop stops. Before that, within the turn, the package's LeakedToolCallRetry asks the model again when a turn is a tool call left as text. Not carried: the provider-error branch (a provider error raises in the port and the model-call retry retries it; an error text returned as content falls to the retry branch) and the exemption of a user-driven unit awaiting input (conversation units report no tool-call count and are not guarded).
@@ -3887,7 +3891,7 @@ Codes: V.
 
 ## Text extracted from code
 
-1287 strings that reach a model have their home in an upstream code file. Each is carried into package data with its file and lines.
+1288 strings that reach a model have their home in an upstream code file. Each is carried into package data with its file and lines.
 
 | Package data | Key | Upstream | Reason |
 |---|---|---|---|
@@ -4410,6 +4414,7 @@ Codes: V.
 | `pi/builders.toml` | `validate.previous` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3688-3688` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `validate.project_minimal` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3730-3730` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `validate.project_standard` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3722-3722` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validation.needs_remediation` | `gsd-pi/src/resources/extensions/gsd/auto-verification.ts:688-688` | the failure context of validate-milestone sent back when a needs-remediation verdict queued no remediation slice |
 | `pi/builders.toml` | `verification.failure` | `gsd-pi/src/resources/extensions/gsd/verification-gate.ts:488-488` | one failed check of the verification gate in the retry's failure context |
 | `pi/builders.toml` | `verification.heading` | `gsd-pi/src/resources/extensions/gsd/verification-gate.ts:493-493` | the heading of the verification gate's failure context |
 | `pi/builders.toml` | `verification.output_truncated` | `gsd-pi/src/resources/extensions/gsd/verification-gate.ts:484-484` | the note that ends a failed check's output cut at 2000 characters |

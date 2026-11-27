@@ -18,7 +18,11 @@ dispatch, skip: derive, stop: ask → derive | END, complete: END}``
   retries through the stored-retry rule; after a task, the verification gate and the
   post-execution checks with ``verification_max_retries`` (default 2) retries; overrides resolved
   after ``rewrite-docs``; a same-unit repeat stop; the phase anchor of a verified research or planning
-  unit (``unit-phase.ts:1003-1019``).
+  unit (``unit-phase.ts:1003-1019``); after ``validate-milestone``, the ``needs-remediation`` branch of
+  ``runValidateMilestonePostCheck``.  A blocking gate at ``unit:execute-task:post`` or
+  ``unit:validate-milestone:post`` whose data holds ``retry`` enters those routes in place of a pause:
+  a failed verification of the task with the gate's message as its failure context, or a validation
+  lowered to ``needs-remediation`` with the message in its remediation plan.
 * ``commit_unit`` ports ``autoCommitUnit`` (``auto-post-unit.ts:1300``): after a unit that changed
   files outside ``.gsd/`` (every unit type but the lifecycle-only ones), the changes are committed
   through :meth:`GitWorkspace.commit`, with the message ``buildTaskCommitMessage`` builds from the task
@@ -61,8 +65,10 @@ from gsd_langgraph.pi.checks import (
     verification_gate,
     verify_unit_artifacts,
 )
-from gsd_langgraph.pi.derive import derive_position
+from gsd_langgraph.pi.derive import derive_position, validation_verdict
 from gsd_langgraph.pi.dispatch import Dispatch, DispatchContext, Heal, Skip, Stop, dispatch
+from gsd_langgraph.pi.gates import close_validation_gates
+from gsd_langgraph.pi.literals import lit
 from gsd_langgraph.pi.prompts import ANCHOR_PHASES, anchor_row
 from gsd_langgraph.pi.render import render_plan_projection, render_state, write_projection
 from gsd_langgraph.pi.state import (
@@ -234,7 +240,8 @@ async def post_unit(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any
     ws = ctx.workspace
     ops: list[RowOp] = []
     mid, sid, tid = unit.milestone or "", unit.slice or "", unit.task or ""
-    if outcome.get("blocked"):
+    gate_failure = caller_verdict(unit, outcome)
+    if outcome.get("blocked") and gate_failure is None:
         info = outcome["blocked"]
         return _stop(
             f"Unit {unit.unit_type} {unit.unit_id} was blocked by a hook: {info.get('message', info)}",
@@ -319,16 +326,14 @@ async def post_unit(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any
             )
             post = await post_execution_checks(rows, mid, sid, tid, ws)
             failed = [o for o in outcomes if o.failed]
-            if failed or not post.passed:
+            if failed or not post.passed or gate_failure is not None:
                 key = f"verification_retries:{mid}/{sid}/{tid}"
                 attempts = rows.counters.get(key, 0) + 1
-                limit = (
-                    config.verification_max_retries
-                    if config.verification_max_retries is not None
-                    else DEFAULT_VERIFICATION_RETRIES
-                )
-                context = post_execution_failure_summary(ctx.prompts, post) or format_failure_context(
-                    ctx.prompts, failed
+                limit = verification_limit(config)
+                context = (
+                    post_execution_failure_summary(ctx.prompts, post)
+                    or gate_failure
+                    or format_failure_context(ctx.prompts, failed)
                 )
                 if config.verification_auto_fix is not False and attempts <= limit:
                     ops += [
@@ -354,6 +359,16 @@ async def post_unit(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any
                 set_meta(f"retry/execute-task/{mid}/{sid}", None),
                 set_meta(f"retry/verification/{mid}/{sid}/{tid}", None),
             ]
+    if unit.unit_type == "validate-milestone" and mid:
+        ops += lowered_validation(ctx.prompts, rows, mid, gate_failure)
+        retry = remediation_retry(ctx.prompts, apply_ops(rows, ops), unit, config)
+        if retry is not None:
+            retry_unit, retry_ops = retry
+            ops += retry_ops
+            await write_projection(ws, rows, apply_ops(rows, ops), prompts=ctx.prompts)
+            return Command(
+                goto=_node(unit.unit_type), update={"rows": ops, "unit": retry_unit, "unit_outcome": {}}
+            )
     if unit.unit_type == "triage-captures":
         ops.append(set_meta("triage-in-progress", None))
         stop = apply_ops(rows, ops).meta.get("stop_requested")
@@ -373,6 +388,77 @@ async def post_unit(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any
 
 
 # auto-post-unit.ts:849 and :180
+CALLER_RETRY_UNITS = frozenset({"execute-task", "validate-milestone"})
+"""The units whose ``unit:<type>:post`` gate may block with ``{"retry": True}`` to enter upstream's repair route."""
+
+
+def caller_verdict(unit: UnitRequest, outcome: Mapping[str, Any]) -> str | None:
+    """The message of a blocking gate at ``unit:<type>:post`` that asked for upstream's retry, else ``None``."""
+    info = outcome.get("blocked")
+    if not isinstance(info, Mapping) or unit.unit_type not in CALLER_RETRY_UNITS:
+        return None
+    if info.get("point") != f"unit:{unit.unit_type}:post" or not (info.get("data") or {}).get("retry"):
+        return None
+    return str(info.get("message") or "")
+
+
+def verification_limit(config: Any) -> int:
+    """``verification_max_retries`` (``auto-verification.ts:849``), upstream's default when unset."""
+    return int(
+        config.verification_max_retries
+        if config.verification_max_retries is not None
+        else DEFAULT_VERIFICATION_RETRIES
+    )
+
+
+def lowered_validation(prompts: Any, rows: PiRows, mid: str, finding: str | None) -> list[RowOp]:
+    """A caller's blocking verdict on a recorded milestone validation: ``needs-remediation`` with the finding.
+
+    The finding joins the validation's ``remediationPlan``, the section ``renderValidationMarkdown``
+    renders for a ``needs-remediation`` verdict and the re-validation reads as the previous
+    validation; the MV gates are closed again with the lowered verdict.  A validation the unit
+    already sent to remediation (cleared by ``gsd_reassess_roadmap``) is left to that route.
+    """
+    milestone = rows.milestones.get(mid)
+    if finding is None or milestone is None or not milestone.validation:
+        return []
+    validation = dict(milestone.validation)
+    plan = str(validation.get("remediationPlan") or "").strip()
+    findings = [part for part in (plan, finding.strip()) if part]
+    validation["verdict"] = "needs-remediation"
+    validation["remediationPlan"] = "\n\n".join(findings)
+    return [
+        patch("milestones", mid, validation=validation),
+        *close_validation_gates(prompts, mid, "", "needs-remediation"),
+    ]
+
+
+def remediation_retry(
+    prompts: Any, rows: PiRows, unit: UnitRequest, config: Any
+) -> tuple[UnitRequest, list[RowOp]] | None:
+    """The ``needs-remediation`` branch of ``runValidateMilestonePostCheck`` (``auto-verification.ts:653-690``).
+
+    A ``needs-remediation`` verdict with no open slice sends validate-milestone back with upstream's
+    failure context, so that it adds remediation slices with ``gsd_reassess_roadmap``; within the
+    verification retries, after which the derived blocked state stops the loop.
+    """
+    mid = unit.milestone or ""
+    milestone = rows.milestones.get(mid)
+    if milestone is None or validation_verdict(milestone) != "needs-remediation":
+        return None
+    if any(not s.done for s in rows.milestone_slices(mid)):
+        return None
+    key = f"verification_retries:{unit.unit_id}"
+    attempts = rows.counters.get(key, 0) + 1
+    if attempts > verification_limit(config):
+        return None
+    context = lit(prompts, "validation.needs_remediation", mid)
+    retry_unit = unit.model_copy(
+        update={"params": {**unit.params, "retry": {"failureContext": context, "attempt": attempts}}}
+    )
+    return retry_unit, [add(key)]
+
+
 LIFECYCLE_ONLY_UNITS = frozenset(
     {
         "research-milestone",

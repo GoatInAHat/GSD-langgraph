@@ -1854,6 +1854,10 @@ source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3730"
 text = "validation evidence needs product/domain context that is not present in the roadmap or slice artifacts"
 source = "gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3722"
 
+["validation.needs_remediation"]
+text = "Milestone ${mid} needs remediation. Call gsd_reassess_roadmap to add remediation slices, then re-run validation."
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts:688"
+
 ["verification.failure"]
 text = "### ❌ \\`${check.command}\\` (exit code ${check.exitCode})\\n\\`\\`\\`${outputLabel}\\n${output}\\n\\`\\`\\`"
 source = "gsd-pi/src/resources/extensions/gsd/verification-gate.ts:488"

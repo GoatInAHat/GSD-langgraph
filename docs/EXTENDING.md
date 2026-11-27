@@ -255,6 +255,38 @@ become one gap that states the message. A point with nothing active is a no-op t
 write. `HookRegistry.default()` holds the first-party capabilities; `HookRegistry.empty()` holds nothing; `without(name)`
 removes a hook or a whole capability.
 
+In the gsd-pi edition every unit has the points `unit:<type>:pre` and `unit:<type>:post`, and a gate there that blocks
+pauses the loop with its message. At two of them a caller that owns acceptance can send its verdict into upstream's own
+repair routes instead: a blocking gate that blocks with `GateVerdict("block", message, {"retry": True})`.
+
+* At `unit:execute-task:post` the block is a failed verification of the task. It counts against the verification
+  retries (`verification_max_retries`, 2 when unset), and the task goes back with upstream's retry prompt
+  (`**VERIFICATION FAILED — AUTO-FIX ATTEMPT n**` ...) whose failure context is the message, unless the post-execution
+  checks found a blocking failure, whose summary comes first as upstream orders it. When the retries are spent, or
+  `verification_auto_fix` is off, the loop stops as for an exhausted verification gate. The gate is asked only about a
+  task that completed without reporting a blocker, as the verification gate is.
+* At `unit:validate-milestone:post` the recorded verdict becomes `needs-remediation` and the message joins its
+  `remediationPlan`, which `VALIDATION.md` renders and the next validation reads as the previous one. A verdict is
+  lowered and never raised: a `needs-remediation` stays and gains the finding. With no open slice, validate-milestone
+  goes back with upstream's failure context to add remediation slices with `gsd_reassess_roadmap`; those slices are
+  planned and executed, and the milestone is validated again, where the gate is asked again.
+
+```python
+async def acceptance(hook_input, runtime):
+    unit = hook_input.state["unit"]
+    failures = await run_my_suite(unit.milestone, unit.slice, unit.task)
+    if not failures:
+        return GateVerdict("pass")
+    return GateVerdict("block", "\n".join(f.report for f in failures), {"retry": True})
+
+
+hooks = (
+    HookRegistry.default()
+    .register("unit:execute-task:post", Gate(name="acceptance", check=acceptance))
+    .register("unit:validate-milestone:post", Gate(name="milestone-acceptance", check=acceptance))
+)
+```
+
 ## Extra work between steps
 
 A `Step` is work at a loop point: an asynchronous callable `(hook_input, runtime)`, or a compiled graph, which runs as a
