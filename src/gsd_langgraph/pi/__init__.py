@@ -13,6 +13,15 @@ _EXPORTS: dict[str, str] = {
     "build_unit_graph": "units",
     "PiUnit": "units",
     "derive_position": "derive",
+    "milestone_complete": "derive",
+    "milestone_order": "derive",
+    "validation_verdict": "derive",
+    "CALLER_RETRY_UNITS": "auto",
+    "LIFECYCLE_ONLY_UNITS": "auto",
+    "commit_unit_work": "auto",
+    "unit_commit_message": "auto",
+    "park_milestone": "actions",
+    "unpark_milestone": "actions",
 }
 
 __all__ = sorted(_EXPORTS)

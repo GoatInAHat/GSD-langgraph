@@ -87,6 +87,8 @@ class Milestone(BaseModel):
     closed: bool = False
     discarded: bool = False
     parked: bool = False
+    park_reason: str = ""
+    parked_at: str = ""
     depends_on: list[str] = Field(default_factory=list)
     success_criteria: list[str] = Field(default_factory=list)
     key_risks: list[Any] = Field(default_factory=list)
@@ -562,6 +564,8 @@ class PiState(TypedDict, total=False):
     stopped_reason: str
     spec: str
     vision: str
+    new_milestone: bool
+    validate_milestone: str | None
     answers: Annotated[list[AnsweredQuestion], operator.add]
     unit_outcome: dict[str, Any]
     child: dict[str, Any]
@@ -577,16 +581,23 @@ class AutoInput(TypedDict, total=False):
 
     ``spec`` is the specification document of a headless start (upstream's ``--auto`` seed),
     ``vision`` the person's opening statement of an interactive start; ``rows`` the rows of an
-    existing project (a caller resuming work kept in another thread); ``captures`` and ``overrides``
-    are thoughts and overrides a caller adds between runs (upstream's ``/gsd capture`` and
-    ``/gsd steer``).
+    existing project (a caller resuming work kept in another thread), or a list of row operations
+    applied to the thread's rows (:func:`~gsd_langgraph.pi.actions.park_milestone`); ``captures`` and
+    ``overrides`` are thoughts and overrides a caller adds between runs (upstream's ``/gsd capture``
+    and ``/gsd steer``).  ``new_milestone`` starts a further milestone of an existing project from
+    ``spec`` (upstream's headless ``new-milestone --context``).  ``validate_milestone`` validates a
+    milestone now, whatever its phase (upstream's ``/gsd validate-milestone``; ``""`` names the
+    active milestone).  ``spec``, ``new_milestone`` and ``validate_milestone`` act once, on the
+    invocation that carries them.
     """
 
     spec: str
     vision: str
-    rows: PiRows
+    rows: PiRows | list[RowOp]
     captures: list[str]
     overrides: list[str]
+    new_milestone: bool
+    validate_milestone: str
 
 
 class AutoOutput(TypedDict, total=False):

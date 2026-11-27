@@ -87,6 +87,7 @@ from gsd_langgraph.pi.state import (
 )
 from gsd_langgraph.pi.tools import new_capture
 from gsd_langgraph.pi.units import UNIT_TYPES, build_unit_graph
+from gsd_langgraph.prompts.registry import PromptRegistry
 
 REPEAT_LIMIT = 6
 """The same unit id dispatched this many times in a row stops the loop (same-input repeat detection)."""
@@ -118,6 +119,27 @@ async def init(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any]:
         oid = f"OVR-{len(rows.overrides) + i + 1:03d}"
         ops.append(put("overrides", oid, Override(id=oid, content=text)))
     rows = apply_ops(rows, ops)
+    consumed = {"new_milestone": False, "validate_milestone": None, "spec": ""}
+    if raw.get("new_milestone"):
+        spec = state.get("spec") or ""
+        if not spec:
+            raise ValueError("new_milestone needs the specification of the new milestone in spec")
+        ops.append(set_meta("reserved_milestones", None))
+        mid = _next_milestone_id(apply_ops(rows, [set_meta("reserved_milestones", None)]))
+        unit = UnitRequest(
+            unit_type="discuss-headless",
+            unit_id=mid,
+            milestone=mid,
+            params={"spec": spec},
+            rule="new-milestone",
+        )
+        return Command(
+            goto=_node(unit.unit_type),
+            update={"rows": ops, "unit": unit, "iteration": 0, "last_units": [unit.unit_id], **consumed},
+        )
+    target = raw.get("validate_milestone")
+    if target is not None:
+        return _direct_validation(rows, ops, str(target), consumed)
     if not rows.milestones:
         config = await runtime.context.gsd_pi_config()
         spec = state.get("spec") or ""
@@ -126,7 +148,11 @@ async def init(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any]:
             if not spec:
                 return Command(
                     goto=END,
-                    update={"rows": ops, "stopped_reason": "No milestones found. Run /gsd to create one."},
+                    update={
+                        "rows": ops,
+                        "stopped_reason": "No milestones found. Run /gsd to create one.",
+                        **consumed,
+                    },
                 )
             unit = UnitRequest(
                 unit_type="discuss-headless", unit_id=mid, milestone=mid, params={"spec": spec}, rule="entry"
@@ -141,9 +167,46 @@ async def init(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any]:
             )
         return Command(
             goto=_node(unit.unit_type),
-            update={"rows": ops, "unit": unit, "iteration": 0, "last_units": [unit.unit_id]},
+            update={"rows": ops, "unit": unit, "iteration": 0, "last_units": [unit.unit_id], **consumed},
         )
-    return Command(goto="derive", update={"rows": ops, "iteration": 0, "last_units": []})
+    return Command(goto="derive", update={"rows": ops, "iteration": 0, "last_units": [], **consumed})
+
+
+def _direct_validation(
+    rows: PiRows, ops: list[RowOp], target: str, consumed: Mapping[str, Any]
+) -> Command[Any]:
+    """``/gsd validate-milestone`` (``auto-direct-dispatch.ts:229``): validate-milestone now, whatever the phase.
+
+    The recorded validation stays, so the unit's prompt inlines it as the previous validation, as
+    upstream's re-validation does; the stored retry and its budget are released, as a fresh claim
+    of the unit starts with a full retry count.
+    """
+    mid = target or derive_position(rows).milestone
+    if not mid:
+        return Command(
+            goto=END,
+            update={"rows": ops, "stopped_reason": "Cannot dispatch: no active milestone.", **consumed},
+        )
+    if mid not in rows.milestones:
+        raise ValueError(f"validate_milestone names an unknown milestone: {mid}")
+    budget = f"verification_retries:{mid}"
+    ops = [
+        *ops,
+        set_meta(stored_unit_retry_key("validate-milestone", mid), None),
+        *([add(budget, -rows.counters[budget])] if rows.counters.get(budget) else []),
+    ]
+    unit = UnitRequest(unit_type="validate-milestone", unit_id=mid, milestone=mid, rule="validate-milestone")
+    return Command(
+        goto=_node(unit.unit_type),
+        update={
+            "rows": ops,
+            "unit": unit,
+            "iteration": 0,
+            "last_units": [mid],
+            "unit_outcome": {},
+            **consumed,
+        },
+    )
 
 
 async def derive(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any]:
@@ -438,7 +501,7 @@ def lowered_validation(prompts: Any, rows: PiRows, mid: str, finding: str | None
     ]
 
 
-LIFECYCLE_ONLY_UNITS = frozenset(
+LIFECYCLE_ONLY_UNITS: frozenset[str] = frozenset(
     {
         "research-milestone",
         "discuss-milestone",
@@ -455,6 +518,7 @@ LIFECYCLE_ONLY_UNITS = frozenset(
         "rewrite-docs",
     }
 )
+"""The units whose work the loop does not commit (``autoCommitUnit`` skips them)."""
 MAX_GIT_COMMIT_REMEDIATION_RETRIES = 2
 
 
@@ -571,6 +635,41 @@ def infer_commit_type(title: str, one_liner: str = "") -> str:
             if (" " in keyword and keyword in lower) or re.search(rf"\b{re.escape(keyword)}\b", lower):
                 return kind
     return "feat"
+
+
+def unit_commit_message(rows: PiRows, unit: UnitRequest, prompts: PromptRegistry | None = None) -> str:
+    """The message the loop commits a unit's work with (``autoCommitUnit``).
+
+    ``buildTaskCommitMessage`` over the task's summary for ``execute-task``, else
+    ``chore: auto-commit after <unit-type>``.
+    """
+    registry = prompts or PromptRegistry.default()
+    mid, sid, tid = unit.milestone or "", unit.slice or "", unit.task or ""
+    message = None
+    if unit.unit_type == "execute-task" and tid:
+        message = task_commit_message(registry, rows, mid, sid, tid)
+    return message or lit(registry, "commit.unit", unit.unit_type, unit.unit_id)
+
+
+async def commit_unit_work(
+    unit: UnitRequest, rows: PiRows, workspace: Any, prompts: PromptRegistry | None = None
+) -> str | None:
+    """Commit a unit's work as the loop's commit step does, and return the commit id.
+
+    The changes outside ``.gsd/`` are committed through :meth:`GitWorkspace.commit` with
+    :func:`unit_commit_message`.  ``None`` when the unit is one the loop never commits
+    (:data:`LIFECYCLE_ONLY_UNITS`), the workspace has no git, or nothing changed.  A commit that a
+    hook refuses raises :class:`~gsd_langgraph.workspace.protocol.WorkspaceError`.  Work committed
+    here leaves nothing for the loop's own commit after the unit.
+    """
+    from gsd_langgraph.workspace.protocol import GitWorkspace
+
+    if unit.unit_type in LIFECYCLE_ONLY_UNITS or not isinstance(workspace, GitWorkspace):
+        return None
+    changed = await _changed_paths(workspace)
+    if not changed:
+        return None
+    return await workspace.commit(unit_commit_message(rows, unit, prompts), changed)
 
 
 async def _changed_paths(ws: Any) -> list[str]:
@@ -725,58 +824,67 @@ def _zero_tool_guard(
 async def commit_unit(state: PiState, runtime: Runtime[GSDContext]) -> dict[str, Any]:
     """``autoCommitUnit`` with the bounded commit-hook remediation (module docstring)."""
     from gsd_langgraph.core.nodes import emit
-    from gsd_langgraph.workspace.protocol import GitWorkspace, WorkspaceError
+    from gsd_langgraph.workspace.protocol import WorkspaceError
 
     ctx = runtime.context
     unit: UnitRequest = state["unit"]
     rows: PiRows = state.get("rows") or PiRows()
     ws = ctx.workspace
-    if unit.unit_type in LIFECYCLE_ONLY_UNITS or not isinstance(ws, GitWorkspace):
-        return {}
-    changed = await _changed_paths(ws)
-    if not changed:
-        return {}
-    mid, sid, tid = unit.milestone or "", unit.slice or "", unit.task or ""
-    message = None
-    if unit.unit_type == "execute-task" and tid:
-        message = task_commit_message(ctx.prompts, rows, mid, sid, tid)
-    if message is None:
-        message = lit(ctx.prompts, "commit.unit", unit.unit_type, unit.unit_id)
     key = f"git_commit_retries:{unit.unit_id}"
     try:
-        sha = await ws.commit(message, changed)
+        sha = await commit_unit_work(unit, rows, ws, ctx.prompts)
     except WorkspaceError as error:
         detail = str(error).strip().splitlines()[0] if str(error).strip() else type(error).__name__
         emit(runtime, "commit_failed", stage="pi", message=detail, unit=unit.unit_id)
-        if unit.unit_type != "execute-task" or not tid:
+        refused = commit_refusal(ctx.prompts, rows, unit, error)
+        if refused is None:
             return {}
-        attempts = rows.counters.get(key, 0) + 1
-        if attempts > MAX_GIT_COMMIT_REMEDIATION_RETRIES:
-            reason = lit(
-                ctx.prompts, "commit.exhausted", "commit", MAX_GIT_COMMIT_REMEDIATION_RETRIES, detail
-            )
-            return {
-                "rows": [add(key, -rows.counters.get(key, 0))],
-                "unit_outcome": {"stop": {"reason": reason, "question": "pi.blocked", "data": {}}},
-            }
-        ops: list[RowOp] = [
+        if "stop" in refused:
+            return {"rows": refused["rows"], "unit_outcome": {"stop": refused["stop"]}}
+        await write_projection(ws, rows, apply_ops(rows, refused["rows"]), prompts=ctx.prompts)
+        return {"rows": refused["rows"]}
+    if sha is None:
+        return {}
+    message = unit_commit_message(rows, unit, ctx.prompts)
+    emit(runtime, "commit", stage="pi", message=message.split("\n", 1)[0], sha=sha, unit=unit.unit_id)
+    return {"rows": [add(key, -rows.counters[key])] if rows.counters.get(key) else []}
+
+
+def commit_refusal(prompts: Any, rows: PiRows, unit: UnitRequest, error: Exception) -> dict[str, Any] | None:
+    """The bounded commit-hook remediation of a task whose commit a hook refused.
+
+    ``None`` for a unit other than ``execute-task`` (upstream's soft failure); ``{"rows": ops}`` that
+    send the task back with the hook's output as its failure context; ``{"rows": ops, "stop": ...}``
+    once ``MAX_GIT_COMMIT_REMEDIATION_RETRIES`` are spent.
+    """
+    mid, sid, tid = unit.milestone or "", unit.slice or "", unit.task or ""
+    if unit.unit_type != "execute-task" or not tid:
+        return None
+    key = f"git_commit_retries:{unit.unit_id}"
+    attempts = rows.counters.get(key, 0) + 1
+    if attempts > MAX_GIT_COMMIT_REMEDIATION_RETRIES:
+        detail = str(error).strip().splitlines()[0] if str(error).strip() else type(error).__name__
+        reason = lit(prompts, "commit.exhausted", "commit", MAX_GIT_COMMIT_REMEDIATION_RETRIES, detail)
+        return {
+            "rows": [add(key, -rows.counters.get(key, 0))],
+            "stop": {"reason": reason, "question": "pi.blocked", "data": {}},
+        }
+    return {
+        "rows": [
             add(key),
             patch("tasks", f"{mid}/{sid}/{tid}", status="pending", summary=None, full_summary_md=""),
             set_meta(f"retry/execute-task/{mid}/{sid}", tid),
             set_meta(
                 f"retry/verification/{mid}/{sid}/{tid}",
                 {
-                    "failureContext": lit(ctx.prompts, "commit.remediation.1")
-                    + lit(ctx.prompts, "commit.remediation.2")
+                    "failureContext": lit(prompts, "commit.remediation.1")
+                    + lit(prompts, "commit.remediation.2")
                     + str(error),
                     "attempt": attempts,
                 },
             ),
         ]
-        await write_projection(ws, rows, apply_ops(rows, ops), prompts=ctx.prompts)
-        return {"rows": ops}
-    emit(runtime, "commit", stage="pi", message=message.split("\n", 1)[0], sha=sha, unit=unit.unit_id)
-    return {"rows": [add(key, -rows.counters[key])] if rows.counters.get(key) else []}
+    }
 
 
 def _after_commit(state: PiState) -> str:
@@ -898,4 +1006,12 @@ class _AutoOut(AutoOutput, total=False):
     pass
 
 
-__all__ = ["AutoInput", "AutoOutput", "build_auto_graph"]
+__all__ = [
+    "CALLER_RETRY_UNITS",
+    "LIFECYCLE_ONLY_UNITS",
+    "AutoInput",
+    "AutoOutput",
+    "build_auto_graph",
+    "commit_unit_work",
+    "unit_commit_message",
+]
