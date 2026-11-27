@@ -639,7 +639,13 @@ async def validating(ctx: DispatchContext) -> Decision | None:
             "verdictRationale": "milestone validation waived by preference",
         }
         return Skip((patch("milestones", ctx.mid, validation=waiver),), rule="validating-waiver")
-    return _unit("validate-milestone", ctx, ctx.mid, rule="validating-milestone")
+    return _unit(
+        "validate-milestone",
+        ctx,
+        ctx.mid,
+        rule="validating-milestone",
+        retry=ctx.rows.meta.get(f"retry/unit/validate-milestone/{ctx.mid}") or {},
+    )
 
 
 async def closeout_preflight(workspace: Workspace, mid: str) -> Stop | None:

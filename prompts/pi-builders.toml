@@ -51,6 +51,10 @@ text = "A unit that ran an agent and ended without a tool call goes through upst
 title = "gsd-pi task that reports a blocker"
 text = "A task completed with blockerDiscovered is not verified; its stored verification or commit retry is cleared and the next dispatch is replan-slice. Upstream at the pinned commit pauses auto-mode with the blocker (describeBlockerPause) and dispatches replan-slice when the person resumes. Lost: the pause before replanning."
 
+[[adaptation]]
+title = "gsd-pi post-unit check of validate-milestone"
+text = "runValidateMilestonePostCheck is ported into the post-unit step with upstream's messages, its verification budget per unit and its retry stored for the unit's next dispatch (rows meta in place of the dispatch row), and applyVerificationRetryPolicy's pause on a retry that repeats the previous failure context. A validate-milestone unit that called gsd_reassess_roadmap and left open slices passes artifact verification, as auto-post-unit.ts accepts it. Upstream's stderr lines and notices of the needs-attention pause are events on the stream; its pauseAuto message is the stop reason. Not carried: the UOK gate records of the check (milestone-validation-post-check; the port has no UOK gate store), the subjective-UAT pause (the port has no milestone subjective UAT), the backoff delay before a retry, and the failure context of the artifact retry of a validation unit that saved nothing (the port's artifact retry re-dispatches without a context). Lost: the audit records and the delay."
+
 # --- generated x1 entries below ---
 
 [[x1]]
@@ -4394,3 +4398,102 @@ line = 953
 end_line = 953
 parts = ["${unitType} ${unitId} completed with 0 tool calls — context exhaustion, will retry (attempt ${attempt}/${MAX_ZERO_TOOL_RETRIES})"]
 reason = "the event of a unit sent again after it ended with no tool call"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validation.must_validate"
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts"
+line = 604
+end_line = 604
+parts = ["You must call gsd_validate_milestone to persist the validation results. No current canonical validation result exists in the database."]
+reason = "the failure context of a validate-milestone unit that left no validation"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validation.fresh_evidence"
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts"
+line = 621
+end_line = 621
+parts = ["Milestone ${mid} canonical validation needs fresh objective evidence. Repair or rerun verification, then call gsd_validate_milestone again."]
+reason = "the failure context of the one re-validation after a needs-attention verdict"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validation.attention_notify"
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts"
+line = 626
+end_line = 626
+parts = ["Milestone ${mid} validation returned verdict=needs-attention. Pausing for human review."]
+reason = "the notice when a second needs-attention verdict pauses the loop"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validation.attention_pausing"
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts"
+line = 631
+end_line = 631
+parts = ["validate-milestone: pausing — verdict=needs-attention for ${mid}."]
+reason = "the stderr lines written when a needs-attention verdict pauses the loop"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validation.attention_review"
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts"
+line = 632
+end_line = 632
+parts = ["Review details with /gsd status."]
+reason = "the stderr lines written when a needs-attention verdict pauses the loop"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validation.attention_after"
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts"
+line = 633
+end_line = 633
+parts = ["After fixing the issue, run /gsd validate-milestone."]
+reason = "the stderr lines written when a needs-attention verdict pauses the loop"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validation.attention_override"
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts"
+line = 634
+end_line = 634
+parts = ["Canonical validation cannot be overridden; re-validate with current evidence."]
+reason = "the stderr lines written when a needs-attention verdict pauses the loop"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validation.attention_defer"
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts"
+line = 635
+end_line = 635
+parts = ["To defer it, run /gsd park ${mid}."]
+reason = "the stderr lines written when a needs-attention verdict pauses the loop"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validation.attention_pause"
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts"
+line = 647
+end_line = 647
+parts = ["Milestone ${mid} validation needs attention."]
+reason = "why the loop pauses on a needs-attention verdict"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "validation.needs_remediation"
+source = "gsd-pi/src/resources/extensions/gsd/auto-verification.ts"
+line = 688
+end_line = 688
+parts = ["Milestone ${mid} needs remediation. Call gsd_reassess_roadmap to add remediation slices, then re-run validation."]
+reason = "the failure context of a needs-remediation verdict with no open slice"
+
+[[x1]]
+target = "pi/builders.toml"
+key = "retry.duplicate"
+source = "gsd-pi/src/resources/extensions/gsd/auto/phase-helpers.ts"
+line = 89
+end_line = 89
+parts = ["Verification retry for ${unitType ?? \"unit\"} ${retryInfo?.unitId ?? \"unknown\"} produced the same failure context. Pausing auto-mode instead of re-dispatching."]
+reason = "why the loop pauses when a retry would carry the failure context of the previous one"

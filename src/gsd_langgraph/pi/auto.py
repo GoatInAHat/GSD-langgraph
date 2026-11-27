@@ -61,7 +61,7 @@ from gsd_langgraph.pi.checks import (
     verification_gate,
     verify_unit_artifacts,
 )
-from gsd_langgraph.pi.derive import derive_position
+from gsd_langgraph.pi.derive import derive_position, validation_verdict
 from gsd_langgraph.pi.dispatch import Dispatch, DispatchContext, Heal, Skip, Stop, dispatch
 from gsd_langgraph.pi.prompts import ANCHOR_PHASES, anchor_row
 from gsd_langgraph.pi.render import render_plan_projection, render_state, write_projection
@@ -258,6 +258,12 @@ async def post_unit(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any
             update={"params": {**unit.params, "files": {k.upper(): v for k, v in files.items()}}}
         )
     missing = verify_unit_artifacts(unit, rows)
+    if (
+        missing
+        and unit.unit_type == "validate-milestone"
+        and _reassessment_invalidated_validation(rows, mid, outcome)
+    ):
+        missing = []
     retry_key = f"artifact_retries:{unit.unit_id}"
     if missing and unit.unit_type != "research-project":
         attempts = rows.counters.get(retry_key, 0) + 1
@@ -276,6 +282,10 @@ async def post_unit(state: PiState, runtime: Runtime[GSDContext]) -> Command[Any
     zero_key = f"zero_tool_retries:{unit.unit_id}"
     if rows.counters.get(zero_key):
         ops.append(add(zero_key, -rows.counters[zero_key]))
+    if unit.unit_type == "validate-milestone" and mid:
+        validated = _validate_milestone_post_check(runtime, unit, rows, outcome, ops, state.get("position"))
+        if validated is not None:
+            return validated
     if unit.unit_type in ("plan-slice", "refine-slice") and sid:
         report = await pre_execution_checks(rows, mid, sid, ws)
         key = f"pre_exec_retries:{mid}/{sid}"
@@ -523,6 +533,92 @@ async def _changed_paths(ws: Any) -> list[str]:
         if path and not path.startswith(f"{paths.GSD}/") and path != paths.GSD:
             out.append(path)
     return out
+
+
+def _incomplete_slices(rows: PiRows, mid: str) -> int:
+    """``countIncompleteSlices`` (``auto-verification.ts:697``): no slice rows count as one, so nothing pauses."""
+    slices = rows.milestone_slices(mid)
+    return len([s for s in slices if not s.done]) if slices else 1
+
+
+def _reassessment_invalidated_validation(rows: PiRows, mid: str, outcome: Mapping[str, Any]) -> bool:
+    """The unit reassessed the roadmap and left open slices: validation no longer applies (``auto-post-unit.ts:2203``)."""
+    return bool(outcome.get("roadmap_assessed")) and _incomplete_slices(rows, mid) > 0
+
+
+def stored_unit_retry_key(unit_type: str, unit_id: str) -> str:
+    """The meta key of a unit's stored retry (upstream keeps it on the unit's dispatch row)."""
+    return f"retry/unit/{unit_type}/{unit_id}"
+
+
+def _validate_milestone_post_check(
+    runtime: Runtime[GSDContext],
+    unit: UnitRequest,
+    rows: PiRows,
+    outcome: Mapping[str, Any],
+    ops: list[RowOp],
+    position: Any,
+) -> Command[Any] | None:
+    """``runValidateMilestonePostCheck`` (``auto-verification.ts:515``), with ``applyVerificationRetryPolicy``.
+
+    ``None`` continues the post-unit step; a retry stores the failure context and its attempt for the
+    unit's next dispatch and goes back to ``derive``; a pause stops the loop.
+    """
+    from gsd_langgraph.core.nodes import emit
+    from gsd_langgraph.pi.literals import lit
+
+    prompts = runtime.context.prompts
+    mid = unit.milestone or ""
+    budget = f"verification_retries:{unit.unit_id}"
+    retry_key = stored_unit_retry_key(unit.unit_type, unit.unit_id)
+    used = rows.counters.get(budget, 0)
+
+    def clear() -> list[RowOp]:
+        return [*([add(budget, -used)] if used else []), set_meta(retry_key, None)]
+
+    def retry(message: str) -> Command[Any]:
+        previous = rows.meta.get(retry_key)
+        if (
+            isinstance(previous, Mapping)
+            and str(previous.get("failureContext", "")).strip() == message.strip()
+        ):
+            reason = lit(prompts, "retry.duplicate", unit.unit_type, unit.unit_id)
+            stop = _stop(reason, "pi.blocked", position)
+            return Command(
+                goto=stop.goto, update={**dict(stop.update or {}), "rows": [*ops, set_meta(retry_key, None)]}
+            )
+        retry_ops = [add(budget), set_meta(retry_key, {"failureContext": message, "attempt": used + 1})]
+        return Command(goto="derive", update={"rows": [*ops, *retry_ops]})
+
+    m = rows.milestones.get(mid)
+    verdict = validation_verdict(m) if m is not None else None
+    if verdict is None:
+        if _reassessment_invalidated_validation(rows, mid, outcome):
+            ops.extend(clear())
+            return None
+        return retry(lit(prompts, "validation.must_validate"))
+    if verdict == "needs-attention":
+        if used < 1:
+            return retry(lit(prompts, "validation.fresh_evidence", mid))
+        emit(
+            runtime, "validation_paused", stage="pi", message=lit(prompts, "validation.attention_notify", mid)
+        )
+        lines = [
+            lit(prompts, "validation.attention_pausing", mid),
+            lit(prompts, "validation.attention_review"),
+            lit(prompts, "validation.attention_after"),
+            lit(prompts, "validation.attention_override"),
+            lit(prompts, "validation.attention_defer", mid),
+            "",
+        ]
+        emit(runtime, "validation_paused", stage="pi", message="\n".join(lines))
+        stop = _stop(lit(prompts, "validation.attention_pause", mid), "pi.blocked", position)
+        return Command(goto=stop.goto, update={**dict(stop.update or {}), "rows": [*ops, *clear()]})
+    if verdict != "needs-remediation":
+        return None
+    if _incomplete_slices(rows, mid) > 0:
+        return None
+    return retry(lit(prompts, "validation.needs_remediation", mid))
 
 
 MAX_ZERO_TOOL_RETRIES = 1

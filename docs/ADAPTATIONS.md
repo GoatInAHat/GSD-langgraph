@@ -213,6 +213,10 @@ A unit that ran an agent and ended without a tool call goes through upstream's z
 
 A task completed with blockerDiscovered is not verified; its stored verification or commit retry is cleared and the next dispatch is replan-slice. Upstream at the pinned commit pauses auto-mode with the blocker (describeBlockerPause) and dispatches replan-slice when the person resumes. Lost: the pause before replanning.
 
+### gsd-pi post-unit check of validate-milestone
+
+runValidateMilestonePostCheck is ported into the post-unit step with upstream's messages, its verification budget per unit and its retry stored for the unit's next dispatch (rows meta in place of the dispatch row), and applyVerificationRetryPolicy's pause on a retry that repeats the previous failure context. A validate-milestone unit that called gsd_reassess_roadmap and left open slices passes artifact verification, as auto-post-unit.ts accepts it. Upstream's stderr lines and notices of the needs-attention pause are events on the stream; its pauseAuto message is the stop reason. Not carried: the UOK gate records of the check (milestone-validation-post-check; the port has no UOK gate store), the subjective-UAT pause (the port has no milestone subjective UAT), the backoff delay before a retry, and the failure context of the artifact retry of a validation unit that saved nothing (the port's artifact retry re-dispatches without a context). Lost: the audit records and the delay.
+
 ### gsd-pi .gsd/ projection: a function of the rows
 
 Every projected file is rendered by upstream's renderer with upstream's literals (prompts/pi-render.toml) from the rows alone, and written when its text changes. Not carried: the state-version stamp that upstream appends to each projection (<!-- gsd:state-version=revision:epoch -->: the port has no project revision), the compat marker and the artifacts-table copy of each render (the rows are the only store). Since the render does not read the file it replaces, CAPTURES.md, OVERRIDES.md and DECISIONS.md are rendered as upstream renders them when no file exists: text a person added to such a file, override blocks not yet imported and the freeform part of a hand-written DECISIONS.md are not kept. A capture's 'Resolved' and 'Milestone' lines carry the time of the gsd_capture_resolve call and the unit's milestone; it has no 'Executed' line (the port does not execute captures) and an override no 'Rewrite-attempts' line (the port has no rewrite loop). STATE.md is renderStateContent over the port's derived position: the phase, next action, active slice and blockers are the position's; the milestone registry, its glyphs and the recent decisions are derived from the rows as upstream's deriveState derives them. Lost: hand edits to the register files survive only until the next render, as upstream's own render of the rows overwrites edits to the files it owns.
@@ -3887,7 +3891,7 @@ Codes: V.
 
 ## Text extracted from code
 
-1287 strings that reach a model have their home in an upstream code file. Each is carried into package data with its file and lines.
+1298 strings that reach a model have their home in an upstream code file. Each is carried into package data with its file and lines.
 
 | Package data | Key | Upstream | Reason |
 |---|---|---|---|
@@ -4250,6 +4254,7 @@ Codes: V.
 | `pi/builders.toml` | `retry.defective_verify.2` | `gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:63-63` | the guidance an execute-task retry after a failed verification gate carries |
 | `pi/builders.toml` | `retry.defective_verify.3` | `gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:64-64` | the guidance an execute-task retry after a failed verification gate carries |
 | `pi/builders.toml` | `retry.defective_verify.4` | `gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:65-65` | the guidance an execute-task retry after a failed verification gate carries |
+| `pi/builders.toml` | `retry.duplicate` | `gsd-pi/src/resources/extensions/gsd/auto/phase-helpers.ts:89-89` | why the loop pauses when a retry would carry the failure context of the previous one |
 | `pi/builders.toml` | `retry.truncated` | `gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:298-298` | the note that ends a retry's failure context cut at MAX_RECOVERY_CHARS |
 | `pi/builders.toml` | `retry.verification_failed` | `gsd-pi/src/resources/extensions/gsd/auto/unit-phase.ts:300-300` | the block that opens the prompt of a unit sent back with a failure context |
 | `pi/builders.toml` | `rework.command` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:183-183` | text that the prompt builder writes around a carried unit prompt |
@@ -4410,6 +4415,16 @@ Codes: V.
 | `pi/builders.toml` | `validate.previous` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3688-3688` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `validate.project_minimal` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3730-3730` | text that the prompt builder writes around a carried unit prompt |
 | `pi/builders.toml` | `validate.project_standard` | `gsd-pi/src/resources/extensions/gsd/auto-prompts.ts:3722-3722` | text that the prompt builder writes around a carried unit prompt |
+| `pi/builders.toml` | `validation.attention_after` | `gsd-pi/src/resources/extensions/gsd/auto-verification.ts:633-633` | the stderr lines written when a needs-attention verdict pauses the loop |
+| `pi/builders.toml` | `validation.attention_defer` | `gsd-pi/src/resources/extensions/gsd/auto-verification.ts:635-635` | the stderr lines written when a needs-attention verdict pauses the loop |
+| `pi/builders.toml` | `validation.attention_notify` | `gsd-pi/src/resources/extensions/gsd/auto-verification.ts:626-626` | the notice when a second needs-attention verdict pauses the loop |
+| `pi/builders.toml` | `validation.attention_override` | `gsd-pi/src/resources/extensions/gsd/auto-verification.ts:634-634` | the stderr lines written when a needs-attention verdict pauses the loop |
+| `pi/builders.toml` | `validation.attention_pause` | `gsd-pi/src/resources/extensions/gsd/auto-verification.ts:647-647` | why the loop pauses on a needs-attention verdict |
+| `pi/builders.toml` | `validation.attention_pausing` | `gsd-pi/src/resources/extensions/gsd/auto-verification.ts:631-631` | the stderr lines written when a needs-attention verdict pauses the loop |
+| `pi/builders.toml` | `validation.attention_review` | `gsd-pi/src/resources/extensions/gsd/auto-verification.ts:632-632` | the stderr lines written when a needs-attention verdict pauses the loop |
+| `pi/builders.toml` | `validation.fresh_evidence` | `gsd-pi/src/resources/extensions/gsd/auto-verification.ts:621-621` | the failure context of the one re-validation after a needs-attention verdict |
+| `pi/builders.toml` | `validation.must_validate` | `gsd-pi/src/resources/extensions/gsd/auto-verification.ts:604-604` | the failure context of a validate-milestone unit that left no validation |
+| `pi/builders.toml` | `validation.needs_remediation` | `gsd-pi/src/resources/extensions/gsd/auto-verification.ts:688-688` | the failure context of a needs-remediation verdict with no open slice |
 | `pi/builders.toml` | `verification.failure` | `gsd-pi/src/resources/extensions/gsd/verification-gate.ts:488-488` | one failed check of the verification gate in the retry's failure context |
 | `pi/builders.toml` | `verification.heading` | `gsd-pi/src/resources/extensions/gsd/verification-gate.ts:493-493` | the heading of the verification gate's failure context |
 | `pi/builders.toml` | `verification.output_truncated` | `gsd-pi/src/resources/extensions/gsd/verification-gate.ts:484-484` | the note that ends a failed check's output cut at 2000 characters |
